@@ -1,0 +1,618 @@
+{
+  "name": "playplus-1.3.0",
+  "device": "Polyend Play+",
+  "input": "PlayPlus_v1.3.0.ppf",
+  "input_sha256": "535a903dffea93b9e624c7d0f613823812f7f7b1df74c91e93e3e93e8de94876",
+  "output": "PlayPlus_FreePlay.ppf",
+  "measure_output": "PlayPlus_Timing.ppf",
+  "test_output": "PlayPlus_FP_Test.ppf",
+  "test_note": "Settings > Self Test (selftest.c, in the appended block). Test image: appended block filled to 160 KB, past the 140 KB proven size; if the updater writes less, safe start falls back to stock and Settings has no Self Test row.",
+  "update_prefix": "PlayPlus",
+  "recovery_note": "The bootloader lives below `0x60030000` and is not in the `.ppf`; this patch only changes application bytes, so it cannot touch the bootloader.",
+  "images": [
+    {
+      "name": "rt1062",
+      "base": "0x60030000",
+      "end": "0x60190a64",
+      "cpu": [
+        "-target",
+        "thumbv7em-none-eabihf",
+        "-mcpu=cortex-m7",
+        "-mfloat-abi=hard"
+      ],
+      "include": [
+        "."
+      ],
+      "symbols": [
+        "symbols.ld"
+      ],
+      "sources": [
+        "../../src/slice.c",
+        "../../src/sliceview.c",
+        "../../src/firmware.c",
+        "../../src/perf.c",
+        "../../src/fault.c",
+        "../../src/svf.c", "../../src/reverb.c", "../../src/measure.c", "../../src/saver.c"
+      ],
+      "cave": [
+        "0x6018ca40",
+        "0x60190a40"
+      ],
+      "cave_fill": "0x00",
+      "ram": [
+        "0x20002700",
+        "0x20002800"
+      ],
+      "hooks": [
+        {"what": "the sequencer reads a playing trig's Chance -> a lock-only trig's Always read as CX_MARK so it is decided (hooks.c cfw_seq_param, chance.c)", "kind": "bl", "addr": "0x6010b39c", "expect": "0x6010ae10", "symbol": "cfw_seq_param"},
+        {"what": "the soft keys' 34 ms update calls stock's fill setter -> its fraction kept for the 1/16 px fill (hooks.c cfw_key_fill, chrome.c; the Play key while playing)", "kind": "bl", "addr": "0x600d943e", "expect": "0x600d928c", "symbol": "cfw_key_fill"},
+        {"what": "the UI manager's update calls the soft keys' update -> in step with the display, every second frame (hooks.c cfw_keys_update, chrome.c: the Play key's fill even)", "kind": "bl", "addr": "0x600e34b8", "expect": "0x600d93ac", "symbol": "cfw_keys_update"},
+        {"what": "pad-LED state machine sends a frame -> the changed flag cleared as it starts (hooks.c cfw_led_send: a pad written in the 400 us wait no longer sends the frame twice)", "kind": "bl", "addr": "0x600afdcc", "expect": "0x600afc8c", "symbol": "cfw_led_send"},
+        {"what": "the sequencer's Chance decision for a playing trig -> pairs 2 / 3, each on its own (hooks.c cfw_chance_dec, chance.c cfw_chance_more)", "kind": "bl", "addr": "0x6010b3aa", "expect": "0x6010b22c", "symbol": "cfw_chance_dec"},
+        {"what": "the sequencer reads a playing trig's Action (after the decision) -> pair 1's only when pair 1 passed (hooks.c cfw_seq_param, chance.c cfw_chance_act)", "kind": "bl", "addr": "0x6010b408", "expect": "0x6010ae10", "symbol": "cfw_seq_param"},
+        {"what": "the randomizer modulator's vtable slot 0 (stock's Rnd actions, read per parameter of a playing trig) -> each passing chance pair's action (hooks.c cfw_rnd_mod, chance.c)", "addr": "0x60080e5c", "vtable": "0x60080e5c", "expect": "0x600ee21d", "symbol": "cfw_rnd_mod"},
+        {"what": "its slot 1 (+4: the action touches this parameter) -> any passing pair's (hooks.c cfw_rnd_aff)", "addr": "0x60080e60", "vtable": "0x60080e5c", "expect": "0x600eddcd", "symbol": "cfw_rnd_aff"},
+        {"what": "param 21's range row, sample tracks: lo 0 -> -128, so the pattern load keeps its byte's bit 7 (chance pairs 2 / 3: 18 bits; the saver writes it sign-extended)", "kind": "bytes", "addr": "0x6018c45c", "expect": "0000", "value": "80ff", "symbol": ""},
+        {"what": "the same row of bank 2's (MIDI / synth) table", "kind": "bytes", "addr": "0x6018c2fc", "expect": "0000", "value": "80ff", "symbol": ""},
+        {"what": "step mode vt+0x1c, the parameter edit (knobs, encoder): the sounding voices take the new value (mod.c)", "addr": "0x60080ed4", "vtable": "0x60080eb8", "expect": "0x600f0199", "symbol": "cfw_mode_param"},
+        {"what": "step clipboard store: a trig's conditions 2 / 3, lock-only ride along", "kind": "bl", "addr": "0x600dfd3c", "expect": "0x600dfca0", "symbol": "cfw_clip_store"},
+        {"what": "step clipboard store: a trig's conditions 2 / 3, lock-only ride along", "kind": "bl", "addr": "0x600dfffe", "expect": "0x600dfca0", "symbol": "cfw_clip_store"},
+        {"what": "step clipboard store: a trig's conditions 2 / 3, lock-only ride along", "kind": "bl", "addr": "0x600e0098", "expect": "0x600dfca0", "symbol": "cfw_clip_store"},
+        {"what": "step clipboard store: a trig's conditions 2 / 3, lock-only ride along", "kind": "bl", "addr": "0x600e0740", "expect": "0x600dfca0", "symbol": "cfw_clip_store"},
+        {"what": "step clipboard load: a trig's conditions 2 / 3, lock-only ride along", "kind": "bl", "addr": "0x600e0056", "expect": "0x600dfd58", "symbol": "cfw_clip_load"},
+        {"what": "step clipboard load: a trig's conditions 2 / 3, lock-only ride along", "kind": "bl", "addr": "0x600e056e", "expect": "0x600dfd58", "symbol": "cfw_clip_load"},
+        {"what": "step clipboard load: a trig's conditions 2 / 3, lock-only ride along", "kind": "bl", "addr": "0x600e0644", "expect": "0x600dfd58", "symbol": "cfw_clip_load"},
+        {"what": "step clipboard load: a trig's conditions 2 / 3, lock-only ride along", "kind": "bl", "addr": "0x600e0948", "expect": "0x600dfd58", "symbol": "cfw_clip_load"},
+        {"what": "the synths' input `.data` vtable (0x200022c4) slot 3, its message handler 0x600ddf44 (live notes) -> MIDI FX on synth tracks (hooks.c cfw_synth_in)", "addr": "0x6018ca1c", "dram": "0x200022d0", "data_lma": "0x6018a74c", "data_size": "0x22e8", "data_vma": "0x20000000", "expect": "0x600ddf45", "symbol": "cfw_synth_in"},
+        {"what": "the same object's secondary vtable (0x200022e0) slot 0, the this - 8 thunk the sequencer's synth notes call -> MIDI FX (hooks.c cfw_synth_in8)", "addr": "0x6018ca2c", "dram": "0x200022e0", "data_lma": "0x6018a74c", "data_size": "0x22e8", "data_vma": "0x20000000", "expect": "0x600de039", "symbol": "cfw_synth_in8"},
+        {"what": "key 3 on a synth trig's PATCH row: no patch picker while trigs are held, so the knob writes their Patch lock (patchsw.c cfw_patch_key)", "kind": "bl", "addr": "0x600e0bd0", "expect": "0x600c8928", "symbol": "cfw_patch_key"},
+        {"what": "the Fill key's second press: stock fill generator -> a scale fill when one is shown (hooks.c cfw_fill_apply, fill.c)", "kind": "bl", "addr": "0x600cf6aa", "expect": "0x600f4280", "symbol": "cfw_fill_apply"},
+        {"what": "the sequencer reads a trig's Note (stock getter 0x6010ae10, idx 6) -> forced into the track's scale (scale.c)", "kind": "bl", "addr": "0x6010afb4", "expect": "0x6010ae10", "symbol": "cfw_seq_param"},
+        {"what": "the sequencer reads a trig's Note (stock getter 0x6010ae10, idx 6) -> forced into the track's scale (scale.c)", "kind": "bl", "addr": "0x6010b120", "expect": "0x6010ae10", "symbol": "cfw_seq_param"},
+        {"what": "stock scale helper in-scale (0x6010d020) on the project's scale -> the current track's (scale.c)", "kind": "bl", "addr": "0x600d20c8", "expect": "0x6010d020", "symbol": "cfw_sc_in_e"},
+        {"what": "stock scale helper in-scale (0x6010d020) on the project's scale -> the current track's (scale.c)", "kind": "bl", "addr": "0x600da772", "expect": "0x6010d020", "symbol": "cfw_sc_in_e"},
+        {"what": "stock scale helper in-scale (0x6010d020) on the project's scale -> the current track's (scale.c)", "kind": "bl", "addr": "0x600da7c6", "expect": "0x6010d020", "symbol": "cfw_sc_in_e"},
+        {"what": "stock scale helper in-scale (0x6010d020) on the project's scale -> the current track's (scale.c)", "kind": "bl", "addr": "0x600eddba", "expect": "0x6010d020", "symbol": "cfw_sc_in_e"},
+        {"what": "stock Note filter (a step's vtable slot: Scale Filter on -> the Note snapped to the project's scale; the play-time getter calls it) -> the step's own track's scale (scale.c)", "addr": "0x60080f00", "vtable": "0x60080f00", "expect": "0x600f0de9", "symbol": "cfw_note_filter"},
+        {"what": "stock scale helper in-scale (0x6010d020) on the project's scale -> the current track's (scale.c)", "kind": "bl", "addr": "0x600f0fc2", "expect": "0x6010d020", "symbol": "cfw_sc_in_e"},
+        {"what": "stock scale helper in-scale (0x6010d020) on the project's scale -> the current track's (scale.c)", "kind": "bl", "addr": "0x600f11fa", "expect": "0x6010d020", "symbol": "cfw_sc_in_e"},
+        {"what": "stock scale helper in-scale (0x6010d020) on the project's scale -> the current track's (scale.c)", "kind": "bl", "addr": "0x600f121e", "expect": "0x6010d020", "symbol": "cfw_sc_in_e"},
+        {"what": "stock scale helper top-note (0x6010d15c) -> the current track's scale (scale.c)", "kind": "bl", "addr": "0x600da77c", "expect": "0x6010d15c", "symbol": "cfw_sc_top_e"},
+        {"what": "stock scale helper top-note (0x6010d15c) -> the current track's scale (scale.c)", "kind": "bl", "addr": "0x600da786", "expect": "0x6010d15c", "symbol": "cfw_sc_top_e"},
+        {"what": "stock scale helper (0x6010d07c, the Chord display's check: its notes all in the scale, else its out-of-scale mark) -> the current track's scale (scale.c)", "kind": "bl", "addr": "0x600da8e4", "expect": "0x6010d07c", "symbol": "cfw_sc_chk_e"},
+        {"what": "MIDI out, Jack: its message handler 0x600ab67c (flash vtable 0x60076bf8 slot 0; the sequencer's MIDI-track notes, object 0x2000590c, virtual Play+ 2026-12-01) -> MIDI FX (hooks.c)", "addr": "0x60076bf8", "expect": "0x600ab67d", "symbol": "cfw_midi_jack", "vtable": "0x60076bf8"},
+        {"what": "MIDI out, USB: its message handler 0x600ad8f0 (flash vtable 0x60076f18 slot 0, object 0x200058fc) -> MIDI FX (hooks.c)", "addr": "0x60076f18", "expect": "0x600ad8f1", "symbol": "cfw_midi_usb", "vtable": "0x60076f18"},
+        {"what": "audio callback (FUN_600ad378): its first call, the profiler start -> then the computer's block for USB Audio (hooks.c)", "kind": "bl", "addr": "0x600ad380", "expect": "0x600ac13c", "symbol": "cfw_audio_pre"},
+        {"what": "audio callback: stock's copy of the computer's audio over the Play's (ITCM 0x1338c veneer) -> mixed at THROUGH (hooks.c)", "kind": "bl", "addr": "0x600ad3c8", "expect": "0x600ad400", "symbol": "cfw_usb_post"},
+        {"what": "audio callback: stock's `bl` queueing the 28 channels for the computer after the render (veneer 0x600ad408 -> ITCM 0x132dc) -> two `nop`s: queued at the callback's start instead (hooks.c cfw_audio_pre)", "kind": "bytes", "addr": "0x600ad3be", "expect": "00f023f8", "value": "00bf00bf", "symbol": ""},
+        {"what": "mixer node (FUN_6010f338): the FX node call's `str r3, [sp]` (n = 128) -> `mov r3, r4`, moved up ([sp] is only an outgoing argument in this function)", "kind": "bytes", "addr": "0x6010f7b2", "expect": "0093", "value": "2346", "symbol": ""},
+        {"what": "mixer node: `mov r3, r4; blx r7` (FX node vt[0](node, in, outL, outR, 128)) -> `bl cfw_fx_send`: the send block with the computer's share (hooks.c)", "kind": "call", "addr": "0x6010f7b4", "expect": "2346b847", "symbol": "cfw_fx_send"},
+        {"what": "display start-up (FUN_600ab510): the boot logo's own upload is 0 bytes (movw r1, #0x2710 -> #0): its flash holds FreePlay code (freed); cfw_bmp_upload sends it from a compressed copy (bmp.c)", "addr": "0x600ab3de", "kind": "bytes", "expect": "42f21071", "value": "40f20001", "symbol": ""},
+        {"what": "display start-up bitmap upload (src, len, RAM_G address; the logo first, then the table): the logo from its compressed copy (bmp.c), every other bitmap as stock", "kind": "bl", "addr": "0x600ab3f4", "expect": "0x600a9658", "symbol": "cfw_bmp_upload"},
+        {"what": "display start-up: font 8's upload (the font table's entry 0): its first 256 bytes, then the rest from a compressed copy (bmp.c; the fonts' flash holds FreePlay code)", "kind": "bl", "addr": "0x600ab3c4", "expect": "0x600a9658", "symbol": "cfw_bmp_upload"},
+        {"what": "display start-up: fonts 9-12's uploads (the font table's loop): as font 8's", "kind": "bl", "addr": "0x600ab3d4", "expect": "0x600a9658", "symbol": "cfw_bmp_upload"},
+        {
+          "what": "root Menu builder pointer (FUN_600c97c4 literal pool)",
+          "addr": "0x600c9820",
+          "expect": "0x600e9e59",
+          "symbol": "cfw_menu_build_root"
+        },
+        {
+          "what": "firmware version string pointer (FUN_600c83ec literal pool)",
+          "addr": "0x600c83f0",
+          "expect": "0x60078208",
+          "symbol": "cfw_version"
+        },
+        {
+          "what": "menu screen vtable +0x08 hide (FUN_60104e30), vtable 0x600860d4",
+          "addr": "0x600860dc",
+          "expect": "0x60104e31",
+          "symbol": "cfw_menu_screen_hide",
+          "vtable": "0x600860d4"
+        },
+        {
+          "what": "menu screen vtable +0x0c update (FUN_601057c0)",
+          "addr": "0x600860e0",
+          "expect": "0x601057c1",
+          "symbol": "cfw_menu_screen_update",
+          "vtable": "0x600860d4"
+        },
+        {
+          "what": "patch editor screen vtable +0x08 hide (FUN_601060f0), vtable 0x6008624c",
+          "addr": "0x60086254",
+          "expect": "0x601060f1",
+          "symbol": "cfw_patch_screen_hide",
+          "vtable": "0x6008624c"
+        },
+        {
+          "what": "patch editor screen vtable +0x0c update (0x60106088)",
+          "addr": "0x60086258",
+          "expect": "0x60106089",
+          "symbol": "cfw_patch_screen_update",
+          "vtable": "0x6008624c"
+        },
+        {
+          "what": "per-synth submenu builder pointer (FUN_600e810c literal pool, item+0x4c)",
+          "addr": "0x600e825c",
+          "expect": "0x600ea4c9",
+          "symbol": "cfw_menu_build_synth"
+        },
+        {
+          "what": "app vtable slot 1 (per-loop update)",
+          "addr": "0x60078228",
+          "expect": "0x600c84f5",
+          "symbol": "cfw_app_update",
+          "vtable": "0x60078224"
+        },
+        {
+          "what": "Settings submenu builder pointer (root builder literal pool)",
+          "addr": "0x600e9f50",
+          "expect": "0x600eac41",
+          "symbol": "cfw_menu_build_settings"
+        },
+        {"what": "Firmware submenu builder pointer (the Settings builder's literal pool): stock's rows, its Version row then opens FreePlay's page (firmware.c)", "addr": "0x600eb0b8", "expect": "0x600e7a79", "symbol": "cfw_menu_build_fw"},
+        {
+          "what": "input listener vtable [0] pad",
+          "addr": "0x6007b27c",
+          "expect": "0x600d9cd5",
+          "symbol": "cfw_in_pad",
+          "vtable": "0x6007b27c"
+        },
+        {
+          "what": "input listener vtable [1] button",
+          "addr": "0x6007b280",
+          "expect": "0x600d9d95",
+          "symbol": "cfw_in_button",
+          "vtable": "0x6007b27c"
+        },
+        {
+          "what": "input listener vtable [2] knob",
+          "addr": "0x6007b284",
+          "expect": "0x600d9d3d",
+          "symbol": "cfw_in_knob",
+          "vtable": "0x6007b27c"
+        },
+        {
+          "what": "input listener vtable [3] track",
+          "addr": "0x6007b288",
+          "expect": "0x600d9d6d",
+          "symbol": "cfw_in_track",
+          "vtable": "0x6007b27c"
+        },
+        {
+          "what": "input listener vtable [4] encoder",
+          "addr": "0x6007b28c",
+          "expect": "0x600d9e5d",
+          "symbol": "cfw_in_encoder",
+          "vtable": "0x6007b27c"
+        },
+        {
+          "what": "File submenu builder pointer (root builder literal pool)",
+          "addr": "0x600e9f28",
+          "expect": "0x600e9fd9",
+          "symbol": "cfw_menu_build_file"
+        },
+        {
+          "what": "pad LED set: LED object vtable +4",
+          "addr": "0x60076ebc",
+          "expect": "0x600ac581",
+          "symbol": "cfw_led_set",
+          "vtable": "0x60076eb8"
+        },
+        {
+          "what": "sample pool insert (sample import / pack): streaming's size sums",
+          "kind": "bl",
+          "addr": "0x600caa16",
+          "expect": "0x600ca5fc",
+          "symbol": "cfw_st_insert"
+        },
+        {
+          "what": "sample pool insert (project / workspace load): streaming's size sums",
+          "kind": "bl",
+          "addr": "0x600ccc0a",
+          "expect": "0x600ca5fc",
+          "symbol": "cfw_st_insert"
+        },
+        {
+          "what": "sample pool delete: streaming's size sums",
+          "kind": "bl",
+          "addr": "0x600ccd50",
+          "expect": "0x600c9f50",
+          "symbol": "cfw_st_delete"
+        },
+        {
+          "what": "sample pool delete (slot 0xff): streaming's size sums",
+          "kind": "bl",
+          "addr": "0x60103fce",
+          "expect": "0x600c9f50",
+          "symbol": "cfw_st_delete"
+        },
+        {
+          "what": "pool insert: WAV header (a long sample: the start only)",
+          "kind": "bl",
+          "addr": "0x600ca6aa",
+          "expect": "0x600cb570",
+          "symbol": "cfw_st_hdr"
+        },
+        {
+          "what": "pool insert: WAV data (a long sample: the start only)",
+          "kind": "bl",
+          "addr": "0x600ca724",
+          "expect": "0x600cb5ec",
+          "symbol": "cfw_st_load"
+        },
+        {
+          "what": "import: the workspace copy (a streamed sample: copied from its file)",
+          "kind": "bl",
+          "addr": "0x600cac0e",
+          "expect": "0x600cb27c",
+          "symbol": "cfw_st_wswrite"
+        },
+        {
+          "what": "Save Project of a new project: the folder (the Open Project list's) -> under /Projects only, as the list's \"/..\" can leave it (hooks.c cfw_proj_dir, D-R1)",
+          "kind": "bw",
+          "addr": "0x60105f5e",
+          "expect": "0x60107d60",
+          "symbol": "cfw_proj_dir"
+        },
+        {
+          "what": "sample pool delete (slot 0xff, tail call): streaming's size sums",
+          "kind": "bw",
+          "addr": "0x60103242",
+          "expect": "0x600c9f50",
+          "symbol": "cfw_st_delete"
+        },
+        {
+          "what": "audition of a pool sample (sample pool screen): a streamed one plays its workspace file",
+          "kind": "bl",
+          "addr": "0x60104be8",
+          "expect": "0x600ecb78",
+          "symbol": "cfw_st_preview"
+        },
+        {
+          "what": "sample reader vtable slot 0 (update): streamed samples past the pool's start play from the card",
+          "addr": "0x60089c18", "vtable": "0x60089c18",
+          "expect": "0x60112925",
+          "symbol": "cfw_st_update"
+        },
+        {
+          "what": "sample reader block: gain (fade in / out) call",
+          "kind": "bl",
+          "addr": "0x60112e3e",
+          "expect": "0x60112b74",
+          "symbol": "cfw_reader_gain"
+        },
+        {
+          "what": "sample reader block: gain (fade in / out) call",
+          "kind": "bl",
+          "addr": "0x60113126",
+          "expect": "0x60112b74",
+          "symbol": "cfw_reader_gain"
+        },
+        {
+          "what": "sample instrument note on: reads Start",
+          "kind": "bl",
+          "addr": "0x60110270",
+          "expect": "0x6010ddd8",
+          "symbol": "cfw_tgt_note"
+        },
+        {
+          "what": "sample instrument note on: reads End",
+          "kind": "bl",
+          "addr": "0x601102b2",
+          "expect": "0x6010ddd8",
+          "symbol": "cfw_tgt_note"
+        },
+        {
+          "what": "sample instrument note on: reads Attack",
+          "kind": "bl",
+          "addr": "0x60110348",
+          "expect": "0x6010ddd8",
+          "symbol": "cfw_tgt_note"
+        },
+        {
+          "what": "sample instrument note on: reads Decay",
+          "kind": "bl",
+          "addr": "0x60110370",
+          "expect": "0x6010ddd8",
+          "symbol": "cfw_tgt_note"
+        },
+        {
+          "what": "Randomize type step (knob page encoder): FreePlay types after stock's (rnd.c)",
+          "kind": "bl",
+          "addr": "0x600ce4c2",
+          "expect": "0x600edf50",
+          "symbol": "cfw_rnd_step"
+        },
+        {
+          "what": "Randomize value text (encoder)",
+          "kind": "bl",
+          "addr": "0x600ce45a",
+          "expect": "0x600ee384",
+          "symbol": "cfw_rnd_text"
+        },
+        {
+          "what": "Randomize value text (after apply)",
+          "kind": "bl",
+          "addr": "0x600d0dc0",
+          "expect": "0x600ee384",
+          "symbol": "cfw_rnd_text"
+        },
+        {
+          "what": "Randomize apply (page key 4, inside stock's undo)",
+          "kind": "bl",
+          "addr": "0x600d0da8",
+          "expect": "0x600ee10c",
+          "symbol": "cfw_rnd_apply"
+        },
+        {
+          "what": "CC Mapping: channel list builder pointer (CC Mapping builder literal pool)",
+          "addr": "0x600e76e4",
+          "expect": "0x600e7cf9",
+          "symbol": "cfw_menu_build_cc"
+        },
+        {
+          "what": "display byte wrapper (Play+ FUN_600a957c): entry -> the lean LPSPI exchange",
+          "addr": "0x600a957c",
+          "expect": "10b4044c",
+          "symbol": "cfw_eve_byte",
+          "kind": "entry"
+        },
+        {
+          "what": "pad-LED refresh: look for changed pads every 2 ms, not every 20 ms (state machine idle wait, movw r3, #20000 -> #2000 us): a pressed pad lights ~1 ms later on average instead of ~10 ms",
+          "addr": "0x600afd8e",
+          "expect": "44f62063",
+          "value": "40f2d073",
+          "kind": "bytes",
+          "symbol": ""
+        },
+        {
+          "what": "operator delete (Play+ 0x601509ec, every C++ delete): entry -> patchsw.c cfw_delete: a block to the free list of its memory (stock's DTCM heap or the patch heap in SDRAM, whichever list is not installed: a patch load swaps them)",
+          "addr": "0x601509ec",
+          "expect": "024b0146",
+          "symbol": "cfw_delete",
+          "kind": "entry"
+        },
+        {
+          "what": "selected-step count (Play+ 0x600df0dc): entry -> cfw_sel_count, skips empty words (same result; was ~18 % of an idle main-loop pass)",
+          "addr": "0x600df0dc",
+          "expect": "70b50025",
+          "symbol": "cfw_sel_count",
+          "kind": "entry"
+        },
+        {
+          "what": "first non-zero byte scan in the main-loop update (Play+): b.w over `subs r1,r0,r3; asrs r2,r1,#2` -> cfw_scan_nz, word at a time (same r3; was ~18 % of a pass)",
+          "addr": "0x600ac938",
+          "expect": "c11a8a10",
+          "symbol": "cfw_scan_nz",
+          "kind": "entry"
+        },
+        {
+          "what": "'any step selected?' loop (Play+): bl bitcount; add r5,r0 -> nop.w; orrs r5,r0 (only tested for non-zero)",
+          "addr": "0x600e0a52",
+          "expect": "c8f7bbf90544",
+          "value": "aff300800543",
+          "symbol": "",
+          "kind": "bytes"
+        },
+        {
+          "what": "HardFault vector (crash reports, fault.c)",
+          "addr": "0x6003000c",
+          "expect": "0x600b54f9",
+          "symbol": "cfw_fault",
+          "kind": "vector"
+        },
+        {
+          "what": "MemManage vector (crash reports, fault.c)",
+          "addr": "0x60030010",
+          "expect": "0x6003030d",
+          "symbol": "cfw_fault",
+          "kind": "vector"
+        },
+        {
+          "what": "BusFault vector (crash reports, fault.c)",
+          "addr": "0x60030014",
+          "expect": "0x60030311",
+          "symbol": "cfw_fault",
+          "kind": "vector"
+        },
+        {
+          "what": "UsageFault vector (crash reports, fault.c)",
+          "addr": "0x60030018",
+          "expect": "0x60030315",
+          "symbol": "cfw_fault",
+          "kind": "vector"
+        },
+        {
+          "what": "file browser screen vtable +0x08 hide (Play+ FUN_60103200)",
+          "addr": "0x60086094",
+          "expect": "0x60103201",
+          "symbol": "cfw_browser_screen_hide",
+          "vtable": "0x6008608c"
+        },
+        {
+          "what": "file browser screen vtable +0x0c update (Play+ 0x60103a34)",
+          "addr": "0x60086098",
+          "expect": "0x60103a35",
+          "symbol": "cfw_browser_screen_update",
+          "vtable": "0x6008608c"
+        },
+        {
+          "what": "file browser refresh (Play+ FUN_6010383c) shows its memory bar + label -> hidden at once while our list is up (sliceview.c)",
+          "kind": "bl",
+          "addr": "0x60103906",
+          "expect": "0x6010331c",
+          "symbol": "cfw_browser_mem"
+        },
+        {
+          "what": "file browser memory-% update shows them too -> the same",
+          "kind": "bl",
+          "addr": "0x60103eee",
+          "expect": "0x6010331c",
+          "symbol": "cfw_browser_mem"
+        },
+        {
+          "what": "name keyboard screen vtable +0x08 hide (Play+ FUN_600e2048)",
+          "addr": "0x6007bab4",
+          "expect": "0x600e2049",
+          "symbol": "cfw_kb_screen_hide",
+          "vtable": "0x6007baac"
+        },
+        {
+          "what": "name keyboard screen vtable +0x0c update (Play+ FUN_600e21cc)",
+          "addr": "0x6007bab8",
+          "expect": "0x600e21cd",
+          "symbol": "cfw_kb_screen_update",
+          "vtable": "0x6007baac"
+        },
+        {
+          "what": "display start-up (fonts, the logo, its first frame; FUN_600ab510) -> FreePlay's state started afresh first (sliceview.c); the start-up itself is stock's",
+          "kind": "bl",
+          "addr": "0x600b10c6",
+          "expect": "0x600ab510",
+          "symbol": "cfw_boot_display"
+        },
+        {
+          "what": "USB storage screen vtable +0x08 hide (Play+ FUN_600e126c)",
+          "addr": "0x6007b858",
+          "expect": "0x600e126d",
+          "symbol": "cfw_usb_screen_hide",
+          "vtable": "0x6007b850"
+        },
+        {
+          "what": "USB storage screen vtable +0x0c update (Play+ FUN_600e11f0)",
+          "addr": "0x6007b85c",
+          "expect": "0x600e11f1",
+          "symbol": "cfw_usb_screen_update",
+          "vtable": "0x6007b850"
+        },
+        {
+          "what": "sample filter node vtable slot 0 (update) -> svf.c (the update moved inside the stock filter range)",
+          "addr": "0x60089b20",
+          "expect": "0x601112f1",
+          "symbol": "cfw_svf_update",
+          "vtable": "0x60089b20"
+        },
+        {
+          "what": "the file system's vt+0x2c, stock's file copy (Save / Open Project's files) -> the same with the copy's clusters taken first (slice.c cfw_file_copy)",
+          "addr": "0x60077078",
+          "vtable": "0x6007704c",
+          "expect": "0x600b08bd",
+          "symbol": "cfw_file_copy"
+        }
+      ],
+      "entry_points": [
+        "cfw_menu_build_root",
+        "cfw_menu_screen_update",
+        "cfw_menu_screen_hide",
+        "cfw_menu_build_synth",
+        "cfw_menu_build_rand",
+        "cfw_app_update",
+        "cfw_menu_build_settings",
+        "cfw_in_pad",
+        "cfw_in_button",
+        "cfw_in_knob",
+        "cfw_in_track",
+        "cfw_in_encoder",
+        "cfw_menu_build_file",
+        "cfw_menu_build_delproj",
+        "cfw_led_set",
+        "cfw_eve_byte"
+      ],
+      "ext": {
+        "at": "0x60190b00",
+        "limit": "0x601d0b00",
+        "after": "0x60190a64",
+        "magic": "0x58574643",
+        "fill_to": "0x23000",
+        "sources": [
+          "../../src/startend.c",
+          "../../src/bootanim.c",
+          "../../src/pages.c",
+          "../../src/browser.c",
+          "../../src/colors.c",
+          "../../src/mod.c",
+          "../../src/lfoui.c",
+          "../../src/tcol.c",
+          "../../src/ccpreset.c",
+          "../../src/slicer.c",
+          "../../src/ui.c",
+          "../../src/chrome.c",
+          "../../src/menu.c",
+          "../../src/pool.c",
+          "../../src/home.c",
+          "../../src/usbaudio.c",
+          "../../src/midifx.c", "../../src/scale.c", "../../src/fill.c", "../../src/chance.c", "../../src/iso.c",
+          "../../src/patchedit.c",
+          "../../src/synthed.c",
+          "../../src/stream.c",
+          "../../src/icon.c"
+        ]
+      },
+      "test": {"ext": {"sources": ["../../src/selftest.c"], "fill_to": "0x28000"}},
+      "logo": {"what": "stock boot logo (100 x 100 L8, RAM_G 0x43238), sent by bmp.c from a compressed copy", "at": "0x6003b218", "len": 10000, "w": 100, "sha256": "c0315ffa9a57ae28ea941dc11df878b7571de14e06b4ec807ac347e642b2e9aa"},
+      "fonts": {"what": "stock's five display fonts (table {src, len, handle, RAM_G metrics, ...} x 5): each keeps its first 256 bytes where they were (the metric block stock reads its character widths from), the rest is sent by bmp.c from a compressed copy (inflate.c) and its flash holds FreePlay code and data (the pool: stock's range, so it runs with or without the appended block)", "table": "0x60076a18", "sha256": "62bbaf50d2f3eadcbfe096a59c911db17e856d9734421ed8adeef6a63843e62a", "sources": ["../../src/bmp.c", "../../src/inflate.c", "../../src/inter.c"]},
+      "freed": [
+        {"what": "stock Polyend boot logo (100 x 100 L8, RAM_G 0x43238): its own upload is 0 bytes (hook); bmp.c sends it from a compressed copy", "at": "0x6003b218", "limit": "0x6003d928", "fill": "0xff",
+         "stock_sha256": "c0315ffa9a57ae28ea941dc11df878b7571de14e06b4ec807ac347e642b2e9aa",
+         "sources": ["../../src/settings.c", "../../src/hooks.c", "../../src/rnd.c", "../../src/patchsw.c"]}
+      ],
+      "words": {
+        "what": "Auto Name's word lists shortened (128 + 128 words); their freed flash holds whole FreePlay files",
+        "adjectives": "0x6007bb40",
+        "nouns": "0x6007dad8",
+        "end": "0x6007f51e",
+        "noun_refs": [
+          "0x600e2cb0",
+          "0x600e2dec"
+        ],
+        "keep": 128,
+        "sources": [
+          "../../src/tap.c",
+          "../../src/delproj.c",
+          "../../src/synthrand.c",
+          "../../src/debug.c",
+          "../../src/pipes.c"
+        ]
+      },
+      "fixed": [
+        {"section": ".text.cfw_crush_bits", "addr": "0x60112c38", "limit": "0x60112c58", "fill": "0xff", "entry": "cfw_crush_bits", "what": "stock Bit Depth setter (reader +0x6c mask) -> svf.c: mask off, the bits to +0x6e for the decimator", "stock_sha256": "0951894f16d3daa7b764c294934e1cee20bbef274f754535fe5e723f46a69ff2"},
+        {
+          "section": ".text.cfw_svf_freq",
+          "addr": "0x60110eb0",
+          "limit": "0x60110f5c",
+          "fill": "0xff",
+          "entry": "cfw_svf_freq",
+          "what": "stock filter freq set (cutoff index -> coefficient); same entry, new code (svf.c)",
+          "stock_sha256": "06674b65c1809c699a03580dc855319c22dda3f6f43c796969ba6d425803c348"
+        },
+        {
+          "section": ".text.svf_run",
+          "addr": "0x60111008",
+          "limit": "0x60111254",
+          "fill": "0xff",
+          "what": "stock SVF block + coefficient updater -> svf.c core (svf_run) and track lookup",
+          "stock_sha256": "aa440f4d07f564a201d10191858ea6c15acb7956571f01fa9b600be27ce042dd"
+        },
+        {
+          "section": ".text.cfw_reverb",
+          "addr": "0x60111a88",
+          "limit": "0x60111f64",
+          "fill": "0xff",
+          "entry": "cfw_reverb",
+          "what": "stock reverb core (Elements reverb, Polyend's port) -> reverb.c: the same algorithm, the port's defects fixed (same entry, call and engine fields)",
+          "stock_sha256": "a7f0de15faa4e1ba33d6aa0728a444632c162e1f5af7bb143e1c407c7ee034c5"
+        },
+        {
+          "section": ".text.cfw_svf_mode",
+          "addr": "0x60111254",
+          "limit": "0x601114c4",
+          "fill": "0xff",
+          "entry": "cfw_svf_mode",
+          "what": "stock mode set + node update -> svf.c mode set (same entry), update, coefficients",
+          "stock_sha256": "172959d4320f27e9ba726f74a843ffaad4e2ac887726c217c75dc5afb4fed3b1"
+        }
+      ]
+    }
+  ]
+}

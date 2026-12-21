@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Virtual Play+</title><style>
+:root{--S:2}
+html,body{margin:0;height:100%;background:#2b2b2e;font-family:"Helvetica Neue",Inter,system-ui,sans-serif}
+body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+#dev{position:relative;width:calc(640px*var(--S));height:calc(470px*var(--S));border-radius:calc(14px*var(--S));
+ background:repeating-linear-gradient(90deg,#161618 0 1px,#1b1b1e 1px 3px),#18181a;
+ box-shadow:0 calc(6px*var(--S)) calc(24px*var(--S)) #0008,inset 0 0 0 1px #333}
+#dev *{position:absolute;box-sizing:border-box;user-select:none}
+.logo{left:calc(24px*var(--S));top:calc(14px*var(--S));color:#e8e8ea;font-size:calc(13px*var(--S));font-weight:500;letter-spacing:.01em;white-space:nowrap}
+#dev .logo b{display:inline-block;width:calc(13px*var(--S));height:calc(13px*var(--S));border-radius:50%;background:#e8e8ea;margin-right:calc(6px*var(--S));vertical-align:-12%;position:static}
+.key{background:linear-gradient(#202023,#141416);border:1px solid #2c2c30;border-radius:calc(4px*var(--S));cursor:pointer;
+ box-shadow:inset 0 1px 0 #ffffff10}
+.key:active,.key.on{background:#2e2e33}
+.key.play{background:linear-gradient(#e08a72,#c9735c);border-color:#b8654f}
+.key.play:active,.key.play.on{background:#f0a088}
+.lab{color:#d8d8dc;font-size:calc(4.6px*var(--S));text-align:center;line-height:1.25;white-space:nowrap;transform:translateX(-50%)}
+#dev .lab i{position:static;color:#8e8e94;font-style:normal;display:block}
+.knob{border-radius:50%;background:radial-gradient(circle at 50% 40%,#2c2c30,#0e0e10 70%);border:1px solid #333;cursor:ns-resize;
+ box-shadow:0 calc(1.5px*var(--S)) calc(3px*var(--S)) #000a}
+.knob::after{content:"";position:absolute;left:50%;top:8%;width:calc(1.2px*var(--S));height:28%;background:#bbb;transform:translateX(-50%)}
+.knob.enc{background:radial-gradient(circle at 50% 40%,#232326,#0b0b0c 70%)}
+.knob.enc::after{display:none}
+#scr{background:#000;border:calc(3px*var(--S)) solid #0c0c0c;border-radius:calc(2px*var(--S));overflow:hidden;box-shadow:0 0 0 1px #2a2a2e}
+#dev #scr img{position:static;width:100%;height:100%;display:block}
+.pad{border-radius:calc(2.5px*var(--S));background:#adaeb2;cursor:pointer;
+ box-shadow:inset 0 calc(-1.2px*var(--S)) 0 #0003,0 calc(.6px*var(--S)) calc(1px*var(--S)) #0008}
+.pad.lit{box-shadow:0 0 calc(5px*var(--S)) var(--c),inset 0 0 calc(3px*var(--S)) #fff6}
+.pad:active{filter:brightness(1.25)}
+.sep{background:#0c0c0d}
+#st{color:#9a9aa0;font:12px system-ui}
+#jobs{display:flex;flex-direction:column;gap:6px;width:min(640px,92vw);font:12px system-ui;color:#c8c8cc}
+.job{display:grid;grid-template-columns:1fr auto;gap:2px 10px}.job .bar{grid-column:1/3;height:6px;background:#3a3a40;border-radius:3px;overflow:hidden}
+.job .bar i{display:block;height:100%;background:#e8e8ee}.job.done .bar i{background:#3fcf6e}.job.fail .bar i,.job.stopped .bar i{background:#ff5a4e}
+.job small{color:#8a8a94}
+</style></head><body>
+<div id="dev"></div>
+<div id="st">connecting ...</div>
+<div id="jobs"></div>
+<script>
+// geometry in photo units (the panel is 640 x 470); S scales it to the window
+const dev=document.getElementById('dev');
+const fit=()=>document.documentElement.style.setProperty('--S',Math.max(1,Math.min((innerWidth-24)/640,(innerHeight-40)/470)).toFixed(3));
+onresize=fit;fit();
+const px=v=>`calc(${v}px*var(--S))`;
+function el(cls,x,y,w,h,html){const e=document.createElement('div');e.className=cls;e.style.left=px(x);e.style.top=px(y);
+ if(w!=null){e.style.width=px(w);e.style.height=px(h)}if(html)e.innerHTML=html;dev.append(e);return e}
+const q=p=>fetch('/in?'+p).catch(()=>{});
+function hold(e,id){e.onpointerdown=ev=>{ev.preventDefault();e.setPointerCapture(ev.pointerId);e.classList.add('on');q('b='+id+'&s=0')};
+ e.onpointerup=e.onpointercancel=()=>{e.classList.remove('on');q('b='+id+'&s=1')}}
+el('logo',24,14,null,null,'<b></b>Polyend Play+');
+// keys left of the screen (0 top, 3 bottom), the encoder (turn; click = 6)
+hold(el('key',27,49,35,35),0);hold(el('key',27,105,35,35),3);
+const enc=el('knob enc',25,152,40,40);
+enc.onwheel=e=>{e.preventDefault();q('e='+(e.deltaY<0?1:-1))};hold(enc,6);
+// the screen and the three keys under it
+el('',77,44,129,98,'').id='scr';document.getElementById('scr').innerHTML='<img id="s">';
+[['Undo',7,80],['Play',8,122],['Live Rec',9,164]].forEach(([t,id,x],i)=>{
+ el('lab',x+18,141,null,null,t).style.fontSize=px(4.2);hold(el('key'+(i==1?' play':''),x,153,36,36),id)});
+// knobs: id, label, second function, column, row
+const K=[[0,'Master Volume','Limiter'],[1,'Note','Microtune'],[2,'Sample','Folder'],[3,'Reverb Send','Delay Send'],[4,'Chance','Action'],
+ [5,'Tempo','Swing'],[6,'Volume','Panning'],[7,'Sample Start','Sample End'],[8,'Overdrive','Bit Depth'],[9,'Randomize','Randomize Type'],
+ [10,'Track Length','Play Mode'],[11,'Filter Cutoff','Resonance'],[12,'Sample Attack','Sample Decay'],[13,'Repeat Type','Repeat Grid'],[14,'Move','Micromove']];
+const KX=[248,305,363,422,481],KY=[48,103,158];
+K.forEach(([id,a,b],i)=>{const cx=KX[i%5],cy=KY[(i/5)|0];
+ const k=el('knob',cx-12,cy-1,24,24);el('lab',cx,cy+26,null,null,a+'<i>'+b+'</i>');
+ k.onwheel=e=>{e.preventDefault();q('k='+id+'&d='+(e.deltaY<0?1:-1))};
+ let y0=null,acc=0;k.onpointerdown=e=>{k.setPointerCapture(e.pointerId);y0=e.clientY;acc=0;q('t='+id)};
+ k.onpointermove=e=>{if(y0==null)return;const d=Math.trunc((y0-e.clientY)/6);if(d!=acc){q('k='+id+'&d='+(d-acc));acc=d}};
+ k.onpointerup=()=>{y0=null}});
+// the six keys on the right (ids from the firmware's input table; see viewer.py RIGHT_KEYS)
+(typeof RIGHT=='undefined'?[['Fill','Delete',1],['Patterns','Audio / MIDI',2],['Save','Reset',4],['Copy','Paste',5],['View','Master FX',11],['Shift','',10]]:RIGHT).forEach(([t,s,id],i)=>{const x=i%2?581:521,y=[44,100,155][(i/2)|0];
+ hold(el('key',x,y,35,35),id);el('lab',x+17.5,y+38,null,null,t+(s?'<i>'+s+'</i>':''))});
+// pads: 8 rows x 20 (16 steps in groups of four, 4 side columns); LED index = row * 20 + col
+const pads=[];
+for(let r=0;r<8;r++)for(let c=0;c<20;c++){
+ const x=31+c*29.4+(c>=16?4:0),y=214+r*28.4;
+ const p=el('pad',x,y,24,24);pads.push(p);
+ p.onpointerdown=e=>{e.preventDefault();p.setPointerCapture(e.pointerId);q(`pr=${r}&pc=${c}&s=0`)};
+ p.onpointerup=p.onpointercancel=()=>q(`pr=${r}&pc=${c}&s=1`)}
+// the panel's divider lines: between the groups of four steps, and between the top and bottom four rows
+for(const c of [4,8,12])el('sep',31+c*29.4-3.2,212,1,228);el('sep',29,214+4*28.4-2.7,465,1);
+[['Mute','16'],['Solo','32'],['Variation','48'],['Select','64']].forEach(([a,b],i)=>el('lab',31+(16+i)*29.4+4+12,442,null,null,a+'<i>'+b+'</i>'));
+// keyboard: Space Play, Shift, Q / A left keys, Enter encoder click, Esc / Backspace Undo, S Live Rec, arrows encoder
+const KM={' ':8,'q':0,'a':3,'Enter':6,'Escape':7,'Backspace':7,'s':9,'Shift':10},down={};
+const kid=e=>KM[e.key.length==1?e.key.toLowerCase():e.key];
+onkeydown=e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();q('e='+(e.key=='ArrowLeft'?-1:1));return}
+ const id=kid(e);if(id===undefined||down[e.key])return;down[e.key]=1;e.preventDefault();q('b='+id+'&s=0')};
+onkeyup=e=>{const id=kid(e);if(id===undefined)return;delete down[e.key];q('b='+id+'&s=1')};
+// live: the screen as fast as it changes, the pad LEDs, the status line
+const img=document.getElementById('s');let n=0;
+const next=()=>{const i=new Image();i.onload=()=>{img.src=i.src;setTimeout(next,40)};i.onerror=()=>setTimeout(next,500);i.src='/frame.png?'+(n++)};next();
+const tone=v=>{const m=Math.max(...v);if(!m)return null;const k=255/m;return v.map(x=>Math.round(x*k*.85+38))};
+setInterval(()=>fetch('/leds').then(r=>r.json()).then(L=>{if(!L.length)return;pads.forEach((p,i)=>{const c=tone(L[i]);
+ if(c){const s=`rgb(${c})`;p.style.background=s;p.style.setProperty('--c',s);p.classList.add('lit')}else{p.style.background='';p.classList.remove('lit')}})}).catch(()=>{}),120);
+setInterval(()=>fetch('/st').then(r=>r.text()).then(t=>st.textContent=t+'  ·  keys: Space Play, Shift, Q / A left keys, Enter click, Esc Undo, ← → encoder; drag or scroll knobs')
+ .catch(()=>st.textContent='viewer stopped'),1000);
+// long jobs (builds, tests, engine scans; cfw/tools/progress.py)
+const mins=s=>s==null?'':s<60?s+' s':Math.round(s/60)+' min';
+setInterval(()=>fetch('/jobs').then(r=>r.json()).then(J=>{jobs.innerHTML=J.map(j=>{
+ const f=j.state=='done'&&/FAIL/.test(j.label)?'fail':j.state,p=Math.round(100*j.done/j.total);
+ return `<div class="job ${f}"><span>${j.name} <small>${j.label}</small></span><span>${j.state=='running'?p+'%'+(j.eta!=null?' · ~'+mins(j.eta)+' left':''):j.state}</span><div class="bar"><i style="width:${j.state=='running'?p:100}%"></i></div></div>`}).join('')}).catch(()=>{}),2000);
+</script></body></html>

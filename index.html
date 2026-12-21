@@ -3,33 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FreePlay</title>
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#181715">
-<style>
-@font-face { font-family: Inter; src: url(site/fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
-* { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; }
-body { background: radial-gradient(70vw 70vw at 50% 40%, #2a2926 0%, #181715 70%); color: #eeece6;
-  font: 17px/1.55 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased;
-  display: grid; place-items: center; padding: 6vh 22px; text-align: center; }
-main { max-width: 640px; }
-img { width: min(560px, 90vw); height: auto; display: block; margin: 0 auto 36px; }
-.logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 750; font-size: 19px; letter-spacing: -0.03em; margin-bottom: 22px; }
-.logo i { display: grid; grid-template-columns: repeat(2, 7px); gap: 2px; }
-.logo b { width: 7px; height: 7px; border-radius: 2px; }
-h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 700; }
-p { color: #a29f96; margin-top: 16px; font-size: 18px; }
-a.btn { display: inline-block; margin-top: 28px; padding: 13px 20px; border-radius: 11px; background: #eeece6; color: #181715; font-weight: 600; text-decoration: none; }
-</style>
+<title>FreePlay: free custom firmware for the Polyend Play and Play+</title>
+<meta name="description" content="FreePlay is unofficial, free and open-source custom firmware for the Polyend Play and Play+: a fully redrawn UI, a proper slicer, four assignable LFOs and much more.">
+<meta name="theme-color" content="#1d1d1c">
+<meta property="og:title" content="FreePlay 1.0">
+<meta property="og:description" content="Free custom firmware for the Polyend Play and Play+. All the things you always wished your Play could do.">
+<meta property="og:image" content="https://sloppyjoo.github.io/freeplay/site/img/poster.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="site/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="site/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="site/js/main.js">
+<link rel="stylesheet" href="site/css/site.css">
 </head>
 <body>
-<main>
-  <img src="site/img/poster.webp" alt="" width="1400" height="990">
-  <div class="logo"><i><b style="background:#ff6a3d"></b><b style="background:#f2d43a"></b><b style="background:#34d6a8"></b><b style="background:#9a80ff"></b></i>FreePlay</div>
-  <h1>Almost there...</h1>
-  <p>FreePlay is taking a short break: version 1.0 lands very soon.</p>
-  <a class="btn" href="https://github.com/sloppyjoo/freeplay">GitHub</a>
+<nav class="nav">
+  <a class="logo" href="#top"><i><b style="background:var(--t1)"></b><b style="background:var(--t2)"></b><b style="background:var(--t4)"></b><b style="background:var(--t8)"></b></i>FreePlay</a>
+  <a class="hide-sm" href="#features">Features</a>
+  <a class="hide-sm" href="https://github.com/sloppyjoo/freeplay">GitHub</a>
+  <a class="btn" href="install.html">Install FreePlay</a>
+</nav>
+
+<main id="top">
+<div class="show">
+  <div class="stage">
+    <img src="site/img/poster.webp" alt="" width="1600" height="1000" fetchpriority="high">
+    <canvas id="play"></canvas>
+    <div class="hint">Try it: click the knobs or Play/Stop on the model</div>
+  </div>
+  <header class="hero" data-act="hero">
+    <div class="copy">
+      <div class="kick">FreePlay 1.0 · free and open source</div>
+      <h1>A little more Play.</h1>
+      <p>Custom firmware for the Polyend Play and Play+.<br>It only adds to the stock firmware, so everything you already know still works exactly as before.</p>
+      <div class="btns"><a class="btn" href="install.html">Install FreePlay</a><a class="btn ghost" href="https://github.com/sloppyjoo/freeplay">Guide and source code</a></div>
+      <p class="meta"><span class="ok">Play+</span><span class="ok">Play (RT)</span><span class="ok">Play (K66)</span>tested on hardware</p>
+    </div>
+  </header>
+
+  <section class="features" id="features">
+    <h2>What FreePlay adds</h2>
+    <article class="group" data-act="slicer" style="--c:var(--t1)">
+      <div class="kick">Slicing</div>
+      <ul class="facts">
+      <li><h3>Sample slicer</h3><p>Let it cut a sample into 2 to 64 slices automatically, or place every cut by hand. Tap a pad to hear its slice.</p></li>
+      <li><h3>Place slices on the pattern</h3><p>Pick one of three ways to lay them out:</p><p class="tags"><i>On my trigs</i><i>Like the sample</i><i>One per step</i></p></li>
+      <li><h3>Two engines: One Shot and Slice</h3><p>Switch between them with Shift + top key on the Start/End page. More engines are on the way.</p></li>
+      </ul>
+    </article>
+    <article class="group" data-act="mod" style="--c:var(--t3)">
+      <div class="kick">Modulation</div>
+      <ul class="facts">
+      <li><h3>Four LFOs and a sweet mod matrix</h3><p>Every LFO is fully assignable, even to another LFO’s rate. Great for generative music on the Play.</p></li>
+      </ul>
+    </article>
+    <article class="group" data-act="sound" style="--c:var(--t6)">
+      <div class="kick">Sound</div>
+      <ul class="facts">
+      <li><h3>A new filter</h3><p>Low-pass, high-pass, band-pass and bipolar (the stock filter), at 12 or 24 dB, on a new SVF engine.</p></li>
+      <li><h3>Hear every knob turn</h3><p>This fixes one of my biggest gripes: turn a knob while a sample plays and you hear the change right away, not just on the next trig.</p></li>
+      </ul>
+    </article>
+    <article class="group" data-act="chance" style="--c:var(--t2)">
+      <div class="kick">Sequencing</div>
+      <ul class="facts">
+      <li><h3>Three chance pairs per trig</h3><p>Each chance and action pair works on its own, so things can get really wild.</p></li>
+      <li><h3>New melodic Fill types</h3><p class="tags"><i>Scale Run</i><i>Harmonize</i><i>Bassline</i><i>Melodic Walk</i></p></li>
+      <li><h3>New Randomize types</h3><p class="tags"><i>Melodic Walk</i><i>Octave Jump</i><i>Mirror</i><i>Humanize</i><i>Accent</i><i>Ratchet</i><i>Chance Dice</i><i>Action Dice</i><i>Start Scatter</i></p></li>
+      <li><h3>Isometric keyboard</h3><p>Deluge-style, and just a short press of View away.</p></li>
+      </ul>
+    </article>
+    <article class="group" data-act="knobs" style="--c:var(--t4)">
+      <div class="kick">Redrawn pages</div>
+      <ul class="facts">
+      <li><h3>Every page, redrawn</h3><p>A real filter curve, VU meters on the master, a proper ADSR envelope and waveforms instead of sample names. It’s a pleasure to use, in my slightly biased opinion.</p></li>
+      <li><h3>Start/End</h3><p>Shows the actual waveform, so you can set start and end by eye.</p></li>
+      <li><h3>Reverb and Delay</h3><p>Proper effect editors that show what you’re changing, wherever possible.</p></li>
+      </ul>
+    </article>
+    <article class="group" data-act="files" style="--c:var(--t8)">
+      <div class="kick">Samples and files</div>
+      <ul class="facts">
+      <li><h3>Long samples</h3><p>They stream straight from the SD card, so they don’t eat into your sample pool. Still experimental.</p></li>
+      <li><h3>File browser</h3><p>A favourites folder pinned to the top, and smoother navigation when you dig deep into subfolders.</p></li>
+      </ul>
+    </article>
+    <article class="group" data-act="more" style="--c:var(--t5)">
+      <div class="kick">MIDI, USB and synths</div>
+      <ul class="facts">
+      <li><h3>Arp and Echo</h3><p>Find them under Shift on a MIDI track’s Repeat page. Synth tracks get them too (Play+).</p></li>
+      <li><h3>USB audio</h3><p>On the RT Play and the Play+, every incoming and outgoing track gets its own meter. The K66 Play gets stereo in and out.</p></li>
+      <li><h3>MIDI knob pages</h3><p>Save your own presets, or start from one of 43 popular synths.</p></li>
+      <li><h3>Play+ synths</h3><p>A nicer patch editor. Give each trig its own patch, or randomize one completely.</p></li>
+      </ul>
+    </article>
+    <article class="group" data-act="colour" style="--c:var(--t2);--bar:linear-gradient(90deg,var(--t1),var(--t2),var(--t7),var(--t4),var(--t6),var(--t8),var(--t3),var(--t5))">
+      <div class="kick">Colours</div>
+      <ul class="facts">
+      <li><h3>Add some colour (if you want)</h3><p>Give every track and sample folder its own colour. Hate colours? No judgement: the pads can look exactly like stock.</p></li>
+      </ul>
+      <div class="swatches"><i style="background:var(--t1)"></i><i style="background:var(--t2)"></i><i style="background:var(--t3)"></i><i style="background:var(--t4)"></i><i style="background:var(--t5)"></i><i style="background:var(--t6)"></i><i style="background:var(--t7)"></i><i style="background:var(--t8)"></i></div>
+    </article>
+    <article class="group" data-act="saver" style="--c:var(--t7)">
+      <div class="kick">Settings</div>
+      <ul class="facts">
+      <li><h3>Screensavers</h3><p>They only kick in when nothing is playing and nobody is touching anything.</p>
+        <div class="seg" role="radiogroup" aria-label="Screensaver on the model"><b></b><button role="radio" aria-checked="true" data-saver="saver_life">Life</button><button role="radio" aria-checked="false" data-saver="saver_cascade">Cascade</button><button role="radio" aria-checked="false" data-saver="saver_pipes">Pipes</button></div></li>
+      <li><h3>Screen brightness and knob touch</h3><p>Set how bright the screen is, and switch the knobs’ touch sensing off completely if it gets in your way.</p></li>
+      </ul>
+    </article>
+    <article class="group outro" data-act="outro" style="--c:var(--t6)">
+      <div class="kick">And more</div>
+      <ul class="small">
+      <li>Moving playhead</li><li>Sustain and Release</li><li>Scale per track</li><li>Overdrive types</li>
+      <li>Redrawn Sample Pool</li><li>Tap tempo</li><li>Faster encoder</li><li>Faster Attack and Decay</li>
+      <li>Screen Dim</li><li>Delete Project</li><li>Faster screen and pads</li>
+      </ul>
+    </article>
+  </section>
+</div>
+
+  <section class="install" id="install">
+    <div class="intro">
+      <div class="kick">Install</div>
+      <h2>Flash it like the stock firmware.</h2>
+      <p>The installer builds FreePlay from your own copy of the official firmware, right in your browser. Nothing gets uploaded.</p>
+    </div>
+    <ol class="steps">
+      <li class="step"><h3>Get the official firmware</h3><p>From polyend.com. It has to be exactly one of these versions:</p><p class="tags"><i>Play (RT and K66) v1.6.0</i><i>Play+ v1.3.0</i></p></li>
+      <li class="step"><h3>Drop it into the installer</h3><p>Then copy the files it gives you onto your SD card.</p></li>
+      <li class="step"><h3>Update your Play</h3><p>Go to Settings → Firmware → Update Firmware and pick FreePlay. Don’t unplug or touch anything while it runs (about 45 seconds).</p></li>
+    </ol>
+    <div class="btns"><a class="btn" href="install.html">Open the installer</a><a class="btn ghost" href="https://github.com/sloppyjoo/freeplay#readme">Read the guide</a></div>
+    <div class="note">Want to go back? Keep the official <code>.ppf</code> in <code>/Firmware</code> and flash it the same way. FreePlay never touches the bootloader, so the reset button on the back can always re-flash from <code>/Firmware</code>. Back up your card first anyway.</div>
+    <div class="note">Got an older Play with the K66 board? It gets every feature too, and it’s been tested on a real one.</div>
+  </section>
 </main>
+
+<footer>
+  <div><h3>FreePlay</h3><ul><li><a href="https://github.com/sloppyjoo/freeplay">Source code and manual</a></li><li><a href="https://github.com/sloppyjoo/freeplay/issues">Report a bug or request a feature</a></li><li><a href="install.html">Installer</a></li></ul></div>
+  <div><h3>Credits</h3><ul>
+    <li>A big thank you to envyuu: USB audio, several Randomize types and Arp / Echo build on ideas from <a href="https://github.com/envyuu/play-envyu">play-envyu</a> (MIT).</li>
+    <li>Long samples stream with the hybrid SD streaming from Tracker CE (MIT).</li>
+  </ul></div>
+  <div><h3>This site</h3><ul>
+    <li><a href="https://rsms.me/inter/">Inter</a> by the Inter project authors, <a href="site/fonts/OFL.txt">SIL Open Font License 1.1</a></li>
+    <li>3D model by sloppyjoo</li>
+  </ul></div>
+  <p class="legal">FreePlay is unofficial and isn’t affiliated with or endorsed by Polyend in any way, shape or form. Play and Play+ are trademarks of Polyend.<br>This site contains no Polyend firmware.</p>
+</footer>
+
+<script type="module" src="site/js/main.js"></script>
 </body>
 </html>

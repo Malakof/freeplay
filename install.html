@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreePlay Installer</title>
+<meta name="description" content="Adds FreePlay, an unofficial firmware, to your own copy of the official Polyend Play or Play+ firmware. Runs in your browser.">
+<meta name="theme-color" content="#1d1d1c">
+<link rel="preload" href="site/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* the same look as the main page: near-black, Inter, hairline rules, small mono labels, light pill buttons, one orange accent */
+@font-face { font-family: Inter; src: url(site/fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #1d1d1c; --ink: #ecebe7; --text: #cfcec8; --dim: #9a9994; --line: #3a3a38; --accent: #ff5a1f;
+  --ok: #5fcf8e; --bad: #ff8a80; --warn: #e0a100;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
+::selection { background: rgba(255, 90, 31, .3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+main { max-width: 680px; margin: 0 auto; padding: 22px 22px 72px; }
+h1 { font-size: clamp(38px, 6vw, 56px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; color: var(--ink); margin: 64px 0 16px; }
+.tag { font: 12px/1.7 var(--mono); color: var(--dim); margin: 0 0 36px; }
+h2 { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); margin: 52px 0 14px; padding-top: 14px; border-top: 1px solid var(--ink); }
+h3 { font-size: 16px; font-weight: 500; color: var(--ink); margin: 28px 0 8px; }
+p { margin: 0 0 12px; }
+a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+a:hover { text-decoration-color: currentColor; }
+strong { font-weight: 600; color: var(--ink); }
+code { font: 0.88em var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+em { font: normal 0.88em var(--mono); color: var(--ink); }
+.warn { position: relative; border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px 16px 36px; }
+.warn::before { content: ''; position: absolute; left: 17px; top: 25px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.warn p:last-child, .card p:last-child { margin-bottom: 0; }
+ol, ul { padding-left: 22px; margin: 0 0 12px; }
+li { margin-bottom: 6px; }
+ol > li::marker { font: 12px var(--mono); color: var(--dim); }
+#drop { display: block; margin-top: 10px; border: 1px dashed #5c5c58; border-radius: 8px; padding: 44px 16px; text-align: center; cursor: pointer;
+  transition: border-color .2s, background-color .2s; }
+#drop:hover, #drop:focus-within { border-color: var(--ink); }
+#drop.over { border-color: var(--accent); background: rgba(255, 90, 31, .06); }
+#drop strong { display: block; font-size: 18px; font-weight: 500; }
+#drop span { font: 12px var(--mono); color: var(--dim); }
+#file { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#files { padding-left: 22px; margin: 0 0 8px; }
+#cardstatus { margin: 0 0 12px; }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; margin-top: 14px; }
+.ok { color: var(--ok); font-weight: 500; }
+.bad { color: var(--bad); font-weight: 500; }
+.btn { display: inline-flex; align-items: center; background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: 12px 20px; font: inherit;
+  font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color .2s, color .2s; }
+.btn:hover { background: var(--accent); color: #fff; }
+.small { font-size: 14px; color: var(--dim); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); }
+[hidden] { display: none !important; }
+.home { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.home i { display: grid; grid-template-columns: repeat(2, 6px); gap: 2px; }
+.home b { width: 6px; height: 6px; border-radius: 1px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a class="home" href="./" aria-label="FreePlay"><i><b style="background:#ff6a3d"></b><b style="background:#f2d43a"></b><b style="background:#34d6a8"></b><b style="background:#9a80ff"></b></i>FreePlay</a></p>
+  <h1>FreePlay Installer</h1>
+  <p class="tag">Play+ and original Play (RT and K66): tested on hardware.</p>
+
+  <div class="warn">
+    <p>Back up your SD card first, and don't install it right before a gig. FreePlay is unofficial and isn't supported by Polyend. You can go back to the official firmware at any time.</p>
+    <p><strong>One file for every original Play.</strong> Like the official firmware, the original Play's file carries a version for the RT and the K66 processor, and your Play installs the one it needs.</p>
+  </div>
+
+  <h2>1. Download the official firmware</h2>
+  <p>Get it from <a href="https://polyend.com" rel="noopener">polyend.com</a>. It has to be exactly this version:</p>
+  <ol>
+    <li>Play+: <strong>1.3.0</strong> (<code>PlayPlus_v1.3.0.ppf</code>)</li>
+    <li>Original Play: <strong>1.6.0</strong> (<code>PolyendPlay_v1.6.0.ppf</code>)</li>
+  </ol>
+
+  <h2>2. Drop it here</h2>
+  <label id="drop">
+    <input id="file" type="file" accept=".ppf,.zip">
+    <strong>Drop the firmware file here</strong>
+    <span>or click to choose it. Polyend's zip works too, just as you downloaded it.</span>
+  </label>
+  <p class="small" style="margin-top:8px">Your file stays on your computer. Everything happens in this browser tab, and nothing is uploaded.</p>
+
+  <div id="status" class="card" role="status" aria-live="polite" hidden></div>
+
+  <div id="next" hidden>
+    <h2>3. Put FreePlay on your card</h2>
+    <p>Back up your SD card, if you haven't already. Then put it in your computer.</p>
+    <p>These files go on the card:</p>
+    <ul id="files"></ul>
+    <p class="small">The official file is your way back.</p>
+
+    <div id="direct" hidden>
+      <p><button class="btn" id="pick" type="button">Choose your SD card</button></p>
+      <p class="small">Choose the card itself, not a folder on it. Your browser asks if this page may change files there. It only changes the files above, then reads each one back to check it.</p>
+      <div id="cardstatus" class="card" role="status" aria-live="polite" hidden></div>
+      <h3>Or copy the files yourself</h3>
+    </div>
+
+    <p><a class="btn" id="zip" href="#" download="FreePlay-SD-card.zip">Download FreePlay-SD-card.zip</a></p>
+    <ol>
+      <li>Open <code>FreePlay-SD-card.zip</code>. Inside is a <code>Firmware</code> folder with both files, plus the licences of two parts FreePlay uses. The licences don't need to go on the card.</li>
+      <li>Copy the files from its <code>Firmware</code> folder into the card's <code>Firmware</code> folder.</li>
+      <li>Keep the file names as they are. The device only lists firmware files with the right name.</li>
+    </ol>
+    <p class="small">On Windows you can also extract the zip straight onto the card, and its <code>Firmware</code> folder merges with the card's. On a Mac, copy the files, not the folder: a folder dragged onto one with the same name replaces it, with everything in it.</p>
+    <p>Eject the card properly before you pull it out.</p>
+
+    <h2>4. Flash it</h2>
+    <ol>
+      <li>Put the card in your device and turn it on.</li>
+      <li>Go to <em>Settings → Firmware → Update Firmware</em>.</li>
+      <li>Pick the FreePlay file and confirm.</li>
+      <li>The screen shows <em>Updating firmware, please do not power off</em> for about 45 seconds. Don't turn it off or pull the card out. It restarts by itself when it's finished.</li>
+    </ol>
+    <p>To go back, flash the official file the same way. If something goes wrong, see <a href="https://github.com/sloppyjoo/freeplay#going-back-to-the-official-firmware">Going back to the official firmware</a>.</p>
+  </div>
+
+  <footer>FreePlay isn't made by, affiliated with or endorsed by Polyend. Polyend, Play and Play+ are trademarks of Polyend. This page doesn't contain any Polyend firmware. <a href="https://github.com/sloppyjoo/freeplay#readme">Guide, features and bug reports</a>.</footer>
+</main>
+
+<script src="patcher/freeplay.js"></script>
+<script>
+(function () {
+  var PACKAGES = ['patches/PlayPlus.patch.json', 'patches/Play.patch.json'];
+  var MSG = {
+    'zip-no-ppf': '<p class="bad">That zip has no firmware file in it.</p><p>Drop Polyend\'s zip as you downloaded it, or the <code>.ppf</code> file from inside it.</p>',
+    'zip-unsupported': '<p class="bad">This browser can\'t open that zip.</p><p>Unzip it first (double-click it), then drop the <code>.ppf</code> file that was inside.</p>',
+    'folder': '<p class="bad">There\'s no firmware file in that folder.</p><p>Drop the <code>.ppf</code> file itself.</p>',
+    'done': '<p class="bad">That\'s already a FreePlay file.</p><p>Drop Polyend\'s official firmware here instead (step 1).</p>',
+    'offline': '<p class="bad">The installer\'s files didn\'t load.</p><p>Check your connection and reload the page. If you opened a saved copy of this page, use the online one instead: <a href="https://sloppyjoo.github.io/freeplay/install.html">sloppyjoo.github.io/freeplay</a>.</p>',
+    'sd-bad': '<p class="bad">One of FreePlay\'s card files didn\'t load correctly, so nothing was saved.</p><p>Reload the page and try again.</p>'
+  };
+  var statusEl = document.getElementById('status');
+  var nextEl = document.getElementById('next');
+  var drop = document.getElementById('drop');
+  var input = document.getElementById('file');
+  var cardEl = document.getElementById('cardstatus');
+  var zipLink = document.getElementById('zip');
+  var canPick = typeof window.showDirectoryPicker === 'function';
+  var current = null;   /* { pkg, files: [{ path, data, sha256 }] for the card, extra: the same for the zip only } */
+  var zipUrl = null, packages = null;
+
+  function show(html) {
+    statusEl.innerHTML = html;
+    statusEl.hidden = false;
+  }
+
+  function showCard(html) {
+    cardEl.innerHTML = html;
+    cardEl.hidden = false;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  function sha256(bytes) {
+    if (!window.crypto || !crypto.subtle) {
+      return Promise.reject(new Error('This browser can\'t run the safety check. Try a current Chrome, Firefox, Edge or Safari.'));
+    }
+    return crypto.subtle.digest('SHA-256', bytes).then(hex);
+  }
+
+  /* a file the page fetches (packages, card files, licences); failures read as 'offline' */
+  function get(u, how) {
+    return fetch(u, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('offline');
+      return r[how]();
+    }, function () { throw new Error('offline'); });
+  }
+
+  function loadPackages() {
+    packages = packages || Promise.all(PACKAGES.map(function (u) { return get(u, 'json'); }));
+    return packages.catch(function (e) { packages = null; throw e; });
+  }
+
+  /* the package's /FreePlay files for the card (1.0 has none), each checked against the tested build */
+  function cardFiles(pkg) {
+    return Promise.all(Object.keys(pkg.sd || {}).map(function (n) {
+      return get('sd/' + n, 'arrayBuffer').then(function (b) {
+        var data = new Uint8Array(b);
+        return sha256(data).then(function (h) {
+          if (h !== pkg.sd[n]) throw new Error('sd-bad');
+          return { path: 'FreePlay/' + n, data: data, sha256: h };
+        });
+      });
+    }));
+  }
+
+  /* the licences of FreePlay's third-party parts (Inter, Elements' reverb): in the zip, beside the Firmware folder */
+  var LICENCES = [['Inter-LICENSE.txt', 'cfw/fonts/LICENSE.txt'], ['Elements-LICENSE.txt', 'cfw/licenses/Elements-LICENSE.txt']];
+  function licences() {
+    return Promise.all(LICENCES.map(function (l) {
+      return get(l[1], 'arrayBuffer').then(function (b) { return { path: l[0], data: new Uint8Array(b) }; });
+    }));
+  }
+
+  function about(path) {
+    if (/\.ppf$/.test(path)) return path === 'Firmware/' + current.pkg.output ? 'FreePlay' : 'the official firmware';
+    return 'one of FreePlay\'s own files';
+  }
+
+  function showSteps() {
+    document.getElementById('files').innerHTML = current.files.map(function (f) {
+      return '<li><code>' + escapeHtml(f.path) + '</code>: ' + escapeHtml(about(f.path)) + '</li>';
+    }).join('');
+    if (zipUrl) URL.revokeObjectURL(zipUrl);
+    zipUrl = URL.createObjectURL(FreePlay.zip(current.files.concat(current.extra).map(function (f) { return [f.path, f.data]; })));
+    zipLink.href = zipUrl;
+    document.getElementById('direct').hidden = !canPick;
+    cardEl.hidden = true;
+    nextEl.hidden = false;
+  }
+
+  function handle(file) {
+    nextEl.hidden = true;
+    current = null;
+    show('Checking <code>' + escapeHtml(file.name) + '</code>…');
+    var data, inputHash;
+    file.arrayBuffer().then(function (buf) {
+      return FreePlay.unzip(new Uint8Array(buf));
+    }).then(function (d) {
+      data = d;
+      return sha256(data);
+    }).then(function (h) {
+      inputHash = h;
+      return loadPackages();
+    }).then(function (pkgs) {
+      var pkg = pkgs.filter(function (p) { return p.input_sha256 === inputHash; })[0];
+      if (pkgs.some(function (p) { return p.output_sha256 === inputHash; })) throw new Error('done');
+      if (!pkg) {
+        show('<p class="bad">That isn\'t a firmware file FreePlay knows.</p>' +
+             '<p>It needs to be the exact official file: <code>PlayPlus_v1.3.0.ppf</code> or <code>PolyendPlay_v1.6.0.ppf</code>. ' +
+             'If that\'s what you dropped, the download may be damaged, so download it again.</p>');
+        return;
+      }
+      show('Adding FreePlay for the ' + escapeHtml(pkg.device) + '…');
+      return new Promise(function (res) { setTimeout(res, 30); }).then(function () {
+        var out = FreePlay.apply(data, pkg);
+        return sha256(out).then(function (h) {
+          if (h !== pkg.output_sha256) {
+            show('<p class="bad">The result didn\'t match the tested build, so nothing was saved.</p>' +
+                 '<p>Please <a href="https://github.com/sloppyjoo/freeplay/issues">report this</a> and mention your browser.</p>');
+            return;
+          }
+          return Promise.all([cardFiles(pkg), licences()]).then(function (r) {
+            /* the official file under its own name, whatever the download was called: the device lists it by name */
+            var official = pkg.input.split('/').pop();
+            current = {
+              pkg: pkg,
+              files: [{ path: 'Firmware/' + pkg.output, data: out, sha256: h },
+                      { path: 'Firmware/' + official, data: data, sha256: inputHash }].concat(r[0]),
+              extra: r[1]
+            };
+            show('<p class="ok">Done. Your FreePlay file matches the tested build, byte for byte.</p>' +
+                 '<p class="small">For the ' + escapeHtml(pkg.device) + '.</p>');
+            showSteps();
+          });
+        });
+      });
+    }).catch(function (e) {
+      show(MSG[e.message] || '<p class="bad">Something went wrong.</p><p>' + escapeHtml(e.message || e) + '</p>');
+    });
+  }
+
+  /* ---- writing straight to the card (Chrome, Edge: the File System Access API) ---- */
+
+  async function has(dir, name, kind) {
+    try {
+      if (kind === 'dir') await dir.getDirectoryHandle(name);
+      else await dir.getFileHandle(name);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function folder(root, path, create) {
+    var parts = path.split('/'), dir = root;
+    for (var i = 0; i < parts.length - 1; i++) dir = await dir.getDirectoryHandle(parts[i], { create: create });
+    return { dir: dir, name: parts[parts.length - 1] };
+  }
+
+  async function readSha(fileHandle) {
+    return sha256(await (await fileHandle.getFile()).arrayBuffer());
+  }
+
+  async function writeAll(root) {
+    var c = current, n = c.files.length;
+    for (var i = 0; i < n; i++) {
+      var f = c.files[i], at = await folder(root, f.path, true);
+      showCard('Writing <code>' + escapeHtml(f.path) + '</code> (' + (i + 1) + ' of ' + n + ')…');
+      var fh = await at.dir.getFileHandle(at.name, { create: true });
+      /* a file that's already there and right is left alone: less writing on the card */
+      if ((await fh.getFile()).size !== f.data.length || await readSha(fh) !== f.sha256) {
+        var w = await fh.createWritable();
+        await w.write(f.data);
+        await w.close();
+      }
+    }
+    showCard('Checking what\'s on the card…');
+    for (i = 0; i < n; i++) {
+      f = c.files[i];
+      at = await folder(root, f.path, false);
+      if (await readSha(await at.dir.getFileHandle(at.name)) !== f.sha256) {
+        throw new Error('The copy of ' + f.path + ' on the card isn\'t the same as the original. The card may be failing.');
+      }
+    }
+  }
+
+  async function pickCard() {
+    var root;
+    try {
+      root = await window.showDirectoryPicker({ id: 'freeplay-card', mode: 'readwrite' });
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        showCard('<p class="bad">Your browser wouldn\'t open that folder.</p><p>Copy the files yourself instead, as described below.</p>');
+      }
+      return;
+    }
+    if (/^(Firmware|FreePlay|Projects|Samples)$/i.test(root.name)) {
+      showCard('<p class="bad">That\'s the card\'s <code>' + escapeHtml(root.name) + '</code> folder.</p>' +
+               '<p>Choose the card itself, the folder above it.</p>');
+      return;
+    }
+    if (!(await has(root, 'Firmware', 'dir')) && !(await has(root, 'Projects', 'dir')) &&
+        !window.confirm('"' + root.name + '" doesn\'t look like a Play card: it has no Firmware or Projects folder. Put FreePlay there anyway?')) {
+      cardEl.hidden = true;
+      return;
+    }
+    try {
+      await writeAll(root);
+      showCard('<p class="ok">Done. All ' + current.files.length + ' files are on the card, and each one reads back exactly right.</p>' +
+               '<p>Eject the card properly, then go on with step 4.</p>');
+    } catch (e) {
+      var msg = e.name === 'NotAllowedError' ? 'Your browser wasn\'t allowed to change files on the card.'
+              : e.name === 'QuotaExceededError' ? 'The card is full.'
+              : (e.message || String(e));
+      showCard('<p class="bad">Putting FreePlay on the card didn\'t work.</p><p>' + escapeHtml(msg) + '</p>' +
+               '<p>Copy the files yourself instead, as described below. Files the page already wrote are fine to overwrite.</p>');
+    }
+  }
+
+  /* a dropped folder (an unzipped download): the firmware file in it, or in its first subfolder */
+  function fromFolder(dir) {
+    return new Promise(function (res, rej) {
+      dir.createReader().readEntries(function (list) {
+        var f = list.filter(function (e) { return e.isFile && /\.(ppf|zip)$/i.test(e.name) && e.name.charAt(0) !== '.'; })[0];
+        var d = list.filter(function (e) { return e.isDirectory && e.name !== '__MACOSX'; })[0];
+        if (f) f.file(res, rej);
+        else if (d) fromFolder(d).then(res, rej);
+        else rej(new Error('folder'));
+      }, rej);
+    });
+  }
+
+  document.getElementById('pick').addEventListener('click', function () { if (current) pickCard(); });
+
+  input.addEventListener('change', function () { if (input.files[0]) handle(input.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (t) {
+    drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (t) {
+    drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    var it = e.dataTransfer.items && e.dataTransfer.items[0], en = it && it.webkitGetAsEntry && it.webkitGetAsEntry();
+    if (en && en.isDirectory) {
+      fromFolder(en).then(handle, function (err) { show(MSG[err.message] || MSG.folder); });
+    } else if (e.dataTransfer.files[0]) {
+      handle(e.dataTransfer.files[0]);
+    }
+  });
+})();
+</script>
+</body>
+</html>
