@@ -1,5 +1,13 @@
 # Changelog
 
+## FreePlay 1.0.1
+
+**Fixed**
+
+- The Master FX menu (Shift + View) shows each effect with its preset again, and a click lets you change it right in the list. In 1.0 the screen only said "Click to open".
+
+Settings → Firmware shows `1.3.0-FreePlay1.0.1` on the Play+ and `1.6.0-FreePlay1.0.1` on the original Play.
+
 ## FreePlay 1.0
 
 Every page redrawn, a new Slicer, four LFOs, and a lot more. Runs on the Play+ 1.3.0 and on both kinds of original Play (1.6.0, RT and K66), all three tested on hardware. Settings → Firmware shows `1.3.0-FreePlay1.0` or `1.6.0-FreePlay1.0`.

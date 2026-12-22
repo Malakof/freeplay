@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFW = os.path.dirname(HERE)
 PY = os.path.join(CFW, '..', '.venv', 'bin', 'python')
-COMMON = ['bootanim', 'fwpage', 'browser', 'chrome', 'colors', 'decimate', 'delproj', 'projdir', 'export', 'midifx', 'midiviews', 'mod', 'packs', 'pages', 'patcol', 'scale', 'fill', 'chance', 'chance_deep', 'bounds', 'trigless', 'iso',
+COMMON = ['bootanim', 'fwpage', 'browser', 'chrome', 'colors', 'decimate', 'delproj', 'projdir', 'export', 'midifx', 'masterfx', 'midiviews', 'mod', 'packs', 'pages', 'patcol', 'scale', 'fill', 'chance', 'chance_deep', 'bounds', 'trigless', 'iso',
           'perform', 'rnd', 'rowmenus', 'safestart', 'screen', 'shift', 'slicer',
           'startend', 'stream', 'streamplay', 'loadfast', 'drivetype', 'tap', 'tcol', 'preview', 'smpview', 'stockaudio', 'stockmidi', 'stockleds', 'stockfiles', 'menutree', 'svfclick', 'reverb',
           'noext', 'noextaudio', 'uikit']

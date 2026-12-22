@@ -3,7 +3,8 @@
  * Left: the categories (the root menu's rows), the one open marked with a bar. Right: that category's rows with
  * their values ("Clock In  Internal"); rows that open something end in ">". Editing a value (stock makes the option
  * row the current item; turning changes it live, a click or Back leaves) outlines the row and shows "< value >".
- * At the root the left column is the list (the right one says what a click does). Nothing here decides anything:
+ * At the root the left column is the list (the right one says what a click does). Stock's Master FX menu (Shift +
+ * View: values at its root) is one list across the screen, as in stock. Nothing here decides anything:
  * stock keeps the menu (its rows, cursor, values, edits, pages); this file only draws what stock has.
  * Keys: the two keys left of the screen confirm (stock: buttons 0 / 3 / 6 enter in menus), Back is Back. Number and
  * model rows (types 4 / 5: synth Gain, Model) edit the same way; stock's own editor widgets stay hidden under ours.
@@ -15,6 +16,12 @@
 #include "ui.h"
 extern char fw_app_obj[];
 
+#ifdef CFW_GUARD /* the K66: stock's pointer to the Menu's root builder is its guard stub (build.py guard_stubs) */
+extern void cfw_g_cfw_menu_build_root(void *ctx, void *menu);
+#define MENU_ROOT_BUILDER cfw_g_cfw_menu_build_root
+#else
+#define MENU_ROOT_BUILDER cfw_menu_build_root
+#endif
 #define EDITABLE(t) ((t) >= IT_OPTION && (t) <= IT_MODEL)
 
 /* the whole area between the top bar and the soft keys (no key tiles: the left keys confirm, unlabelled; user,
@@ -337,27 +344,33 @@ int cfw_menu_render(void *w)
         ui_end();
         return 0;
     }
-    /* the category open: the root row on the path to this list */
-    void *cat = list;
-    while (cfw_ptr_ok(cat) && PTR(cat, IT_PARENT) != root && cat != root)
-        cat = PTR(cat, IT_PARENT);
-    u32 nc = nrows(root), rc = U32(root, SUB_CURSOR);
-    int ch = (UI_ROWS * UI_ROW_H) / (int)(nc > 9 ? nc : 9); /* every board the Play+'s pitch: 9 categories' 20 px (user
-                                                             * 2026-12-14); 10: 18 (12 px text fits) */
-    ch = ch < 18 ? 18 : ch;
-    for (u32 i = 0; i < nc && UI_LIST_Y + ((int)i + 1) * ch <= UI_KEYS_Y; i++) {
-        int y = UI_LIST_Y + (int)i * ch, dy = (ch - UI_ROW_H) / 2, on = at_root ? i == rc : row(root, i) == cat;
-        if (on)
-            ui_rect(at_root ? UI_BLUE : UI_CELL, CAT_X0, y, CAT_X1, y + ch - 2, 3);
-        if (on && !at_root)
-            ui_rect(UI_BLUE, CAT_X0 + 4, y + 5 + dy, CAT_X0 + 6, y + ch - 7 - dy, 0);
-        text_in(CAT_X0 + 10, CAT_X1 - 3, y + TXT_DY + dy, UI_S, on ? (at_root ? 0 : UI_TEXT) : UI_SUB, 0, label(root, i));
-    }
-    ui_rect(UI_GRID, CAT_X1 + 2, UI_LIST_Y, CAT_X1 + 3, UI_LIST_Y + UI_ROWS * UI_ROW_H - 2, 0);
-    if (at_root) {
-        ui_text((ROW_X0 + ROW_X1) / 2, UI_LIST_Y + 3 * UI_ROW_H, UI_S, UI_DIM, OPT_CENTERX, "Click to open");
-        ui_end();
-        return 0;
+    /* the categories are the Menu's (its root: our builder); stock's other menu, Master FX (Shift + View), has values
+     * at its root (Reverb / Delay ... options): one list across the screen, as stock (r/Polyend, 2026-12-21) */
+    int flat = PTR(root, SUBMENU_BUILDER) != (void *)MENU_ROOT_BUILDER;
+    if (!flat) {
+        u32 nc = nrows(root), rc = U32(root, SUB_CURSOR);
+        /* the category open: the root row on the path to this list */
+        void *cat = list;
+        while (cfw_ptr_ok(cat) && PTR(cat, IT_PARENT) != root && cat != root)
+            cat = PTR(cat, IT_PARENT);
+        int ch = (UI_ROWS * UI_ROW_H) / (int)(nc > 9 ? nc : 9); /* every board the Play+'s pitch: 9 categories' 20 px
+                                                                 * (user 2026-12-14); 10: 18 (12 px text fits) */
+        ch = ch < 18 ? 18 : ch;
+        for (u32 i = 0; i < nc && UI_LIST_Y + ((int)i + 1) * ch <= UI_KEYS_Y; i++) {
+            int y = UI_LIST_Y + (int)i * ch, dy = (ch - UI_ROW_H) / 2, on = at_root ? i == rc : row(root, i) == cat;
+            if (on)
+                ui_rect(at_root ? UI_BLUE : UI_CELL, CAT_X0, y, CAT_X1, y + ch - 2, 3);
+            if (on && !at_root)
+                ui_rect(UI_BLUE, CAT_X0 + 4, y + 5 + dy, CAT_X0 + 6, y + ch - 7 - dy, 0);
+            text_in(CAT_X0 + 10, CAT_X1 - 3, y + TXT_DY + dy, UI_S, on ? (at_root ? 0 : UI_TEXT) : UI_SUB, 0,
+                    label(root, i));
+        }
+        ui_rect(UI_GRID, CAT_X1 + 2, UI_LIST_Y, CAT_X1 + 3, UI_LIST_Y + UI_ROWS * UI_ROW_H - 2, 0);
+        if (at_root) {
+            ui_text((ROW_X0 + ROW_X1) / 2, UI_LIST_Y + 3 * UI_ROW_H, UI_S, UI_DIM, OPT_CENTERX, "Click to open");
+            ui_end();
+            return 0;
+        }
     }
     if (!editing && cc_grid(list)) { /* MIDI > CC Mapping: the 32 channels as a grid (canvas 37) */
         ui_end();
@@ -365,6 +378,7 @@ int cfw_menu_render(void *w)
     }
     u32 n = nrows(list), hl = U32(list, SUB_CURSOR), f = cfw_first_row(n, hl, UI_ROWS);
     char b[48], sx[16];
+    const int x0 = flat ? CAT_X0 : ROW_X0;
     int dy = 0;
 #ifdef SYNTH_ED
     char mb[8];
@@ -379,9 +393,9 @@ int cfw_menu_render(void *w)
         u32 t = cfw_ptr_ok(it) ? U8(it, IT_TYPE) : IT_ACTION;
         const char *val = value(it);
         if (on)
-            ui_rect(UI_BLUE, ROW_X0, y, ROW_X1, y + UI_ROW_H - 2, 3);
+            ui_rect(UI_BLUE, x0, y, ROW_X1, y + UI_ROW_H - 2, 3);
         if (ed) /* changing it: outlined, the value between arrows */
-            ui_rect(UI_BG, ROW_X0 + 1, y + 1, ROW_X1 - 1, y + UI_ROW_H - 3, 2);
+            ui_rect(UI_BG, x0 + 1, y + 1, ROW_X1 - 1, y + UI_ROW_H - 3, 2);
         char *p = b;
         if (ed)
             p = cfw_put_str(p, "< ");
@@ -410,22 +424,22 @@ int cfw_menu_render(void *w)
             ui_put_s(sx, "sending");
         int sw = sx[0] ? ui_text_w(UI_S, sx) + 10 : 0, vw = (b[0] ? ui_text_w(UI_S, b) : 0) + sw + gd * 10;
         u32 lc = on && !ed ? 0 : UI_TEXT, vc = ed ? UI_BLUE : on ? 0x10203a : UI_SUB, dc = on && !ed ? 0x2f4f8a : UI_DIM;
-        text_in(ROW_X0 + 7, ROW_X1 - 10 - vw, y + TXT_DY, UI_S, lc, 0, lb);
+        text_in(x0 + 7, ROW_X1 - 10 - vw, y + TXT_DY, UI_S, lc, 0, lb);
         if (sw) {
             text_in(xr - sw + 10, xr, y + TXT_DY, UI_S, dc, OPT_RIGHTX, sx);
             xr -= sw;
             ui_rect(dc, xr + 3, y + UI_ROW_H / 2 - 2, xr + 5, y + UI_ROW_H / 2, 1);
         }
         if (b[0])
-            text_in(ROW_X0 + 40, xr, y + TXT_DY, UI_S, vc, OPT_RIGHTX, b);
+            text_in(x0 + 40, xr, y + TXT_DY, UI_S, vc, OPT_RIGHTX, b);
         if (gd) {
             xr -= ui_text_w(UI_S, b) + 10;
             ui_rect(on && !ed ? 0x1e8a4a : UI_GREEN, xr + 1, y + 8, xr + 7, y + 14, 3);
         }
         if (ed && cfw_str_eq(lb, "Polyphony") && val) { /* the voices under the row, as many lit as it has */
-            u32 nv = lead_u(val), w = ROW_X1 - ROW_X0 - 14;
+            u32 nv = lead_u(val), w = ROW_X1 - x0 - 14;
             for (u32 c = 0; c < 16; c++) {
-                int x = ROW_X0 + 7 + (int)(c * w / 16);
+                int x = x0 + 7 + (int)(c * w / 16);
                 ui_rect(c < nv ? UI_BLUE : UI_CELL, x, y + UI_ROW_H, x + (int)(w / 16) - 3, y + UI_ROW_H + 6, 1);
             }
             dy = 11;
@@ -434,9 +448,9 @@ int cfw_menu_render(void *w)
         if (ed && !dy && l > 1 && val[l - 1] == '%' && val[0] >= '0' && val[0] <= '9') { /* a percentage being set
                                                                                           * (canvas 39): a slim bar opens under its row (0%: empty) */
             u32 pc = lead_u(val);
-            int w = ROW_X1 - ROW_X0 - 14;
-            ui_rect(UI_CELL, ROW_X0 + 7, y + UI_ROW_H, ROW_X1 - 7, y + UI_ROW_H + 5, 2);
-            ui_rect(UI_BLUE, ROW_X0 + 7, y + UI_ROW_H, ROW_X0 + 7 + (int)((pc > 100 ? 100 : pc) * (u32)w / 100), y + UI_ROW_H + 5, 2);
+            int w = ROW_X1 - x0 - 14;
+            ui_rect(UI_CELL, x0 + 7, y + UI_ROW_H, ROW_X1 - 7, y + UI_ROW_H + 5, 2);
+            ui_rect(UI_BLUE, x0 + 7, y + UI_ROW_H, x0 + 7 + (int)((pc > 100 ? 100 : pc) * (u32)w / 100), y + UI_ROW_H + 5, 2);
             dy = 10;
         }
 #ifdef SYNTH_ED

@@ -12,6 +12,7 @@
 
 usage: vdev_fwpage.py <patched.ppf> [--snap BOOT.snap] [--out DIR]   (exit status 0 = all pass)
 """
+VERSION = '1.0.1'  # FreePlay's version in the Firmware list (target.h CFW_VERSION_STRING)
 import argparse
 import os
 import sys
@@ -99,7 +100,7 @@ def main():
     # (what is seen: the top bar's place dark; texts() logs every text ever drawn, the header's title included, which
     # the page covers)
     bar = max(end.crop((0, 0, 320, 28)).getdata())
-    check('nothing else on the page (no version number, no title)', num == '1.0' and num not in d.texts() and
+    check('nothing else on the page (no version number, no title)', num == VERSION and num not in d.texts() and
           bar < 40, f'{num} bar {bar}')
     s.run_ms(500)
     check('it holds (still the page, the same picture)', wmode() == ABOUT and
