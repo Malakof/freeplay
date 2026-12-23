@@ -1821,7 +1821,8 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
 {
     struct cfw_view *v = &cfw_ram.view;
     struct pg *g = pg_valid();
-    if (cfw_iso_input(kind, id, val)) /* Notes mode's isometric keyboard (iso.c) */
+    if (!(kind == IN_ENC && g && g->in_view) && cfw_iso_input(kind, id, val)) /* the isometric keyboard (iso.c); with a
+                                       * knob's page open the encoder is the page's (a patch, a sample; GitHub issue 2) */
         return 1;
     if ((kind == IN_KNOB || kind == IN_TOUCH) && (cfw_slicer_state() & 4) && !(g && g->page == PG_SE && id == SE_KNOB))
         return 1; /* a slice pad held: no other knob edits the track behind it */

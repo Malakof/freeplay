@@ -7,7 +7,8 @@
  * scale steps (user: no Chromatic / row-step choices, Shift functions the screen doesn't show). The notes play through
  * stock's keyboard (FUN_600d2394: live play, Live Rec, sample / synth / MIDI tracks alike), shown or not.
  * LEDs (colors.c): the root in the track's colour, the scale's notes dim, others dark, a held pad white.
- * Encoder: a scale step; Shift + encoder: an octave; each with a toast (the lowest pad's note). */
+ * Encoder: a scale step; Shift + encoder: an octave; each with a toast (the lowest pad's note). Only on the home screen:
+ * with a knob's page open it is the page's (pages.c). */
 #include "slice.h"
 #include "ui.h"
 

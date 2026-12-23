@@ -1,5 +1,14 @@
 # Changelog
 
+## FreePlay 1.0.2
+
+**Fixed**
+
+- Randomize: turning the amount now plays the type on the screen, and applying it keeps exactly what you heard. Before, all nine FreePlay types sounded like Duke Nuke until you applied them.
+- Isometric keyboard: with a knob's page open, the encoder changes that page again, so you can switch synth patches while you play. Press Back to shift the keyboard with it.
+
+Settings → Firmware shows `1.3.0-FreePlay1.0.2` on the Play+ and `1.6.0-FreePlay1.0.2` on the original Play.
+
 ## FreePlay 1.0.1
 
 **Fixed**

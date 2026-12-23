@@ -2,7 +2,7 @@
 """The full regression: every vdev suite on each board's built image, a fresh VPLAY_DIR per suite, N at a time.
 Writes <work>/summary.txt (one line per suite: PASS / FAIL, its "n/m passed" line, minutes) and each suite's log.
 usage: run_all.py <work dir> [--jobs 8] [--boards playplus-1.3.0,play-1.6.0,play-1.6.0-k66] [--only a,b] [--skip a,b]
-                  [--images DIR]  (DIR/<board>/<output .ppf>, default cfw/build: dev builds stay in a scratch dir)
+                  [--images DIR] [--resume]  (--resume: not the suites with a PASS in <work>/summary.txt; DIR/<board>/<output .ppf>, default cfw/build: dev builds stay in a scratch dir)
 Not run here: vdev_audio / vdev_svfaudio / latency / emu_slice (tools, no pass / fail), lld_crosscheck (build tool),
 vdev_slice / vdev_sliceview (the suites' shared Device and helpers), vdev_measure (the timing images).
 """
@@ -79,9 +79,13 @@ def main():
     ap.add_argument('--only')
     ap.add_argument('--skip', default='')
     ap.add_argument('--images', default=os.path.join(CFW, 'build'))
+    ap.add_argument('--resume', action='store_true')
     a = ap.parse_args()
     os.makedirs(a.work, exist_ok=True)
-    todo = []
+    todo, done = [], set()
+    old = os.path.join(a.work, 'summary.txt')
+    if a.resume and os.path.exists(old):
+        done = {tuple(ln.split()[1:3]) for ln in open(old) if ln.startswith('PASS')}
     for b in a.boards.split(','):
         out = json.load(open(os.path.join(CFW, 'targets', b, 'target.json')))['output']
         ppf = [os.path.join(os.path.abspath(a.images), b, out)]
@@ -89,7 +93,7 @@ def main():
             print('no image for', b)
             continue
         for s in COMMON + (PLAYPLUS if b.startswith('playplus') else PLAY_RT if b == 'play-1.6.0' else PLAY_K66 if b == 'play-1.6.0-k66' else []):
-            if (not a.only or s in a.only.split(',')) and s not in a.skip.split(','):
+            if (not a.only or s in a.only.split(',')) and s not in a.skip.split(',') and (b, s) not in done:
                 todo.append((b, os.path.abspath(ppf[0]), s))
     with ThreadPoolExecutor(a.jobs) as ex:
         ok = list(ex.map(lambda t: job(a.work, *t), todo))

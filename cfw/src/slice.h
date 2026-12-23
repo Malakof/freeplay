@@ -178,7 +178,7 @@ struct cfw_state {
     u32 spare;                /* (free: keeps the offsets below) */
     void *delproj;            /* File > Delete Project's state (delproj.c), heap, allocated once per boot */
     void *pages;              /* knob-page visuals' state (pages.c), heap, allocated once per boot */
-    u32 rnd_seed;             /* Randomize: FreePlay types' generator (rnd.c) */
+    u32 rnd_act;              /* Randomize: the preview's action of the trig being read (rnd.c cfw_rnd_act) */
     u8 rnd_x, rnd_bank;       /* Randomize: FreePlay type 1.. (0 = stock's), bank + 1 it was picked in (rnd.c) */
     u8 du_go, du_n;           /* Delete Unused Samples: confirmed, the pool's samples before (menu.c / hooks.c) */
     u32 du_ms, du_bytes;      /* the first press (asks again within 3 s); the pool's bytes before */
@@ -420,6 +420,9 @@ void cfw_sel_each(void (*cb)(void *trk, void *st, u32 t, u32 k, void *arg), void
 u32 cfw_chance_act(void *step, u32 v);  /* the sequencer's Action read: pair 1's only when it passed */
 extern s32 fw_rnd_mod(void *mod, void *st, u32 idx, s32 v, u32 passed); /* stock's randomizer modulator's two slots */
 extern u32 fw_rnd_aff(void *mod, void *st, u32 idx);
+int cfw_rnd_own(void *rnd);                              /* rnd.c: the live preview of FreePlay's Randomize types */
+int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v);
+int cfw_rnd_act(void *rnd, void *st);
 s32 cfw_chance_rmod(void *mod, void *step, u32 idx, s32 v, u32 passed); /* the randomizer: each pair's action */
 u32 cfw_chance_raff(void *mod, void *step, u32 idx);
 const char *cfw_act_name(u32 bank2, u32 i); /* chance.c: a pair's action index as its name */

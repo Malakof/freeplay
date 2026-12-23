@@ -125,6 +125,7 @@ def main():
     n0, n1, n8 = play(7, 0), play(7, 1), play(6, 0)
     check('Chromatic, In Key: bottom-left pad = 36, right +1, a row up +3; the toast "from C2"',
           (n0, n1, n8) == (36, 37, 39) and 'Isometric keyboard from C2' in t, f'{(n0, n1, n8)} {t[-80:]}')
+    s.tap(7, after_ms=400)                           # Back: the Device page (opened above) closed, the home
     s.turn(1, after_ms=300)
     check('the encoder: a semitone up', play(7, 0) == 37, str(play(7, 0)))
     s.turn(-1, after_ms=300)
@@ -136,6 +137,28 @@ def main():
     k0, k1, k2, k8 = play(7, 0), play(7, 1), play(7, 2), play(6, 0)
     check('C Major: C D E along the bottom row, a row up F (a fourth)', (k0, k1, k2, k8) == (36, 38, 40, 41),
           str((k0, k1, k2, k8)))
+    # a knob's page open: the encoder is the page's (GitHub issue 2: no patch could be picked while playing), on the home
+    # it moves the keyboard again
+    s.touch(2, after_ms=400)
+    v0, n0 = d.param(8, 0, 9), play(7, 0)            # (its trig, step 1)
+    s.turn(1, after_ms=300)
+    v1, n1 = d.param(8, 0, 9), play(7, 0)
+    check("the Device page open: the encoder changes the device, not the keyboard's range",
+          v1 == v0 + 1 and (n0, n1) == (36, 36), f'device {v0} -> {v1}, {n0} -> {n1}')
+    if not PLAY and not K66:                         # the Play+: on to Synth 1, its PATCH row
+        s.turn(40, after_ms=300)
+        s.turn(-2, after_ms=600)
+        dev = d.param(8, 0, 9)
+        s.tap(3, after_ms=600)
+        p0 = d.param(8, 0, 15) or 0
+        s.turn(3, after_ms=600)
+        p1, n1 = d.param(8, 0, 15), play(7, 0)
+        check('... its PATCH row: the encoder steps through the patches, the keyboard stays',
+              dev == 32 and p1 == p0 + 3 and n1 == 36, f'device {dev}, patch {p0} -> {p1}, {n1}')
+    s.tap(7, after_ms=400)                           # Back: the home
+    s.turn(1, after_ms=300)
+    check('Back on the home: the encoder moves the keyboard (D)', play(7, 0) == 38, str(play(7, 0)))
+    s.turn(-1, after_ms=300)
     s.tap(BTN_VIEW, after_ms=400)                    # again: plain
     check('a third short press: the plain grid (no small keyboard, the pad plays no isometric note)',
           small_kb() == 0 and play(7, 0) != 36, f'{small_kb()} {play(7, 0)}')

@@ -555,7 +555,7 @@
       "freed": [
         {"what": "stock Polyend boot logo (100 x 100 L8, RAM_G 0x43238): its own upload is 0 bytes (hook); bmp.c sends it from a compressed copy", "at": "0x6003b218", "limit": "0x6003d928", "fill": "0xff",
          "stock_sha256": "c0315ffa9a57ae28ea941dc11df878b7571de14e06b4ec807ac347e642b2e9aa",
-         "sources": ["../../src/settings.c", "../../src/hooks.c", "../../src/rnd.c", "../../src/patchsw.c"]}
+         "sources": ["../../src/settings.c", "../../src/hooks.c", "../../src/patchsw.c"]}
       ],
       "words": {
         "what": "Auto Name's word lists shortened (128 + 128 words); their freed flash holds whole FreePlay files",
@@ -572,7 +572,8 @@
           "../../src/delproj.c",
           "../../src/synthrand.c",
           "../../src/debug.c",
-          "../../src/pipes.c"
+          "../../src/pipes.c",
+          "../../src/rnd.c"
         ]
       },
       "fixed": [

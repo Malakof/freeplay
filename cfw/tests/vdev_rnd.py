@@ -63,6 +63,23 @@ def snapshot(ids):
     return [[d.param(0, c, i) for i in ids] for c in STEPS]
 
 
+def heard(c, pid, v):
+    """parameter pid of step c as the sequencer reads it (value v), through the randomizer's modulator (its vtable slot 0:
+    the live preview while the amount is up)"""
+    from unicorn.arm_const import UC_ARM_REG_SP
+    vp.w32((vp.mu.reg_read(UC_ARM_REG_SP) - 0x80) & ~7, 0)  # its fifth argument (call_fn's stack): no action passed
+    r = vp.call_fn(vp.r32(vp.r32(rnd)), rnd, d.step(0, c), pid, v)
+    return struct.unpack('<i', struct.pack('<I', r & 0xffffffff))[0]
+
+
+def as_read(c, pid):
+    """the value the getter hands the modulator: the trig's, else its track's / default (stock's vt+0x5c)"""
+    st = d.step(0, c)
+    v = d.param(0, c, pid)
+    return v if v is not None else struct.unpack('<i', struct.pack('<I', vp.call_fn(d.vfn(st, 0x5c), st, pid) & 0xffffffff))[0]
+
+
+ALL = [0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 18, 19, 20]
 for x, nm in enumerate(names):
     vp.call_fn(step, rnd, -40)
     vp.call_fn(step, rnd, 9 + x + 1)
@@ -77,8 +94,14 @@ for x, nm in enumerate(names):
             vp.call_fn(d.vfn(st, 0x10), st, 6, 48 + j)
     before = snapshot(PIDS[x])
     vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 1.0))
+    base = [[as_read(c, i) for i in ALL] for c in STEPS]
+    prev = [[heard(c, i, b) for i, b in zip(ALL, bs)] for c, bs in zip(STEPS, base)]
     vp.call_fn(apply, rnd, pv)
     after = snapshot(PIDS[x])
+    now = [[as_read(c, i) for i in ALL] for c in STEPS]
+    bad = [(c, i, b, p, n) for c, bs, ps, ns in zip(STEPS, base, prev, now) for i, b, p, n in zip(ALL, bs, ps, ns) if p != n]
+    check(f'{nm}: the live preview plays what Apply sets, nothing else', not bad and prev != base,
+          f'{len(bad)} differ (step, param, was, heard, set): {bad[:6]}')
     amt = struct.unpack('<f', vp.mu.mem_read(rnd + 0x30, 4))[0]
     ch = sum(a != b for a, b in zip(before, after))
     check(f'{nm}: {ch}/8 trigs changed, amount reset', ch >= (1 if x != 2 else 4) and amt == 0,

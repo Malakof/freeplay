@@ -204,11 +204,31 @@ u32 cfw_chance_dec(void *st, u32 c, void *data)
 }
 /* the randomizer modulator's two slots (stock's Rnd actions: a playing trig's parameters as read): each passing pair's
  * action (chance.c), stock's alone without the appended block (the audio interrupt: cfw_live) */
+/* Randomize's live amount with a FreePlay type (rnd.c): its values here, stock's preview (by its own type) off; an action
+ * it would set is the step's for the call. val: slot 0, else slot 1 (the preview touches parameter idx) */
+static s32 rnd_own(void *mod, void *st, u32 idx, s32 v, u32 passed, int val)
+{
+    u8 *b = st, ka = b[STEP_ACT], km = b[STEP_MASK + 2];
+    u32 amt = U32(mod, RND_AMOUNT);
+    s32 on = cfw_rnd_live(mod, st, idx, val ? &v : 0), act = cfw_rnd_act(mod, st);
+    if (act >= 0)
+        b[STEP_ACT] = (u8)act, b[STEP_MASK + 2] = km | 8;
+    U32(mod, RND_AMOUNT) = 0;
+    v = val ? cfw_chance_rmod(mod, st, idx, v, passed) : (s32)cfw_chance_raff(mod, st, idx) | on;
+    U32(mod, RND_AMOUNT) = amt;
+    b[STEP_ACT] = ka, b[STEP_MASK + 2] = km;
+    return v;
+}
 s32 cfw_rnd_mod(void *mod, void *st, u32 idx, s32 v, u32 passed)
 {
-    return cfw_live() ? cfw_chance_rmod(mod, st, idx, v, passed) : fw_rnd_mod(mod, st, idx, v, passed);
+    return !cfw_live() ? fw_rnd_mod(mod, st, idx, v, passed) : cfw_rnd_own(mod) ? rnd_own(mod, st, idx, v, passed, 1)
+           : cfw_chance_rmod(mod, st, idx, v, passed);
 }
-u32 cfw_rnd_aff(void *mod, void *st, u32 idx) { return cfw_live() ? cfw_chance_raff(mod, st, idx) : fw_rnd_aff(mod, st, idx); }
+u32 cfw_rnd_aff(void *mod, void *st, u32 idx)
+{
+    return !cfw_live() ? fw_rnd_aff(mod, st, idx) : cfw_rnd_own(mod) ? (u32)rnd_own(mod, st, idx, 0, 0, 0)
+           : cfw_chance_raff(mod, st, idx);
+}
 /* the step mode's parameter edit (knobs, the encoder: stock's handler 0x600ce308 -> mode vt+0x1c): after stock wrote
  * the new value, the sounding voices take it (mod.c; user, 2026-12-02: live performance parameters) */
 extern u32 fw_mode_param(void *mode, s32 p, s32 d);

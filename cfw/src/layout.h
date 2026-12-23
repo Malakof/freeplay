@@ -270,11 +270,13 @@
 #define SEQ_VT_PLAYING 0x28   /* (seq) -> bool */
 #define BUF_VT_SET_TEMPO 0x08 /* (buf, float bpm): the playing tempo (FUN_600db228) */
 #define BUF_PLAYHEAD 0x24     /* u32: track 1's current step in that buffer */
+#define RND_AMOUNT 0x30       /* the randomizer: its live amount, float 0..1 */
 #define BUF_STEP_SIZE 0x2a    /* a step in the buffer (BUF_STEP0, BUF_TRACK_STRIDE: target.h) */
 /* FreePlay's chance conditions 2 / 3 and lock-only live inside the step, so stock copies, saves, undoes and switches
  * variations with it (chance.c; its step clipboard keeps only params 0..20: hooks.c). Param 21's byte has no stock user
  * but isn't clean: stock leaves it as it found it (Polyend's projects and trigs made on the hardware hold junk there,
  * 2026-12-13); stock's own locks use mask bits 0..20 and never set 21..30 (Play+ RE 2026-12-02, docs/RE_NOTES.md) */
+#define STEP_ACT 0x23         /* u8: param 19, the action (its lock: mask bit 19) */
 #define STEP_CX2 0x25         /* u8: the pairs' number, bits 0..7 (chance.c cfw_cx_get; param 21's byte, its row's lo -128
                                * so stock's pattern load keeps bit 7: target.json) */
 #define STEP_MASK 0x26        /* u32, unaligned: lock bits 0..30, the trig bit 31 */

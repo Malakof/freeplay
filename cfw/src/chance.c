@@ -132,7 +132,6 @@ u32 cfw_chance_act(void *st, u32 v)
 /* the randomizer modulator (stock's Rnd actions, read with every parameter of a playing trig; stock reads the action
  * from the step's own param 19, the live Randomize amount at mod + 0x30): each passing pair's action once (param 19
  * and its lock bit, mask bit 19, set to it for the call), the amount once at the end */
-#define STEP_ACT 0x23 /* param 19's byte */
 static u32 pair_act(const struct cfw_view *w, u32 k) { return w->cx_pass >> (k + 1) & 1 ? w->cx_a[k] : 0; }
 s32 cfw_chance_rmod(void *mod, void *st, u32 idx, s32 v, u32 passed)
 {
@@ -140,8 +139,8 @@ s32 cfw_chance_rmod(void *mod, void *st, u32 idx, s32 v, u32 passed)
     if (!w)
         return fw_rnd_mod(mod, st, idx, v, passed);
     u8 *b = st, ka = b[STEP_ACT], km = b[STEP_MASK + 2];
-    u32 amt = U32(mod, 0x30);
-    U32(mod, 0x30) = 0;
+    u32 amt = U32(mod, RND_AMOUNT);
+    U32(mod, RND_AMOUNT) = 0;
     if (w->cx_pass & 1) /* pair 1: the step's own action */
         v = fw_rnd_mod(mod, st, idx, v, 1);
     for (u32 k = 0, a; k < 2; k++)
@@ -150,7 +149,7 @@ s32 cfw_chance_rmod(void *mod, void *st, u32 idx, s32 v, u32 passed)
             v = fw_rnd_mod(mod, st, idx, v, 1);
         }
     b[STEP_ACT] = ka, b[STEP_MASK + 2] = km;
-    U32(mod, 0x30) = amt;
+    U32(mod, RND_AMOUNT) = amt;
     return fw_rnd_mod(mod, st, idx, v, 0); /* (the live Randomize amount, no action) */
 }
 u32 cfw_chance_raff(void *mod, void *st, u32 idx)

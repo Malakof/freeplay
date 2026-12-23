@@ -113,7 +113,7 @@ Then **eject the card properly** before you pull it out (on a Mac, click the eje
 
 ### Step 6: Check it worked
 
-Go to *Settings → Firmware* and look at the version. It should say `1.3.0-FreePlay1.0.1` on the Play+, or `1.6.0-FreePlay1.0.1` on the original Play. Your Menu should now have **LFO** and **Matrix** rows.
+Go to *Settings → Firmware* and look at the version. It should say `1.3.0-FreePlay1.0.2` on the Play+, or `1.6.0-FreePlay1.0.2` on the original Play. Your Menu should now have **LFO** and **Matrix** rows.
 
 ### Prefer the command line?
 
@@ -273,7 +273,7 @@ Picking a scale turns on the Scale Filter: notes play in the track's scale, and 
 
 Deluge-style, a short press of View away: View steps through the plain grid, the official small keyboard and the isometric keyboard across the whole grid. A long press still opens the piano roll.
 
-It's always in key: the bottom-left pad is the lowest note, each pad to the right is the next scale note, and each row up is three scale notes higher. The root lights in the track's colour. The encoder shifts it by a scale note, Shift + encoder by an octave. The side columns keep their usual jobs.
+It's always in key: the bottom-left pad is the lowest note, each pad to the right is the next scale note, and each row up is three scale notes higher. The root lights in the track's colour. On the home screen, the encoder shifts it by a scale note, Shift + encoder by an octave. With a knob's page open, the encoder changes that page. The side columns keep their usual jobs.
 
 ## Better knob pages
 
