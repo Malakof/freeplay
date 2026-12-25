@@ -46,7 +46,7 @@ def run(ppf, work):
         s.pad(0, col, hold_ms=40, after_ms=370)
         s.pad(0, 18, hold_ms=40, after_ms=220)
     open_jam(d)
-    set_row(s, 16, 1)
+    set_row(d, 'Pulse Tools', 1)
     print(d.texts()[-8:])
     flows.close_menu(s)
     s.pad(0, 19, hold_ms=40, after_ms=180)

@@ -13,7 +13,7 @@ def run(ppf, work):
     s, v = d.s, d.vp
     rnd = d.ctrl + 0x160
     open_jam(d)
-    set_row(s, 3, 5)
+    set_row(d, 'Random Steps', 5)
     print(d.texts()[-24:])
     flows.close_menu(s)
     cells = [d.step(8, i) for i in range(16)]
@@ -64,7 +64,7 @@ def run(ppf, work):
         assert read() == before
         print('PASS zero, five steps, ten passes, preview, Save and Undo', k)
     open_jam(d)
-    set_row(s, 5, 1)
+    set_row(d, 'Vel Pattern', 1)
     flows.close_menu(s)
     choose(7)
     assert preview(0, 76, 1) != values

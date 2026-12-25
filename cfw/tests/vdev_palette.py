@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""J24: use menu row 18 with a live Pulses preview, then restore Default."""
+"""J24: change LED palette with a live Pulses preview, then restore Default."""
 from vdev_jam import main, link_symbol
 from vdev_length import jack_track
 from vdev_midifx import BTN_SHIFT
@@ -19,7 +19,7 @@ def run(ppf, work):
         return bytes(v.mu.mem_read(save, 2376)), bytes(v.mu.mem_read(first, 42 * 64))
 
     open_jam(d)
-    set_row(s, 16, 1)
+    set_row(d, 'Pulse Tools', 1)
     flows.close_menu(s)
     s.pad(0, 19, hold_ms=40, after_ms=180)
     before = state()
@@ -39,7 +39,7 @@ def run(ppf, work):
                                    ('Blue-Yellow', 1, [255,36,0], [51,7,0]),
                                    ('Default', -2, [255,32,115], [50,5,24])]:
         open_jam(d)
-        set_row(s, 17, delta)
+        set_row(d, 'LED palette', delta)
         assert name in d.texts(), d.texts()[-10:]
         s.shot(str(work / ('palette-' + name.lower() + '.png')))
         flows.close_menu(s)

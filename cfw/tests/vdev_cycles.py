@@ -2,7 +2,7 @@
 """J14. Four phases via Jam, real Jack gates, then independent 15/16 rows."""
 from vdev_jam import main, link_symbol
 from vdev_length import jack_track, JACK
-from vdev_options import open_jam, set_row
+from vdev_options import open_jam, select_row, set_row
 from vdev_midifx import PLAY, BTN_PLAY, K66, BTN_BACK
 from unicorn.arm_const import UC_ARM_REG_R1
 import flows
@@ -16,13 +16,11 @@ def run(ppf, work):
     for k, value in [(0, 80), (1, 120), (6, 60)]:
         v.call_fn(d.vfn(st, 0x10), st, k, value)
     open_jam(d)
-    set_row(s, 7, 9)
-    for n in (5, 6, 4, 0):
-        s.turn(1, after_ms=150)
-        if n:
-            s.tap(flows.BTN_ENTER, after_ms=150)
-            s.turn(n, after_ms=150)
-            s.tap(0, after_ms=150)
+    set_row(d, 'Cycles', 9)
+    set_row(d, 'Cycle 1', 5)
+    set_row(d, 'Cycle 2', 6)
+    set_row(d, 'Cycle 3', 4)
+    select_row(d, 'Cycle 4')  # leave Base untouched
     print(d.texts()[-24:])
     s.shot(str(work / 'cycles.png'))
     # Probe the stock heap while all menu objects are live. Disposable instance.

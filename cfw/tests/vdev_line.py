@@ -2,7 +2,7 @@
 """J17. Grid, attacks, rests, full cycle, Stop and intact step data."""
 from vdev_jam import main, link_symbol
 from vdev_length import jack_track, JACK
-from vdev_options import open_jam, set_row
+from vdev_options import open_jam, select_row, set_row
 from vdev_midifx import BTN_PLAY, PLAY
 from collections import Counter
 from unicorn.arm_const import UC_ARM_REG_R1
@@ -20,13 +20,10 @@ def run(ppf, work):
         v.mu.mem_write(d.step(8, i), bytes(v.mu.mem_read(st, 42)))
     before = bytes(v.mu.mem_read(st, 42 * 16))
     open_jam(d)
-    set_row(s, 12, 1)
-    for n in (0, 1, 1):
-        s.turn(1, after_ms=150)
-        if n:
-            s.tap(flows.BTN_ENTER, after_ms=150)
-            s.turn(n, after_ms=150)
-            s.tap(0, after_ms=150)
+    set_row(d, 'Line', 1)
+    select_row(d, 'Advance')  # leave Grid untouched
+    set_row(d, 'Groove', 1)
+    set_row(d, 'Phrase', 1)
     print(d.texts()[-24:])
     s.shot(str(work / 'line.png'))
     flows.close_menu(s)
@@ -51,7 +48,7 @@ def run(ppf, work):
         assert events == [(60+[0, 1, 2, -1, 0][i%5], 80+[24, -12, 0][i%3]) for i in phases]
     play(520, [0, 2, 3, 4])
     open_jam(d)
-    set_row(s, 13, 1)
+    set_row(d, 'Advance', 1)
     flows.close_menu(s)
     assert not v.call_fn(led, 0, 0)
     play(2020, range(16))
