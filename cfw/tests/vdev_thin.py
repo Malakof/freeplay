@@ -73,7 +73,7 @@ def run(ppf, work):
     s.run_ms(320)
     s.tap(3, after_ms=200)
     s.knob(9, 40, after_ms=240)
-    s.knob(9, -3, after_ms=320)
+    s.knob(9, -6, after_ms=320)
     name_buf = {'playplus-1.3.0': 0x2001dc78, 'play-1.6.0-rt': 0x2000e49c, 'play-1.6.0-k66': 0x20001f30}
     name = bytes(vp.mu.mem_read(name_buf[vp.profile['name']] + 0x21, 33)).split(b'\0')[0]
     check('Thin Out on the MIDI Type row', name == b'Thin Out', name)

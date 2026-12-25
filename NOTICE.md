@@ -13,6 +13,8 @@ FreePlay's own code is under the MIT License (`LICENSE`). These parts come from 
 | Arpeggio patterns adapted from [play-envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/arp.c#L206-L219) (2026 play-envyu contributors) | `cfw/src/midifx.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
 | Oct PingPong and Swell adapted from [play-envyu Echo](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/fx.c) (2026 play-envyu contributors) | `cfw/src/midifx.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
 | Thin Out adapted from [play-envyu Randomize](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c#L629-L639) (2026 play-envyu contributors) | `cfw/src/thin.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
+| Swap Steps and Scatter Steps adapted from [play-envyu Randomize](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c#L578-L628) and its [step preview](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/pf.c#L119-L141) (2026 play-envyu contributors) | `cfw/src/thin.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
+| In Scale+ adapted from [play-envyu Randomize](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c#L466-L487) (2026 play-envyu contributors) | `cfw/src/rnd.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
 | Ideas from play-envyu (envyuu), used with the author's permission | `cfw/src/midifx.c`, `cfw/src/usbaudio.c` | MIT |
 
 Include `cfw/licenses/play-envyu-LICENSE.txt` with any distribution of the Beat, Randomize, Echo or ARP adaptations.

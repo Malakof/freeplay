@@ -429,12 +429,16 @@ void cfw_sel_each(void (*cb)(void *trk, void *st, u32 t, u32 k, void *arg), void
 u32 cfw_chance_act(void *step, u32 v);  /* the sequencer's Action read: pair 1's only when it passed */
 extern s32 fw_rnd_mod(void *mod, void *st, u32 idx, s32 v, u32 passed); /* stock's randomizer modulator's two slots */
 extern u32 fw_rnd_aff(void *mod, void *st, u32 idx);
-/* Thin Out is a transient preview, never part of a project. */
+/* Transient Randomize step maps, never part of a project. */
 #define RND_THIN 9
+#define RND_SWAP 10
+#define RND_SCAT 11
 #define THIN_SKIP 0x7d
 struct thin_plan {
     u8 *pv;
-    u32 seed, amount, muted[NUM_TRACKS][2];
+    u32 seed, amount, mode;
+    /* 0 = unchanged, 1..64 = source + 1, 255 = mute */
+    u8 map[NUM_TRACKS][NUM_STEPS];
 };
 struct thin_state {
     u32 ms, index;
@@ -444,6 +448,7 @@ struct thin_state *cfw_thin_state(void);
 u32 cfw_thin_amount(void *rnd);
 void cfw_thin_tick(struct thin_state *state, void *rnd);
 int cfw_thin_muted(void *step);
+void *cfw_step_source(void *step);
 void cfw_thin_apply(void *rnd, void *pattern);
 int cfw_rnd_own(void *rnd);                              /* rnd.c: the live preview of FreePlay's Randomize types */
 int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v);
@@ -454,6 +459,7 @@ const char *cfw_act_name(u32 bank2, u32 i); /* chance.c: a pair's action index a
 extern const char *const fw_action_names[], *const fw_action_names2[]; /* stock: sample tracks' 10, bank 2's 7 */
 extern const char *const fw_chance_names[]; /* stock: "Always", "90% Chance" ... (43) */
 /* scale.c: the scale per track */
+int cfw_scale_filter_on(void);
 void cfw_scale_of(u32 t, u32 *sc); /* {type, root}; t >= NUM_TRACKS: the project's */
 void cfw_scale_cur(u32 *sc);       /* the current track's (pages.c cfw_pages_track_now) */
 u32 cfw_scale_play(const char *trk, u32 note);

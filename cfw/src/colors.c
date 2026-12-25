@@ -206,10 +206,17 @@ const u8 *cfw_track_pad(u32 idx, const u8 *rgb)
     if (!cfw_is_step_grid(mode))
         return 0; /* Perform, pattern mode: stock */
     u32 bank = U8(mode, MODE_BANK) ? 1u : 0u, k = row;
-    if (cfw_ram.rnd_x == RND_THIN && col < PAD_COLS && (rgb == fw_led_trig_color || rgb == fw_led_sel_trig)) {
-        static const u8 empty[3] = {0, 0, 0};
-        if (cfw_thin_muted(cfw_pad_step(c->app, idx)))
-            return rgb == fw_led_sel_trig ? fw_led_sel_empty : empty;
+    if (col < PAD_COLS && cfw_ram.rnd_x >= RND_THIN && cfw_ram.rnd_x <= RND_SCAT) {
+        static const u8 empty[3] = {0, 0, 0}, moved[3] = {0, 0xcb, 0xad}, lock[3] = {0, 0x29, 0x23};
+        if (rgb == fw_led_trig_color || rgb == fw_led_sel_trig || rgb == fw_led_sel_empty || !(rgb[0] | rgb[1] | rgb[2])) {
+            void *st = cfw_pad_step(c->app, idx);
+            u8 *from = cfw_step_source(st);
+            if (from != st) {
+                if (!from || !cfw_step_on(from))
+                    return rgb == fw_led_sel_trig || rgb == fw_led_sel_empty ? fw_led_sel_empty : empty;
+                return from[STEP_MASK + 3] & (MASK_CXTL >> 24) ? lock : moved;
+            }
+        }
     }
     if ((rgb == fw_led_trig_color || rgb == fw_led_sel_trig) && col < PAD_COLS && cfw_cx_lock_pad(k + bank * 8u, col))
         /* a lock trig (chance.c): a fifth as bright as a trig (hardware 2026-12-12: a third was too close), the selected
@@ -253,7 +260,7 @@ const u8 *cfw_colors_pad(u32 idx)
     if (!cfw_is_step_grid(PTR((char *)c->app + APP_CTRL, CTRL_MODE)))
         return 0;
     void *st = cfw_pad_step(c->app, idx);
-    if (cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(st))
+    if (cfw_ram.rnd_x >= RND_THIN && cfw_ram.rnd_x <= RND_SCAT && cfw_step_source(st) != st)
         return 0;
     u32 k = cfw_step_on(st) ? slot_color(c, cfw_step_sample(st)) : 0;
     return k ? led_rgb[k - 1] : 0;

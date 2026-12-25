@@ -12,6 +12,29 @@ from vdev_sliceview import link_symbol
 from unicorn import UC_HOOK_CODE
 
 
+def measure(vp, ppf, label, function, *args):
+    count, start, spans = 0, None, []
+    lock, unlock = [link_symbol(ppf, 'cfw_edit_' + name) & ~1 for name in ('lock', 'unlock')]
+
+    def count_instruction(cpu, address, size, data):
+        nonlocal start, count
+        count += 1
+        if address == lock:
+            start = count
+        if address == unlock and start is not None:
+            spans.append(count - start)
+            start = None
+
+    handle = vp.mu.hook_add(UC_HOOK_CODE, count_instruction)
+    try:
+        result = vp.call_fn(function, *args)
+    finally:
+        vp.mu.hook_del(handle)
+    print(label, count, 'instructions, lock to unlock entry', spans)
+    assert count and not vp.stopped
+    return result, spans
+
+
 def run(ppf, work):
     sha = hashlib.sha256(Path(ppf).read_bytes()).hexdigest()
     snap = str(work / f'{Path(ppf).name}.{sha[:10]}.boot.snap')
@@ -49,41 +72,19 @@ def run(ppf, work):
     vp.w32(rnd + 0x10, 1234)
     vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 1))
 
-    def measure(label, function, *args):
-        count, start, spans = 0, None, []
-        lock, unlock = [link_symbol(ppf, 'cfw_edit_' + name) & ~1 for name in ('lock', 'unlock')]
-
-        def count_instruction(cpu, address, size, data):
-            nonlocal start, count
-            count += 1
-            if address == lock:
-                start = count
-            if address == unlock and start is not None:
-                spans.append(count - start)
-                start = None
-
-        handle = vp.mu.hook_add(UC_HOOK_CODE, count_instruction)
-        try:
-            result = vp.call_fn(function, *args)
-        finally:
-            vp.mu.hook_del(handle)
-        print(label, count, 'instructions, lock to unlock entry', spans)
-        assert count and not vp.stopped
-        return result, spans
-
-    measure('refresh', tick, state, rnd)
+    measure(vp, ppf, 'refresh', tick, state, rnd)
     before = [[vp.call_fn(muted, st) for st in row] for row in rows]
     assert [sum(row) for row in before] == [63] * 16
     print('PASS 16 tracks of length 64 each retain exactly one hit')
     idx = before[-1].index(1, 32)
-    result, spans = measure('preview lookup', muted, rows[-1][idx])
+    result, spans = measure(vp, ppf, 'preview lookup', muted, rows[-1][idx])
     assert result == 1 and not spans
     print('PASS last track, second mask word, no edit lock during lookup')
     vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 0.99))
     assert vp.call_fn(muted, rows[-1][idx]) == 1
     print('PASS previous mask remains active between the turn and the next tick')
     vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 1))
-    measure('apply', apply, rnd, pv)
+    measure(vp, ppf, 'apply', apply, rnd, pv)
     assert all(bool(vp.call_fn(d.vfn(st, 0x0c), st) & 255) == (not bit)
                for steps, bits in zip(rows, before) for st, bit in zip(steps, bits))
     print('PASS all 1008 disabled trigs agree with the preview')
