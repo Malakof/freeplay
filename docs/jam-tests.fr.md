@@ -1,4 +1,4 @@
-# Essais de J5 à J10
+# Essais de J5 à J15
 
 [English](jam-tests.en.md)
 
@@ -12,6 +12,11 @@ Chaque ligne correspond à une compilation distincte et à une revue de concepti
 | [J8](jam-j8.fr.md) | 56 | 56 | 56 | Seize mouvements de CC, pistes partagées, changements de pad et restauration |
 | [J9](jam-j9.fr.md) | 32 | 29 | 29 | Accord plaqué, Strum, arpège, superposition, données étrangères et synthé Play+ |
 | [J10](jam-j10.fr.md) | 179 | 176 | 179 | Boucles dans les deux sens, découpe, Stop, réouverture de projet, régressions J5 à J9 et mémoire |
+| [J11](jam-j11.fr.md) | 101 | 101 | 101 | Menu Jam, retour aux commandes d’origine, moyenne audio injectée et tests de Perform |
+| [J12](jam-j12.fr.md) | 108 | 108 | 108 | Durée et vélocité périodiques, changement de lettre, annulation et régressions Randomize |
+| [J13](jam-j13.fr.md) | 24 | 24 | 24 | Maintien au clavier, réattaque, unisson sur deux pads, changement d’accord et arrêt |
+| [J14](jam-j14.fr.md) | 39 | 38 | 38 | Cycles sur 15 et 16 pas simulés, cinq tours sur le séquenceur, synthé Play+ et allocation avec le menu ouvert |
+| [J15](jam-j15.fr.md) | 116 | 102 | 105 | Renversements, notes communes, limites MIDI, réouverture de projet, mémoire et tests de Perform, du menu et des LFO du VAP |
 
 À chaque étape s’ajoutent les vérifications de construction, 7 essais intégrés sur Play+, 7 sur RT, 9 sur K66 et 12 essais d’interruptions MIDI sur Play+. La Play RT et la K66 partagent une image universelle qui contient deux exécutables.
 
@@ -27,6 +32,11 @@ Octets libres dans le bloc ajouté au firmware. Les autres zones de code et la R
 | J8 | 8924 | 7360 | 9832 | `1a7a1af64bc4` | `bf19f132a076` |
 | J9 | 8916 | 7344 | 9808 | `e147ced8cb75` | `e0e9b493dcf0` |
 | J10 | 8892 | 7320 | 9808 | `4a78974b740c` | `e4566eccbf20` |
+| J11 | 8900 | 7320 | 9808 | `3d6c244f6915` | `7f4da4efd68c` |
+| J12 | 8900 | 7320 | 9604 | `23884a4ee0c0` | `8a8bc09b48cd` |
+| J13 | 8100 | 6560 | 9556 | `be2cbaa12372` | `8bde451156ae` |
+| J14 | 8100 | 6560 | 9548 | `94ee2149505f` | `d760ddd78a77` |
+| J15 | 8076 | 6528 | 9548 | `1a189810e7c0` | `f7ab3fe86b9d` |
 
 Après le démarrage de J10, l’espace mémoire réservé aux états FreePlay dispose encore de 51 392 octets sur Play+ et de 51 480 sur RT. Sur K66, l’allocateur accepte une demande supplémentaire de 4 096 octets. Cette dernière mesure donne une borne basse.
 
@@ -58,3 +68,19 @@ for profile in playplus-1.3.0 play-1.6.0-rt play-1.6.0-k66; do
     done
 done
 ```
+
+## J11–J15
+
+Les scénarios comptent des contrôles fonctionnels, parfois regroupés. En J11, le compteur à 50 % est une valeur simulée. En J14, les pistes 15/16 sollicitent les fonctions ARM directement. Un second scénario fait jouer cinq tours de deux pas au séquenceur avec le premier pas vide. En J15, le test sur carte virtuelle enregistre puis recharge Inv Down Strum. Les deux modes de Strum renversé sont aussi vérifiés sur le pilote synthé Play+. Le fonctionnement acoustique reste à vérifier sur la machine.
+
+Le [défaut d’unisson signalé en amont](https://github.com/sloppyjoo/freeplay/issues/11) est reproduit sur Play+ à la révision J11. Après deux Note On identiques, le premier Note Off arrêtait tout. Sur les trois profils J15, la première extinction laisse quatre attaques pendant les 160 blocs suivants. La seconde arrête le jeu. Le test intercepte le pilote Jack avant la transmission physique.
+
+| Lot | Scénarios supplémentaires sur chaque profil |
+|---|---|
+| J11 | `options`, `jam`, `loop`, `motion` |
+| J12 | `random_loop`, `steps`, `grooves`, `thin` |
+| J13 | `latch`, `jam` |
+| J14 | `cycles`, `random_loop`, `jam` |
+| J15 | `voicing`, `chord`, `latch`, `cycles`, `jam_project`, `steps_memory`, `options`, `jam`, `arp_unison` |
+
+Pour rejouer les essais, utilise la révision du lot et remplace la liste après `for test in` dans le script J10 par les noms de la ligne correspondante. En J15, ajouter `jam_uart` sur K66 et `synth_lfo` sur Play+.

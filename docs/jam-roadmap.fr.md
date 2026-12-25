@@ -1,10 +1,10 @@
-# Après J10 · Qu’ajouter à la Play+ pour le jeu en direct ?
+# Après J15 · Qu’ajouter à la Play+ pour le jeu en direct ?
 
-[English](jam-roadmap.en.md) · [Essais J5 à J10](jam-tests.fr.md) · [Classement initial](jam-playplus.fr.md) · [Guide du fork](../README.md)
+[English](jam-roadmap.en.md) · [Essais J5 à J15](jam-tests.fr.md) · [Classement initial](jam-playplus.fr.md) · [Guide du fork](../README.md)
 
-**Je commencerais par un hasard que l’on peut rejouer.** Sur une basse de 16 pas, faire varier la durée de seulement cinq attaques, écouter la même variation à chaque tour, figer celle qui marche, puis ne retirer au sort que les durées. C’est le principe du T‑1 qui apporterait le plus à la Play+ avec peu de commandes supplémentaires.
+**Faire dialoguer deux pistes de batterie.** Avec J16, la caisse claire pourrait répondre au kick ou ne jouer que quand il est absent. Un Fill momentané donnerait la main au musicien le temps d’une transition.
 
-Les numéros après J10 sont des propositions. Les treize lignes du classement initial d’envyu ont une adaptation dans le fork. Cela ne couvre ni tout envyu ni tous ses réglages. Le code de référence est [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f), destiné à la Play K66. Les comportements ont été comparés aux guides et au code, sans essai physique. La difficulté estime le travail et le risque sur les trois profils, sans engagement de calendrier.
+Les numéros après J15 sont des propositions. Les treize lignes du classement initial d’envyu ont une adaptation dans le fork. Cela ne couvre ni tout envyu ni tous ses réglages. Le code de référence est [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f), destiné à la Play K66. Les comportements ont été comparés aux guides et au code, sans essai physique. La difficulté estime le travail et le risque sur les trois profils, sans engagement de calendrier.
 
 ## Ce qui existe déjà
 
@@ -18,18 +18,20 @@ La comparaison utilise le [manuel Play+ OS 1.3.0 a][manual13] et les [notes offi
 
 ## Ordre conseillé
 
-| Lot proposé | Contenu et résultat attendu | Difficulté |
+| Lot | Fonction | État ou difficulté |
 |---|---|---|
-| J11 | Finir les options Perform d’envyu. Rétablir les pads d’origine à la demande et rendre la conservation de sélection facultative. | Faible à moyenne |
-| J12 | Random en boucle sur la durée puis la vélocité MIDI. Figer, renouveler, appliquer et annuler. | Moyenne |
-| J13 | ARP Latch pour avoir les mains libres. Limiter la première version au clavier de la grille si sa provenance est certaine. | Moyenne |
-| J14 | Cycles. Quatre variations de paramètres au-dessus d’une piste, sans copie des pas. | Moyenne à élevée |
-| J15 | Voicing. Transformer l’accord de départ avant le jeu plaqué ou Strum. | Moyenne à élevée |
+| [J11](jam-j11.fr.md) | Menu Jam, retour aux effets d’origine, conservation de sélection et charge audio | Testé en émulation |
+| [J12](jam-j12.fr.md) | Durée et vélocité MIDI en boucle, avec choix du motif et annulation | Testé en émulation |
+| [J13](jam-j13.fr.md) | Maintien d’arpège au clavier isométrique | Testé en émulation |
+| [J14](jam-j14.fr.md) | Quatre cycles de durée et vélocité par piste MIDI | Testé en émulation |
+| [J15](jam-j15.fr.md) | Renversements par pas, plaqués ou égrenés | Testé en émulation |
 | J16 | Piste voisine et Fill momentané dans Chance. Deux gestes pour faire interagir les pistes de batterie. | Élevée |
 | J17 | Groove et Phrase de longueurs différentes. D’abord en préécoute sur la grille, puis en lecture continue. | Moyenne en préécoute, très élevée en continu |
 | J18 | Pulses et Rotate en direct, avec des pas protégés. Appliquer le résultat dans une variation libre, après confirmation. | Élevée |
 
-Fable high classe **Latch, Random, Cycles, Voicing** en tête des pistes MIDI après validation sur appareil. Je place les options d’envyu en premier pour permettre un retour aux gestes d’origine et Random avant Latch pour privilégier la génération. Si les notes du clavier ne peuvent pas être séparées de celles du séquenceur, passer directement à Cycles. Les fonctions de batterie en synthèse restent après ces priorités.
+### LFO des synthés sur Play+
+
+Les [LFO internes des patches](jam-j11.fr.md) fonctionnent déjà. Une extension distincte permettrait d’affecter un des quatre LFO généraux à une macro d’un synthé, en commençant par une seule destination. Vérifier la priorité des verrous de pas, le retour à la valeur manuelle et la charge audio en changeant de patch. Pour du matériel externe, prévoir un plafond de messages CC par seconde et préserver la priorité des Note Off.
 
 ## Ce qu’on peut reprendre du Torso T‑1
 
@@ -37,7 +39,7 @@ Les tailles et gestes ci-dessous sont proposés pour FreePlay. Les liens indique
 
 | Idée | Comment la jouer sur Play+ | Différence utile et essai décisif |
 |---|---|---|
-| [Random et Rate][random] · J12 | Dans Randomize, choisir **Loop Random**, la cible et une longueur de 1 à 16 valeurs. Tourner pour doser. Une action renouvelle uniquement la cible choisie. | Une graine fixe par cible rejoue le même contour. Sur dix tours, même résultat. À 0 %, motif exact. Save imprime la préécoute, Undo la retire. D’abord sans nouveau message MIDI. |
+| [Random et Rate][random] · J12 | Dans Randomize, choisir **Loop Gate** / **Loop Velocity**, la cible et une longueur de 1 à 16 valeurs. Tourner pour doser. Une action renouvelle uniquement la cible choisie. | Une graine fixe par cible rejoue le même contour. Sur dix tours, même résultat. À 0 %, motif exact. Save imprime la préécoute, Undo la retire. D’abord sans nouveau message MIDI. |
 | [Cycles][cycles] · J14 | Donner quatre états à la basse. À chaque tour de piste, jouer la base, raccourcir, revenir à la base, puis ouvrir le filtre externe ou monter d’un degré. | Les variations existantes dupliquent des pas. Les cycles ne stockent que des écarts. Commencer par durée et vélocité, puis tester le CC. Une édition du motif doit se propager aux quatre états. Tester une piste de 15 pas contre une de 16, Stop et changement de motif. |
 | [Voicing et Style][voicing] · J15 | Sur un accord résolu, monter la note la plus basse d’une octave ou descendre la plus haute. Alterner les renversements avant Strum. [Harmony][harmony] pourrait ensuite déplacer une seule voix dans la gamme. | Harmonize forme déjà les accords. Ici, leurs voix changent de registre. Contrôler les notes 0 et 127, les doublons, les fins de notes et le synthé interne. |
 | [Groove][groove] et [Phrase][phrase] · J17 | Programmer trois accents et cinq déplacements en degrés sur une ligne de 16 pas. Laisser les deux compteurs avancer sur les attaques effectivement jouées. | Beat Accent et Scale Walk produisent déjà des variations. Ici, les contours ont des longueurs indépendantes. Avec une attaque à chaque pas, les deux contours se rejoignent toutes les 15 attaques, puis avec la grille après 240 pas. Vérifier les silences et la capture J10. |
@@ -50,10 +52,9 @@ Les tailles et gestes ci-dessous sont proposés pour FreePlay. Les liens indique
 
 | Difficulté | Port ou adaptation | Usage et contrainte à vérifier |
 |---|---|---|
-| Faible | [Keep Selection][settings] et témoins J6 | Ajouter un interrupteur. Quand il est coupé, laisser la sélection suivre le comportement Polyend. Revoir la couleur des témoins selon le moteur, même en mute. |
+| Faible | [Keep Selection][settings] et témoins J6 | J11 offre le choix de sélection. Reste à différencier les moteurs par couleur sur les pistes muettes. |
 | Faible | [LFO unipolaire][lfo] | Partir du réglage du filtre et ne l’ouvrir que vers le haut, ou uniquement vers le bas avec une profondeur négative. Garder la réponse bipolaire des anciens projets. |
-| Faible à moyenne | [FX Mode Classic / Creative][envfx] · J11 | Rendre les pads Delay, Reverb et Loop au mode de base, au choix. Si une scène est tenue, couper ses notes et restituer ses CC avant la bascule. Conserver le mode J10 par défaut pour ce fork. |
-| Faible à moyenne | [Color Mode et CPU Meter][settings] | Deux palettes accessibles et un témoin de charge. Préserver la différence sélection, mute et lecture par la luminosité. Mesurer le coût du témoin lui-même. |
+| Faible à moyenne | [Color Mode et CPU Meter][settings] | Ajouter les palettes rouge/vert et bleu/jaune et préserver les écarts de luminosité. J11 affiche la charge audio. Mesurer son coût sur machine. |
 | Moyenne | [Fixed][fixed] | Choisir un sample de caisse claire pour tous les pas existants et futurs, en conservant vélocité et placement. Aperçu, annulation et règle explicite pour les changements de sample déjà verrouillés. |
 | Moyenne | [Huit LFO et Multi LFO][env] | Étendre les quatre LFO du fork par une seconde banque. Affecter par piste ou utiliser le dernier LFO. Tester la migration des quatre premiers et la charge avec les huit actifs. |
 | Moyenne | [Menus, moteurs et préférences][env] | Raccourcis vers moteurs et USB, rappel des options du projet et lecture sûre des anciens fichiers. Conserver les pages graphiques de FreePlay. Vérifier les retours avec Back et le changement de projet pendant la lecture. |
@@ -79,7 +80,7 @@ Les fonctions de démarrage, de contrôle d’intégrité et de transfert propre
 ## Avant d’installer ou d’élargir le périmètre
 
 - **Mesures physiques.** Sur projet copié, tester en priorité Stop et reprise, alimentation et redémarrage, rappel SD, Jack et USB simultanés, CC en cours et changement de motif. Un blocage du banc de test K66 venait des interruptions UART absentes pendant l’accélération. La sonde avec interruptions transmet les 831 octets attendus en émulation. La saturation sur câble reste à mesurer.
-- **Place.** Le [rapport](jam-tests.fr.md) distingue la RAM du bloc de code ajouté. Les marges de ce bloc sont de 8 892 octets sur Play+, 7 320 sur RT et 9 808 sur K66. Chaque zone a sa propre limite. Chiffrer le delta réel à chaque compilation. Conserver un tronc commun, puis réduire le nombre de voix ou de grains sur la carte qui le nécessite avant de réserver une fonction à la Play+.
+- **Place.** Le [rapport](jam-tests.fr.md) distingue la RAM du bloc de code ajouté. Les marges de ce bloc sont de 8 076 octets sur Play+, 6 528 sur RT et 9 548 sur K66. Chaque zone a sa propre limite. Chiffrer le delta réel à chaque compilation. Conserver un tronc commun, puis réduire le nombre de voix ou de grains sur la carte qui le nécessite avant de réserver une fonction à la Play+.
 - **Pour chaque lot.** Comparer le geste avec les commandes existantes, faire relire conception et code, lancer les trois profils, mettre à jour les deux guides. Pour tout générateur, vérifier la reproductibilité, l’annulation, les projets antérieurs et la libération des notes. Aucune des idées après J10 n’est incluse dans le firmware testé.
 
 [manual13]: https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf

@@ -12,6 +12,23 @@ This meter excludes individual peaks and display or card activity outside audio 
 
 ## Where are the LFOs?
 
-The general **Menu → LFO / Matrix** assigns four LFOs to the eight sample tracks. On Play+, open **PATCH** on a synth track. VAP and WTFM have two LFOs under SHAPE and their own matrix on the bottom key. FAT and ACD have engine-specific MOD pages, DIRT uses SHAPE. Those settings belong to the patch. For external synths see [CC Motion](jam-j8.en.md).
+The four **Menu → LFO / Matrix** sources target the eight sample tracks. For a Play+ synth, select its track, return home and press **PATCH** with the bottom key.
+
+**Try this on VAP**
+
+1. Turn the encoder to **SHAPE**. Set LFO 1 rate and waveform.
+2. Press **MATRIX** with the bottom key. Turn **Source** (fourth knob on the bottom row) to **LFO 1**.
+3. Turn **Cutoff**, the first knob of the middle row. This assignment takes one of the patch’s six slots.
+4. Select **LFO 2** to add another modulation. To remove the assignment for the current source only, hold **Shift** and touch **Cutoff**.
+
+WTFM also offers two LFOs and a matrix. For FAT and ACD see **MOD**, for DIRT see **SHAPE**. Destinations depend on the engine. PERC groups its pages by drum voice. For an external synth see [CC Motion](jam-j8.en.md).
 
 The envyu palettes increase LED distinction for red/green or blue/yellow colour vision differences. [Norns](https://github.com/envyuu/play-envyu/tree/f82b95f/fw/norns) mode turns the grid and knobs into a controller for a separate monome norns. Both remain proposals.
+
+| VAP · SHAPE | LFO 1 → Cutoff | LFO 2 → Cutoff |
+|---|---|---|
+| [![VAP SHAPE](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-shape.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-shape.png) | [![LFO 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-lfo1.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-lfo1.png) | [![LFO 2](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-lfo2.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-lfo2.png) |
+
+Simulated audio load in the header test
+
+[![CPU 50%](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/cpu-sim.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/cpu-sim.png)

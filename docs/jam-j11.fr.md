@@ -12,6 +12,23 @@ Le compteur ne mesure ni les pointes isolées, ni le travail de l’écran et de
 
 ## Où trouver les LFO ?
 
-La matrice générale **Menu → LFO / Matrix** affecte les quatre LFO aux huit pistes de samples. Sur Play+, ouvre **PATCH** depuis la piste de synthé. VAP et WTFM proposent deux LFO dans SHAPE et une matrice accessible avec la touche du bas. Les pages MOD de FAT et ACD et la page SHAPE de DIRT dépendent du moteur. Ces paramètres appartiennent au patch. Pour piloter un synthé externe, voir [CC-Motion](jam-j8.fr.md).
+Les quatre LFO de **Menu → LFO / Matrix** ciblent les huit pistes de samples. Pour agir sur un synthé Play+, sélectionne sa piste, reviens à l’accueil et appuie sur **PATCH** avec la touche du bas.
+
+**Essai sur VAP**
+
+1. Tourne l’encodeur jusqu’à **SHAPE**. Règle la vitesse et la forme de LFO 1.
+2. Appuie sur **MATRIX** avec la touche du bas. Sur la rangée inférieure, tourne **Source** (quatrième potentiomètre) jusqu’à **LFO 1**.
+3. Tourne **Cutoff**, premier potentiomètre de la deuxième rangée. La liaison occupe un des six emplacements du patch.
+4. Passe à **LFO 2** pour ajouter une autre modulation. Pour supprimer seulement la liaison de la source affichée, maintiens **Shift** et touche **Cutoff**.
+
+WTFM propose aussi deux LFO et une matrice. Sur FAT et ACD, regarde **MOD**. Sur DIRT, regarde **SHAPE**. Les destinations dépendent du moteur. PERC organise ses pages par voix de percussion. Pour un synthé externe, voir [CC-Motion](jam-j8.fr.md).
 
 Les palettes d’envyu renforcent la distinction rouge/vert ou bleu/jaune sur les LED. Le mode [Norns](https://github.com/envyuu/play-envyu/tree/f82b95f/fw/norns) transforme les pads en grille de contrôle et les potentiomètres en commandes d’un appareil monome norns séparé. Ces deux fonctions restent à étudier.
+
+| VAP · SHAPE | LFO 1 → Cutoff | LFO 2 → Cutoff |
+|---|---|---|
+| [![VAP SHAPE](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-shape.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-shape.png) | [![LFO 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-lfo1.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-lfo1.png) | [![LFO 2](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-lfo2.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/synth-lfo2.png) |
+
+Charge simulée pour le test du bandeau
+
+[![CPU 50%](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/cpu-sim.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/cpu-sim.png)

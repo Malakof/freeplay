@@ -1,4 +1,4 @@
-# J5 through J10 checks
+# J5 through J15 checks
 
 [Français](jam-tests.fr.md)
 
@@ -12,6 +12,11 @@ Each row represents a separate build and Fable high design and code review. Coun
 | [J8](jam-j8.en.md) | 56 | 56 | 56 | Sixteen CC motions, shared tracks, pad changes and restoration |
 | [J9](jam-j9.en.md) | 32 | 29 | 29 | Plain chord, Strum, arpeggio, overlapping gates, foreign data and Play+ synth |
 | [J10](jam-j10.en.md) | 179 | 176 | 179 | Forward and reverse loops, resizing, Stop, project reload, J5–J9 regressions and memory |
+| [J11](jam-j11.en.md) | 101 | 101 | 101 | Jam menu, stock controls, injected audio average and Perform tests |
+| [J12](jam-j12.en.md) | 108 | 108 | 108 | Periodic gates and velocities, seed changes, undo and Randomize regressions |
+| [J13](jam-j13.en.md) | 24 | 24 | 24 | Keyboard latch, re-strikes, two-pad unison, chord replacement and stop |
+| [J14](jam-j14.en.md) | 39 | 38 | 38 | Simulated 15/16 tracks, five sequencer passes, Play+ synth and allocation with menu open |
+| [J15](jam-j15.en.md) | 116 | 102 | 105 | Inversions, overlapping notes, MIDI boundaries, project reload, memory and Perform, menu and VAP LFO checks |
 
 Every stage also includes build verification, 7 integrated checks for Play+, 7 for RT, 9 for K66 and 12 Play+ MIDI interrupt checks. RT and K66 share a universal image containing two executables.
 
@@ -27,6 +32,11 @@ Free bytes in the appended firmware block. Other code regions and RAM have indep
 | J8 | 8924 | 7360 | 9832 | `1a7a1af64bc4` | `bf19f132a076` |
 | J9 | 8916 | 7344 | 9808 | `e147ced8cb75` | `e0e9b493dcf0` |
 | J10 | 8892 | 7320 | 9808 | `4a78974b740c` | `e4566eccbf20` |
+| J11 | 8900 | 7320 | 9808 | `3d6c244f6915` | `7f4da4efd68c` |
+| J12 | 8900 | 7320 | 9604 | `23884a4ee0c0` | `8a8bc09b48cd` |
+| J13 | 8100 | 6560 | 9556 | `be2cbaa12372` | `8bde451156ae` |
+| J14 | 8100 | 6560 | 9548 | `94ee2149505f` | `d760ddd78a77` |
+| J15 | 8076 | 6528 | 9548 | `1a189810e7c0` | `f7ab3fe86b9d` |
 
 After the J10 boot the FreePlay state arena has 51,392 bytes left on Play+ and 51,480 on RT. On K66 the allocator accepts an extra 4,096-byte request. This last measurement is a lower bound.
 
@@ -58,3 +68,19 @@ for profile in playplus-1.3.0 play-1.6.0-rt play-1.6.0-k66; do
     done
 done
 ```
+
+## J11–J15
+
+Scenarios count functional checks, sometimes grouped. The J11 reading of 50% is simulated. In J14 the 15/16 tracks call the ARM functions directly. A second scenario runs the sequencer for five two-step loops starting with a rest. J15 saves and reloads Inv Down Strum on the virtual card. Both inverted strums also run through the Play+ synth driver. Audible results require hardware verification.
+
+The [upstream unison issue](https://github.com/sloppyjoo/freeplay/issues/11) was reproduced on the Play+ J11 build. Following two identical Note Ons, one Note Off stopped the arp. On all three J15 targets the first release leaves four attacks over the next 160 blocks. The second release stops playback. The test captures the Jack handler before physical transmission.
+
+| Stage | Additional scenarios on each profile |
+|---|---|
+| J11 | `options`, `jam`, `loop`, `motion` |
+| J12 | `random_loop`, `steps`, `grooves`, `thin` |
+| J13 | `latch`, `jam` |
+| J14 | `cycles`, `random_loop`, `jam` |
+| J15 | `voicing`, `chord`, `latch`, `cycles`, `jam_project`, `steps_memory`, `options`, `jam`, `arp_unison` |
+
+To reproduce a stage, use its revision and replace the list after `for test in` in the J10 script with the names from that row. For J15 add `jam_uart` on K66 and `synth_lfo` on Play+.

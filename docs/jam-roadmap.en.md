@@ -1,10 +1,10 @@
-# After J10 · What would make the Play+ better for live performance?
+# After J15 · What would make the Play+ better for live performance?
 
-[Français](jam-roadmap.fr.md) · [J5–J10 tests](jam-tests.en.md) · [Original ranking](jam-playplus.en.md) · [Fork guide](../README.md)
+[Français](jam-roadmap.fr.md) · [J5–J15 tests](jam-tests.en.md) · [Original ranking](jam-playplus.en.md) · [Fork guide](../README.md)
 
-**Start with randomness you can replay.** Take a 16-step bassline, vary the gate lengths of just five attacks and hear the same variation on every pass. Freeze a take you like, then reroll only the lengths. This T‑1 idea offers a lot of musical control with few extra controls on the Play+.
+**Next proposal for J16.** Let the snare answer the kick or play only when the kick is silent. A momentary Fill would let the performer take over during a transition.
 
-Numbers after J10 are proposals. The fork adapts all thirteen entries in the original envyu shortlist. Other features and settings remain open. The reference is [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f) for the Play K66. This comparison uses published guides and code. Hardware remains untested. Difficulty estimates cover engineering work and risk across three profiles, with no schedule implied.
+Numbers after J15 are proposals. The fork adapts all thirteen entries in the original envyu shortlist. Other features and settings remain open. The reference is [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f) for the Play K66. This comparison uses published guides and code. Hardware remains untested. Difficulty estimates cover engineering work and risk across three profiles, with no schedule implied.
 
 ## What is already available
 
@@ -18,18 +18,20 @@ The comparison uses the [Play+ OS 1.3.0 a manual][manual13] and [official 1.3 re
 
 ## Suggested order
 
-| Proposal | Outcome | Difficulty |
+| Stage | Feature | Status or difficulty |
 |---|---|---|
-| J11 | Complete envyu Perform options. Restore stock pads on demand and make selection retention optional. | Low to medium |
-| J12 | Looping Random for MIDI length, then velocity. Freeze, reroll, commit and undo. | Medium |
-| J13 | Hands-free ARP Latch. Limit the first version to the grid keyboard if source attribution is reliable. | Medium |
-| J14 | Cycles. Four parameter variations over one track, without duplicating steps. | Medium to high |
-| J15 | Voicing. Transform a chord before block playback or Strum. | Medium to high |
+| [J11](jam-j11.en.md) | Jam menu, stock effects, selection retention and audio load | Emulator tested |
+| [J12](jam-j12.en.md) | Looping MIDI gate and velocity with pattern selection and undo | Emulator tested |
+| [J13](jam-j13.en.md) | Isometric keyboard ARP Latch | Emulator tested |
+| [J14](jam-j14.en.md) | Four gate and velocity cycles per MIDI track | Emulator tested |
+| [J15](jam-j15.en.md) | Per-step inversions, played together or strummed | Emulator tested |
 | J16 | Neighbour track conditions and momentary Fill in Chance. Two ways to make drum parts interact. | High |
 | J17 | Groove and Phrase with independent lengths. Grid preview first, then continuous playback. | Medium for preview, very high for continuous playback |
 | J18 | Live Pulses and Rotate with protected steps. Commit to an empty variation after confirmation. | High |
 
-Fable high ranks **Latch, Random, Cycles, Voicing** as the first MIDI candidates after hardware validation. I put envyu options first to make it easy to restore familiar controls, then Random before Latch to prioritise generation. If keyboard and sequencer input cannot be separated, move directly to Cycles. Live drum synthesis follows these priorities.
+### Play+ synth LFOs
+
+[Patches already have engine-specific LFOs](jam-j11.en.md). A separate extension could route one of the four general LFOs to a synth macro. Start with one destination. Check step lock priority, restoration of the manual value and audio load during patch changes. For external equipment, cap CC traffic and keep Note Off messages ahead of modulation.
 
 ## Ideas from the Torso T‑1
 
@@ -37,7 +39,7 @@ Sizes and gestures below are proposed FreePlay choices. Links describe the origi
 
 | Idea | How to play it on Play+ | Added value and decisive test |
 |---|---|---|
-| [Random and Rate][random] · J12 | Choose **Loop Random** under Randomize, a target and a length of 1–16 values. Turn to set depth. Reroll the selected target independently. | A fixed seed per target repeats the same curve. Check ten identical passes. At 0% the original must return exactly. Save prints the preview, Undo removes it. Start without adding MIDI traffic. |
+| [Random and Rate][random] · J12 | Choose **Loop Gate** / **Loop Velocity** under Randomize, a target and a length of 1–16 values. Turn to set depth. Reroll the selected target independently. | A fixed seed per target repeats the same curve. Check ten identical passes. At 0% the original must return exactly. Save prints the preview, Undo removes it. Start without adding MIDI traffic. |
 | [Cycles][cycles] · J14 | Give a bass track four successive states. Play the base, shorten notes, restore the base, then open an external filter or shift up a degree. | Store only offsets over the original steps. Start with length and velocity, then try CC. An edit must propagate to all four states. Test a 15-step track against a 16-step track, Stop and pattern change. |
 | [Voicing and Style][voicing] · J15 | Move the lowest resolved chord tone up an octave, or the highest down. Alternate inversions before Strum. [Harmony][harmony] could then move one voice within the scale. | Harmonize already creates chords. Here their register changes. Check notes 0 and 127, duplicate pitches, note releases and the internal synth. |
 | [Groove][groove] and [Phrase][phrase] · J17 | Set three accents and five scale-degree offsets over 16 steps. Advance the two counters on attacks that actually play. | Beat Accent and Scale Walk already add variation. Independent contour lengths let them drift. With an attack on every step, the contours realign every 15 attacks and match the grid again after 240 steps. Check rests and J10 capture. |
@@ -50,10 +52,9 @@ Sizes and gestures below are proposed FreePlay choices. Links describe the origi
 
 | Difficulty | Port or adaptation | Use and constraint |
 |---|---|---|
-| Low | [Keep Selection][settings] and J6 lights | Add a switch. When off, let Polyend handle selection. Distinguish engines by colour even when muted. |
+| Low | [Keep Selection][settings] and J6 lights | J11 adds the switch. Engine colours on muted tracks remain open. |
 | Low | [Unipolar LFO][lfo] | Open the filter upwards from its base setting, or downwards with negative depth. Keep older projects bipolar. |
-| Low to medium | [Classic / Creative FX Mode][envfx] · J11 | Give Delay, Reverb and Loop back to the original mode on demand. End held scene notes and restore CCs before switching. Keep J10 behaviour as the fork default. |
-| Low to medium | [Color Mode and CPU Meter][settings] | Two accessible palettes and a load indicator. Preserve brightness differences for selection, mute and playback. Measure the meter’s own overhead. |
+| Low to medium | [Color Mode and CPU Meter][settings] | Add red/green and blue/yellow palettes and preserve brightness differences. J11 displays audio load. Measure its overhead on hardware. |
 | Medium | [Fixed][fixed] | Select one snare sample for all existing and future trigs while keeping timing and velocity. Add preview, Undo and an explicit rule for steps with a sample lock. |
 | Medium | [Eight LFOs and Multi LFO][env] | Add a second bank to the fork’s four LFOs. Assign by track or reuse the last selected LFO. Test migration of the first four and load with all eight active. |
 | Medium | [Menus, engines and preferences][env] | Engine and USB shortcuts, per-project settings and safe reading of legacy files. Keep FreePlay’s visual pages. Test Back and switching projects during playback. |
@@ -79,7 +80,7 @@ Startup, integrity checks and transfers specific to envyu require separate board
 ## Before installing or expanding
 
 - **Hardware measurements.** On a project copy, prioritise Stop and restart, power cycling, SD recall, simultaneous Jack and USB, active CCs and pattern changes. The K66 test bench stalled because accelerated calls omitted UART interrupts. With interrupts, all 831 expected bytes went through in emulation. Cable saturation remains unmeasured.
-- **Space.** The [report](jam-tests.en.md) distinguishes RAM from the appended code block. This block has 8,892 bytes left on Play+, 7,320 on RT and 9,808 on K66. Check each region’s limit and the actual change per build. Keep shared features where possible and reduce voices or grain count on the constrained board before making a feature Play+ exclusive.
+- **Space.** The [report](jam-tests.en.md) distinguishes RAM from the appended code block. This block has 8,076 bytes left on Play+, 6,528 on RT and 9,548 on K66. Check each region’s limit and the actual change per build. Keep shared features where possible and reduce voices or grain count on the constrained board before making a feature Play+ exclusive.
 - **Each stage.** Check gestures against current controls, review design and code, test all three profiles and update both guides. For every generator, check repeatability, undo, legacy projects and note releases. None of the post-J10 proposals are in the tested firmware.
 
 [manual13]: https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf
