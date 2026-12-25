@@ -135,6 +135,17 @@ def exercise(ppf, snap, out, mono):
         s.turn(-7)
         shot('low')
         check('minimum sensitivity hides weaker hits', not lit() and d.tiles() == ['CANCEL'])
+        for direction in (1, -1):
+            vp.inputs.touch(SE_KNOB, 0)
+            s.run_ms(80)
+            s.knob(SE_KNOB, direction, after_ms=180)
+            vp.inputs.touch(SE_KNOB, 1)
+            s.run_ms(180)
+            check('Sample Start visits a distinct result', bool(lit()) == (direction == 1) and
+                  cuts() == equal(16) and trigs() == before and 'CANCEL' in d.tiles())
+            if direction == 1:
+                shot('distinct')
+        s.turn(-16)
         s.turn(7)
         check('sensitivity restores preview without touching cuts', lit() == list(range(8)) and cuts() == equal(16))
         s.tap(BTN_BOT)
