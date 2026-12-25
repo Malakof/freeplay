@@ -320,6 +320,8 @@ extern volatile s32 fw_usb_in_balance;
 void cfw_audio_pre(void *o)
 {
     fw_audio_enter(o);
+    if ((cfw_ram.meter.epoch & 1) && cfw_live())
+        cfw_meter_start();
 #ifdef USB_IN_REBASE
     /* The Play+'s stream to the computer: stock queues each block right after its render, and its IN side sends 6 frames
      * a microframe from that moment until it has sent everything queued, then 5 (5.51 is the rate). A render that runs
@@ -351,8 +353,11 @@ extern void fw_usb_in_mix(s16 *l, s16 *r, u32 n);
 void cfw_usb_post(s16 *l, s16 *r, u32 n)
 {
     MEAS(cfw_meas_audio(1)); /* (the Play+: right after the render) */
-    if (!cfw_live() || !cfw_usb_mix(l, r, n))
+    int live = cfw_live();
+    if (!live || !cfw_usb_mix(l, r, n))
         fw_usb_in_mix(l, r, n);
+    if (live && cfw_ram.meter.armed)
+        cfw_meter_end();
 }
 u32 cfw_fx_send(void *node, const s16 *in, s16 *ol, s16 *or_)
 {
@@ -391,8 +396,12 @@ void cfw_usb_after(s16 *r)
 {
     MEAS(cfw_meas_audio(1)); /* (the Play RT: right after the render) */
     s16 *l = *(s16 *volatile *)USBD_LPTR;
-    if (cfw_live() && l)
-        cfw_usbd_post(l, r);
+    if (cfw_live()) {
+        if (l)
+            cfw_usbd_post(l, r);
+        if (cfw_ram.meter.armed)
+            cfw_meter_end();
+    }
 }
 /* the mixer's per-input receive (`bl` at 0x60072ae2; inputs 0..7 the tracks): the block also to the track's stem */
 extern void *fw_mix_recv(void *mixer, u32 in);
@@ -416,9 +425,12 @@ extern s16 fw_audio_l[], fw_audio_r[];
 void cfw_usbk_post(s16 *l, s16 *r);
 void cfw_audio_post_k66(void *o)
 {
-    if (cfw_live())
+    int live = cfw_live();
+    if (live)
         cfw_usbk_post((s16 *)USBK_L, (s16 *)USBK_R);
     fw_audio_leave(o);
+    if (live && cfw_ram.meter.armed)
+        cfw_meter_end();
 }
 #endif
 

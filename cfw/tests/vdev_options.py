@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""J11. Use actual menu rows and deterministic profiler samples."""
-import flows
+"""Use the Jam menu and verify its header with no audio. jam_meter.py drives the DMA IRQ."""
 from vdev_jam import device, main, midi, jack, link_symbol
-from vdev_midifx import PLAY, K66, SCRATCH
+from vdev_midifx import PLAY, SCRATCH
+import flows
 
 
 def open_jam(d):
@@ -24,28 +24,27 @@ def run(ppf, work):
     s.shot(str(work / 'jam-options.png'))
     set_row(s, 0, 1)
     set_row(s, 1, 1)
-    set_row(s, 2, 1)
-    print(d.texts()[-24:])
-    flows.close_menu(s)
-    prof = 0x1fff43b8 if K66 else 0x20002cd8 if PLAY else 0x200058d8
     meter = link_symbol(ppf, 'cfw_jam_meter')
+
     def read():
         vp.mu.mem_write(SCRATCH, b'Pattern 123\0')
         vp.call_fn(meter, SCRATCH)
         return bytes(vp.mu.mem_read(SCRATCH, 12)).split(b'\0')[0]
-    print('load', read())
-    s.run_ms(1100)
-    # Only the test writes to the counters. Simulate 50% audio occupancy.
-    vp.w32(prof + 12, vp.r32(prof + 12) + 344)
-    vp.w32(prof + 8, (vp.r32(prof + 8) + 344*1451) & 0xffffffff)
-    s.run_ms(1100)
-    value = read()
-    print('meter', value)
-    assert value == b'CPU 50%'
-    s.shot(str(work / 'cpu-sim.png'))
+
+    assert read() == b'Pattern 123'
+    for label, expected in [('Average', b'CPU --'), ('Peak', b'PK --'), ('Overruns', b'Late --'), ('Echo Loss', b'Echo 0')]:
+        set_row(s, 2, 1)
+        value = read()
+        assert value == expected, (label, value)
+        print('PASS', label, value)
+    set_row(s, 2, -4)
+    assert read() == b'Pattern 123'
+    set_row(s, 2, 1)
+    flows.close_menu(s)
     s.run_ms(1100)
     assert read() == b'CPU --'
-    print('PASS CPU calculation and stale display')
+    s.shot(str(work / 'cpu-idle.png'))
+    print('PASS Off restores pattern, no fabricated CPU reading while idle')
     midi(d)
     jack(d, 0, 60)
     s.pad(0, 19, hold_ms=40, after_ms=100)
@@ -58,7 +57,7 @@ def run(ppf, work):
         assert not vp.call_fn(link_symbol(ppf, 'cfw_jam_pad'), d.listener, col, 0)
     print('PASS Classic passes all three pad groups to stock')
     assert not vp.stopped
-    print('6/6 passed')
+    print('PASS Jam options')
     return True
 
 

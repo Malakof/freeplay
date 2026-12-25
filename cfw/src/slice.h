@@ -164,6 +164,15 @@ struct cfw_screen {
     u32 saver, saver_wait; /* Settings > Screensaver: 0 Off, 1 Life, 2 Cascade, 3 Pipes; Screensaver After 0..4 (chrome.c) */
 };
 
+/* The audio IRQ never follows a heap pointer for metering. Main publishes an odd
+ * epoch to enable a session. Audio owns the second group and commits blocks last. */
+struct cfw_meter {
+    volatile u32 epoch, mhz, limit;
+    volatile u32 armed, start, session, sum, blocks, invalid, peak, late, last_ms;
+    volatile u32 drops; /* MIDI producers, updated under PRIMASK */
+    u32 shown_peak, shown_late, shown_drops; /* header cache, main only */
+};
+
 /* cfw_ram is outside every RAM range the firmware initialises: it survives warm resets and
  * firmware updates (and holds noise after power-up). The header below lets cfw_ram_check()
  * (hooks.c) zero the whole block before first use after any reboot, and after a CFW update that
@@ -191,11 +200,15 @@ struct cfw_state {
     void *stream;             /* SD streaming's state (stream.c), set up once per boot */
     void *st_mute;            /* the sample reader whose block plays silent: stream.c around stock's update, hooks.c's
                                * block gain (the audio interrupt) */
+    struct cfw_meter meter;
 };
 enum { US_THRU, US_REVERB, US_DELAY, US_OPT }; /* cfw_state.usb_set: THROUGH, the sends (0..100 %), options (bits) */
 void cfw_ram_check(void);
 extern struct cfw_state cfw_ram;
 _Static_assert(sizeof(struct cfw_state) <= 256, "cfw_state must fit the 256-byte scratch RAM window");
+_Static_assert(__builtin_offsetof(struct cfw_state, view.ext) == 51 && __builtin_offsetof(struct cfw_state, mfx) == 156 &&
+                   __builtin_offsetof(struct cfw_state, meter) == 168 && sizeof(struct cfw_meter) == 64,
+               "tests/jam_meter.py: ext, MIDI FX and meter snapshot");
 /* offsets the vdev tests read (cfw/tests): a field that moves fails the build here instead of a test going wrong */
 _Static_assert(__builtin_offsetof(struct cfw_state, view) == 0x08 && __builtin_offsetof(struct cfw_state, view.ctx) == 0x18 &&
                    __builtin_offsetof(struct cfw_state, view.pts) == 0x20 && __builtin_offsetof(struct cfw_state, view.wmode) == 0x31 &&
@@ -398,6 +411,7 @@ struct mod_save { /* the file, one per project */
                          * stock's Hard Clip, Soft Clip, Saturate, Overdrive */
 };
 float cfw_sat_y(u32 type, float x); /* svf.c: the drive's curve for a stock saturation type (0..4), x >= 0 */
+_Static_assert(__builtin_offsetof(struct mod_save, mfx) == 588, "tests/jam_meter.py: MIDI FX settings");
 _Static_assert(__builtin_offsetof(struct mod_save, sus) == 4 && __builtin_offsetof(struct mod_save, rel) == 12 &&
                    __builtin_offsetof(struct mod_save, l) == 20 && __builtin_offsetof(struct mod_save, amt) == 52 &&
                    __builtin_offsetof(struct mod_save, cut) == 1344 && sizeof(struct mod_save) == 2376,

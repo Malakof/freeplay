@@ -46,8 +46,7 @@ struct jam {
     volatile u8 reset_history, mute;
     struct loop_note hist[JAM_HISTORY];
     u32 classic, clear_selection, meter;
-    u32 sum, blocks, stamp, load;
-    u8 sampling;
+    u32 sum, blocks, stamp, load, invalid; /* meter snapshot, main only */
     u32 span, gates, accents, latch;
     volatile u8 drop_latch;
     u32 cycle_track, cycle_style[4];
@@ -62,6 +61,8 @@ struct jam {
     u8 phase_line[8], last_line, key_line, attacked, index_line;
 };
 struct jam *cfw_jam_state(void);
+void cfw_meter_start(void);
+void cfw_meter_end(void);
 void cfw_iso_watch(struct jam *j);
 int cfw_latch_route(void);
 int cfw_arp_enabled(u32 ch);

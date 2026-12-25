@@ -441,12 +441,87 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
 /* Session settings. Menu-owned rows point into the lifetime of the mod arena. */
 extern void *fw_menu_option_init(void *, void *, const char *, u32 *, u32, const char *const *, const std_function *);
 extern int fw_fn_manager_word(void *, const void *, int);
+extern void *volatile fw_audio_obj;
+#ifdef USB_AUDIO_K66
 extern const volatile u32 fw_jam_prof[];
+#else
+extern const volatile u32 fw_cycles_per_us;
+#endif
+
+/* Start after stock enters its profiler, before USB/MIDI. Play+ always calls
+ * the USB mix after a render. RT also ends after USB. Neither M7's stock
+ * profiler subtracts the start time, so use the already running DWT. */
+void cfw_meter_start(void)
+{
+    struct cfw_meter *m = &cfw_ram.meter;
+    m->armed = fw_audio_obj ? m->epoch : 0;
+#ifndef USB_AUDIO_K66
+    if (m->armed)
+        m->start = MEAS_CYC();
+#endif
+}
+
+void cfw_meter_end(void)
+{
+    struct cfw_meter *m = &cfw_ram.meter;
+    u32 epoch = m->armed;
+    m->armed = 0; /* consume the matching start even if this session ended */
+    if (!(epoch & 1) || epoch != m->epoch)
+        return;
+#ifdef USB_AUDIO_K66
+    u32 dt = fw_jam_prof[1]; /* K66 does subtract, in us, just after USB */
+#else
+    u32 dt = MEAS_CYC() - m->start; /* modulo 2^32, even across a wrap */
+    if (fw_cycles_per_us != m->mhz)
+        dt = 0;
+#endif
+    if (epoch != m->session) {
+        m->session = epoch;
+        m->sum = m->blocks = m->invalid = m->peak = m->late = 0;
+    }
+    if (!dt || !m->limit) {
+        m->invalid++;
+    } else {
+        m->sum += dt;
+        if (dt > m->peak)
+            m->peak = dt;
+        if (dt > m->limit && m->late < 10000)
+            m->late++;
+    }
+    m->last_ms = fw_millis;
+    m->blocks++;
+}
+
+/* Reconfigure only on Off <-> active. Switching views keeps the same peak,
+ * overrun and rejected-echo counts. UI never resets audio's accumulators. */
+static void meter_mode(struct jam *j)
+{
+    struct cfw_meter *m = &cfw_ram.meter;
+    if ((m->epoch & 1) == !!j->meter)
+        return;
+    if (j->meter) {
+#ifdef USB_AUDIO_K66
+        u32 mhz = 1;
+#else
+        u32 mhz = fw_cycles_per_us;
+#endif
+        m->mhz = mhz;
+        /* 128 frames / 44100 Hz. Compare cycles to the exact fractional
+         * deadline, with the division performed once outside the IRQ. */
+        m->limit = mhz <= 1000 ? 1280000u * mhz / 441 : 0;
+        m->shown_drops = m->drops = 0;
+        j->sum = j->blocks = j->invalid = j->load = 0;
+        j->stamp = fw_millis;
+    }
+    m->epoch++;
+}
 
 static void option_changed(void *const *f)
 {
     (void)f;
     struct jam *j = cfw_jam_state();
+    if (j)
+        meter_mode(j);
     if (j && !j->pulse_on)
         j->pulse.state = 0;
     if (j && j->classic)
@@ -465,6 +540,7 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const fx[] = {"Creative", "Classic"};
     static const char *const keep[] = {"On", "Off"};
     static const char *const toggle[] = {"Off", "On"};
+    static const char *const meters[] = {"Off", "Average", "Peak", "Overruns", "Echo Loss"};
     static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
     static const char *const rows[] = {"Off","MIDI 1","MIDI 2","MIDI 3","MIDI 4","MIDI 5","MIDI 6","MIDI 7","MIDI 8","All MIDI"};
@@ -485,7 +561,7 @@ void cfw_jam_menu(void *ctx, void *menu)
     {label, list, _Generic(&j->member, u32 *: __builtin_offsetof(struct jam, member)), sizeof(list) / sizeof(*list) - 1}
         ROW("Perform FX", classic, fx),
         ROW("Keep Selection", clear_selection, keep),
-        ROW("Audio CPU", meter, toggle),
+        ROW("Audio CPU", meter, meters),
         ROW("Random Steps", span, lengths),
         ROW("Gate Pattern", gates, seeds),
         ROW("Vel Pattern", accents, seeds),
@@ -506,32 +582,65 @@ void cfw_jam_menu(void *ctx, void *menu)
         option(ctx, menu, settings[i].label, (u32 *)((u8 *)j + settings[i].offset), settings[i].max, settings[i].names);
 }
 
-/* Read the stock profiler from the UI only. Never reset shared counters.
- * One retry-free sample per second. Overflow of either u32 is intentional. */
+static u32 percent(u32 us)
+{
+    return us > 29024 ? 1000 : (us * 441 + 6400) / 12800;
+}
+
+/* Audio is the sole, non-reentrant writer. On this single core, if an IRQ
+ * published during the copy, defer to the next frame. The u32 deltas wrap
+ * intentionally. Under 3 s at <= 1 GHz, a window fits in a u32. */
+static void meter_sample(struct jam *j)
+{
+    struct cfw_meter *m = &cfw_ram.meter;
+    if (fw_millis - j->stamp < 1000)
+        return;
+    u32 session = m->session;
+    u32 n = m->blocks, total = m->sum, invalid = m->invalid;
+    u32 peak = m->peak, late = m->late, last = m->last_ms;
+    u32 now = fw_millis, age = now - j->stamp;
+    if (n != m->blocks || session != m->session)
+        return;
+    j->stamp = now;
+    j->load = 0;
+    m->shown_drops = m->drops;
+    if (session != m->epoch)
+        return;
+    u32 blocks = n - j->blocks;
+    if (age < 3000 && blocks && invalid == j->invalid && m->limit && now - last < 1000) {
+        j->load = 1 + percent((total - j->sum) / blocks / m->mhz);
+        m->shown_peak = percent(peak / m->mhz);
+        m->shown_late = late;
+    }
+    j->blocks = n;
+    j->sum = total;
+    j->invalid = invalid;
+}
+
 void cfw_jam_meter(char *pattern)
 {
     struct jam *j = cfw_jam_state();
-    if (!j || !j->meter)
+    if (!j)
         return;
-    u32 now = fw_millis;
-    if (!j->sampling || now - j->stamp >= 1000) {
-        u32 n = fw_jam_prof[3], total = fw_jam_prof[2];
-        if (n == fw_jam_prof[3]) {
-            u32 blocks = n - j->blocks, dt = total - j->sum;
-            j->load = 0;
-            if (j->sampling && blocks && blocks <= 1000 && dt <= blocks * 5804)
-                j->load = 1 + (dt * 100 + blocks * 1451) / (blocks * 2902);
-            j->stamp = now;
-            j->blocks = n;
-            j->sum = total;
-            j->sampling = 1;
-        }
-    }
-    char *p = cfw_put_str(pattern, "CPU ");
-    if (j->load)
-        *cfw_put_str(cfw_put_uint(p, j->load - 1), "%") = 0;
-    else
+    meter_mode(j);
+    if (!j->meter)
+        return;
+    meter_sample(j);
+    struct cfw_meter *m = &cfw_ram.meter;
+    u32 mode = j->meter;
+    char *p = cfw_put_str(pattern, mode == 1 ? "CPU " : mode == 2 ? "PK " : mode == 3 ? "Late " : "Echo ");
+    if (!j->load && mode != 4) {
         *cfw_put_str(p, "--") = 0;
+        return;
+    }
+    u32 value = mode == 1 ? j->load - 1 : mode == 2 ? m->shown_peak : mode == 3 ? m->shown_late : m->shown_drops;
+    u32 cap = mode <= 2 ? 999 : 9999;
+    p = cfw_put_uint(p, value > cap ? cap : value);
+    if (value > cap)
+        *p++ = '+';
+    if (mode <= 2)
+        *p++ = '%';
+    *p = 0;
 }
 
 /* Advance on the physical first step, even a rest. Each row owns its phase. */
