@@ -45,7 +45,7 @@ extern void fw_menu_back(void *scr);
 
 #define VIEW_LFO 0
 #define VIEW_MATRIX 1
-#define CELLS 5
+#define CELLS 6
 #define SEEN_NO_LFO (1u << 15) /* mod_ui.seen: "No LFO for this knob" said in this hold (bits 0..14: parameters) */
 
 #define C_WHITE 0xffffff
@@ -108,7 +108,7 @@ static u32 panel_hash(const struct mod_ui *u, const struct mod_save *s)
     cfw_lfo_where(l, &phase, &cyc);
     const struct mod_lfo *f = &s->l[l];
     u32 x = dot_x(phase, cyc);
-    s32 w = cfw_lfo_eval(f->shape, phase, cyc) >> 10; /* the dot's height, a few rows of resolution */
+    s32 w = cfw_lfo_sample(f, phase, cyc) >> 10; /* the dot's height, a few rows of resolution */
     u32 v[3] = {cyc & ~1u, x, (u32)w};
     return ui_fnv(h, v, sizeof v) | 1;
 }
@@ -130,13 +130,18 @@ static s32 clamp(s32 v, s32 lo, s32 hi) { return v < lo ? lo : v > hi ? hi : v; 
 
 static void edit_cell(struct mod_lfo *f, u32 cell, s32 d)
 {
-    /* the cells, then the synced Rate (div: 8 bars .. 1/32); clockwise = faster, as the free rate */
-    static const u8 off[CELLS + 1] = {__builtin_offsetof(struct mod_lfo, rate), __builtin_offsetof(struct mod_lfo, shape),
+    if (cell == CELLS - 1) {
+        if (d)
+            f->polarity = d > 0 ? LFO_UNI : 0;
+        return;
+    }
+    /* the byte cells, then the synced Rate (div: 8 bars .. 1/32); clockwise = faster, as the free rate */
+    static const u8 off[CELLS] = {__builtin_offsetof(struct mod_lfo, rate), __builtin_offsetof(struct mod_lfo, shape),
                                       __builtin_offsetof(struct mod_lfo, depth), __builtin_offsetof(struct mod_lfo, sync),
                                       __builtin_offsetof(struct mod_lfo, retrig), __builtin_offsetof(struct mod_lfo, div)};
-    static const u8 top[CELLS + 1] = {LFO_RATES - 1, LFO_SHAPES - 1, 100, 1, 1, LFO_DIVS - 1};
+    static const u8 top[CELLS] = {LFO_RATES - 1, LFO_SHAPES - 1, 100, 1, 1, LFO_DIVS - 1};
     if (cell < CELLS) {
-        u32 k = cell == 0 && f->sync ? CELLS : cell;
+        u32 k = cell == 0 && f->sync ? CELLS - 1 : cell;
         u8 *p = (u8 *)f + off[k];
         *p = (u8)clamp((s32)*p + d, 0, top[k]);
     }
@@ -714,14 +719,14 @@ static void draw_scope(const struct mod_lfo *f, u32 l, const struct mod_save *s,
         dl(DL_BEGIN(pass ? PRIM_LINE_STRIP : PRIM_EDGE_STRIP_B));
         for (int x = 0; x <= SC_W; x += SC_STEP) {
             u32 t = (u32)x * 2u * 65536u / SC_W, c = c0 + (t >> 16); /* cycles, 16 bits of fraction */
-            s32 w = cfw_lfo_eval(f->shape, t << 16, c);
+            s32 w = cfw_lfo_sample(f, t << 16, c);
             dl(DL_VERTEX2F((SC_X0 + x) * SUB, scope_y(cy, hh, depth, w)));
         }
         dl(DL_END);
     }
     /* the dot: where the LFO is now, with a soft ring */
     {
-        int x = (int)dot_x(phase, cyc) * SUB, y = scope_y(cy, hh, depth, cfw_lfo_eval(f->shape, phase, cyc));
+        int x = (int)dot_x(phase, cyc) * SUB, y = scope_y(cy, hh, depth, cfw_lfo_sample(f, phase, cyc));
         dl(DL_COLOR_A(70));
         ui_dot(accent, x, y, 9 * SUB);
         dl(DL_COLOR_A(255));
@@ -764,7 +769,7 @@ static void draw_lfo(const struct mod_ui *u, const struct mod_save *s)
 {
     const struct mod_lfo *f = &s->l[u->lfo];
     u32 accent = lfo_rgb[u->lfo];
-    static const char *const lab[CELLS] = {"RATE", "SHAPE", "DEPTH", "SYNC", "RETRG"};
+    static const char *const lab[CELLS] = {"RATE", "SHAPE", "DEPTH", "SYNC", "RETRG", "POL"};
     static const char *const shape_short[LFO_SHAPES] = {"Sine", "Tri", "R Up", "R Dn", "Sqr", "Rand", "Drift"};
     char vb[CELLS][16];
     const char *val[CELLS], *unit[CELLS] = {0, 0, "%", 0, 0};
@@ -773,11 +778,12 @@ static void draw_lfo(const struct mod_ui *u, const struct mod_save *s)
     if (f->sync) /* written out, not a loop over the cells: that one compiled to a jump table */
         ui_put_s(vb[0], div_name[f->div]);
     else
-        put_hz(vb[0], f); /* (Hz: no room for the unit in a fifth of the screen) */
+        put_hz(vb[0], f); /* (Hz: no room for the unit in a sixth of the screen) */
     ui_put_s(vb[1], shape_short[f->shape]);
     ui_put_u(vb[2], f->depth);
     ui_put_s(vb[3], f->sync ? "BPM" : "Free");
     ui_put_s(vb[4], f->retrig ? "Play" : "Off");
+    ui_put_s(vb[5], f->polarity == LFO_UNI ? "Uni" : "Bi");
     /* the top key: the LFO shown (a press: the next); Shift held: "< LFO n", the one it steps back to (no hidden Shift
      * job: the control rules) */
     char back[8];

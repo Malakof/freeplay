@@ -217,6 +217,19 @@ s32 cfw_lfo_eval(u32 shape, u32 phase, u32 cyc)
     }
 }
 
+/* Scope, rate routing and audio use the same zero point. Smooth periodic
+ * shapes start at the base on Play. Drift keeps its original cycle seed. */
+s32 cfw_lfo_sample(const struct mod_lfo *f, u32 phase, u32 cyc)
+{
+    u32 shape = f->shape;
+    if (f->polarity != LFO_UNI)
+        return cfw_lfo_eval(shape, phase, cyc);
+    if (shape == LFO_SINE || shape == LFO_TRI)
+        phase += 0xc0000000u;
+    s32 w = cfw_lfo_eval(shape, phase, cyc);
+    return w < -32768 ? 0 : w > 32767 ? 32767 : (w + 32768) >> 1;
+}
+
 s32 cfw_lfo_out(u32 l)
 {
     struct cfw_mod *m = peek();
@@ -237,7 +250,7 @@ static void lfo_advance(struct cfw_mod *m, u32 dt)
         m->phase[l] = before + step * dt;
         if (m->phase[l] < before)
             m->cyc[l]++;
-        m->out[l] = cfw_lfo_eval(m->s.l[l].shape, m->phase[l], m->cyc[l]);
+        m->out[l] = cfw_lfo_sample(&m->s.l[l], m->phase[l], m->cyc[l]);
     }
 }
 
@@ -659,7 +672,7 @@ static void lfo_defaults(struct mod_lfo *f, u32 l)
     for (; l < MOD_LFOS; l++) {
         struct mod_lfo *x = &f[l];
         x->shape = shape[l], x->sync = 0, x->rate = rate[l], x->div = 5, x->depth = 100, x->retrig = 0;
-        x->pad[0] = x->pad[1] = 0;
+        x->polarity = 0;
     }
 }
 

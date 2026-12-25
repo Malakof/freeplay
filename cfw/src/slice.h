@@ -365,9 +365,13 @@ enum { MT_VOLUME, MT_PAN, MT_NOTE, MT_MICROTUNE, MT_FILTER, MT_RESO, MT_DRIVE, M
 enum { LFO_SINE, LFO_TRI, LFO_UP, LFO_DOWN, LFO_SQUARE, LFO_RANDOM, LFO_DRIFT, LFO_SHAPES };
 #define LFO_RATES 80
 #define LFO_DIVS 12
+/* Reserved bytes in all older projects. Accept any other marker as Bi. */
+#define LFO_UNI 0xaa55u
 struct mod_lfo {
-    u8 shape, sync, rate, div, depth, retrig, pad[2];
+    u8 shape, sync, rate, div, depth, retrig;
+    u16 polarity;
 };
+_Static_assert(sizeof(struct mod_lfo) == 8, "project LFO layout");
 enum { FT_BI, FT_LP, FT_HP, FT_OFF, FT_BP, FT_24 = 0x10 }; /* mod_save ftype: Bipolar (stock's), LP, HP, Off, BP; 24 dB */
 struct mod_save { /* the file, one per project */
     u32 magic;
@@ -515,6 +519,7 @@ void cfw_mod_tick(void *app);
 void cfw_mod_block(void *reader);  /* audio interrupt */
 s32 cfw_mod_note(void *target, s32 value); /* audio interrupt */
 s32 cfw_lfo_eval(u32 shape, u32 phase, u32 cyc);
+s32 cfw_lfo_sample(const struct mod_lfo *f, u32 phase, u32 cyc);
 s32 cfw_lfo_out(u32 l);
 s32 cfw_mod_live(u32 i);           /* the LFOs' offset now, for the knob pages */
 s32 cfw_mod_live_t(u32 i, u32 t); /* what the LFOs add to target i of track t now */
