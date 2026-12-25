@@ -11,7 +11,7 @@
  * The Chance page (knob 4): three chance / action pairs; Shift + PAIR and the encoder pick the one the page shows
  * (pages.c, the control rules), knob 4 and the encoder edit it on the held trigs (else every trig of the selected
  * tracks). */
-#include "slice.h"
+#include "jam.h"
 #include "ui.h"
 
 #define CX_CORE 1
@@ -61,6 +61,11 @@ void cfw_cx_put(void *st, const u8 *c)
     u8 *b = st;
     u32 p = c[1] + CHANCES * c[4] + CX_PAIR * (c[2] + CHANCES * (u32)c[5]), n = p ? p + CX_OFF : 0;
     cfw_edit_lock();
+    if (!p && cfw_gate_of(b)) {
+        b[STEP_MASK + 3] = (u8)((b[STEP_MASK + 3] & ~(MASK_CXTL >> 24)) | (c[3] ? MASK_CXTL >> 24 : 0));
+        cfw_edit_unlock();
+        return;
+    }
     u32 m = (mask_of(b) & ~MASK_CXALL) | (n << 13 & 0x0fe00000) | (n << 14 & 0x60000000) | (c[3] ? MASK_CXTL : 0);
     b[STEP_CX2] = (u8)n, b[STEP_MASK + 2] = (u8)(m >> 16), b[STEP_MASK + 3] = (u8)(m >> 24);
     cfw_edit_unlock();
@@ -225,6 +230,8 @@ static void get_all(void *st, u32 bank2, u8 *c)
 struct set { u32 pair, row, b2; s32 d; u32 at; };
 static void set_pair(void *st, void *arg)
 {
+    if (cfw_gate_of(st))
+        return;
     struct set *x = arg;
     u32 b2 = x->b2;
     u8 c[8];

@@ -237,8 +237,10 @@ void cfw_jam_audio(u32 now, u32 beat)
     struct jam *j = cfw_jam_state();
     if (!j)
         return;
-    if (j->cancel)
+    if (j->cancel) {
         j->last_target = 0;
+        j->known = j->passed = 0;
+    }
     cfw_art_tick(j, now, beat);
     u32 req = j->request;
     cfw_loop_tick(j, req, now, beat);
@@ -312,6 +314,14 @@ void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
     }
 }
 
+/* A Rnd action always sounds, even when its modulation loses the roll. */
+void cfw_jam_decision(void *step, u32 pass)
+{
+    struct jam *j = cfw_jam_state();
+    if (j && j->source && !pass && !(U8(step, STEP_MASK + 2) & 8 && U8(step, STEP_ACT)))
+        j->decision = 0;
+}
+
 void cfw_jam_trigger(void *step, void *ctx, void *event)
 {
     struct jam *j = cfw_jam_state();
@@ -323,13 +333,25 @@ void cfw_jam_trigger(void *step, void *ctx, void *event)
     u32 t = off / BUF_TRACK_STRIDE;
     if (t >= 8 && (j->loop_rows >> (t - 8) & 1))
         return; /* only replace rows that have notes in this exact cut */
+    u32 gate = cfw_gate_of(step);
+    u32 bit = 1u << t, prev = t % 8 ? bit >> 1 : 0;
+    int allow = gate <= 2 ? !gate || !prev || ((j->known & prev) && (!!(j->passed & prev) == (gate == 1)))
+                          : !!j->fill == (gate == 3);
+    j->known |= bit;
+    j->passed &= ~bit;
+    if (!allow)
+        return;
+    j->decision = !(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) &&
+                  !(cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step));
     j->art = t >= 8 ? (u8)cfw_art_of(step) : 0;
     j->first = 1;
     j->source = (u8)(t + 1);
     fw_trigger_step(step, ctx, event);
     j->source = j->art = 0;
-    if (!(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) && !(cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step)))
+    if (j->decision) {
+        j->passed |= bit;
         j->hit[t] = fw_millis | 1u;
+    }
 }
 
 const u8 *cfw_jam_led(void *ctrl, u32 row)

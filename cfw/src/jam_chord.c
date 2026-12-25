@@ -26,13 +26,64 @@ u32 cfw_art_of(const u8 *st)
            st[ART_VALUE] : 0;
 }
 
+/* The unused end of the extra Chance pair range. Older FreePlay decoders
+ * reject these four codes. Never overwrite another pair or a lock-only step. */
+#define GATE_TAG 0x1f000u
+_Static_assert(GATE_TAG > 255 + CHANCES * 8 * CHANCES * 8, "Chance pair overlap");
+u32 cfw_gate_of(const void *step)
+{
+    const u8 *b = step;
+    u32 code = b[STEP_CX2] | ((b[STEP_MASK + 2] & 0xe0u) << 3) |
+               ((b[STEP_MASK + 3] & 15u) << 11) | ((b[STEP_MASK + 3] & 0x60u) << 10);
+    return code > GATE_TAG && code <= GATE_TAG + 4 ? code - GATE_TAG : 0;
+}
+
+static int gate_edit(u8 *st, u32 t, s32 delta)
+{
+    static const char *const names[] = {"Gate Off", "NEI", "Not NEI", "Fill held", "No Fill"};
+    u32 old = cfw_gate_of(st);
+    if (!old && ((st[STEP_MASK + 2] & 0xe0) || (st[STEP_MASK + 3] & 0x7f))) {
+        cfw_toast("Clear extra pairs");
+        return 1;
+    }
+    s32 n = (s32)old + delta;
+    n = n < 0 ? 0 : n > 4 ? 4 : n;
+    if (delta && !(t % 8) && n && n < 3)
+        n = delta > 0 ? 3 : 0;
+    if ((u32)n != old) {
+        u32 code = n ? GATE_TAG + n : 0;
+        cfw_edit_begin(fw_app_obj + APP_CTRL, "Step Gate");
+        cfw_edit_lock();
+        st[STEP_CX2] = (u8)code;
+        st[STEP_MASK + 2] = (u8)((st[STEP_MASK + 2] & 31) | ((code >> 3) & 0xe0));
+        st[STEP_MASK + 3] = (u8)((st[STEP_MASK + 3] & 0x90) | ((code >> 11) & 15) | ((code >> 10) & 0x60));
+        cfw_edit_unlock();
+    }
+    cfw_toast(names[n]);
+    return 1;
+}
+
 /* One held MIDI trig + Shift + Chord. A detent edits that trig only. */
 int cfw_art_input(u32 slot, u32 id, u32 val)
 {
-    if ((slot != IN_KNOB && (slot != IN_TOUCH || val != IN_PRESS)) || id != 7 || !(cfw_ram.view.shift & 1))
-        return 0;
     u8 *ctrl = (u8 *)fw_app_obj + APP_CTRL, *mode = PTR(ctrl, CTRL_MODE);
-    if (!cfw_is_step_grid(mode) || !U8(mode, MODE_BANK) || U8(mode, 0x18))
+    if (slot == IN_TOUCH && id == 4) {
+        struct jam *j = cfw_jam_state();
+        if (j && (j->fill_key || (val == IN_PRESS && (cfw_ram.view.shift & 1) && cfw_is_step_grid(mode) &&
+                  !U8(mode, 0x18) && !U32(mode, MODE_PRESSED) && !U32(mode, MODE_PRESSED + 4) &&
+                  !U32(mode, MODE_PRESSED + 8) && !U32(mode, MODE_PRESSED + 12)))) {
+            if (val == IN_PRESS)
+                cfw_ram.view.shift |= 2;
+            j->fill = j->fill_key = val != IN_RELEASE;
+            if (val != IN_HOLD)
+                cfw_toast(j->fill ? "Fill held" : "Fill off");
+            return 1;
+        }
+    }
+    if ((slot != IN_KNOB && (slot != IN_TOUCH || val != IN_PRESS)) || (id != 4 && id != 7) ||
+        !(cfw_ram.view.shift & 1))
+        return 0;
+    if (!cfw_is_step_grid(mode) || (id == 7 && !U8(mode, MODE_BANK)) || U8(mode, 0x18))
         return 0;
     u32 pos = 128;
     for (u32 i = 0; i < 4; i++) {
@@ -45,13 +96,17 @@ int cfw_art_input(u32 slot, u32 id, u32 val)
     }
     if (pos >= 128)
         return 0;
-    u32 t = 8 + pos / 16, page = U32(ctrl, CTRL_TRACK_PAGE + t * 4);
+    u32 t = (U8(mode, MODE_BANK) ? 8 : 0) + pos / 16, page = U32(ctrl, CTRL_TRACK_PAGE + t * 4);
     u8 *pv = PTR(ctrl + CTRL_SEL, SEL_PVIEW);
     if (!cfw_ptr_ok(pv) || page >= NUM_STEPS / 16)
         return 0;
     u8 *st = pv + BUF_STEP0 + t * BUF_TRACK_STRIDE + (16 * page + pos % 16) * BUF_STEP_SIZE;
     if (!cfw_step_on(st) || (st[STEP_MASK + 3] & (MASK_CXTL >> 24)))
         return 0;
+    if (slot == IN_TOUCH)
+        U8(mode, MODE_HELD_EDITED) = 1;
+    if (id == 4)
+        return gate_edit(st, t, slot == IN_TOUCH ? 0 : (s32)val);
     int old = (int)cfw_art_of(st);
     if (!old && (st[STEP_MASK + 1] & ART_LOCK) && (st[ART_VALUE] || st[ART_VALUE + 1])) {
         cfw_toast("Step slot in use");

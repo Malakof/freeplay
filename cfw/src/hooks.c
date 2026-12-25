@@ -207,7 +207,11 @@ u32 cfw_chance_dec(void *st, u32 c, void *data)
         return 0; /* skip all action pairs too */
     }
     u32 r = c == CX_MARK ? 1 : fw_chance(st, c, data) & 0xff;
-    return cfw_live() ? cfw_chance_more(st, data, r) : r;
+    if (cfw_live()) {
+        r = cfw_chance_more(st, data, r);
+        cfw_jam_decision(st, r);
+    }
+    return r;
 }
 /* the randomizer modulator's two slots (stock's Rnd actions: a playing trig's parameters as read): each passing pair's
  * action (chance.c), stock's alone without the appended block (the audio interrupt: cfw_live) */
