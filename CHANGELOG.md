@@ -4,6 +4,11 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md), [feuille de route 1.0](docs/jam-roadmap.fr.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+### J43 · Display prototype
+
+- [Settings → Firmware](docs/jam-j43.en.md) now shows FreePlay Jam, the work item and the base version on a single row. The full system identifier retains the upstream FreePlay version. [Guide français](docs/jam-j43.fr.md)
+- This display build follows J44a. Project formats are unchanged. J43 and J44 refer to work items, independent of release order.
+
 ### J44a · Local prototype
 
 - [Opening older projects and factory sets](docs/jam-j44.en.md) clears active Jam transformations while keeping session preferences. Missing settings get neutral defaults. The firmware menu label contains the **J44** suffix but clips it on screen. This build includes J42a. [Guide français](docs/jam-j44.fr.md)

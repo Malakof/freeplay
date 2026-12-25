@@ -2,7 +2,7 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). Local candidate J42a addresses [Step ARP #2](https://github.com/Malakof/freeplay/issues/2) and explains refused Slicer operations. Hardware qualification is outstanding. The [J44a prototype](jam-j44.en.md) includes those changes and tackles project loading alongside rank 1a.
+**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). Local candidate J42a addresses [Step ARP #2](https://github.com/Malakof/freeplay/issues/2) and explains refused Slicer operations. Hardware qualification is outstanding. The [J44a prototype](jam-j44.en.md) includes those changes and tackles project loading alongside rank 1a. The [first J43 panel test](jam-j43.en.md) makes the name and revision legible. Control grouping is still planned.
 
 [Priorities by lot](#priorities-by-lot) · [Architecture and walkthroughs in French](jam-integration.fr.md) · [Test record in French](jam-campagne.fr.md)
 

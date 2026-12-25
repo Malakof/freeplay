@@ -35,7 +35,7 @@ La [revue d’intégration](jam-integration.fr.md) précise les gestes à conser
 | J40 | P3 | Historique MIDI étendu | À étudier | Dépasser 32 attaques sans perdre de fin de note. Mesurer la mémoire |
 | J41 | P2 | Combinaisons Perform | À étudier | Borner les émissions simultanées et vider les voix à Stop |
 | J42 | P0 | Fins de notes et limites J19 | Prototype | [J42a](#j42a) traite Step ARP nº 2. J42b garde Echo seul, cinq groupes, délai supérieur à huit secondes et vélocité de relâchement |
-| J43 | P0 | Onglets et raccourcis | À étudier | Accès moteurs et USB, Back et changement de projet en lecture |
+| J43 | P0 | Ergonomie du menu | Prototype | [Identification](#j43) uniquement. Restent les groupes de réglages, la cible, la phase et la sortie, le retour en lecture et les relâchements |
 | J44 | P0 | Compatibilité puis préférences | Prototype | [J44a](#j44a) ouvre les projets d’usine ou anciens avec défauts neutres et protège les fichiers refusés. J44b attend le premier rappel justifié |
 | J45 | P3 | Huit LFO et Multi LFO | À étudier | Deux banques, mémoriser la source par piste et vérifier les quatre LFO historiques |
 | J46 | P4 | Granular | À étudier | Une piste résidente, grains bornés. Densité, position, dispersion, sens, longueur, enveloppe et modulation |
@@ -104,6 +104,7 @@ Les compilations release utilisent Clang et les images officielles vérifiées p
 | J27 | `b8fa81b` | 35,7 / 90,1 | 2568 / 2196 / 8668 | `c23359ad04cb99ba45dc6e0bf8d13d3695f7c1a8d361444b56e201191d11a024`<br>`b7fb1c4d31ab4ed2aded48b0f37de6769e987a16192f9b39ebdf83983f5d87fe` |
 | J42A | `9abeaf5` | 23,5 / 53,6 | 2456 / 2052 / 8620 | `3913ff3920c28472a6d632ce596f8a5f0b5b186d50d3dfb661c4f20a7c260983`<br>`619f866a902c4f5eed8bd6a82055c4672cd7db68d81f6a865ce3da9bb41d4ee5` |
 | J44 | `55b0a03` | 16,6 / 36,5 | 2312 / 1636 / 8396 | `884cf0c29e72ed120ddef14560ef9e1480420547bc130ffd0e8b55efc95bda97`<br>`d32a60345826ac21318e6aef269e56f9d93d79a6d4dad0911eb466f9fb544421` |
+| J43 | `ca37ea0` | 32,0 / 69,4 | 2312 / 1636 / 8372 | `0f10512fea9f83069fa55a55d644889e4ab92a5db190b9ae5f72f6a5ca109ff7`<br>`4f294654325369dc26f7b0d2dec200038778d7a0a588798b8e433425c5182648` |
 
 Pour chaque paire J20 à J27, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
 
@@ -245,6 +246,14 @@ Les 18 démos communes figurent aussi dans les 27 de la Play+. Les neuf exclusiv
 **Pile.** Une première compilation imbriquait les deux zones de lecture avec 5 208 / 5 216 / 5 216 octets pour le chemin `cfw_mod_tick → load`. En isolant `load_ws`, la boucle principale requiert 304 / 312 / 312 octets. Les deux lectures successives utilisent respectivement 2 536 / 2 544 / 2 544 et 2 576 octets. Le plus grand sous-total est donc de 2 880 / 2 888 / 2 888 octets. Comparer ces cadres compilés à chaque modification des options d’optimisation. Restent les appels du système de fichiers, l’interruption audio et le pic réel sur appareil. Aucune lecture de carte ajoutée en interruption.
 
 **Revue du code.** Après lecture des résultats, Fable high lève les réserves sur le chargement des démos et la libération par Menu. Le verdict est favorable en émulation. Les rejeux de Loop et d’Open avec Latch ont été vérifiés séparément après cet avis. Le code confirme que `mute` reflète les mutes et solos de la grille pour Loop, `write` désigne la prochaine entrée de son historique vidé et `classic` rend les pads Perform à leur comportement d’origine. Aucun de ces champs n’active un effet sur un projet neuf. Avant diffusion, traiter l’erreur d’ouverture, mesurer le délai réel de l’avertissement et revérifier la pile. L’édition d’un nouveau format attend une protection contre les copies de reprise d’ancienne génération.
+
+## J43
+
+**[Nom et version sur la façade](jam-j43.fr.md).** Le prototype `ca37ea0` part de J44a. Les lots suivent les priorités musicales et techniques, indépendamment de leur numéro. Le code assemble la base 1.3.0 ou 1.6.0 et le suffixe FreePlay 1.0.2 depuis une révision commune. Le menu utilise un libellé séparé. Aucun changement de geste, de lecteur de projets ou de format.
+
+Sur J44, les six observations par profil après sélection montrent le texte coupé alors que la chaîne en mémoire est complète. Sur J43, les trois profils présentent le nom, le numéro du lot et la base en entier, y compris après sélection. Le [banc de façade](../cfw/tests/vdev_fwpage.py) contrôle la chaîne système, les commandes de dessin, l’animation, le retour à la liste et l’économiseur d’écran. Les 14 contrôles passent sur chacun des trois profils. Les six captures, avant et après sélection, ont également été vérifiées visuellement. Le contrôle automatique de la page animée commence 100 ms après le clic. Le témoin antérieur et le contrôle de la ligne sélectionnée ont levé les objections de Fable high sur la lisibilité.
+
+Les 23 contrôles de construction, le banc des onze formats et des dix reprises ainsi que les comparaisons LFO et USB passent. Les 149 objets de mesure concordent. Les structures gardent leur taille. Sur Play+, la marge de code résident passe de 3 599 à 3 571 octets. Sur RT, elle reste à 2 204. Sur K66, le bloc ajouté laisse 8 372 octets, soit 24 de moins. Les 63 ouvertures des démos et l’endurance MIDI de la section J44a restent attribuées à leur image. La qualification générale, le regroupement des réglages et la visibilité des paramètres actifs restent ouverts.
 
 ### Sortie de la vague A
 

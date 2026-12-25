@@ -24,6 +24,8 @@ REFERENCES = {
              '3913ff3920c28472a6d632ce596f8a5f0b5b186d50d3dfb661c4f20a7c260983'),
     'J44': ('55b0a036f1dba00a066c7229991cd466597947fd',
             '884cf0c29e72ed120ddef14560ef9e1480420547bc130ffd0e8b55efc95bda97'),
+    'J43': ('ca37ea03a75c0035e3f9663fcf71729fac30b5cb',
+            '0f10512fea9f83069fa55a55d644889e4ab92a5db190b9ae5f72f6a5ca109ff7'),
 }
 DEFAULT = 'J19'
 

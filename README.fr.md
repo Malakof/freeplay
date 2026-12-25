@@ -2,6 +2,8 @@
 
 [English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
 
+**[Identifier FreePlay Jam](docs/jam-j43.fr.md).** Dans le prototype J43, la deuxième ligne de **Settings → Firmware** indique le nom, le lot et la version de base. Ce travail de façade inclut le lecteur de projets J44a, développé en premier.
+
 **Le prototype [J44a](docs/jam-j44.fr.md)** désactive les transformations Jam en cours à l’ouverture d’un autre projet. Si **Settings unsaved** apparaît, arrête la lecture et utilise **Save Project As** sous un nom inédit. Garde une sauvegarde avant tout retour à un ancien firmware. J44a inclut les [changements de J42a pour Step ARP et le Slicer](docs/jam-j42.fr.md). Les essais sur machine restent à faire.
 
 **En développement.** Prépare une transition avec [Pulses On Fill](docs/jam-j20.fr.md), inverse les accents et le mouvement mélodique avec [Hits Mirror](docs/jam-j21.fr.md) ou ajoute des frappes qui [suivent la mélodie d’origine](docs/jam-j22.fr.md). Essaie le [LFO unipolaire](docs/jam-j23.fr.md) sur le filtre ou change la [palette des LED Jam](docs/jam-j24.fr.md). Le [tableau de suivi](docs/jam-campagne.fr.md) distingue les essais effectués et les contrôles à faire sur machine. Avec [Fixed Sample](docs/jam-j26.fr.md), remplace la caisse claire en gardant les coups de clap. [LFO TRG](docs/jam-j27.fr.md) relance le filtre du kick sans décaler la basse.
