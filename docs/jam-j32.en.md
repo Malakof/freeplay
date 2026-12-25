@@ -4,6 +4,8 @@
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** In **CUT** or **SLICES**, release any held steps and press **Shift + Back**. **Cuts restored** confirms that the previous cuts are back. Do this before another edit, leaving the page or confirming **PLACE**. The J19 beta and J24M kit lack this gesture.
 
+[![Cuts restored · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-undo.png)](../screens/jam/slicer-undo.png)
+
 ## Recover the tail of a snare hit
 
 1. On a 16-step sample track, put the same drum break on steps 1, 5, 9 and 13. Play the track once to enable pad audition. With [J31](jam-j31.en.md), you can also audition before Play if the sample is fully in RAM.

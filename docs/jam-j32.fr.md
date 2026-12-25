@@ -4,6 +4,8 @@
 
 **Prototype pour Play+ 1.3.0 et Play 1.6.0 (RT et K66).** Dans **CUT** ou **SLICES**, relâche les pas puis appuie sur **Shift + Back**. Le message **Cuts restored** confirme que tu as retrouvé le découpage précédent. Fais-le avant une autre modification, un changement de page ou la validation de **PLACE**. La bêta J19 et le kit J24M ne proposent pas ce geste.
 
+[![Coupes restaurées · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-undo.png)](../screens/jam/slicer-undo.png)
+
 ## Rattraper une caisse claire coupée trop tôt
 
 1. Sur une piste audio de 16 pas, place la même boucle de batterie aux pas 1, 5, 9 et 13. Lance la piste une fois pour pouvoir écouter les tranches sur les pads. Avec [J31](jam-j31.fr.md), tu peux aussi les écouter avant Play si le sample est entièrement en RAM.

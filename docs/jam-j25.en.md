@@ -4,6 +4,8 @@
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Shuffle exchanges slices between existing hits. Rests, accents and cut boundaries stay in place. The J19 beta and the J24M kit do not include it.
 
+[![Shuffle · four triggers · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-shuffle.png)](../screens/jam/slicer-shuffle.png)
+
 ## Move a snare without shifting the rhythm
 
 1. In a copy of a project, put the same short drum break on steps 1, 5, 9 and 13 of a sample track. Open **Sample Start / End**, hold **Shift**, press the upper left key, select **Slice** with the encoder, release **Shift** and press **Back**.

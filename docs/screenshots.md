@@ -86,7 +86,9 @@
  href="../screens/jam/fill-follow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@56b942db834fce034d3815600cfa919c51fdcd33/screens/jam/fill-follow.png" width="25%" align="top" alt="Fill Follow · Play RT" title="Fill Follow · Play RT"></a><a
  href="../screens/jam/cpu-idle.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/cpu-idle.png" width="25%" align="top" alt="Audio CPU without audio callbacks · Play RT" title="Audio CPU without audio callbacks · Play RT"></a><a
  href="../screens/jam/beat-distinct.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/beat-distinct.png" width="25%" align="top" alt="Beat preview · three slices · Play+" title="Beat preview · three slices · Play+"></a><a
- href="../screens/jam/slicer-cold.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d98a8414434f47ad3aa8808454d25f8486fa5458/screens/jam/slicer-cold.png" width="25%" align="top" alt="Slice 4 before the first Play · Play+" title="Slice 4 before the first Play · Play+"></a>
+ href="../screens/jam/slicer-cold.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d98a8414434f47ad3aa8808454d25f8486fa5458/screens/jam/slicer-cold.png" width="25%" align="top" alt="Slice 4 before the first Play · Play+" title="Slice 4 before the first Play · Play+"></a><a
+ href="../screens/jam/slicer-shuffle.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-shuffle.png" width="25%" align="top" alt="Shuffle · four triggers · Play+" title="Shuffle · four triggers · Play+"></a><a
+ href="../screens/jam/slicer-undo.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-undo.png" width="25%" align="top" alt="Cuts restored · Play+" title="Cuts restored · Play+"></a>
 </p>
 
 [Back to the guide](../README.md) · [Français](screenshots.fr.md)

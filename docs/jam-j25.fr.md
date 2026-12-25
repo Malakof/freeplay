@@ -4,6 +4,8 @@
 
 **Prototype pour Play+ 1.3.0 et Play 1.6.0 (RT et K66).** Shuffle échange les tranches entre les frappes déjà présentes. Il garde les silences, les accents et les coupes en place. La bêta J19 et le kit J24M ne le proposent pas.
 
+[![Shuffle · quatre frappes · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-shuffle.png)](../screens/jam/slicer-shuffle.png)
+
 ## Déplacer une caisse claire sans décaler le rythme
 
 1. Sur une copie de projet, place la même boucle de batterie courte aux pas 1, 5, 9 et 13 d’une piste audio. Dans **Sample Start / End**, maintiens **Shift**, appuie en haut à gauche, choisis **Slice** à l’encodeur, relâche **Shift** puis appuie sur **Back**.
