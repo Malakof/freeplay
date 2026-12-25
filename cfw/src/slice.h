@@ -26,7 +26,7 @@ struct cfw_view {
     u8 booted;    /* this boot's first main-loop pass done (hooks.c cfw_app_update) */
     volatile u8 audition; /* track bits owned by Slicer pads until stock's next note (audio interrupt) */
     volatile u8 pool_busy; /* a pool operation may dispatch input from its progress callback */
-    u8 spare;
+    u8 slicer_keys; /* top, bottom and click through release, even after leaving the Slicer */
     u8 mode;      /* the dialog card (WMODE_DIALOG): 1 = stock's question screen shows a file list (menu.c) */
     u8 wmode;     /* what the widget was created for: 0 none, WMODE_* below */
     u8 shift;     /* bit 0: Shift (button 10) held; bit 1: a FreePlay Shift combo was used in this hold (hooks.c) */
@@ -566,6 +566,7 @@ int cfw_slicer_on(u32 track);                    /* slicer.c: the track is a Sli
 int cfw_slicer_engine(void *app, u32 track, u32 kind, u32 id, u32 val); /* Start / End page: Shift + top = ENGINE */
 void cfw_slicer_unlatch(void); /* ENGINE let go (a page change) */
 u32 cfw_slicer_state(void); /* bit 0: Back is the Slicer's (PLACE); bit 1: ENGINE picked; bit 2: a pad pressed in it */
+int cfw_slicer_tail(u32 id, u32 val);
 int cfw_slicer_input(void *app, u32 track, u32 kind, u32 id, u32 val); /* the Slicer view's input; 1 = taken */
 u32 cfw_slicer_key(void *app, u32 track);        /* every tick while the view is up: what it shows (the pads follow) */
 void cfw_slicer_draw(void *app, u32 track); /* the view, inside the knob page's panel */

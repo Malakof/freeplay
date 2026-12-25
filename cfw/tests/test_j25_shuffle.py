@@ -38,8 +38,6 @@ class Shuffle(Slicer):
         e.stub(self.fw['fw_step_toggle'], self.toggle)
         self.tiles = []
         self.levels = []
-        self.toasts = []
-        e.stub(self.cfw['cfw_toast'], lambda cpu, msg, *_: self.toasts.append(cpu.cstr(msg)) or 1)
         # Warm reader bound to the fixture. Verify only the pad-to-slice
         # assignment and frame limits, not the PCM, gain or transport.
         self.reader = e.alloc(512)
@@ -131,8 +129,8 @@ class Shuffle(Slicer):
 
     def click(self):
         b = self.b
-        for value in (b.IN_PRESS, b.IN_HOLD, b.IN_RELEASE):
-            assert self.event(b.IN_KEY, b.BTN_CLICK, value), ('leaked PLACE key', value)
+        taken = [self.event(b.IN_KEY, b.BTN_CLICK, value) for value in (b.IN_PRESS, b.IN_HOLD, b.IN_RELEASE)]
+        assert all(taken), ('leaked PLACE key', taken)
 
     def confirm(self, slices, chosen):
         self.click()
@@ -242,6 +240,21 @@ def check_reroll(d):
         d.untouched()
 
 
+def check_release(d):
+    b = d.b
+    d.pattern(SPARSE)
+    d.tap(b.BTN_BOT, True)
+    assert d.event(b.IN_KEY, b.BTN_CLICK, b.IN_PRESS)
+    assert not d.event(b.IN_KEY, b.BTN_PLAY, b.IN_PRESS)
+    assert d.event(b.IN_KEY, b.BTN_CLICK, b.IN_RELEASE)
+    assert not d.event(b.IN_KEY, b.BTN_CLICK, b.IN_PRESS)
+    assert not d.event(b.IN_KEY, b.BTN_CLICK, b.IN_RELEASE)
+    assert d.event(b.IN_KEY, b.BTN_CLICK, b.IN_PRESS, True)
+    d.e.call(d.cfw['cfw_slicer_unlatch'])
+    assert d.e.call(d.cfw['cfw_slicer_tail'], b.BTN_CLICK, b.IN_RELEASE)
+    assert not d.e.call(d.cfw['cfw_slicer_tail'], b.BTN_CLICK, b.IN_RELEASE)
+
+
 def check_missing(d):
     b = d.b
     for gesture in (b.BTN_CLICK, b.BTN_TOP, b.BTN_BOT, b.BTN_PLAY, None):
@@ -255,7 +268,7 @@ def check_missing(d):
                 d.turn(3)
             else:
                 for value in (b.IN_PRESS, b.IN_HOLD, b.IN_RELEASE):
-                    assert bool(d.event(b.IN_KEY, gesture, value)) == (gesture != b.BTN_PLAY)
+                    assert bool(d.event(b.IN_KEY, gesture, value)) == (gesture != b.BTN_PLAY), (gesture, value)
             d.untouched()
             assert d.toasts == ['Sample missing'], d.toasts
             assert not d.e.call(d.cfw['cfw_slicer_state']) & 1
@@ -282,7 +295,7 @@ def main():
     failures = 0
     for profile in (PLUS, RT, K66):
         d = Shuffle(args.images, profile)
-        for check in (check_cancel, check_pads, check_confirm, check_stale, check_inert, check_reroll, check_missing):
+        for check in (check_cancel, check_pads, check_confirm, check_stale, check_inert, check_reroll, check_missing, check_release):
             try:
                 check(d)
             except AssertionError as error:

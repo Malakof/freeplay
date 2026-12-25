@@ -83,7 +83,6 @@ struct slicer {
     u8 shuffle[NUM_STEPS];
     u32 seed, source_sig;
     s16 source_sample;
-    u8 place_keys; /* consumed PLACE presses, even after the plan closes */
 };
 
 static struct slicer *state(int alloc)
@@ -800,7 +799,7 @@ void cfw_slicer_unlatch(void) /* (pages.c: the page changed) */
     struct slicer *l = state(0);
     cfw_stop_auditions(0);
     if (l) {
-        l->eng = l->editing = l->undo.live = l->place_keys = l->place = 0;
+        l->eng = l->editing = l->undo.live = l->place = 0;
 #ifdef BEAT_SLICER
         beat_cancel(l);
 #endif
@@ -814,8 +813,32 @@ u32 cfw_slicer_state(void)
                    (u32)(l->up && (l->down[0] | l->down[1] | l->down[2] | l->down[3])) << 2 : 0;
 }
 
-/* the Slicer view's input (pages.c: a Slice track's Start / End page). 1 = taken */
+/* A click can close PLACE or APPLY on press. Its release must never go to
+ * the stock Menu, including when a page switch intervenes. */
+int cfw_slicer_tail(u32 id, u32 val)
+{
+    if (id != BTN_CLICK && id != BTN_TOP && id != BTN_BOT)
+        return 0;
+    u32 bit = 1u << id;
+    u32 held = cfw_ram.view.slicer_keys & bit;
+    if (val == IN_PRESS || val == IN_RELEASE)
+        cfw_ram.view.slicer_keys &= (u8)~bit;
+    return val != IN_PRESS && held;
+}
+
+static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val);
 int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
+{
+    if (kind == IN_KEY && cfw_slicer_tail(id, val))
+        return 1;
+    int taken = handle_input(app, t, kind, id, val);
+    if (taken && kind == IN_KEY && val == IN_PRESS && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT))
+        cfw_ram.view.slicer_keys |= (u8)(1u << id);
+    return taken;
+}
+
+/* the Slicer view's input (pages.c: a Slice track's Start / End page). 1 = taken */
+static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
 {
     if (kind == IN_PAD && cfw_ram.view.pool_busy)
         return 1; /* the channel vector may itself be moving */
@@ -826,16 +849,6 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
     if (!l || !pt || !c)
         return 0;
     int place_key = kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT);
-    if (place_key) {
-        u32 bit = 1u << id;
-        if (val == IN_PRESS)
-            l->place_keys = (u8)((l->place_keys & ~bit) | (l->place ? bit : 0));
-        else if (l->place_keys & bit) {
-            if (val == IN_RELEASE)
-                l->place_keys &= (u8)~bit;
-            return 1;
-        }
-    }
 #ifndef BEAT_SLICER
     follow(l, pt, t, c);
 #endif
