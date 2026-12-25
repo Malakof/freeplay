@@ -92,7 +92,8 @@
  href="../screens/jam/fixed-shift.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-shift.png" width="25%" align="top" alt="Raccourci Fixed Sample · Play+" title="Raccourci Fixed Sample · Play+"></a><a
  href="../screens/jam/fixed-preview.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-preview.png" width="25%" align="top" alt="Fixed Sample · trois remplacements, une exception · Play+" title="Fixed Sample · trois remplacements, une exception · Play+"></a><a
  href="../screens/jam/lfo-trg.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/lfo-trg.png" width="25%" align="top" alt="LFO TRG sur la piste 1 · Play RT" title="LFO TRG sur la piste 1 · Play RT"></a><a
- href="../screens/jam/j42-step-arp.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@54093e8913a332d8e71eb8d0726698e92ddb3c33/screens/jam/j42-step-arp.png" width="25%" align="top" alt="Step ARP · Up 2 Oct, Jack 1 à 120 BPM" title="Step ARP · Up 2 Oct, Jack 1 à 120 BPM"></a>
+ href="../screens/jam/j42-step-arp.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@54093e8913a332d8e71eb8d0726698e92ddb3c33/screens/jam/j42-step-arp.png" width="25%" align="top" alt="Step ARP · Up 2 Oct, Jack 1 à 120 BPM" title="Step ARP · Up 2 Oct, Jack 1 à 120 BPM"></a><a
+ href="../screens/jam/j44-settings-unsaved.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@003c82833e021fd79a99c634f5fa9edcda63a071/screens/jam/j44-settings-unsaved.png" width="25%" align="top" alt="Play+ virtuelle · Réglages non enregistrés après ouverture d’un fichier non reconnu" title="Play+ virtuelle · Réglages non enregistrés après ouverture d’un fichier non reconnu"></a>
 </p>
 
 [Retour au guide](../README.fr.md) · [English](screenshots.md)

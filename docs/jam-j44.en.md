@@ -4,6 +4,8 @@
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** The version string ends in **J44**, but the narrow **Settings → Firmware** row clips the suffix. Verify the kit digest on your computer. This candidate includes the J42a changes. The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) is unchanged.
 
+[![Virtual Play+ · Settings unsaved after opening an unsupported file](https://cdn.jsdelivr.net/gh/Malakof/freeplay@003c82833e021fd79a99c634f5fa9edcda63a071/screens/jam/j44-settings-unsaved.png)](../screens/jam/j44-settings-unsaved.png)
+
 ## Switch projects
 
 1. Back up the entire card and work on a copy. Stop playback and release the pads. **Undo cannot take you back to the previous project.**

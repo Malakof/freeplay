@@ -4,6 +4,8 @@
 
 **Prototype pour Play+ 1.3.0 et Play 1.6.0 (RT et K66).** Le libellé de version contient **J44**, mais la largeur de l’écran masque le suffixe dans **Settings → Firmware**. Vérifie l’empreinte du kit sur ordinateur. Ce candidat inclut les changements de J42a. La [bêta publique J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) reste inchangée.
 
+[![Play+ virtuelle · Réglages non enregistrés après ouverture d’un fichier non reconnu](https://cdn.jsdelivr.net/gh/Malakof/freeplay@003c82833e021fd79a99c634f5fa9edcda63a071/screens/jam/j44-settings-unsaved.png)](../screens/jam/j44-settings-unsaved.png)
+
 ## Changer de projet
 
 1. Sauvegarde la carte complète et travaille sur une copie. Arrête la lecture et relâche les pads. **Undo ne permet pas de revenir au projet précédent.**
