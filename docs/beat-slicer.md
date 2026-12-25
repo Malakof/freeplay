@@ -1,6 +1,8 @@
 # Beat Slicer for Play+
 
-**Experimental fork, virtual testing only.** This branch targets the Polyend Play+ 1.3.0 and identifies itself as `1.3.0-FreePlay1.0.2-B1`. The upstream installer and the packages in `patches/` still build the upstream version. There is no B1 hardware release.
+[Français](beat-slicer.fr.md) · [J18 build and results](jam-qualification.en.md)
+
+**Play+ only.** Beat is included in J18. The screenshots and historical B1 checks below come from the original prototype. Build J18 from source with the official Play+ 1.3.0 file. The legacy installer only builds FreePlay 1.0.2.
 
 ## Try it on the virtual Play+
 
@@ -30,19 +32,19 @@ After applying, the fourth cut in this test is selected at 457 ms. Press the upp
 - The scan runs on UI passes, outside the audio interrupt. It advances by at most 2,284 new frames per pass at supported rates, with bounded local lookback to refine transients. It checks the current track, sample index, data pointers, rate, channels, length and residency before using the proposal. Neither the detector nor its scratch state writes to the SD card.
 - Mono uses the pool's duplicated channel pointer. Stereo onset strength and the small-sample waveform use both channels, including right-only and anti-phase hits. Grouping uses refined onset positions and an approximately 25 ms minimum spacing. This detects attacks, with no tempo or beat-grid inference.
 - No new firmware hook, flash region or project field was introduced. The Play+ target uses `-fomit-frame-pointer` across its C build for space. The tested host compiler is Apple Clang 17. This changes code generation beyond the slicer, so hardware validation of the upstream release does not carry over.
-- Separate [MIDI and ARP findings](jam-playplus.fr.md) are reported upstream. Prototype MIDI fixes are separate from B1.
+- Separate [MIDI and ARP findings](jam-playplus.en.md) are reported upstream. Prototype MIDI fixes are separate from B1.
 
-## What was checked
+## Historical checks for B1
 
 The compiler and offline verifier accepted the Play+ image on Apple Clang 17. The source build and the local patcher produced identical files from the same official input. The verified image contained 101,974 records with valid checksums, all within the application interval from `0x60030000` through `0x601b3aff`. The extension retained 1,808 bytes of padding. These checks cover file layout and emulated execution. They do not exercise a physical updater.
 
-The final build's SHA-256 is `125a0cd69387ab6a645ab214cc64aa0c820d9b5a11d8cd57c5a28f417a9b3ddb`. The virtual UI run uses the same application with the preceding source build ID. The last source change preserved the original Play code generation. Rebuilding with the UI run's build ID reproduced its entire file byte for byte. The default rebuild differs only in the four ID bytes and their line checksum.
+The B1 build's SHA-256 is `125a0cd69387ab6a645ab214cc64aa0c820d9b5a11d8cd57c5a28f417a9b3ddb`. The virtual UI run uses the same application with the preceding source build ID. The last source change preserved the original Play code generation. Rebuilding with the UI run's build ID reproduced its entire file byte for byte. The default rebuild differs only in the four ID bytes and their line checksum.
 
 For the original Play targets, the compiled text sections of the shared slicer, streaming and waveform modules were compared to upstream using each processor's flags. Those sections matched. No original Play image was installed or qualified.
 
 Related bug reports include the [missing symbol export on public checkouts](https://github.com/sloppyjoo/freeplay/issues/4), the [right-only waveform](https://github.com/sloppyjoo/freeplay/issues/6), the [Apple Clang reverb slot limit](https://github.com/sloppyjoo/freeplay/issues/8) and [Beat window boundaries](https://github.com/envyuu/play-envyu/issues/5).
 
-## Reproduce locally
+## Test the current version locally
 
 Follow the [development prerequisites](DEVELOPING.md), including the virtual environment and your own official `PlayPlus_v1.3.0.ppf` at the repository root. The build checks the input digest. From the repository root on macOS, with that environment active, run the following.
 

@@ -1,8 +1,10 @@
 # J18 · Préparer la Play+ et le retour à la version officielle
 
-[English](jam-j18-install.en.md) · [Polyend Play+](https://polyend.com/downloads/play-plus-downloads/) · [Manuel 1.3, sections 11.3 et 11.4](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf)
+[English](https://github.com/Malakof/freeplay/blob/main/docs/jam-j18-install.en.md) · [Polyend Play+](https://polyend.com/downloads/play-plus-downloads/) · [Manuel 1.3, sections 11.3 et 11.4](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf)
 
 **Image expérimentale réservée à la Play+.** Elle utilise la base officielle 1.3.0. Les contrôles hors ligne et le démarrage virtuel ne testent ni le chargeur matériel, ni les temps audio sur la carte, ni le rétablissement par Reset. Une machine inutilisable et une perte de données restent possibles. L’installateur FreePlay amont produit une autre version.
+
+Ce kit local se prépare sur ordinateur à partir de tes propres fichiers. Le dépôt public contient les [instructions de construction et les résultats](https://github.com/Malakof/freeplay/blob/main/docs/jam-qualification.fr.md). Vérifie aussi les [limites CPU](https://github.com/Malakof/freeplay/blob/main/docs/jam-performance.fr.md). L’archive contient deux images pour deux usages séparés. **Ne la décompresse jamais directement sur la carte.**
 
 ## Avant tout essai
 
@@ -13,9 +15,11 @@
 
 ## Installation volontaire
 
-Sur la carte d’essai, copie le fichier de test sans le renommer dans **Firmware** à la racine. Vérifie la copie avec SHA-256, puis éjecte proprement. Insère la carte, utilise une alimentation stable et ouvre **Menu → Settings → Firmware → Update Firmware**. Vérifie le nom avant de confirmer. Laisse la machine redémarrer sans retirer la carte ni couper l’alimentation.
+Sur la carte d’essai, commence avec un dossier **Firmware** vide à la racine. Copie uniquement le fichier de test sans le renommer. Vérifie la copie avec SHA-256, puis éjecte proprement. Insère la carte, utilise une alimentation stable et ouvre **Menu → Settings → Firmware → Update Firmware**. Vérifie le nom avant de confirmer. Laisse la machine redémarrer sans retirer la carte ni couper l’alimentation.
 
-Vérifie **Menu → Jam → Pulse Tools**. Le numéro de version FreePlay seul ne distingue pas ce lot. À faible volume, commence par un projet vide, puis essaie Stop pendant une note, un passage Grid/Hits et l’annulation de Pulses. Teste ensuite la sauvegarde et le rechargement sur la copie. Si le son décroche, si une note reste tenue ou si le menu manque, arrête les essais.
+Vérifie **Menu → Jam → Pulse Tools**. La ligne de version peut tronquer la fin de `1.3.0-FreePlay1.0.2-J18`. Identifie le fichier par son SHA-256. À faible volume, commence par un projet vide, puis essaie Stop pendant une note, un passage Grid/Hits et l’annulation de Pulses. Teste ensuite la sauvegarde et le rechargement sur la copie. Si le son décroche, si une note reste tenue ou si le menu manque, arrête les essais.
+
+**Limite connue en MIDI.** Si un pas long est interrompu avec ARP et Echo à +12, sa fin de note peut raccourcir l’écho d’une note jouée juste après Stop une octave plus bas. Attends que la durée du pas initial soit écoulée ou change de canal. [Détails et suivi](https://github.com/Malakof/freeplay/issues/1).
 
 ## Retour
 

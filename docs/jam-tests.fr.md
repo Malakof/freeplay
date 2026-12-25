@@ -1,5 +1,7 @@
 # Essais de J5 à J18
 
+> **Historique des lots.** Pour les empreintes des fichiers identifiés J18, les essais MIDI longs et les limites matérielles, voir le [bilan final](jam-qualification.fr.md). Les empreintes antérieures ci-dessous identifient les versions testées à chaque étape.
+
 [English](jam-tests.en.md)
 
 Chaque ligne correspond à une compilation distincte et à une revue de conception et de code par Fable high. Les chiffres comptent les assertions des scénarios exécutés sur le firmware ARM émulé. Une même régression peut revenir dans plusieurs lignes.

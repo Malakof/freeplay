@@ -1,8 +1,10 @@
 # J18 · Preparing the Play+ and the official recovery image
 
-[Français](jam-j18-install.fr.md) · [Polyend Play+](https://polyend.com/downloads/play-plus-downloads/) · [Manual 1.3, sections 11.3 and 11.4](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf)
+[Français](https://github.com/Malakof/freeplay/blob/main/docs/jam-j18-install.fr.md) · [Polyend Play+](https://polyend.com/downloads/play-plus-downloads/) · [Manual 1.3, sections 11.3 and 11.4](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf)
 
 **Experimental image for Play+ only.** Built on official firmware 1.3.0. Offline checks and virtual boot leave the physical updater, on-device audio timing and emergency recovery untested. The device could become unusable and data could be lost. The upstream FreePlay installer produces a different build.
+
+Build this local kit on a computer from your own files. The repository provides [build instructions and results](https://github.com/Malakof/freeplay/blob/main/docs/jam-qualification.en.md). Review the [CPU limits](https://github.com/Malakof/freeplay/blob/main/docs/jam-performance.en.md) as well. The archive has two images for separate purposes. **Never extract it directly onto the card.**
 
 ## Before testing
 
@@ -13,9 +15,11 @@
 
 ## Deliberate installation
 
-Copy the test file into **Firmware** at the root of the test card, keeping its name. Check the copy with SHA-256 and eject safely. Insert the card, use stable power and open **Menu → Settings → Firmware → Update Firmware**. Check the file name before confirming. Allow the device to restart without removing the card or cutting power.
+Start with an empty **Firmware** folder at the root of the test card. Copy only the test file, keeping its name. Check the copy with SHA-256 and eject safely. Insert the card, use stable power and open **Menu → Settings → Firmware → Update Firmware**. Check the file name before confirming. Allow the device to restart without removing the card or cutting power.
 
-Check **Menu → Jam → Pulse Tools**. The FreePlay version alone does not identify this build. At low volume, start with an empty project, then try Stop during a note, Grid/Hits and cancelling Pulses. Save and reload a test copy. Stop testing if audio breaks up, a note sticks or the menu is missing.
+Check **Menu → Jam → Pulse Tools**. The display can truncate `1.3.0-FreePlay1.0.2-J18`. Identify the file by its SHA-256 digest. At low volume, start with an empty project, then try Stop during a note, Grid/Hits and cancelling Pulses. Save and reload a test copy. Stop testing if audio breaks up, a note sticks or the menu is missing.
+
+**Known MIDI limitation.** When Stop interrupts a long step with ARP and Echo at +12, the original release can shorten the echo of a note played one octave lower immediately afterwards. Wait for the original gate to expire or switch channel. [Details and tracking](https://github.com/Malakof/freeplay/issues/1).
 
 ## Recovery
 

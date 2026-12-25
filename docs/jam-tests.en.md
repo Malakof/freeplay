@@ -1,5 +1,7 @@
 # J5 through J18 checks
 
+> **Historical results.** See the [final checks](jam-qualification.en.md) for J18-labelled files, extended MIDI tests and hardware limitations. Earlier digests below identify the images used at each stage.
+
 [Français](jam-tests.fr.md)
 
 Each row represents a separate build and Fable high design and code review. Counts are assertions from scenarios run against emulated ARM firmware. Regression checks may repeat across rows.

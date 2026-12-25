@@ -1,5 +1,20 @@
 # Changelog
 
+## FreePlay Jam J18 · experimental source build
+
+Based on [upstream 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18). [English guide](README.md) · [Guide français](README.fr.md) · [Test record and limitations](docs/jam-qualification.en.md)
+
+- Play+ gains automatic Beat slicing and stereo onset detection.
+- J1–J5 add MIDI fixes, Call & Response, arpeggio orders, echo variations, Thin Out and generative step, scale and timing tools.
+- J6–J10 add live selection, momentary echoes, CC Motion, Strum, step arpeggios and MIDI Loop.
+- J11–J15 add Jam preferences, an average audio load display, loop gate and velocity, ARP Latch, track cycles and chord inversions.
+- J16–J18 add neighbour conditions, Fill, Groove, Phrase, Pulses and Rotate.
+- Play+ 1.3.0 and both original Play 1.6.0 targets identify this build with `-J18`. The legacy installer still supplies the original 1.0.2 packages. Its archive keeps the official recovery image separate.
+- Added virtual MIDI endurance, transport and release tests. The main-loop watchdog now covers short inputs and selects the matching Play symbols.
+- Known limitation under investigation. A long step released after Stop can shorten an octave echo from a newly held pad on the same destination.
+
+The following entries describe upstream releases.
+
 ## FreePlay 1.0.2
 
 **Fixed**

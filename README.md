@@ -1,10 +1,21 @@
-# FreePlay
+# FreePlay Jam · J18
 
-## Play and Play+ · J16–J18
+**[Français](README.fr.md)** · [Build from source](docs/DEVELOPING.md) · [Test results](docs/jam-qualification.en.md) · [CPU measurements](docs/jam-performance.en.md) · [Play+ recovery](docs/jam-j18-install.en.md) · [Licences](NOTICE.md)
 
-**After J18** · [What comes next, including Torso T‑1 and Elektron](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.fr.md)
+Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds 18 sets of jam tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Tests and limits](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.en.md) · [Essais et limites](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.fr.md)
+**Experimental source build.** J18 has run on three virtual devices. No hardware flash or audio deadline has been verified. Back up your card and projects before any hardware test. The browser installer and bundled patches still build **original FreePlay 1.0.2**. This fork distributes no J18 firmware image. See the [known short echo after Stop](https://github.com/Malakof/freeplay/issues/1) before trying the MIDI tools.
+
+| Instrument | Official input | J18 output built locally |
+|---|---|---|
+| Play+ | 1.3.0 | `PlayPlus_FreePlay.ppf` |
+| Play, RT or K66 | 1.6.0 | `PolyendPlay_FreePlay.ppf` containing both Play images |
+
+## Start a jam
+
+**After J18** · [Small refinements](docs/jam-refinements.en.md) · [What comes next, including Torso T‑1 and Elektron](docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](docs/jam-roadmap.fr.md)
+
+[Tests and limits](docs/jam-tests.en.md) · [Essais et limites](docs/jam-tests.fr.md)
 
 **Try a live transition.** Start with one kick on step 1. Enable **Jam → Pulse Tools**, select the track and hold **Shift**. Turn **Track Length** three clicks right, then **Filter** one click right. Turn **Move** left to return to the original pattern.
 
@@ -12,7 +23,7 @@
 |---|---|---|
 | [![Last decision on the previous row](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png) | [![Velocity and pitch cycles](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png) | [![Four hits in preview](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png) |
 
-**Try a four-pass bass line.** Open **Menu → Jam**, select a MIDI row in **Cycles** and set the four passes to Base, Short, Base and Long Loud. To keep an arpeggio going while you turn knobs, enable **ARP Latch** and use the isometric keyboard. On Play+, the [patch LFO guide](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j11.en.md) shows how to modulate a synth filter.
+**Try a four-pass bass line.** Open **Menu → Jam**, select a MIDI row in **Cycles** and set the four passes to Base, Short, Base and Long Loud. To keep an arpeggio going while you turn knobs, enable **ARP Latch** and use the isometric keyboard. On Play+, the [patch LFO guide](docs/jam-j11.en.md) shows how to modulate a synth filter.
 
 | Hold an arpeggio | Vary the gate and velocity | Invert a chord |
 |---|---|---|
@@ -25,35 +36,39 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 | [![Scale Walk in Randomize](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png) | [![Strum on MIDI step 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png) | [![Reverse loop on MIDI track 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png) |
 | Turn **Randomize → Type** past Scatter Steps. | Hold one MIDI step, press **Shift** and turn **Chord**. | Hold the top right **Loop** pad in Perform. |
 
-**Emulation only.** Play+ 1.3.0 and both Play 1.6.0 profiles have been tested. A saved Strum step reopens on a virtual SD card. All 33 Play+ factory packs loaded in the emulator after moving one loose WAV into its Kick folder. See the [pack check](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.en.md#play-factory-packs) before trying your library. Installation, SD reload and sustained MIDI traffic still need testing on hardware. No experimental firmware or installer is published. The upstream downloads below do not include these changes.
+**Emulation only.** Play+ 1.3.0 and both Play 1.6.0 profiles have been tested. A saved Strum step reopens on a virtual SD card. All 33 Play+ factory packs loaded in the emulator after moving one loose WAV into its Kick folder. See the [pack check](docs/jam-tests.en.md#play-factory-packs) before trying your library. Installation, SD reload and sustained MIDI traffic still need testing on hardware.
 
 | Jam guides | English | Français |
 |---|---|---|
-| Play+ | [Remaining envyu features and their value](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18-envyu.en.md) | [Intérêt des fonctions manquantes d’envyu](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18-envyu.fr.md) |
-| Play+ | [Test image and recovery](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18-install.en.md) | [Essai et retour au firmware officiel](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18-install.fr.md) |
-| J18 | [Live Pulses and Rotate](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18.en.md) | [Pulses et Rotate en direct](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18.fr.md) |
-| J17 | [Groove and Phrase](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j17.en.md) | [Groove et Phrase](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j17.fr.md) |
-| J16 | [Neighbour conditions and Fill](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j16.en.md) | [Piste voisine et Fill](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j16.fr.md) |
-| J15 | [Chord inversions and Strum](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j15.en.md) | [Renversements et Strum](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j15.fr.md) |
-| J14 | [Four cycles per track](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j14.en.md) | [Quatre cycles par piste](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j14.fr.md) |
-| J13 | [ARP Latch](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j13.en.md) | [Maintien d’arpège](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j13.fr.md) |
-| J12 | [Loop Gate and Loop Velocity](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j12.en.md) | [Durée et vélocité en boucle](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j12.fr.md) |
-| J11 | [Jam options, audio load and synth LFOs](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j11.en.md) | [Menu Jam, charge audio et LFO des synthés](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j11.fr.md) |
-| J10 | [MIDI Loop and reverse](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j10.en.md) | [Boucle MIDI et lecture inversée](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j10.fr.md) |
-| J9 | [Strum and per-step arpeggios](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j9.en.md) | [Strum et arpèges par pas](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j9.fr.md) |
-| J8 | [CC Motion on Reverb pads](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j8.en.md) | [CC-Motion sur les pads Reverb](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j8.fr.md) |
-| J7 | [Momentary MIDI echo](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j7.en.md) | [Écho MIDI momentané](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j7.fr.md) |
-| J6 | [Perform track selection and mute lights](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j6.en.md) | [Sélection des pistes et témoins de Perform](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j6.fr.md) |
-| J5 | [Beat Accent, Loose Timing and Scale Walk](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j5.en.md) | [Beat Accent, Loose Timing et Scale Walk](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j5.fr.md) |
-| J4 | [Swap Steps, Scatter Steps and In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.en.md) | [Swap Steps, Scatter Steps et In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.fr.md) |
-| J3 | [Echo and Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.en.md) | [Echo et Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md) |
-| J2 | [Scale, note length and arpeggios](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.en.md) | [Gamme, durée et arpèges](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) |
-| J1 | [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.en.md) | [Call & Response et correctifs MIDI](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) |
-| MIDI | [Original ranking and trade-offs](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.en.md) | [Classement initial pour le jam](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md) |
+| J18 | [Long MIDI tests and limits](docs/jam-qualification.en.md) | [Endurance MIDI et limites](docs/jam-qualification.fr.md) |
+| Flash | [Space by board](docs/jam-size.en.md) | [Place par carte](docs/jam-size.fr.md) |
+| CPU | [Performance and options](docs/jam-performance.en.md) | [Mesures et optimisations](docs/jam-performance.fr.md) |
+| Beat | [Automatic slicing on Play+](docs/beat-slicer.md) | [Découpe automatique sur Play+](docs/beat-slicer.fr.md) |
+| Play+ | [Remaining envyu features and their value](docs/jam-j18-envyu.en.md) | [Intérêt des fonctions manquantes d’envyu](docs/jam-j18-envyu.fr.md) |
+| Play+ | [Test image and recovery](docs/jam-j18-install.en.md) | [Essai et retour au firmware officiel](docs/jam-j18-install.fr.md) |
+| J18 | [Live Pulses and Rotate](docs/jam-j18.en.md) | [Pulses et Rotate en direct](docs/jam-j18.fr.md) |
+| J17 | [Groove and Phrase](docs/jam-j17.en.md) | [Groove et Phrase](docs/jam-j17.fr.md) |
+| J16 | [Neighbour conditions and Fill](docs/jam-j16.en.md) | [Piste voisine et Fill](docs/jam-j16.fr.md) |
+| J15 | [Chord inversions and Strum](docs/jam-j15.en.md) | [Renversements et Strum](docs/jam-j15.fr.md) |
+| J14 | [Four cycles per track](docs/jam-j14.en.md) | [Quatre cycles par piste](docs/jam-j14.fr.md) |
+| J13 | [ARP Latch](docs/jam-j13.en.md) | [Maintien d’arpège](docs/jam-j13.fr.md) |
+| J12 | [Loop Gate and Loop Velocity](docs/jam-j12.en.md) | [Durée et vélocité en boucle](docs/jam-j12.fr.md) |
+| J11 | [Jam options, audio load and synth LFOs](docs/jam-j11.en.md) | [Menu Jam, charge audio et LFO des synthés](docs/jam-j11.fr.md) |
+| J10 | [MIDI Loop and reverse](docs/jam-j10.en.md) | [Boucle MIDI et lecture inversée](docs/jam-j10.fr.md) |
+| J9 | [Strum and per-step arpeggios](docs/jam-j9.en.md) | [Strum et arpèges par pas](docs/jam-j9.fr.md) |
+| J8 | [CC Motion on Reverb pads](docs/jam-j8.en.md) | [CC-Motion sur les pads Reverb](docs/jam-j8.fr.md) |
+| J7 | [Momentary MIDI echo](docs/jam-j7.en.md) | [Écho MIDI momentané](docs/jam-j7.fr.md) |
+| J6 | [Perform track selection and mute lights](docs/jam-j6.en.md) | [Sélection des pistes et témoins de Perform](docs/jam-j6.fr.md) |
+| J5 | [Beat Accent, Loose Timing and Scale Walk](docs/jam-j5.en.md) | [Beat Accent, Loose Timing et Scale Walk](docs/jam-j5.fr.md) |
+| J4 | [Swap Steps, Scatter Steps and In Scale+](docs/jam-j4.en.md) | [Swap Steps, Scatter Steps et In Scale+](docs/jam-j4.fr.md) |
+| J3 | [Echo and Thin Out](docs/jam-j3.en.md) | [Echo et Thin Out](docs/jam-j3.fr.md) |
+| J2 | [Scale, note length and arpeggios](docs/jam-j2.en.md) | [Gamme, durée et arpèges](docs/jam-j2.fr.md) |
+| J1 | [Call & Response and MIDI fixes](docs/jam-j1.en.md) | [Call & Response et correctifs MIDI](docs/jam-j1.fr.md) |
+| MIDI | [Original ranking and trade-offs](docs/jam-playplus.en.md) | [Classement initial pour le jam](docs/jam-playplus.fr.md) |
 
 ## Play and Play+ · J4 generative variations
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [English guide and tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.en.md) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.fr.md)
+[English guide and tests](docs/jam-j4.en.md) · [Guide en français et tests](docs/jam-j4.fr.md)
 
 On a 16-step track, enter a note on every odd step. Tap the rightmost pad to reselect the track, including its rests. In **Randomize**, choose **Type** and turn past **Thin Out**. Return to the top row and raise the amount while the pattern plays.
 
@@ -66,7 +81,7 @@ Turn back to **0%** to discard the preview. Press the physical **Save** key to a
 
 ## Play and Play+ · J3 Echo and Thin Out
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [English guide and tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.en.md) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md)
+[English guide and tests](docs/jam-j3.en.md) · [Guide en français et tests](docs/jam-j3.fr.md)
 
 On a MIDI track, open **Repeat**, hold **Shift** and press the lower left screen key. Turn **Echo** on. From ON, turn the encoder five steps to the preset name. Click, turn to browse, then click to load or press **Back** to cancel. **Oct PingPong** alternates between the octave above and the original note. **Swell** makes each repeat louder.
 
@@ -76,11 +91,10 @@ For a sparser groove, reselect the track and choose **Thin Out** in **Randomize*
 |---|---|---|
 | [![Four alternating octave echoes](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/oct-pingpong.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/oct-pingpong.png) | [![Four repeats with rising velocity](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/swell.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/swell.png) | [![Thin Out preview at 50 percent](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/thin-preview.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/thin-preview.png) |
 
-**Tested in emulation only.** No J3 installer or firmware is published. The upstream download below does not include these features. Select any picture to open the full-size PNG.
 
 ## Play and Play+ · J2 generative jam
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [English guide and tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.en.md) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.en.md) · [Roadmap](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.en.md)
+[English guide and tests](docs/jam-j2.en.md) · [Guide en français et tests](docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](docs/jam-j1.en.md) · [Roadmap](docs/jam-playplus.en.md)
 
 Reselect the track after entering your notes. In **Randomize**, use **In Scale** to vary the melody within each track’s scale, **Note Length** to change how long MIDI notes play, or **Call & Response** to give the phrase a new ending. Listen as you turn the knob, then press **Save** to keep the result. To undo, leave the page with **Back** and press **Shift + Back**.
 
@@ -94,11 +108,11 @@ On a MIDI track, open **Repeat**, hold **Shift** and press the top left key. Try
 |---|---|---|
 | [![Play a chord from the outside in at half-note speed](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/half-note.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/half-note.png) | [![Work from the centre out](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/diverge.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/diverge.png) | [![Return to the highest note on every other step](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/pinky.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/pinky.png) |
 
-**Source preview, tested in emulation only.** No J2 installer or firmware is published. The downloads in the upstream guide are for FreePlay 1.0.2. Save a separate project copy before switching versions. [Read the compatibility notes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md#revenir-à-un-firmware-antérieur).
+Save a separate project copy before switching versions. [Read the compatibility notes](docs/jam-j2.fr.md#revenir-à-un-firmware-antérieur).
 
-## Play+ · Beat Slicer preview
+## Play+ · Beat Slicer
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
+[Controls and virtual tests](docs/beat-slicer.md) · [Priorités du jam MIDI en français](docs/jam-playplus.fr.md)
 
 Tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **APPLY** keeps the cuts and opens **CUT**. **PLACE** writes the steps separately.
 
@@ -110,31 +124,13 @@ Tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slic
 | **No hits at this sensitivity** | **Sample over the analysis limit** |
 | [![No hits, Cancel only](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png) | [![Sample too long for Beat](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png) |
 
-**Virtual Play+ only.** These screenshots come from the B1 experiment on Play+ 1.3.0. Select any image to open its full-size file. B1 has no hardware validation or installer release. The installation guide, device reports and bundled patches below refer to upstream FreePlay 1.0.2.
+These captures are from the virtual Play+ Beat prototype. Select any picture to open the full-size PNG.
 
 ## Upstream FreePlay guide
 
-Custom firmware for the Polyend Play and the Play+.\
-A proper slicer, four fully assignable LFOs and a mod matrix, an arp for MIDI tracks, and sample streaming from the SD card, just to name a few!\
-FreePlay only adds to the stock Polyend experience: everything you’re familiar with still works as you’d expect.
+The following control reference is adapted from [the upstream guide](https://github.com/sloppyjoo/freeplay/blob/217be18/README.md). See the [Jam guides](#start-a-jam) above for J18 changes. All illustrations are virtual screenshots.
 
 ![Redrawn Home Screen, track 1 selected, track 1 contains a sliced drum break. sequence playing at 120 bpm](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/home.png)
-
-## Read this first
-
-**This is not made or supported by Polyend.** Please don't take FreePlay problems to Polyend support. Report them [here](../../issues) instead.
-
-**It covers every original Play.** Polyend built the original Play with two different processors, called RT and K66. Like the official firmware, the FreePlay file for the original Play holds a version for each, and your Play installs the one it needs.
-
-| Your device | Firmware it needs | Does FreePlay work? |
-|---|---|---|
-| **Play+** | 1.3.0 | Yes. I use it on my own Play+. |
-| **Original Play, RT processor** | 1.6.0 | Yes. Tested on my own RT Play. |
-| **Original Play, K66 processor** | 1.6.0 | Yes, with the same features as the RT Play. Tested on a real K66 by a tester. |
-
-**Not sure which Play you have?** You don't need to know: the same file works on both. If you report a problem, though, it helps to say which one you have, if you know.
-
-You can always go back. See [Going back to the official firmware](#going-back-to-the-official-firmware).
 
 ## What's in it
 
@@ -187,70 +183,11 @@ FreePlay follows the same controls throughout
 
 ## How to install
 
-This takes about five minutes. You'll need your Play or Play+, its SD card, and a computer that can read the card. There's nothing to install on your computer.
-
-FreePlay isn't shared as a ready-made firmware file, because that would mean giving out Polyend's firmware along with it. Instead, you download the official firmware yourself, and the installer page adds FreePlay to it.
-
-### Step 1: Back up your SD card
-
-Put the card in your computer and copy everything on it to a folder on your computer. Your projects are in the `Projects` folder. FreePlay isn't meant to touch them, and a backup costs you nothing.
-
-### Step 2: Get the official firmware
-
-Download the official firmware for your device from [polyend.com](https://polyend.com). It has to be exactly this version, and the installer will refuse any other:
-
-- Play+: **1.3.0**, a file called `PlayPlus_v1.3.0.ppf`
-- Original Play: **1.6.0**, a file called `PolyendPlay_v1.6.0.ppf`
-
-### Step 3: Open the installer and drop the file on it
-
-**[Open the FreePlay Installer](https://sloppyjoo.github.io/freeplay/install.html)**
-
-Drag your firmware file onto the page, or click to choose it. Polyend's zip works too, just as you downloaded it. The page checks that it's the exact official file, adds FreePlay, then checks the result matches the build I tested, byte for byte. Your file never leaves your computer: all of this happens inside the browser tab.
-
-Don't rename it. The device only lists firmware files whose names it recognises.
-
-If the page says it doesn't know your file, you have a different version or the download was damaged. Download it again.
-
-### Step 4: Copy to the SD card
-
-Copy the files the installer gives you to the SD card, as it shows you. Both go in the card's `Firmware` folder: the FreePlay file, and the official file, which is your way back. Nothing else goes on the card. In Chrome or Edge the page can also write them to the card for you.
-
-Then **eject the card properly** before you pull it out (on a Mac, click the eject symbol in Finder; on Windows, use *Safely Remove Hardware*). Pulling it out without ejecting can leave a damaged file on the card, and damaged firmware is the last thing you want to flash.
-
-### Step 5: Flash it
-
-1. Put the card in your device and turn it on.
-2. Go to *Settings → Firmware → Update Firmware*.
-3. Pick the FreePlay file and confirm.
-4. The screen shows *Updating firmware, please do not power off*. This takes about 45 seconds. **Don't turn the device off or pull the card out while it's up.** When it's finished, the device restarts by itself.
-
-### Step 6: Check it worked
-
-Go to *Settings → Firmware* and look at the version. It should say `1.3.0-FreePlay1.0.2` on the Play+, or `1.6.0-FreePlay1.0.2` on the original Play. Your Menu should now have **LFO** and **Matrix** rows.
-
-### Prefer the command line?
-
-The same patcher is available as a Python script, if you'd rather not use a browser. Download this repository, then run:
-
-```
-python3 patcher/freeplay_patch.py PlayPlus_v1.3.0.ppf
-```
-
-It takes Polyend's zip too, and writes the FreePlay file next to the one you gave it.
+For J18, [build locally](docs/DEVELOPING.md) from the exact official image for your instrument. Compare your build report and [test results](docs/jam-qualification.en.md), then read the [Play+ test procedure](docs/jam-j18-install.en.md). The Play+ procedure and firmware do not apply to an original Play. Refer to the manual for your model. Firmware updates can make the device unusable. Save all projects and back up your entire SD card first.
 
 ## Going back to the official firmware
 
-Flash the official file the same way you flashed FreePlay: *Settings → Firmware → Update Firmware*, then pick `PlayPlus_v1.3.0.ppf` or `PolyendPlay_v1.6.0.ppf`.
-
-**If the device won't start up properly,** use the reset button. It flashes whatever firmware it finds in the `Firmware` folder, as long as there's only one file:
-
-1. Take the card out and put it in your computer.
-2. In the `Firmware` folder, leave only the official firmware file (`PlayPlus_v1.3.0.ppf` or `PolyendPlay_v1.6.0.ppf`). Delete any other firmware files, or move them somewhere else on your computer.
-3. Eject the card properly and put it back in the device.
-4. Press the small reset button on the back of the device. It installs the official firmware from the card.
-
-FreePlay only changes the main application. It doesn't touch the bootloader, the small program that does this reinstalling, which is why this works.
+Prepare a separate recovery card with the official file as the only image in `/Firmware`. On Play+, Reset can select a file at random. If the menus work, use **Settings → Firmware → Update Firmware** with the correct official file. Otherwise follow your model's emergency procedure. Recovery is unverified with J18 and does not undo project edits.
 
 ## Slicer
 
@@ -531,6 +468,8 @@ Pick Life, Cascade, Pipes or Off in *Settings → Screensaver*, and how long it 
 
 ## Faster screen and pads
 
+The figures below come from the upstream guide. They do not measure J18 audio headroom.
+
 - **Screen updates take about half the work.** The official firmware sends every byte to the display through a general-purpose driver. FreePlay sends the same bytes with much less work in between, so the screen keeps up better while you turn knobs during playback, and more of the processor is left for sound. The picture is exactly the same.
 - **Knobs and pads are read more often.** Two checks the official firmware repeats thousands of times a second now skip empty data, so the device gets round to your knobs and pads about 70 % more often than the official firmware (Play+ and RT Play; partly on the K66).
 - **Pads light up sooner.** The official firmware looks for changed pad lights only every 20 milliseconds. FreePlay looks every 2 milliseconds, so a pad lights about 10 times sooner after you press it.
@@ -538,11 +477,11 @@ Pick Life, Cascade, Pipes or Off in *Settings → Screensaver*, and how long it 
 
 ## Known limits
 
-- LFOs, Sustain and Release work on sample tracks only.
+- The four global LFOs, Sustain and Release target sample tracks. Play+ also has [synth modulation inside patches](docs/jam-j11.en.md).
 - Slicer: a slice's pad only plays once its track has played (press Play once), and undo doesn't bring back a moved cut (the trigs' undo works).
 - Long samples are experimental. On the Play+, a long stereo sample pitched up a lot (above about note 105) can have short gaps: the card can't keep up.
-- There's no loop point feature yet. I've tried it out and it looks possible, so it's a good candidate for a future version.
-- I don't have a load meter yet, so heavy LFO use could cause audio dropouts I haven't found. If you hear any, tell me what was playing.
+- Long samples have no adjustable sample loop points.
+- **Menu → Jam → Audio CPU** shows the average audio load. It can miss short spikes. See the [CPU notes](docs/jam-performance.en.md).
 
 ## Make your own version
 
@@ -550,7 +489,7 @@ FreePlay is open source, and I'd love to see what other people do with it. Fork 
 
 ## Reporting bugs
 
-Please [open an issue](../../issues) and tell me:
+Please [open an issue](https://github.com/Malakof/freeplay/issues) and tell me:
 
 1. Your device: Play+, or original Play
 2. What you did, what you expected and what happened instead
@@ -564,18 +503,6 @@ FreePlay is written in C and compiled for the device's processor. The installer 
 
 ## Credits and license
 
-FreePlay was built with a lot of help from AI (Claude, an AI coding tool), and tested on my own Play+ and RT Play. You'll see that in the commit history too.
+[sloppyjoo](https://github.com/sloppyjoo/freeplay) created FreePlay. [envyuu and play-envyu contributors](https://github.com/envyuu/play-envyu) provided the basis for Beat and several generative tools. The [changelog](CHANGELOG.md) distinguishes Jam from the original releases.
 
-USB audio, several Randomize types and the arp / echo follow ideas from [play-envyu](https://github.com/envyuu/play-envyu) by envyuu (MIT)
-
-SD streaming uses Tracker CE’s hybrid SD streaming (MIT).
-
-The reverb is Mutable Instruments' Elements reverb by Emilie Gillet (MIT), which the official firmware already uses; FreePlay's version fixes its clicks. The filter follows the SVF in Mutable Instruments' stmlib, by the same author (MIT).
-
-FreePlay's screen fonts: [Inter](https://rsms.me/inter/) by the Inter project authors, SIL open font license 1.1
-
-CC numbers come from [MIDI Guide](https://github.com/pencilresearch/midi) by Pencil Research and its contributors, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The preset list in `cfw/presets/cc_presets.csv` is shared under the same license.
-
-The full list of third-party parts and their licences is in [NOTICE.md](NOTICE.md). Everything else here is MIT licensed (see `LICENSE`). Polyend, Play and Play+ are trademarks of Polyend. The official firmware belongs to Polyend and isn't included here. FreePlay isn't affiliated with or endorsed by Polyend.
-
-Screenshots come from a virtual device, so colours may look a little different on the real screen.
+FreePlay code is available under the [MIT licence](LICENSE). The MIDI Guide preset data is shared under **CC BY-SA 4.0**. Read the [credits, changes and component licences](NOTICE.md) before sharing any build. Polyend, Play and Play+ are trademarks of Polyend. This project is independent of Polyend.
