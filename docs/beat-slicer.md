@@ -13,15 +13,15 @@
 
 | Open Beat from SLICES | Preview the eight detected slices |
 |---|---|
-| ![SLICES with the Beat prompt](../screens/beat/slices.png) | ![Beat preview at sensitivity 8](../screens/beat/attacks.png) |
+| [![SLICES with the Beat prompt](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/slices.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/slices.png) | [![Beat preview at sensitivity 8](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/attacks.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/attacks.png) |
 | **No usable internal cuts** | **Sample over the analysis limit** |
-| ![Low sensitivity, no hits](../screens/beat/low.png) | ![Sample too long](../screens/beat/stream.png) |
+| [![Low sensitivity, no hits](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/low.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/low.png) | [![Sample too long](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/stream.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/stream.png) |
 
 These are display captures from the virtual device. A silent sample or an overly high threshold leaves APPLY hidden and the preview pads dark. Try raising sensitivity or cancelling. Pad audition requires that the track's voice last played this sample.
 
 After applying, the fourth cut in this test is selected at 457 ms. Press the upper key once to return to SLICES. Turning there replaces the detected plan with equal divisions.
 
-![CUT selected after APPLY](../screens/beat/applied.png)
+[![CUT selected after APPLY](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/applied.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/beat/applied.png)
 
 ## Scope and limits
 

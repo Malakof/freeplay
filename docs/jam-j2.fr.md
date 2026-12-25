@@ -8,7 +8,7 @@ Programmer quelques notes espacées, resélectionner la piste après la saisie d
 
 | In Scale | Note Length |
 |---|---|
-| ![Variation dans la gamme de la piste](../screens/jam/in-scale.png) | ![Variation des durées sur MIDI 1](../screens/jam/note-length.png) |
+| [![Variation dans la gamme de la piste](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/in-scale.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/in-scale.png) | [![Variation des durées sur MIDI 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/note-length.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/note-length.png) |
 
 - **In Scale** s’applique aux pistes de samples et MIDI. Le pourcentage donne la probabilité de remplacer chaque hauteur par une autre note de la gamme, dans un rayon d’une octave. Deux pistes peuvent employer des gammes et des toniques différentes. Avec Chromatic, les douze demi-tons restent disponibles. Le portage conserve ce réglage chromatique. Dans ce cas, envyu utilise la gamme majeure.
 - **Note Length** fait varier les durées des notes MIDI. À 100 %, l’écart aléatoire va de −1 à +8 pas. La durée reste comprise entre 1 unité et 64 pas. À 50 %, chaque écart est divisé par deux. À la vitesse normale, un pas vaut 60 unités et une noire en vaut 240. Sur une piste de samples, le même emplacement sert au panoramique. Le type est donc masqué et l’écriture est protégée dans le moteur.
@@ -28,13 +28,13 @@ Sur une piste MIDI, ouvrir **Repeat**, puis **Shift + touche supérieure gauche*
 
 | Converge à la blanche | Diverge | Pinky |
 |---|---|---|
-| ![Converge à la cadence 1/2](../screens/jam/half-note.png) | ![Diverge](../screens/jam/diverge.png) | ![Pinky](../screens/jam/pinky.png) |
+| [![Converge à la cadence 1/2](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/half-note.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/half-note.png) | [![Diverge](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/diverge.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/diverge.png) | [![Pinky](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/pinky.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/pinky.png) |
 
 L’éditeur affiche « Conver. » pour Converge. Maintenir Shift sur la page Repeat pour voir les résumés.
 
 | Conv | Div | Pinky |
 |---|---|---|
-| ![Converge sur quatre octaves](../screens/jam/summary-conv.png) | ![Diverge sur quatre octaves](../screens/jam/summary-div.png) | ![Pinky sur quatre octaves](../screens/jam/summary-pinky.png) |
+| [![Converge sur quatre octaves](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/summary-conv.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/summary-conv.png) | [![Diverge sur quatre octaves](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/summary-div.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/summary-div.png) | [![Pinky sur quatre octaves](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/summary-pinky.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/summary-pinky.png) |
 
 ### Revenir à un firmware antérieur
 
@@ -46,7 +46,7 @@ L’[accueil MIDI](https://github.com/sloppyjoo/freeplay/issues/10) affichait 1.
 
 | Même note sur l’accueil | Même note dans l’éditeur |
 |---|---|
-| ![LENGTH affiche 7.63](../screens/jam/note-length-home.png) | ![NOTE LENGTH affiche 7.63](../screens/jam/note-length-page.png) |
+| [![LENGTH affiche 7.63](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/note-length-home.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/note-length-home.png) | [![NOTE LENGTH affiche 7.63](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/note-length-page.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/note-length-page.png) |
 
 - [Octave Jump](https://github.com/sloppyjoo/freeplay/issues/9) pouvait ajouter une note à un pas silencieux, en retirer une autre et déplacer une hauteur de quatre demi-tons au lieu d’une octave. Le correctif conserve les silences et les verrouillages. Il essaie l’octave opposée en limite de registre. La reproduction sur Jack virtuel a confirmé que les notes restent sur les bons pas.
 - La recherche du second pas dans Mirror est désormais bornée à 64 positions, même si la sélection change. C’est une précaution. Aucun gel n’a été observé pour ce cas.

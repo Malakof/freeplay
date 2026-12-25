@@ -1,5 +1,19 @@
 # FreePlay
 
+## Play and Play+ · J3 Echo and Thin Out
+
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md)
+
+On a MIDI track, open **Repeat**, hold **Shift** and press the lower left screen key. Turn **Echo** on. From ON, turn the encoder five steps to the preset name. Click, turn to browse, then click to load or press **Back** to cancel. **Oct PingPong** alternates between the octave above and the original note. **Swell** makes each repeat louder.
+
+For a sparser groove, reselect the track and choose **Thin Out** in **Randomize** on a sample or MIDI track. The pads dim as you turn the knob. Below 75%, the first step of every group of four is protected. Press **Apply** to keep the result or turn the amount back to zero to restore the full phrase.
+
+| Oct PingPong | Swell | Thin Out |
+|---|---|---|
+| [![Four alternating octave echoes](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/oct-pingpong.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/oct-pingpong.png) | [![Four repeats with rising velocity](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/swell.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/swell.png) | [![Thin Out preview at 50 percent](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/thin-preview.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/thin-preview.png) |
+
+**Tested in emulation only.** No J3 installer or firmware is published. The upstream download below does not include these features. Select any picture to open the full-size PNG.
+
 ## Play and Play+ · J2 generative jam
 
 [Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) · [Roadmap](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
@@ -8,29 +22,29 @@ Reselect the track after entering your notes. In **Randomize**, use **In Scale**
 
 | In Scale | MIDI Note Length | Call & Response |
 |---|---|---|
-| [![In Scale on MIDI 1](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/in-scale.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/in-scale.png) | [![Note Length on MIDI 1](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/note-length.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/note-length.png) | [![Call and Response on MIDI 1](https://raw.githubusercontent.com/Malakof/freeplay/b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/response.png)](https://github.com/Malakof/freeplay/blob/b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/response.png) |
+| [![In Scale on MIDI 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/in-scale.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/in-scale.png) | [![Note Length on MIDI 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/note-length.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/note-length.png) | [![Call and Response on MIDI 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/response.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/response.png) |
 
 On a MIDI track, open **Repeat**, hold **Shift** and press the top left key. Try the three new **ARP** orders with a held chord. Choose **1/2** to play one note every two beats.
 
 | Converge at 1/2 | Diverge | Pinky |
 |---|---|---|
-| [![Play a chord from the outside in at half-note speed](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/half-note.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/half-note.png) | [![Work from the centre out](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/diverge.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/diverge.png) | [![Return to the highest note on every other step](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/pinky.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/pinky.png) |
+| [![Play a chord from the outside in at half-note speed](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/half-note.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/half-note.png) | [![Work from the centre out](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/diverge.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/diverge.png) | [![Return to the highest note on every other step](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/pinky.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/pinky.png) |
 
 **Source preview, tested in emulation only.** No J2 installer or firmware is published. The downloads in the upstream guide are for FreePlay 1.0.2. Save a separate project copy before switching versions. [Read the compatibility notes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md#revenir-à-un-firmware-antérieur).
 
 ## Play+ · Beat Slicer preview
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
 
 Tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **APPLY** keeps the cuts and opens **CUT**. **PLACE** writes the steps separately.
 
-[![Beat preview on a virtual Play+ with eight detected slices](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/attacks.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/attacks.png)
+[![Beat preview on a virtual Play+ with eight detected slices](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/attacks.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/attacks.png)
 
 | Open Beat from SLICES | Adjust a cut after APPLY |
 |---|---|
-| [![Tap SLICES for Beat](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/slices.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/slices.png) | [![CUT selected after APPLY](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/applied.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/applied.png) |
+| [![Tap SLICES for Beat](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/slices.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/slices.png) | [![CUT selected after APPLY](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/applied.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/applied.png) |
 | **No hits at this sensitivity** | **Sample over the analysis limit** |
-| [![No hits, Cancel only](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png) | [![Sample too long for Beat](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png) |
+| [![No hits, Cancel only](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png) | [![Sample too long for Beat](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png) |
 
 **Virtual Play+ only.** These screenshots come from the B1 experiment on Play+ 1.3.0. Select any image to open its full-size file. B1 has no hardware validation or installer release. The installation guide, device reports and bundled patches below refer to upstream FreePlay 1.0.2.
 
@@ -40,7 +54,7 @@ Custom firmware for the Polyend Play and the Play+.\
 A proper slicer, four fully assignable LFOs and a mod matrix, an arp for MIDI tracks, and sample streaming from the SD card, just to name a few!\
 FreePlay only adds to the stock Polyend experience: everything you’re familiar with still works as you’d expect.
 
-![Redrawn Home Screen, track 1 selected, track 1 contains a sliced drum break. sequence playing at 120 bpm](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/home.png)
+![Redrawn Home Screen, track 1 selected, track 1 contains a sliced drum break. sequence playing at 120 bpm](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/home.png)
 
 ## Read this first
 
@@ -178,7 +192,7 @@ FreePlay only changes the main application. It doesn't touch the bootloader, the
 
 Every sample track runs one of two engines: One Shot (the stock way) or Slice. On the Start/End page, Shift + top key picks one (more to come). On a Slice track, that page is the Slicer.
 
-![The slicer](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/slicer_main.png)
+![The slicer](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/slicer_main.png)
 
 - **SLICES** (top key): the encoder sets 2 to 64 even slices.
 - **CUT** (bottom key): the encoder moves the selected cut. It snaps to a quiet point, so there's no click. Click splits the slice in two, Shift + click removes the cut.
@@ -201,7 +215,7 @@ After that, moving a cut only changes the trigs that play its slices. Back on On
 
 A full waveform view. The encoder moves a cursor, the top key sets the start and the bottom key the end. Shift + encoder zooms in, up to 128 times.
 
-![The Start / End editor](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/startend.png)
+![The Start / End editor](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/startend.png)
 
 It shows the trigs you're holding, or else the home track. If the end is before the start, the page says REV.
 
@@ -209,7 +223,7 @@ It shows the trigs you're holding, or else the home track. If the end is before 
 
 An amber line shows where the sample is as it plays, on the home screen, in the Start / End editor and the Slicer. The Attack / Decay page shows it on the envelope too.
 
-![The playhead](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/playhead.png)
+![The playhead](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/playhead.png)
 
 ## LFOs and Matrix
 
@@ -219,7 +233,7 @@ Open it from Menu → LFO, or from the LFO key on the home screen.
 
 ### Setting up an LFO: Menu → LFO
 
-![The LFO screen](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/lfo.png)
+![The LFO screen](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/lfo.png)
 
 There are four LFOs. The top key steps through them (Shift + top key goes back), each in its own colour.
 
@@ -237,13 +251,13 @@ Turn the encoder to move between the settings, click to take one, turn to change
 
 Hold MAP and touch a knob, then turn it to set the amount. Tap MAP to open the Matrix.
 
-![Mapping the Filter knob](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/lfo_map.png)
+![Mapping the Filter knob](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/lfo_map.png)
 
 That's it. Press Play and listen. Hold Shift as well to reach the knob's second parameter, like Resonance on the Filter knob. To remove a mapping, hold Map, touch the knob and let go.
 
 ### Seeing it all: Menu → Matrix
 
-![The Matrix](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/matrix.png)
+![The Matrix](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/matrix.png)
 
 Open it from Menu → Matrix, or from the LFO page. It turns all the pads into a patch bay.
 
@@ -263,7 +277,7 @@ The boxes at the top right show the tracks: a lit box means this LFO is moving t
 
 Every page shows its parameters moving in real time. Turning a knob yourself shifts the LFO’s movement with it.
 
-![The filter page following an LFO](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/lfo_filter.png)
+![The filter page following an LFO](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/lfo_filter.png)
 
 **Good to know:**
 - LFOs work on sample tracks only for now.
@@ -327,15 +341,15 @@ Pages without a picture of their own, like Chance, Randomize, Play Mode and Repe
 
 Turn a knob while a sample plays and you hear the change right away, not just on the next trig.
 
-![The Master page](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_master.png)
+![The Master page](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/page_master.png)
 
-![The Note page](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_note.png)
+![The Note page](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/page_note.png)
 
-![The Volume and Pan page](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_volume.png)
+![The Volume and Pan page](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/page_volume.png)
 
-![The filter response curve](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_filter.png)
+![The filter response curve](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/page_filter.png)
 
-![The Attack / Decay envelope](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_envelope.png)
+![The Attack / Decay envelope](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/page_envelope.png)
 
 ## A new filter
 
@@ -355,7 +369,7 @@ The official reverb clicked when it was fed something loud. FreePlay's doesn't.
 
 On the Attack / Decay page, hold Shift and pick SUSTAIN or RELEASE with the left keys.
 
-![Sustain and Release](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/envelope.png)
+![Sustain and Release](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/envelope.png)
 
 - **Sustain** is the level the sound falls to after the Attack, over the time set by Decay. Off, the default, behaves exactly like the official firmware.
 - **Release** fades out the last part of the sample.
@@ -404,7 +418,7 @@ Go to *Menu → MIDI → CC Mapping*, pick a channel, and scroll to the bottom o
 - **Load Preset** lists your own presets, then 43 synths. Pick one and the channel's 8 CC numbers are filled in.
 - **Save Preset** stores the channel's numbers in one of 8 slots, which every project can use.
 
-![CC presets](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/cc_presets.png)
+![CC presets](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/cc_presets.png)
 
 Korg, Novation, Arturia, Moog, Sequential, Oberheim, Roland, Behringer, Elektron, Waldorf, ASM, Modal, Dreadbox, Access, UDO and Yamaha are included. The full list, with what every slot does on each synth, is in [`cfw/presets/cc_presets.csv`](cfw/presets/cc_presets.csv).
 
@@ -430,7 +444,7 @@ Give every track and sample folder its own colour. Hate colours? No judgement: t
 - Folder colours: in *Samples → View Sample Pool*, press COLOR. Trigs light in their sample's folder colour, in every project.
 - Pattern colours: hold a pattern pad and turn the encoder.
 
-![Choosing a folder colour](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/colours.png)
+![Choosing a folder colour](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/colours.png)
 
 ## Screensavers
 

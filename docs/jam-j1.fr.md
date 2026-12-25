@@ -6,7 +6,7 @@ Les chiffres ci-dessous correspondent à J1. La [révision J2](jam-j2.fr.md) rep
 
 | Sélectionner le type | Écouter la réponse |
 |---|---|
-| ![Le réglage Type de la piste MIDI 1](../screens/jam/response.png) | ![Randomize à 100 %](../screens/jam/amount.png) |
+| [![Le réglage Type de la piste MIDI 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/response.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/response.png) | [![Randomize à 100 %](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/amount.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/amount.png) |
 
 1. Programmer quatre ou huit notes sur une piste MIDI ou de samples. **Resélectionner la piste après la saisie des pas**. En l’absence de sélection, les valeurs restent vides.
 2. Ouvrir **Randomize**, choisir la rangée **Type** et tourner jusqu’à **Call & Response**. Sur les pistes de samples, le type suivant est Start Scatter.
