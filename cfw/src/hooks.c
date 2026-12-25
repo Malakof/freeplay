@@ -235,7 +235,9 @@ s32 cfw_rnd_mod(void *mod, void *st, u32 idx, s32 v, u32 passed)
     if (!cfw_live())
         return fw_rnd_mod(mod, st, idx, v, passed);
     v = cfw_rnd_own(mod) ? rnd_own(mod, st, idx, v, passed, 1) : cfw_chance_rmod(mod, st, idx, v, passed);
-    return idx <= 1 ? cfw_cycle_param(idx, v) : v;
+    if (idx <= 1)
+        v = cfw_cycle_param(idx, v);
+    return idx == SP_VOLUME || idx == SP_NOTE ? cfw_line_param(st, idx, v) : v;
 }
 u32 cfw_rnd_aff(void *mod, void *st, u32 idx)
 {

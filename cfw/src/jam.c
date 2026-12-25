@@ -240,6 +240,7 @@ void cfw_jam_audio(u32 now, u32 beat)
     if (j->cancel) {
         j->last_target = 0;
         j->known = j->passed = 0;
+        j->last_line = 0;
     }
     cfw_art_tick(j, now, beat);
     u32 req = j->request;
@@ -343,11 +344,25 @@ void cfw_jam_trigger(void *step, void *ctx, void *event)
         return;
     j->decision = !(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) &&
                   !(cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step));
+    u32 key = j->line + 16 * j->advance;
+    if (j->last_line != key) {
+        cfw_zero(j->phase_line, sizeof j->phase_line);
+        j->last_line = (u8)key;
+    }
+    j->line_step = step;
+    j->attacked = 0;
+    j->key_line = t >= 8 && (j->line == 9 || j->line + 7 == t);
+    if (j->key_line)
+        j->index_line = j->advance ? j->phase_line[t - 8] :
+            (u8)(((u32)step - (u32)j->buf - BUF_STEP0 - off) / BUF_STEP_SIZE);
     j->art = t >= 8 ? (u8)cfw_art_of(step) : 0;
     j->first = 1;
     j->source = (u8)(t + 1);
     fw_trigger_step(step, ctx, event);
+    j->line_step = 0;
     j->source = j->art = 0;
+    if (j->key_line && j->attacked && j->advance && t >= 8)
+        j->phase_line[t - 8] = (j->phase_line[t - 8] + 1) % 210;
     if (j->decision) {
         j->passed |= bit;
         j->hit[t] = fw_millis | 1u;
@@ -414,6 +429,7 @@ static void option_changed(void *const *f)
     struct jam *j = cfw_jam_state();
     if (j && j->classic)
         j->request = 0;
+    cfw_colors_refresh_pads();
 }
 
 static void option(void *ctx, void *menu, const char *label, u32 *val, u32 max, const char *const *names)
@@ -445,6 +461,13 @@ void cfw_jam_menu(void *ctx, void *menu)
     option(ctx, menu, "Cycles", &j->cycle_track, 9, rows);
     for (u32 i = 0; i < 4; i++)
         option(ctx, menu, slots[i], j->cycle_style + i, 8, styles);
+    static const char *const clocks[] = {"Grid","Hits"};
+    static const char *const grooves[] = {"Off","Push 3","Skip 5","Sway 7"};
+    static const char *const phrases[] = {"Off","Rise 5","Fall 3","Arch 7"};
+    option(ctx, menu, "Line", &j->line, 9, rows);
+    option(ctx, menu, "Advance", &j->advance, 1, clocks);
+    option(ctx, menu, "Groove", &j->groove, 3, grooves);
+    option(ctx, menu, "Phrase", &j->phrase, 3, phrases);
 }
 
 /* Read the stock profiler from the UI only. Never reset shared counters.
@@ -517,6 +540,58 @@ s32 cfw_cycle_param(u32 id, s32 value)
             return value > 1 ? value / 2 : 1;
         if (style == 2 || style == 6 || style == 8)
             return value < 1920 ? value * 2 : 3840;
+    }
+    return value;
+}
+
+/* The first byte is the length. The combined phases repeat within 3*5*7. */
+static const s8 accents[][8] = {{1}, {3,24,-12,0}, {5,22,0,-16,14,-8}, {7,24,-8,0,16,-14,8,-6}};
+static const s8 contours[][8] = {{1}, {5,0,1,2,-1,0}, {3,0,-1,-2}, {7,0,1,2,3,2,1,-1}};
+
+static s32 line_value(const s8 table[][8], u32 preset, u32 pos)
+{
+    const s8 *p = table[preset & 3];
+    return p[1 + pos % (u32)p[0]];
+}
+
+const u8 *cfw_line_led(u32 row, u32 pos)
+{
+    static const u8 up[] = {255,24,128}, down[] = {72,8,90}, pitch[] = {0,175,144};
+    struct jam *j = cfw_jam_state();
+    if (!j || j->advance || (j->line != 9 && j->line != row + 1))
+        return 0;
+    s32 g = line_value(accents, j->groove, pos);
+    return g > 0 ? up : g < 0 ? down : line_value(contours, j->phrase, pos) ? pitch : 0;
+}
+
+extern const u16 fw_scale_masks[];
+s32 cfw_line_param(void *step, u32 id, s32 value)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j || step != j->line_step || !j->key_line || j->source < 9 || j->source > 16)
+        return value;
+    if (id == SP_VOLUME && value > 0 && value <= 127) {
+        value += line_value(accents, j->groove, j->index_line);
+        return value > 127 ? 127 : value < 1 ? 1 : value;
+    }
+    if (id != SP_NOTE || value < 12 || value > 127)
+        return value;
+    s32 delta = line_value(contours, j->phrase, j->index_line);
+    if (!delta)
+        return value;
+    u32 sc[2];
+    cfw_scale_of(j->source - 1, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    s32 sign = delta < 0 ? -1 : 1, n = value;
+    for (u32 i = 0; i < 36; i++) {
+        n += sign;
+        if (n < 12 || n > 127)
+            break;
+        if ((mask >> ((n + 12 - (s32)(sc[1] % 12)) % 12)) & 1) {
+            delta -= sign;
+            if (!delta)
+                return n;
+        }
     }
     return value;
 }

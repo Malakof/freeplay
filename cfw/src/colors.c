@@ -225,6 +225,11 @@ const u8 *cfw_track_pad(u32 idx, const u8 *rgb)
         /* a lock trig (chance.c): a fifth as bright as a trig (hardware 2026-12-12: a third was too close), the selected
          * row's blue too (bank 2: a grey, as its white) */
         return rgb == fw_led_sel_trig ? sel_lock : pal_lock[bank ? TRACK_PAL - 1 : ui_track_pal(k)];
+    if (bank && col < PAD_COLS && !U8(mode, 0x18) && (rgb == fw_led_trig_color || rgb == fw_led_sel_trig)) {
+        const u8 *led = cfw_line_led(row, U32(ctrl, CTRL_TRACK_PAGE + (8 + row) * 4) * PAD_COLS + col);
+        if (led)
+            return led;
+    }
     if (cfw_ram.screen.tcol_stock) /* Settings > Track Colors = Stock: stock's pads */
         return 0;
     if (col < PAD_COLS) {

@@ -309,6 +309,11 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
         type = MSG_OFF;
     if (type == MSG_OFF)
         cfw_loop_off(cfw_jam_state(), ch, note, x->now);
+    if (type == MSG_ON) {
+        struct jam *j = cfw_jam_state();
+        if (j && j->source >= 9 && j->source <= NUM_TRACKS)
+            j->attacked = 1;
+    }
     if (cfw_art_msg(ch, note, type == MSG_ON ? vel : 0, x->now))
         return 1;
     if (type == MSG_ON)
