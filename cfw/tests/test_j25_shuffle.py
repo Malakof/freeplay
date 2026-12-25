@@ -253,6 +253,20 @@ def check_release(d):
     d.e.call(d.cfw['cfw_slicer_unlatch'])
     assert d.e.call(d.cfw['cfw_slicer_tail'], b.BTN_CLICK, b.IN_RELEASE)
     assert not d.e.call(d.cfw['cfw_slicer_tail'], b.BTN_CLICK, b.IN_RELEASE)
+    d.pattern(SPARSE)
+
+    d.open()
+    assert d.event(b.IN_KEY, b.BTN_BACK, b.IN_PRESS)
+    d.e.call(d.cfw['cfw_slicer_unlatch'])
+    assert d.e.call(d.cfw['cfw_slicer_tail'], b.BTN_BACK, b.IN_HOLD)
+    assert d.e.call(d.cfw['cfw_slicer_tail'], b.BTN_BACK, b.IN_RELEASE)
+    assert not d.e.call(d.cfw['cfw_slicer_state']) & 1
+    assert not d.event(b.IN_KEY, b.BTN_BACK, b.IN_PRESS)
+    d.open()
+    for value in (b.IN_HOLD, b.IN_RELEASE):
+        assert not d.event(b.IN_KEY, b.BTN_BACK, value, True)
+        assert d.e.call(d.cfw['cfw_slicer_state']) & 1
+    d.tap(b.BTN_BACK)
 
 
 def check_missing(d):
