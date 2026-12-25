@@ -28,7 +28,7 @@
 
 extern u32 fw_step_toggle(void *sel, int track, int step);
 
-#define SL_MAGIC 0x534c4333u /* "SLC3" */
+#define SL_MAGIC 0x534c4334u /* "SLC4" */
 #define ENGINE_SLICE 2       /* mod_save lpon[t] (the parked loop byte; 0 / 1 there mean One Shot) */
 #define SNAP 2048            /* frames a cut looks for a zero crossing, each way */
 enum { PL_TRIGS, PL_TIME, PL_STEPS, PLACES };
@@ -49,6 +49,22 @@ struct beat_preview {
 _Static_assert(BEAT_SLICES <= MOD_SLICES && SP_POS_MAX == 32767, "Beat cut format");
 #endif
 
+/* Local, one gesture deep. Never persist sample, step or pattern pointers. */
+struct cut_undo {
+    u32 sig, time, hit[(NUM_STEPS + 31) / 32];
+    u16 cuts[MOD_SLICES];
+    u8 edges[NUM_STEPS][4], locks[NUM_STEPS];
+    u16 cursor, view0;
+    u8 zoom, cut;
+    u8 live, track, group, sel;
+};
+_Static_assert(sizeof(struct cut_undo) <= 1024, "cut history");
+_Static_assert(MOD_SLICES <= 255 && NUM_STEPS <= 255, "cut undo keys");
+/* All three stock setters, checked against their booted parameter tables.
+ * The two little-endian pairs may have data even without a lock. */
+enum { EDGE_OFFSET = 0x12, EDGE_MASK = (1 << (SP_START - 8)) | (1 << (SP_END - 8)) };
+enum { CUT_SINGLE, CUT_COUNT = MOD_SLICES };
+
 struct slicer {
     u32 magic;
     u8 track, sel, cut, eng; /* the track shown; the selected slice; CUT picked (else SLICES); ENGINE picked */
@@ -58,10 +74,11 @@ struct slicer {
     u32 pads_key;            /* what the pads show */
     u32 down[4];             /* main pads pressed here (their release is ours too) */
     u8 lv[NUM_STEPS];        /* each pad: 0 dark, 1 dim, 2 the track's colour, 3 white */
-    u8 rgb[3], pad;          /* the colour cfw_slicer_rgb hands the LED hook */
+    u8 rgb[3], editing;          /* the colour cfw_slicer_rgb hands the LED hook */
 #ifdef BEAT_SLICER
     struct beat_preview beat;
 #endif
+    struct cut_undo undo;
 };
 
 static struct slicer *state(int alloc)
@@ -191,11 +208,110 @@ static void set_trig(void *st, u32 a, u32 b)
     cfw_edit_unlock();
 }
 
+/* The signature belongs to the result, including unassociated steps. An
+ * intervening edit, stock Undo, track length or pattern change cancels it. */
+static u32 cut_sig(void *app, u32 t, const u16 *c)
+{
+    void *pm = (char *)app + APP_PATMGR, *pr = PTR(pm, PM_PROJECT);
+    u32 n = track_len(app, t);
+    if (!cfw_ptr_ok(pr))
+        return 0;
+    u32 h = ui_fnv(FNV_BASIS ^ U32(pm, PM_PLAYING), (char *)pr + PROJ_NAME, PROJ_NAME_LEN);
+    u32 view = U32(ctrl_of(app), CTRL_SEL + SEL_PVIEW);
+    h = ui_fnv(h, &view, sizeof view);
+    h = ui_fnv(h ^ n, c, sizeof(u16) * MOD_SLICES);
+    for (u32 i = 0; i < n; i++) {
+        const u8 *st = step(app, t, i);
+        if (!st)
+            return 0;
+        h = ui_fnv(h, st + STEP_MASK, 4);
+        if (cfw_step_on((void *)st)) {
+            s16 note = 0, sample = -1;
+            cfw_param((void *)st, SP_NOTE, &note);
+            cfw_param((void *)st, SP_SAMPLE, &sample);
+            h = ui_fnv(h, &note, sizeof note);
+            h = ui_fnv(h, &sample, sizeof sample);
+            h = ui_fnv(h, st + EDGE_OFFSET, 4);
+        }
+    }
+    return h;
+}
+
+static void cut_begin(struct slicer *l, void *app, u32 t, const u16 *c, u32 group)
+{
+    struct cut_undo *u = &l->undo;
+    if (group && u->live && u->track == t && u->group == group &&
+        fw_millis - u->time <= GESTURE_MS && u->sig == cut_sig(app, t, c))
+        return;
+    u->live = 0;
+    u->track = (u8)t;
+    u->group = (u8)group;
+    u->sel = l->sel;
+    u->cut = l->cut;
+    struct cfw_pts *pt = cfw_pts();
+    u->cursor = pt->cursor;
+    u->view0 = pt->view0;
+    u->zoom = pt->zoom;
+    cfw_zero(u->hit, sizeof u->hit);
+    cfw_copy(u->cuts, c, sizeof u->cuts);
+    l->editing = 0;
+}
+
+static void cut_finish(struct slicer *l, void *app, u32 t, const u16 *c)
+{
+    struct cut_undo *u = &l->undo;
+    u->sig = cut_sig(app, t, c);
+    u->time = fw_millis;
+    u->live = u->sig != 0;
+    cfw_mod_touch();
+}
+
+static void undo_cut(struct slicer *l, void *app, u32 t, u16 *c)
+{
+    struct cut_undo *u = &l->undo;
+    void *one[1];
+    if (!u->live || cfw_held_steps(app, one, 0, 1))
+        return;
+    u->live = 0;
+    if (u->track != t || !u->cuts[0] || u->cuts[0] > MOD_SLICES || u->sig != cut_sig(app, t, c))
+        return;
+    for (u32 k = 1; k < u->cuts[0]; k++)
+        if (u->cuts[k] <= lo(u->cuts, k - 1) || u->cuts[k] >= SP_POS_MAX)
+            return;
+    cfw_copy(c, u->cuts, sizeof u->cuts);
+    int changed = 0;
+    for (u32 i = 0; i < NUM_STEPS; i++) {
+        if (!(u->hit[i >> 5] & (1u << (i & 31))))
+            continue;
+        u8 *st = step(app, t, i);
+        cfw_edit_lock();
+        cfw_copy(st + EDGE_OFFSET, u->edges[i], 4);
+        st[STEP_MASK + 1] = (u8)((st[STEP_MASK + 1] & ~EDGE_MASK) | u->locks[i]);
+        cfw_edit_unlock();
+        changed = 1;
+    }
+    if (changed) {
+        void *ctrl = ctrl_of(app);
+        CFW_DIRTY(ctrl, A);
+        CFW_DIRTY(ctrl, B);
+    }
+    struct cfw_pts *pt = cfw_pts();
+    pt->cursor = u->cursor;
+    pt->view0 = u->view0;
+    pt->zoom = u->zoom;
+    l->cut = u->cut;
+    l->sel = u->sel < c[0] ? u->sel : 0;
+    cfw_toast("Cuts restored");
+    l->editing = 0;
+    cfw_mod_touch();
+}
+
 /* one undo step per gesture, begun by the first trig it changes */
 static void edit(struct slicer *l, void *app)
 {
-    if (fw_millis - l->edit_ms > GESTURE_MS)
+    if (!l->editing || fw_millis - l->edit_ms > GESTURE_MS)
         cfw_edit_begin(ctrl_of(app), "Slice");
+    l->editing = 1;
     l->edit_ms = fw_millis;
 }
 
@@ -205,8 +321,17 @@ static void retrig(struct slicer *l, void *app, u32 t, u32 a0, u32 b0, u32 a1, u
     u32 len = track_len(app, t), a, b;
     for (u32 s = 0; s < len; s++) {
         void *st = step(app, t, s);
-        if (edges(st, &a, &b) && a == a0 && b == b0)
-            edit(l, app), set_trig(st, a1, b1);
+        if (edges(st, &a, &b) && a == a0 && b == b0) {
+            struct cut_undo *u = &l->undo;
+            u32 mask = 1u << (s & 31);
+            if (!(u->hit[s >> 5] & mask)) {
+                u->hit[s >> 5] |= mask;
+                cfw_copy(u->edges[s], (u8 *)st + EDGE_OFFSET, 4);
+                u->locks[s] = U8(st, STEP_MASK + 1) & EDGE_MASK;
+            }
+            edit(l, app);
+            set_trig(st, a1, b1);
+        }
     }
 }
 
@@ -243,10 +368,11 @@ static void move_cut(struct slicer *l, void *app, u32 t, u16 *c, u32 j, u32 v)
     u32 a = lo(c, j - 1), b = hi(c, j), o = c[j];
     if (j >= c[0] || v <= a || v >= b || v == o) /* (j >= 1: edited()) */
         return;
+    cut_begin(l, app, t, c, j);
     retrig(l, app, t, a, o, a, v);
     retrig(l, app, t, o, b, v, b);
     c[j] = (u16)v;
-    cfw_mod_touch();
+    cut_finish(l, app, t, c);
 }
 
 /* Click: the selected slice split in two (at its middle, snapped); its trigs play the first half */
@@ -256,12 +382,13 @@ static void split(struct slicer *l, void *app, u32 t, u16 *c, const struct sampl
     m = m > a && m < b ? m : (a + b) / 2; /* (the nearest zero crossing past the slice: its middle, as the encoder) */
     if (c[0] >= MOD_SLICES || m <= a || m >= b)
         return;
+    cut_begin(l, app, t, c, CUT_SINGLE);
     retrig(l, app, t, a, b, a, m);
     for (u32 i = c[0]; i > k + 1; i--)
         c[i] = c[i - 1];
     c[k + 1] = (u16)m;
     c[0]++;
-    cfw_mod_touch();
+    cut_finish(l, app, t, c);
 }
 
 /* Shift + click on CUT: the edited cut removed, its two slices one (their trigs play it) */
@@ -271,17 +398,18 @@ static void merge(struct slicer *l, void *app, u32 t, u16 *c)
     if (!j)
         return;
     u32 a = lo(c, j - 1), m = c[j], b = hi(c, j);
+    cut_begin(l, app, t, c, CUT_SINGLE);
     retrig(l, app, t, a, m, a, b);
     retrig(l, app, t, m, b, a, b);
     for (u32 i = j; i + 1 < c[0]; i++)
         c[i] = c[i + 1];
     c[0]--;
     l->sel = (u8)(j - 1);
-    cfw_mod_touch();
+    cut_finish(l, app, t, c);
 }
 
 /* the count: d steps through counts[] from n (equal cuts, the trigs stay: a new plan) */
-static void count(struct slicer *l, u16 *c, s32 d)
+static void count(struct slicer *l, void *app, u32 t, u16 *c, s32 d)
 {
     u32 n0 = c[0];
     for (; d; d += d > 0 ? -1 : 1) {
@@ -295,13 +423,15 @@ static void count(struct slicer *l, u16 *c, s32 d)
         if (d > 0 ? counts[i] <= c[0] : counts[i] >= c[0]) /* at the end of the range (or one slice, below 2): the
                                                             * cuts as they are (equal() would undo moved ones) */
             break;
+        if (c[0] == n0)
+            cut_begin(l, app, t, c, CUT_COUNT);
         equal(c, counts[i]);
     }
     if (c[0] == n0)
         return;
     if (l->sel >= c[0])
         l->sel = (u8)(c[0] - 1);
-    cfw_mod_touch();
+    cut_finish(l, app, t, c);
 }
 
 /* ---- PLACE: where the slices land. steps[i] gets slice i mod n; returns how many steps ---- */
@@ -329,6 +459,11 @@ static void place(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
     void *ctrl = ctrl_of(app);
     u8 steps[NUM_STEPS];
     u32 way = l->place - 1u, m = plan(app, t, c, way, steps), len = track_len(app, t), want[2] = {0, 0};
+    if (!m) {
+        cfw_toast("No trigs");
+        return;
+    }
+    l->undo.live = 0;
     cfw_edit_begin(ctrl, "Place");
     if (way != PL_TRIGS) { /* the trigs, as the pads do it */
         for (u32 k = 0; k < m; k++)
@@ -346,7 +481,7 @@ static void place(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
         cfw_edit_unlock();
     }
     l->place = 0;
-    l->edit_ms = 0;
+    l->editing = 0;
     cfw_refresh_pads(ctrl);
 }
 
@@ -435,6 +570,7 @@ static u16 *beat_list(struct slicer *l, u32 t, u16 *saved_cuts, const struct sam
 static void follow(struct slicer *l, struct cfw_pts *pt, u32 t, const u16 *c)
 {
     if (l->track != t) {
+        l->editing = l->undo.live = 0;
         l->track = (u8)t;
         l->sel = l->cut = l->place = 0;
         pt->zoom = 0;
@@ -470,6 +606,7 @@ int cfw_slicer_engine(void *app, u32 t, u32 kind, u32 id, u32 val)
     if (on == (u32)cfw_slicer_on(t))
         return 1;
     void *ctrl = ctrl_of(app);
+    l->undo.live = 0;
     if (on) { /* Slice: nothing in the sequence changes (the list first: an older file's slices are read as One Shot) */
         ms->lpon[t] = 0;
         list(app, t);
@@ -496,7 +633,7 @@ void cfw_slicer_unlatch(void) /* (pages.c: the page changed) */
 {
     struct slicer *l = state(0);
     if (l) {
-        l->eng = 0;
+        l->eng = l->editing = l->undo.live = 0;
 #ifdef BEAT_SLICER
         beat_cancel(l);
 #endif
@@ -556,8 +693,12 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         return 1;
     }
     if (kind == IN_KEY && id == BTN_BACK) { /* PLACE: Back cancels (its hold and release too) */
-        if (!l->place && !l->eat && !BEATING(l))
-            return 0;
+        if (!l->place && !l->eat && !BEATING(l)) {
+            if (!shift)
+                return 0;
+            if (val == IN_PRESS)
+                undo_cut(l, app, t, c);
+        }
 #ifdef BEAT_SLICER
         beat_cancel(l);
 #endif
@@ -590,10 +731,20 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
             if (id == BTN_BOT)
                 beat_cancel(l);
             else if (id == BTN_TOP && beat_ready(b)) {
+                u32 i = 0;
+                while (i < b->cuts[0] && b->cuts[i] == saved_cuts[i])
+                    i++;
+                if (i == b->cuts[0]) {
+                    b->level = 0;
+                    l->cut = 1;
+                    return 1;
+                }
+                cut_begin(l, app, t, saved_cuts, CUT_SINGLE);
+                l->undo.sel = b->old_sel;
                 cfw_copy(saved_cuts, b->cuts, b->cuts[0] * sizeof(u16));
                 l->cut = 1; /* the next detent fine-tunes one cut instead of replacing the whole plan */
                 b->level = 0;
-                cfw_mod_touch();
+                cut_finish(l, app, t, saved_cuts);
             }
         }
         return 1;
@@ -631,7 +782,7 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
             U8(PTR(ctrl_of(app), CTRL_MODE), MODE_HELD_EDITED) = 1; /* (their release keeps them, as after a knob turn;
                                                                      * else stock deletes them) */
         } else if (!l->cut) {
-            count(l, c, step);
+            count(l, app, t, c, step);
         } else if (c[0] > 1) { /* the edited cut, finer the more it is zoomed; snapped */
             u32 j = edited(l, c), o = c[j], a = lo(c, j - 1), b = hi(c, j);
             s32 v = (s32)o + d * (s32)(cfw_pts_span(pt) / 128u + 1u);
@@ -648,9 +799,19 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
     if (val != IN_PRESS)
         return 1;
     if (id == BTN_CLICK) { /* Shift: the default (SLICES 16, CUT: the cut gone); CUT: a split */
-        if (!l->cut)
-            equal(c, 16), l->sel = l->sel < 16 ? l->sel : 15, cfw_mod_touch();
-        else if (shift)
+        if (!l->cut) {
+            u16 reset[16];
+            equal(reset, 16);
+            u32 i = 0;
+            while (i < 16 && reset[i] == c[i])
+                i++;
+            if (i == 16)
+                return 1;
+            cut_begin(l, app, t, c, CUT_SINGLE);
+            cfw_copy(c, reset, sizeof reset);
+            l->sel = l->sel < 16 ? l->sel : 15;
+            cut_finish(l, app, t, c);
+        } else if (shift)
             merge(l, app, t, c);
         else if (have)
             split(l, app, t, c, &smp);
@@ -755,6 +916,7 @@ void cfw_slicer_tick(void *app)
 #ifdef BEAT_SLICER
     beat_cancel(l);
 #endif
+    l->editing = l->undo.live = 0;
     l->place = l->eat = l->play = 0; /* (ENGINE stays latched across the switch to One Shot: a key, Back or a page change lets go) */
     cfw_zero(l->down, sizeof l->down); /* (a slice pad still down when the view went: no longer ours) */
     cfw_refresh_pads(ctrl_of(app));

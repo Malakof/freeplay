@@ -41,7 +41,7 @@ def fixture(frames, hits, mono=False):
     return out.getvalue()
 
 
-def main(ppf, mono):
+def main(ppf, mono, cut_undo):
     files = {'/Samples/Attacks.wav': fixture(FRAMES, HITS, mono),
              '/Samples/Silent.wav': fixture(FRAMES, []),
              '/Samples/Stream.wav': fixture(10 * RATE, HITS)}
@@ -161,6 +161,18 @@ def exercise(ppf, snap, out, mono):
         check('apply changes only the cut list', trigs() == before and d.tiles() == ['SLICES', 'CUT'], trigs())
         check('APPLY lands on CUT rather than exposing the equal-grid encoder',
               'Tap SLICES for Beat' not in d.texts()[-12:])
+        if cut_undo:
+            shift(True)
+            s.tap(BTN_BACK, after_ms=220)
+            shift(False)
+            check('Undo APPLY restores manual cuts and trigs',
+                  cuts() == equal(16) and trigs() == before and d.tiles() == ['SLICES', 'CUT'])
+            shot('undo-apply')
+            s.tap(BTN_TOP, after_ms=250)
+            s.tap(BTN_TOP, after_ms=1000)
+            s.turn(1)
+            s.tap(BTN_TOP)
+            check('same sensitivity restores the same cuts', cuts() == cl and trigs() == before)
         s.tap(BTN_TOP, after_ms=250)
         check('top key returns from CUT to SLICES without rescanning',
               d.tiles() == ['SLICES', 'CUT'] and 'Tap SLICES for Beat' in d.texts()[-12:] and cuts() == cl)
@@ -184,5 +196,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('ppf')
     parser.add_argument('--mono', action='store_true', help='run the full cuts and audition workflow on a mono file')
+    parser.add_argument('--cut-undo', action='store_true', help='undo and repeat APPLY before PLACE')
     args = parser.parse_args()
-    main(args.ppf, args.mono)
+    main(args.ppf, args.mono, args.cut_undo)
