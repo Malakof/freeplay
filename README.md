@@ -1,10 +1,16 @@
 # FreePlay
 
-## Play and Play+ · J11–J15
+## Play and Play+ · J16–J18
 
-**After J15** · [What comes next, including Torso T‑1 and Elektron](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.fr.md)
+**After J18** · [What comes next, including Torso T‑1 and Elektron](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.fr.md)
 
 [Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Tests and limits](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.en.md) · [Essais et limites](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.fr.md)
+
+**Try a live transition.** Start with one kick on step 1. Enable **Jam → Pulse Tools**, select the track and hold **Shift**. Turn **Track Length** three clicks right, then **Filter** one click right. Turn **Move** left to return to the original pattern.
+
+| Last decision on the previous row | Velocity and pitch cycles | Four hits in preview |
+|---|---|---|
+| [![Last decision on the previous row](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png) | [![Velocity and pitch cycles](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png) | [![Four hits in preview](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png) |
 
 **Try a four-pass bass line.** Open **Menu → Jam**, select a MIDI row in **Cycles** and set the four passes to Base, Short, Base and Long Loud. To keep an arpeggio going while you turn knobs, enable **ARP Latch** and use the isometric keyboard. On Play+, the [patch LFO guide](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j11.en.md) shows how to modulate a synth filter.
 
@@ -19,10 +25,15 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 | [![Scale Walk in Randomize](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png) | [![Strum on MIDI step 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png) | [![Reverse loop on MIDI track 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png) |
 | Turn **Randomize → Type** past Scatter Steps. | Hold one MIDI step, press **Shift** and turn **Chord**. | Hold the top right **Loop** pad in Perform. |
 
-**Emulation only.** Play+ 1.3.0 and both Play 1.6.0 profiles have been tested. A saved Strum step reopens on a virtual SD card. Installation, SD reload and sustained MIDI traffic still need testing on hardware. No experimental firmware or installer is published. The upstream downloads below do not include these changes.
+**Emulation only.** Play+ 1.3.0 and both Play 1.6.0 profiles have been tested. A saved Strum step reopens on a virtual SD card. All 33 Play+ factory packs loaded in the emulator after moving one loose WAV into its Kick folder. See the [pack check](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.en.md#play-factory-packs) before trying your library. Installation, SD reload and sustained MIDI traffic still need testing on hardware. No experimental firmware or installer is published. The upstream downloads below do not include these changes.
 
 | Jam guides | English | Français |
 |---|---|---|
+| Play+ | [Remaining envyu features and their value](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18-envyu.en.md) | [Intérêt des fonctions manquantes d’envyu](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18-envyu.fr.md) |
+| Play+ | [Test image and recovery](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18-install.en.md) | [Essai et retour au firmware officiel](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18-install.fr.md) |
+| J18 | [Live Pulses and Rotate](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18.en.md) | [Pulses et Rotate en direct](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j18.fr.md) |
+| J17 | [Groove and Phrase](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j17.en.md) | [Groove et Phrase](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j17.fr.md) |
+| J16 | [Neighbour conditions and Fill](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j16.en.md) | [Piste voisine et Fill](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j16.fr.md) |
 | J15 | [Chord inversions and Strum](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j15.en.md) | [Renversements et Strum](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j15.fr.md) |
 | J14 | [Four cycles per track](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j14.en.md) | [Quatre cycles par piste](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j14.fr.md) |
 | J13 | [ARP Latch](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j13.en.md) | [Maintien d’arpège](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j13.fr.md) |
