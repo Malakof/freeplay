@@ -1,5 +1,14 @@
 # FreePlay
 
+> **Experimental Play+ fork · Beat Slicer B1**
+> [Preview, controls and tests](docs/beat-slicer.md) · [Priorités pour le jam MIDI](docs/jam-playplus.fr.md)
+> Source branch for virtual testing only. B1 has no hardware validation or installer release.
+> The installation guide, hardware results and prebuilt patches below refer to upstream FreePlay 1.0.2.
+
+![Beat preview running on a virtual Play+](screens/beat/attacks.png)
+
+## Upstream FreePlay guide
+
 Custom firmware for the Polyend Play and the Play+.\
 A proper slicer, four fully assignable LFOs and a mod matrix, an arp for MIDI tracks, and sample streaming from the SD card, just to name a few!\
 FreePlay only adds to the stock Polyend experience: everything you’re familiar with still works as you’d expect.
