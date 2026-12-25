@@ -4,6 +4,10 @@
 
 **En développement sur Play+, Play RT et Play K66.** Ouvre **Menu → Jam → LED palette**, juste après **Pulse Tools**. Clique, choisis une palette et clique de nouveau. Si tu confonds le rouge et le vert, essaie **Red-Green**. Si tu confonds le bleu et le jaune, essaie **Blue-Yellow**. Les noms désignent les couleurs difficiles à distinguer.
 
+[![Palette de LED · red-green](https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png)](../screens/jam/palette-red-green.png)
+
+[![Palette de LED · blue-yellow](https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png)](../screens/jam/palette-blue-yellow.png)
+
 ## Repères sur les pads
 
 | Repère Jam | Default | Red-Green | Blue-Yellow |

@@ -4,6 +4,10 @@
 
 **In development for Play+, Play RT and Play K66.** Open **Menu → Jam → LED palette**, just after **Pulse Tools**. Click, select a palette and click again. Try **Red-Green** if you find red and green hard to tell apart, or **Blue-Yellow** if blue and yellow are difficult. The names refer to the colours you have trouble distinguishing.
 
+[![LED palette · red-green](https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png)](../screens/jam/palette-red-green.png)
+
+[![LED palette · blue-yellow](https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png)](../screens/jam/palette-blue-yellow.png)
+
 ## Pad colours
 
 | Jam indicator | Default | Red-Green | Blue-Yellow |

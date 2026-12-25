@@ -77,7 +77,9 @@
  href="../screens/jam/cpu-sim.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/cpu-sim.png" width="25%" align="top" alt="Audio CPU · simulated 50% reading" title="Audio CPU · simulated 50% reading"></a><a
  href="../screens/jam/firmware-j18.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/firmware-j18.png" width="25%" align="top" alt="J18 · truncated firmware version" title="J18 · truncated firmware version"></a><a
  href="../screens/jam/on-fill.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png" width="25%" align="top" alt="Pulse Tools · On Fill" title="Pulse Tools · On Fill"></a><a
- href="../screens/jam/hits-mirror.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/screens/jam/hits-mirror.png" width="25%" align="top" alt="Hits Mirror · Play RT" title="Hits Mirror · Play RT"></a>
+ href="../screens/jam/hits-mirror.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/screens/jam/hits-mirror.png" width="25%" align="top" alt="Hits Mirror · Play RT" title="Hits Mirror · Play RT"></a><a
+ href="../screens/jam/palette-red-green.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png" width="25%" align="top" alt="LED palette · red-green" title="LED palette · red-green"></a><a
+ href="../screens/jam/palette-blue-yellow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png" width="25%" align="top" alt="LED palette · blue-yellow" title="LED palette · blue-yellow"></a>
 </p>
 
 [Back to the guide](../README.md) · [Français](screenshots.fr.md)
