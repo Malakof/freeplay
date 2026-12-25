@@ -217,14 +217,14 @@ const u8 *cfw_track_pad(u32 idx, const u8 *rgb)
             return led;
     }
     if (col < PAD_COLS && cfw_ram.rnd_x >= RND_THIN && cfw_ram.rnd_x <= RND_SCAT) {
-        static const u8 empty[3] = {0, 0, 0}, moved[3] = {0, 0xcb, 0xad}, lock[3] = {0, 0x29, 0x23};
+        static const u8 empty[3] = {0, 0, 0};
         if (rgb == fw_led_trig_color || rgb == fw_led_sel_trig || rgb == fw_led_sel_empty || !(rgb[0] | rgb[1] | rgb[2])) {
             void *st = cfw_pad_step(c->app, idx);
             u8 *from = cfw_step_source(st);
             if (from != st) {
                 if (!from || !cfw_step_on(from))
                     return rgb == fw_led_sel_trig || rgb == fw_led_sel_empty ? fw_led_sel_empty : empty;
-                return from[STEP_MASK + 3] & (MASK_CXTL >> 24) ? lock : moved;
+                return cfw_preview_led(from[STEP_MASK + 3] & (MASK_CXTL >> 24));
             }
         }
     }

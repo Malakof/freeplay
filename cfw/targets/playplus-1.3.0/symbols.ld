@@ -89,6 +89,10 @@ fw_reverb_presets      = 0x6007872c; /* [11] */
 fw_limiter_presets     = 0x60078784; /* [18] */
 fw_sat_names           = 0x6007ac70; /* const char *[5] */
 fw_scale_names         = 0x6007a828; /* const char *[39] */
+fw_reader_sample       = 0x60112af5; /* (reader, descriptor): copy the planar pointers, channel count and frame count */
+fw_pitch_rate          = 0x60112cc9; /* (pitch, float Hz): sample rate */
+fw_pitch_note          = 0x60112ca1; /* (pitch, note): set the base pitch */
+fw_pitch_apply         = 0x60112cd1; /* (pitch): update the reader step using the live pitch offsets */
 fw_reader_gain         = 0x60112b75; /* (reader): sets this block's gain from the fade in / out */
 fw_tgt_get             = 0x6010ddd9; /* (target) -> current value */
 fw_tgt_set             = 0x6010dd81; /* (target, mask, value) */
@@ -193,4 +197,5 @@ fw_clip_store          = 0x600dfca1; /* FUN_600dfca0(?, step, entry, ?): a step 
 fw_clip_load           = 0x600dfd59; /* FUN_600dfd58(sel, entry, step): a clipboard entry into a step */
 fw_mode_param          = 0x600f0199; /* FUN_600f0198(mode, param, delta): the step mode's parameter edit (fw_step_mode_vt +0x1c) */
 
-fw_jam_prof = 0x200058d8; /* fw_audio_enter argument, +8 accumulated microseconds, +12 count */
+fw_jam_prof = 0x200058d8; /* fw_audio_enter argument. +8 accumulates start times, NOT durations */
+fw_cycles_per_us = 0x20005a14; /* stock DWT calibration (0x600b12c4), used by micros at 0x600b1348 */

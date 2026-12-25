@@ -1,6 +1,6 @@
 # FreePlay Jam · Captures d’écran
 
-[Retour au guide](../README.fr.md) · [English](screenshots.md) · [Télécharger les 73 captures · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-j19-beta.1/FreePlay-jam-j19-beta.1-screenshots.zip)
+[Retour au guide](../README.fr.md) · [English](screenshots.md) · [Bêta J19 · 73 captures · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-j19-beta.1/FreePlay-jam-j19-beta.1-screenshots.zip)
 
 <p>
 <a href="../screens/home.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/home.png" width="25%" align="top" alt="Accueil · boucle découpée à 120 BPM" title="Accueil · boucle découpée à 120 BPM"></a><a
@@ -75,7 +75,23 @@
  href="../screens/cc_presets.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/cc_presets.png" width="25%" align="top" alt="Préréglages CC MIDI" title="Préréglages CC MIDI"></a><a
  href="../site/screens/cc_names.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/site/screens/cc_names.png" width="25%" align="top" alt="Jack · affectations CC MIDI" title="Jack · affectations CC MIDI"></a><a
  href="../screens/jam/cpu-sim.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/cpu-sim.png" width="25%" align="top" alt="Audio CPU · valeur simulée de 50 %" title="Audio CPU · valeur simulée de 50 %"></a><a
- href="../screens/jam/firmware-j18.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/firmware-j18.png" width="25%" align="top" alt="J18 · numéro de version tronqué" title="J18 · numéro de version tronqué"></a>
+ href="../screens/jam/firmware-j18.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/firmware-j18.png" width="25%" align="top" alt="J18 · numéro de version tronqué" title="J18 · numéro de version tronqué"></a><a
+ href="../screens/jam/on-fill.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png" width="25%" align="top" alt="Pulse Tools · On Fill" title="Pulse Tools · On Fill"></a><a
+ href="../screens/jam/hits-mirror.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/screens/jam/hits-mirror.png" width="25%" align="top" alt="Hits Mirror · Play RT" title="Hits Mirror · Play RT"></a><a
+ href="../screens/jam/palette-red-green.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png" width="25%" align="top" alt="Palette de LED · red-green" title="Palette de LED · red-green"></a><a
+ href="../screens/jam/palette-blue-yellow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png" width="25%" align="top" alt="Palette de LED · blue-yellow" title="Palette de LED · blue-yellow"></a><a
+ href="../screens/jam/lfo-bi.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-bi.png" width="25%" align="top" alt="LFO bipolaire · Play+" title="LFO bipolaire · Play+"></a><a
+ href="../screens/jam/lfo-uni.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-uni.png" width="25%" align="top" alt="LFO unipolaire · Play+" title="LFO unipolaire · Play+"></a><a
+ href="../screens/jam/follow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@7edda2dfa1323d4a7f65aa49e83dd03f80b7b2fa/screens/jam/follow.png" width="25%" align="top" alt="Pulses Follow · Play RT" title="Pulses Follow · Play RT"></a><a
+ href="../screens/jam/fill-follow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@56b942db834fce034d3815600cfa919c51fdcd33/screens/jam/fill-follow.png" width="25%" align="top" alt="Fill Follow · Play RT" title="Fill Follow · Play RT"></a><a
+ href="../screens/jam/cpu-idle.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/cpu-idle.png" width="25%" align="top" alt="Audio CPU sans rappel audio · Play RT" title="Audio CPU sans rappel audio · Play RT"></a><a
+ href="../screens/jam/beat-distinct.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/beat-distinct.png" width="25%" align="top" alt="Aperçu Beat · trois tranches · Play+" title="Aperçu Beat · trois tranches · Play+"></a><a
+ href="../screens/jam/slicer-cold.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d98a8414434f47ad3aa8808454d25f8486fa5458/screens/jam/slicer-cold.png" width="25%" align="top" alt="Tranche 4 avant la première lecture · Play+" title="Tranche 4 avant la première lecture · Play+"></a><a
+ href="../screens/jam/slicer-shuffle.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-shuffle.png" width="25%" align="top" alt="Shuffle · quatre frappes · Play+" title="Shuffle · quatre frappes · Play+"></a><a
+ href="../screens/jam/slicer-undo.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-undo.png" width="25%" align="top" alt="Coupes restaurées · Play+" title="Coupes restaurées · Play+"></a><a
+ href="../screens/jam/fixed-shift.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-shift.png" width="25%" align="top" alt="Raccourci Fixed Sample · Play+" title="Raccourci Fixed Sample · Play+"></a><a
+ href="../screens/jam/fixed-preview.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-preview.png" width="25%" align="top" alt="Fixed Sample · trois remplacements, une exception · Play+" title="Fixed Sample · trois remplacements, une exception · Play+"></a><a
+ href="../screens/jam/lfo-trg.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/lfo-trg.png" width="25%" align="top" alt="LFO TRG sur la piste 1 · Play RT" title="LFO TRG sur la piste 1 · Play RT"></a>
 </p>
 
 [Retour au guide](../README.fr.md) · [English](screenshots.md)

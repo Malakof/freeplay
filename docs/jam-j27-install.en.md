@@ -1,0 +1,37 @@
+# Play+ · J27 local development kit
+
+**Do not install on the device.** Emulator testing is in progress. Hardware and musical validation are pending. Keep the folder and ZIP on your computer. Do not copy any files to a microSD card or start an update or Reset, even if the build report describes these operations.
+
+This private kit targets the **Polyend Play+ 1.3.0** only. It is incompatible with both original Play boards. The experimental version `1.3.0-FreePlay1.0.2-J27` is separate from the [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1). The display can truncate the version string. Identify each file by its digest.
+
+## Verify both images on your computer
+
+On macOS, run this command from the local `PlayPlus-J27` folder.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+```
+
+Both lines should show `OK`. To compare the digests directly, open `SHA256SUMS` and check both entries against this table. Stop if a file is missing or a digest differs.
+
+| Purpose | Path in the kit | SHA-256 |
+|---|---|---|
+| J27 development | `Installation/Firmware/PlayPlus_FreePlay.ppf` | `c23359ad04cb99ba45dc6e0bf8d13d3695f7c1a8d361444b56e201191d11a024` |
+| Official 1.3.0 recovery | `Retour/Firmware/PlayPlus_v1.3.0.ppf` | `535a903dffea93b9e624c7d0f613823812f7f7b1df74c91e93e3e93e8de94876` |
+
+Keep the images in separate folders. The official file is the 1.3.0 base. It contains neither your projects nor a backup of your installed version. Keep the official file for your current version as well if it differs. Do not publish the PPF files or the archive.
+
+`REVISION` identifies the source revision. `PlayPlus_FreePlay.md` describes image changes and build checks. The `Licences` folder includes attributions. The French instructions are in `LIRE-AVANT.md`.
+
+## Outstanding checks
+
+Use the following notes to examine the build in emulation. Use project copies and a fresh virtual card for each image and suite.
+
+- [On Fill](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-j20.en.md) and [Hits Mirror](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-j21.en.md) use **Shift + touching Chance**. Check the return on the next step, phase and long note releases. **Shift + Move left** cancels the Pulses preview.
+- [Follow and Fill Follow](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-j22.en.md) use the latest unpinned playable step. Check that one touch of Repeat confirms a single copy to an empty variation and that **Shift + Back** undoes it.
+- [LFO](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-j23.en.md) offers **POL → Bi / Uni**. Compare positive and negative amounts and check project recall. [Jam palettes](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-j24.en.md) are temporary. Readability on physical LEDs remains unverified.
+- [Audio CPU](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-audio-cpu.en.md) distinguishes average and peak load, overruns and rejected echo repeats. **Off** disables measurement. Emulation cannot measure physical audio timing or Jack and USB output saturation.
+- [Shuffle](https://github.com/Malakof/freeplay/blob/fc8719caa8d77ac02f63a3e3d826623a8cc99e97/docs/jam-j25.en.md) redistributes slices without moving hits. Audition a short loop before Play. **Shift + Back** in the Slicer undoes the last cut edit. From Home it undoes placement or Shuffle.
+- [Fixed Sample](https://github.com/Malakof/freeplay/blob/fc8719caa8d77ac02f63a3e3d826623a8cc99e97/docs/jam-j26.en.md) previews the affected steps. Keep an exception and check a newly added hit. With [LFO TRG](https://github.com/Malakof/freeplay/blob/fc8719caa8d77ac02f63a3e3d826623a8cc99e97/docs/jam-j27.en.md), verify that retriggering a kick filter leaves the bass alone. Measure the load before drawing conclusions about audio headroom.
+
+[Overlapping Step ARP chords](https://github.com/Malakof/freeplay/issues/2) may still shorten a note. Hardware boot, recovery, card saves and the audible result need validation. Matching digests and a successful build report are insufficient to install this image.

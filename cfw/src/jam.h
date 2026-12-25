@@ -46,8 +46,7 @@ struct jam {
     volatile u8 reset_history, mute;
     struct loop_note hist[JAM_HISTORY];
     u32 classic, clear_selection, meter;
-    u32 sum, blocks, stamp, load;
-    u8 sampling;
+    u32 sum, blocks, stamp, load, invalid; /* meter snapshot, main only */
     u32 span, gates, accents, latch;
     volatile u8 drop_latch;
     u32 cycle_track, cycle_style[4];
@@ -60,14 +59,20 @@ struct jam {
     u32 pulse_on;
     struct pulses pulse;
     u8 phase_line[8], last_line, key_line, attacked, index_line;
+    u32 palette; /* LED session preference, never saved in a project */
 };
 struct jam *cfw_jam_state(void);
+void cfw_meter_start(void);
+void cfw_meter_end(void);
 void cfw_iso_watch(struct jam *j);
 int cfw_latch_route(void);
 int cfw_arp_enabled(u32 ch);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
 void cfw_jam_main(struct jam *j, void *app, void *buf);
+const u8 *cfw_preview_led(int locked);
 const u8 *cfw_jam_led(void *ctrl, u32 row);
+void cfw_pulse_validate(struct jam *j);
+int cfw_repeat_guard(u32 slot, u32 val);
 int cfw_pulse_input(u32 slot, u32 id, u32 val);
 void *cfw_pulse_source(void *step);
 const u8 *cfw_pulse_led(u32 t, u32 s);

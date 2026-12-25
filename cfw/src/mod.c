@@ -38,7 +38,7 @@ extern const char fw_inst_vt_sample[]; /* the sample instrument's vtable */
 #define TG_MIN 8
 #define TG_MAX 0x0a
 
-#define MOD_MAGIC 0x4d4f4431u /* "MOD1" */
+#define MOD_MAGIC 0x4d4f4432u /* "MOD2" */
 #define SAVE_MAGIC 0x4d4f463eu     /* + the drive's TYPE per track (2026-12-12) */
 #define SAVE_MAGIC_13 0x4d4f463du  /* without it (the Slicer's cut lists): read, every track the stock drive */
 #define SAVE_SIZE_13 __builtin_offsetof(struct mod_save, sat)
@@ -124,6 +124,13 @@ struct cfw_mod {
     struct thin_state thin;
     struct jam jam;
     u32 crush_st[MOD_TRACKS][2][4]; /* the decimator, per channel: phase, hold step, held sample, noise (svf.c) */
+    /* Track phases follow the shared rate but never the Play reset. */
+    struct {
+        u32 phase[MOD_TRACKS];
+        u32 cycle[MOD_TRACKS];
+        s16 out[MOD_TRACKS];
+        u8 active, pending;
+    } local[MOD_LFOS];
 };
 
 static inline struct cfw_mod *peek(void)
@@ -217,6 +224,19 @@ s32 cfw_lfo_eval(u32 shape, u32 phase, u32 cyc)
     }
 }
 
+/* Scope, rate routing and audio use the same zero point. Smooth periodic
+ * shapes start at the base on Play. Drift keeps its original cycle seed. */
+s32 cfw_lfo_sample(const struct mod_lfo *f, u32 phase, u32 cyc)
+{
+    u32 shape = f->shape;
+    if (f->polarity != LFO_UNI)
+        return cfw_lfo_eval(shape, phase, cyc);
+    if (shape == LFO_SINE || shape == LFO_TRI)
+        phase += 0xc0000000u;
+    s32 w = cfw_lfo_eval(shape, phase, cyc);
+    return w < -32768 ? 0 : w > 32767 ? 32767 : (w + 32768) >> 1;
+}
+
 s32 cfw_lfo_out(u32 l)
 {
     struct cfw_mod *m = peek();
@@ -230,6 +250,58 @@ void cfw_lfo_where(u32 l, u32 *phase, u32 *cyc)
     *cyc = m && l < MOD_LFOS ? m->cyc[l] : 0;
 }
 
+/* A selected track can follow its own attacks without restarting another track,
+ * the scope, rate modulation, or a target sampled only at note-on. */
+void cfw_lfo_trigger(u32 l, u32 tracks)
+{
+    struct cfw_mod *m = peek();
+    if (!m || l >= MOD_LFOS || !(tracks &= 255))
+        return;
+    cfw_edit_lock();
+    cfw_extra_init(&m->s);
+    u8 *mask = &m->s.spare_er[TRG_BASE + l];
+    *mask = (u8)((*mask & tracks) == tracks ? *mask & ~tracks : *mask | tracks);
+    m->local[l].active &= (u8)~tracks;
+    m->local[l].pending &= (u8)~tracks;
+    for (u32 bits = tracks; bits; bits &= bits - 1)
+        m->local[l].cycle[__builtin_ctz(bits)] = 0;
+    cfw_edit_unlock();
+    cfw_mod_touch();
+}
+
+static void trigger_block(struct cfw_mod *m, u32 dt)
+{
+    for (u32 l = 0; l < MOD_LFOS; l++) {
+        u32 mask = cfw_trg_mask(&m->s, l);
+        m->local[l].active &= (u8)mask;
+        u32 bits = (m->local[l].pending & mask) | m->local[l].active;
+        for (; bits; bits &= bits - 1) {
+            u32 t = (u32)__builtin_ctz(bits), bit = 1u << t;
+            u32 i = 0;
+            while (i < MT_START && !m->s.amt[l][t][i])
+                i++;
+            if (i == MT_START) {
+                m->local[l].active &= (u8)~bit;
+                m->local[l].cycle[t] = 0;
+                continue;
+            }
+            u32 before = m->local[l].phase[t], phase = before + m->inc[l] * dt;
+            if (m->local[l].pending & bit) {
+                phase = 0;
+                m->local[l].active |= (u8)bit;
+                m->local[l].cycle[t]++;
+            } else if (phase < before)
+                m->local[l].cycle[t]++;
+            m->local[l].phase[t] = phase;
+            /* Drift interpolates to seed + 1. Add the entire wrapping counter so
+             * the next block starts at that same seed even after 65535 cycles. */
+            m->local[l].out[t] = (s16)cfw_lfo_sample(&m->s.l[l], phase,
+                (l << 24) + ((t + 1u) << 20) + m->local[l].cycle[t]);
+        }
+        m->local[l].pending = 0;
+    }
+}
+
 static void lfo_advance(struct cfw_mod *m, u32 dt)
 {
     for (u32 l = 0; l < MOD_LFOS; l++) {
@@ -237,7 +309,7 @@ static void lfo_advance(struct cfw_mod *m, u32 dt)
         m->phase[l] = before + step * dt;
         if (m->phase[l] < before)
             m->cyc[l]++;
-        m->out[l] = cfw_lfo_eval(m->s.l[l].shape, m->phase[l], m->cyc[l]);
+        m->out[l] = cfw_lfo_sample(&m->s.l[l], m->phase[l], m->cyc[l]);
     }
 }
 
@@ -258,8 +330,10 @@ static s32 mod_of(const struct cfw_mod *m, u32 i, u32 t, s32 lo, s32 hi)
 {
     s32 range = i == MT_NOTE ? NOTE_RANGE : hi - lo, sum = 0;
     for (u32 l = 0; l < MOD_LFOS; l++)
-        if (m->s.amt[l][t][i])
-            sum += (m->out[l] >> 1) * (s32)m->s.l[l].depth / 100 * (s32)m->s.amt[l][t][i] / 100; /* 14 bits + sign */
+        if (m->s.amt[l][t][i]) {
+            s32 out = i < MT_START && (m->local[l].active & (1u << t)) ? m->local[l].out[t] : m->out[l];
+            sum += (out >> 1) * (s32)m->s.l[l].depth / 100 * (s32)m->s.amt[l][t][i] / 100; /* 14 bits + sign */
+        }
     return (s32)((s64)sum * range >> 14); /* (four LFOs x a 16-bit range: past 32 bits) */
 }
 
@@ -461,6 +535,7 @@ void cfw_mod_block(void *rd)
         m->ms = now;
         if (dt < 100)
             lfo_advance(m, dt);
+        trigger_block(m, dt < 100 ? dt : 0);
         lfo_write(m);
     }
     u32 pos = U32(rd, RD_POS), rev = U8(rd, RD_REVERSE);
@@ -524,10 +599,24 @@ s32 cfw_mod_note(void *target, s32 value)
         u32 off = (u32)((char *)target - (char *)m->inst[t]);
         if (!m->inst[t] || off >= 0x100)
             continue;
+        /* The stock note-on reads Start once per hit, even without a Start mapping.
+         * Check the actual target to ignore the other three reads and rejected trigs. */
+        void *start = 0;
+        if (cfw_extra(&m->s)) {
+            u32 routes = 0;
+            for (u32 l = 0; l < MOD_LFOS; l++)
+                routes |= m->s.spare_er[TRG_BASE + l];
+            if (routes & (1u << t)) {
+                start = target_of(m, MT_START, t);
+                if (start && start == target)
+                    for (u32 l = 0; l < MOD_LFOS; l++)
+                        m->local[l].pending |= (u8)(m->s.spare_er[TRG_BASE + l] & (1u << t));
+            }
+        }
         for (u32 i = MT_START; i < MOD_TARGETS; i++) {
             if (!any_amt(m, t, i))
                 continue;
-            void *g = VFN(m->inst[t], INST_VT_TARGET, void *, int)(m->inst[t], tgt[i].id);
+            void *g = i == MT_START && start ? start : target_of(m, i, t);
             if (g != target)
                 continue;
             s32 lo = AT(g, TG_MIN, s16), hi = AT(g, TG_MAX, s16), v = value + mod_of(m, i, t, lo, hi);
@@ -659,7 +748,7 @@ static void lfo_defaults(struct mod_lfo *f, u32 l)
     for (; l < MOD_LFOS; l++) {
         struct mod_lfo *x = &f[l];
         x->shape = shape[l], x->sync = 0, x->rate = rate[l], x->div = 5, x->depth = 100, x->retrig = 0;
-        x->pad[0] = x->pad[1] = 0;
+        x->polarity = 0;
     }
 }
 
@@ -762,6 +851,18 @@ static int same_name(const char *a, const char *b)
     return 1;
 }
 
+/* A new project starts a new random sequence. Save As keeps the live one. */
+static void settings_set(struct cfw_mod *m, const struct mod_save *src)
+{
+    cfw_edit_lock();
+    if (src)
+        cfw_copy(&m->s, src, sizeof *src);
+    else
+        defaults(&m->s);
+    cfw_zero(m->local, sizeof m->local);
+    cfw_edit_unlock();
+}
+
 static int load_ws(struct cfw_mod *m, const char *name)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
@@ -771,11 +872,8 @@ static int load_ws(struct cfw_mod *m, const char *name)
     int n = fw_file_read(f, &r, sizeof r) - PROJ_NAME_LEN; /* (the copies before LFO -> rate, Filter TYPE, ...) */
     int ok = widen(&r.s, n) == (int)sizeof r.s && valid(&r.s) && same_name(r.name, name);
     fw_file_close(f);
-    if (ok) {
-        cfw_edit_lock();
-        cfw_copy(&m->s, &r.s, sizeof r.s);
-        cfw_edit_unlock();
-    }
+    if (ok)
+        settings_set(m, &r.s);
     return ok;
 }
 
@@ -805,9 +903,7 @@ static void load(struct cfw_mod *m)
     if (!ok)
         defaults(&r);
     m->unread = (u8)(there && !ok);
-    cfw_edit_lock(); /* no half-written settings under the audio interrupt */
-    cfw_copy(&m->s, &r, sizeof r);
-    cfw_edit_unlock();
+    settings_set(m, &r);
 }
 
 /* a settings file opened to be written over in place when it is there: no truncation and new clusters, so one data
@@ -891,8 +987,10 @@ void cfw_mod_tick(void *app)
         if (pl && !m->playing)
             for (u32 l = 0; l < MOD_LFOS; l++)
                 if (m->s.l[l].retrig) {
+                    cfw_edit_lock();
                     m->phase[l] = 0;
                     m->cyc[l] = 0;
+                    cfw_edit_unlock();
                 }
         if (!pl && m->playing)
             cfw_jam_stop();
@@ -965,6 +1063,7 @@ void cfw_mod_tick(void *app)
         int same = m->loaded && (len >= PROJ_NAME_LEN - 1 || (u8)name[PROJ_NAME_LEN - 1] == NAME_MARK) && same_name(m->name, name);
         int ondisk = path[0] == '/' && path[1] != 0;
         if (!same) {
+            cfw_slicer_unlatch(); /* includes active pad readers, even on a project-wide pool reset */
             if (!ondisk) /* "/": a new project, or the last one reopened from the workspace after a restart: saved if its
                           * folder is on the card (user, 2026-11-20: the LFOs were lost after a restart) */
                 ondisk = project_saved(name);
@@ -987,9 +1086,7 @@ void cfw_mod_tick(void *app)
             } else if (ondisk) { /* Open: its own file, none = everything off */
                 load(m);
             } else { /* a new project: everything off */
-                cfw_edit_lock();
-                defaults(&m->s);
-                cfw_edit_unlock();
+                settings_set(m, 0);
             }
             m->loaded = 1;
             if (!boot || m->ws_read) { /* the workspace copy follows the open project */

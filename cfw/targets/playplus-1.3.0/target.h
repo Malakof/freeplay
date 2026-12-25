@@ -4,7 +4,7 @@
 #ifndef TARGET_H
 #define TARGET_H
 
-#define CFW_VERSION_STRING "1.3.0-FreePlay1.0.2-J19"
+#define CFW_VERSION_STRING "1.3.0-FreePlay1.0.2-J27"
 #define BEAT_SLICER
 
 /* ---- features built on this board (everything else is built on every board) ---------------------------------- */

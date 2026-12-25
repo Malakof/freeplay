@@ -58,6 +58,8 @@ u32 ui_fit(char *b, u32 n, const char *s, u32 f, int room); /* s copied into b[n
 int ui_has(const char *s, const char *k); /* k occurs in s */
 int ui_has_any(const char *s, const char *k); /* any of the keys k ("a\0b\0") occurs in s */
 /* pages.c: the full views' value boxes along the bottom (label, big value, unit; the active one in acc) */
+/* Six LFO boxes are 46 px each. DEPTH needs 43, 100 + unit needs 38. */
+#define V3_SIX_PAD 2
 #define V3_EDIT 0x100  /* cfw_v3_boxes active | V3_EDIT: that box framed (being edited) */
 #define V3_SMALL 0x200 /* ... | V3_SMALL: the values at most 20 px (an LFO badge under a label, pages.c) */
 void cfw_v3_boxes(const char *const *lab, const char *const *val, const char *const *unit, s32 active, u32 acc, int n);

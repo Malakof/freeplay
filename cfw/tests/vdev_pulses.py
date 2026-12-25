@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """J18. Physical Shift gestures, live routing, occupied target, confirm, undo."""
+import sys
 from collections import Counter
+from vdev_jam import main, link_symbol
+import boards
 import flows
 import hle
 import viewer
 from unicorn.arm_const import UC_ARM_REG_R1
-from vdev_jam import main, link_symbol
 from vdev_length import jack_track, JACK
 from vdev_midifx import BTN_SHIFT, BTN_BACK, BTN_PLAY
 from vdev_options import open_jam, set_row
@@ -23,12 +25,17 @@ def run(ppf, work):
         return [i for i in range(16) if v.call_fn(source, d.step(8, i)) == st]
     def notes():
         return [i for i in range(64) if d.is_on(8, i)]
-    def turn(knob, value):
+    def turn(knob, value, repeat=False):
         v.inputs.button(BTN_SHIFT, 0)
         s.run_ms(65)
         v.inputs.touch(knob, 0)
         s.run_ms(65)
         s.knob(knob, value, after_ms=130)
+        if repeat:
+            assert not v.call_fn(led, 8, 0), 'preview still live after save'
+            for delta in (1, -1):
+                s.knob(knob, delta, after_ms=85)
+                assert not v.call_fn(led, 8, 0), 'same contact reopened preview'
         v.inputs.touch(knob, 1)
         s.run_ms(50)
         v.inputs.button(BTN_SHIFT, 1)
@@ -92,24 +99,45 @@ def run(ppf, work):
     assert notes() == [0]
     var(1)
     assert notes() == []
+    pushes = []
+
+    def record_push(cpu):
+        label = cpu.mu.reg_read(UC_ARM_REG_R1)
+        pushes.append(bytes(cpu.mu.mem_read(label, 7)).split(b'\0')[0] if label else b'')
+
+    v.hook_addr(boards.of(v).code('fw_undo_push'), record_push)
     turn(14, 1)
     assert notes() == []
     s.shot(str(work / "pulse-confirm.png"))
-    turn(13, 1)
+    repeat = "--repeat" in sys.argv[2:]
+    turn(13, 1, repeat)
     s.shot(str(work / "pulse-saved.png"))
     assert notes() == chosen and all(d.param(8, i, 6) == 60 for i in chosen)
-    for _ in range(3):
-        v.inputs.button(BTN_SHIFT, 0)
-        s.run_ms(70)
-        s.tap(BTN_BACK, hold_ms=45, after_ms=180)
-        v.inputs.button(BTN_SHIFT, 1)
-        s.run_ms(90)
-        if not notes():
-            break
-    assert not notes()
+    if repeat:
+        turn(13, 1)
+        assert v.call_fn(led, 8, 0), 'new contact did not rearm Repeat'
+        turn(14, -1)
+        assert not v.call_fn(led, 8, 0) and notes() == chosen
+        print('PASS one confirmation per contact and rearm')
+    # This fixture opens DEVICE while setting up Jack. Back is navigation
+    # inside a knob panel. The single stock Undo starts on the home screen.
+    assert 'DEVICE' in d.texts()[-12:], d.texts()[-12:]
+    v.eve.cmd_log.clear()  # d.texts() also includes the previous display lists
+    s.tap(BTN_BACK, hold_ms=45, after_ms=250)
+    assert 'NOTE' in d.texts() and 'DEVICE' not in d.texts()[-12:] and notes() == chosen, (notes(), d.texts()[-12:])
+    assert pushes == [b'Pulses'], pushes
+    v.inputs.button(BTN_SHIFT, 0)
+    s.run_ms(70)
+    s.tap(BTN_BACK, hold_ms=45, after_ms=180)
+    v.inputs.button(BTN_SHIFT, 1)
+    s.run_ms(90)
+    assert not notes(), notes()
+    print('PASS one Pulses snapshot, Back to home, one stock Undo')
     var(0)
     assert notes() == [0] and d.param(8, 0, 6) == 60
-    print('18/18 passed')
+    var(1)
+    assert not notes(), 'target is still occupied after selecting it again'
+    print('PASS original and destination read back independently')
     return not v.stopped
 
 

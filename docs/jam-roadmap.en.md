@@ -2,27 +2,27 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20 through J30 are proposals. The gestures below describe test scenarios. Hardware validation is still pending.
+**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20–J24 are in development. See the [progress log in French](jam-campagne.fr.md) for individual test status. Prototypes cover J25–J27 and J31–J33. Hardware validation is still pending.
 
 ## Suggested order
 
 Start with reversible performance gestures in J20–J25. Follow with sound changes and modulation in J26–J30. Address sampler limitations before adding a granular engine. Measure audio peaks and MIDI throughput in parallel starting with J19.
 
-| Proposed stage | Feature and use | Estimated difficulty | Decisive test |
+| Stage | Feature and use | Estimated difficulty | Decisive test |
 |---|---|---|---|
-| J20 | **Pulses On Fill**. Prepare five hits over 16 steps while the original kick plays. Hold Fill to hear the variation. | Low | On release, resume the original rhythm on the next step without restarting. Check No Fill conditions, long notes, Echo and Strum. |
-| J21 | **Hits Mirror**. While Fill is held, invert the bass line’s pitch offsets and accents. | Low | Keep phase through a rest and a chord. Release the pitch that actually played. Check with J20 active too. |
-| J22 | **Repeat and Pulses Follow**. Only the Repeat guard has a prototype. Confirm a copy once per touch. Let new hits inherit the most recent playable source step instead of always repeating the first one. | Low to medium | Two fast turns produce one copy. A fresh touch rearms Repeat. Check pinned rests, locks and Undo. |
-| J23 | **Unipolar LFO** inspired by [envyu][lfo]. Open a filter from its base setting or close it with negative depth. | Low | Check both directions with Drift and a sine wave. An older project keeps its bipolar modulation. |
-| J24 | **Accessible palettes** inspired by [envyu][settings]. Use hue and brightness to distinguish selection, mute, engine, pinned hits and rests. | Low to medium | Test red/green and blue/yellow variants on physical LEDs, including Groove and Pulses indicators. |
-| J25 | **Slice Shuffle** inspired by [Circuit Rhythm][mutate]. Redistribute slice numbers across active steps in PLACE. | Low to medium | Before J25, check preview and Undo on existing placements. Keep timing, rests, accents and cuts intact. Undo the shuffle in one gesture. |
-| J26 | **[Fixed Sample][fixed]**. Replace the snare on existing and future steps of one track. | Medium | Preview changes, flag sample overrides and preserve velocity and microtiming. Check Undo and reload. |
-| J27 | **[LFO TRG][trg]** inspired by Digitakt. Restart filter movement on every kick. | Medium to high | Isolate track phase so a kick leaves a bass line sharing the same LFO untouched. Retain Off and Play modes. |
+| [J20](jam-j20.en.md) | **Pulses On Fill**. Prepare five hits over 16 steps while the original kick plays. Hold Shift and touch Chance to hear the variation. | Low | On release, resume the original rhythm on the next step without restarting. Check No Fill conditions, long notes, Echo and Strum. |
+| [J21](jam-j21.en.md) | **Hits Mirror**. While Fill is held, invert the bass line’s pitch offsets and accents. | Low | Keep phase through a rest and a chord. Release the pitch that actually played. Check with J20 active too. |
+| [J22](jam-j22.en.md) | **Repeat and Pulses Follow**. Confirm a copy once per touch. Follow and Fill Follow let new hits inherit the most recent unpinned playable step. | Low to medium | Two fast turns produce one copy. A fresh touch rearms Repeat. Check pinned rests, locks and Undo. |
+| [J23](jam-j23.en.md) | **Unipolar LFO** inspired by [envyu][lfo]. Open a filter from its base setting or close it with negative depth. | Low | Check both directions with Drift and a sine wave. An older project keeps its bipolar modulation. |
+| [J24](jam-j24.en.md) | **Jam LED palettes** inspired by [envyu][settings]. Distinguish pinned hits and rests, previews and Perform flashes. Selection and engine colours remain open. | Low to medium | Test red/green and blue/yellow variants on physical LEDs, including Groove and Pulses indicators. |
+| [J25](jam-j25.en.md) | **Slice Shuffle** inspired by [Circuit Rhythm][mutate]. Redistribute slice numbers across active steps in PLACE. | Low to medium | Compare proposals with REROLL. Check that rests, accents and cuts stay intact. Undo in one gesture, then redo the same draw. |
+| [J26](jam-j26.en.md) | **[Fixed Sample][fixed]**. Replace the snare on existing and future steps of one track. | Medium | Preview changes, flag sample overrides and preserve velocity and microtiming. Check Undo and reload. |
+| [J27](jam-j27.en.md) | **[LFO TRG][trg]** inspired by Digitakt. Restart filter movement on every kick. | Medium to high | Isolate track phase so a kick leaves a bass line sharing the same LFO untouched. Retain Off and Play modes. |
 | J28 | **[Temporary Control][temp]** inspired by Torso T‑1. Shorten notes and raise velocity across several tracks while holding a control. | Medium | Restore track differences and intentional edits on release, Stop or a page or pattern change. Saving while held keeps the base. Only an explicit copy to a free variation retains the effect. |
 | J29 | **LFO to MIDI CC**. Continuously modulate an external synth’s filter. Start with one CC on one output. | Medium to high | Cap messages per second, remove duplicates, prioritise Note Off and restore the last known value. Check Jack and USB on the same channel number. |
 | J30 | **LFO to Play+ synth macros**. Route one global source to a first internal destination. | High | Check step locks, manual value restoration, patch changes and audio load. Check both original Play profiles for regressions. |
 
-**Prototype status.** On Fill, Hits Mirror and the Repeat touch guard were [built together on J18](jam-refinements.en.md). They added 154 bytes on Play+, 144 on RT and 148 on K66. ARM function tests passed. Full grid tests remain open. These figures exclude Follow and need remeasuring on J19.
+**Historical prototypes.** On Fill, Hits Mirror and the Repeat touch guard were [built together on J18](jam-refinements.en.md). They added 154 bytes on Play+, 144 on RT and 148 on K66. Those figures exclude Follow. For the new [live grid scenarios](../cfw/tests/vdev_fill_live.py), use the matching image and a fresh virtual card per board and suite.
 
 ## FreePlay limitations to address
 
@@ -37,8 +37,8 @@ Start with reversible performance gestures in J20–J25. Follow with sound chang
 
 | Order | Current limitation | Next improvement and check |
 |---|---|---|
-| 1 | A slice pad needs the track to play first. Moving a cut and using APPLY lack Undo. | **Before J25**, test preview before Play and after reload, then initialise pads on load. Handle undoing cuts and related steps separately. Shuffle only changes assignments. |
-| 2 | Several of Beat’s 16 sensitivity settings can yield identical cuts. | Let Sample Start jump to the next distinct result in either direction. Keep all 16 encoder levels, zoom and the guard before APPLY. |
+| 1 | In J19 a slice pad needs the track to play first. Moving a cut and using APPLY lack Undo. | [J31](jam-j31.en.md) enables audition before Play only for samples fully in RAM. Repeat the test after reloading. [J32](jam-j32.en.md) uses **Shift + Back** to restore the last cut edit and affected step boundaries. Check APPLY on Play+ too. Shuffle only changes assignments. |
+| 2 | Several of Beat’s 16 sensitivity settings can yield identical cuts. | [J33 on Play+](jam-j33.en.md) lets **Sample Start** jump to the next distinct result in either direction. All 26 stereo checks passed on a virtual Play+. Check wraparound from 16 to 1, zoom and the delay before APPLY on hardware. |
 | 3 | [Beat on Play+](beat-slicer.md) accepts up to 32 slices and less than 256 KiB of resident PCM, about 1.49 seconds of stereo at 44.1 kHz. Manual slicing allows 64 slices. | Analyse in blocks with bounded memory and immediate cancellation. Try a two-second stereo loop, then longer files during playback. Evaluate RT and K66 ports afterwards. |
 | 4 | Long stereo samples pitched above roughly note 105 can drop out on Play+. | Measure SD reads and underruns with effects and MIDI active. Compare cards before adjusting buffering. |
 | 5 | [Long samples](../README.md#known-limits) lack adjustable loop points. | Add Loop Start and Loop End, then consider a short crossfade. Listen for clicks and check project recall. |
@@ -70,7 +70,7 @@ The fork adapts all thirteen entries on the [original shortlist](jam-playplus.en
 
 ## Before installing or expanding
 
-**Measure on Play+.** [J19 Audio CPU](jam-j19.en.md#cpu) needs fixing on both M7 boards. Before signing off J27, J29 and J30 on hardware, measure the longest block processing time and count overruns. Before J29, also measure cable throughput and Note Off latency under load. Repeat these checks before rolling out eight LFOs, new filters or Granular. Emulator instruction counts cannot establish hardware CPU headroom. On a project copy, check restarts, SD recall, Stop and restart, pattern changes, CCs, Jack and USB together. The K66 probe with UART interrupts transmitted 831 bytes in emulation. Cable throughput remains unmeasured.
+**Measure on Play+.** [J19 Audio CPU](jam-j19.en.md#cpu) can give invalid readings on both M7 boards. The [meter in development](jam-audio-cpu.en.md) distinguishes average and peak load, overruns and rejected echo repeats. Before signing off J27, J29 and J30 on hardware, measure the longest block processing time and count overruns. Before J29, also measure cable throughput and Note Off latency under load. Repeat these checks before rolling out eight LFOs, new filters or Granular. Emulator instruction counts cannot establish hardware CPU headroom. On a project copy, check restarts, SD recall, Stop and restart, pattern changes, CCs, Jack and USB together. The K66 probe with UART interrupts transmitted 831 bytes in emulation. Cable throughput remains unmeasured.
 
 | Profile | Appended block free on [J18](jam-size.en.md) | Appended block free on the J19 beta |
 |---|---:|---:|

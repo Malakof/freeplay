@@ -213,13 +213,13 @@ static void later(struct mfx *x, u32 due, u32 len, u32 ch, u32 note, u32 vel)
     for (u32 i = 0; i < EVENTS && n < 2; i++)
         if (!x->ev[i].ch)
             f[n++] = i;
-    if (n != 2)
+    if (n != 2 && !(cfw_ram.meter.epoch & 1))
         return;
     /* A main-loop caller can be preempted by audio during the search.
      * Publish the pair together, or drop it if either slot was claimed. */
     u32 mask;
     __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
-    if (!x->ev[f[0]].ch && !x->ev[f[1]].ch)
+    if (n == 2 && !x->ev[f[0]].ch && !x->ev[f[1]].ch)
         for (u32 k = 0; k < 2; k++) {
             x->ev[f[k]].due = due + k * len;
             x->ev[f[k]].note = (u8)note;
@@ -227,6 +227,8 @@ static void later(struct mfx *x, u32 due, u32 len, u32 ch, u32 note, u32 vel)
             x->ev[f[k]].off = (u8)(k ? 0 : f[1] + 1);
             x->ev[f[k]].ch = (u8)(ch + 1);
         }
+    else if ((cfw_ram.meter.epoch & 1) && cfw_ram.meter.drops < 10000)
+        cfw_ram.meter.drops++; /* one rejected pair, including a slot lost to preemption */
     __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
 }
 

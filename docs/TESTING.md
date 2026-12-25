@@ -87,4 +87,6 @@ mkdir -p cfw/build/gallery-j19
 python3 site/tools/screenshots.py jam-j19-beta.1 cfw/build/gallery-j19
 ```
 
+For a local snapshot of a development commit, use `HEAD` in place of the tag. Keep the resulting `dev-` archive separate from release assets.
+
 Substitute the new tag and output directory for each release. The tool checks the PNGs against the tag and writes an archive with a local English and French gallery, revision, notices and checksums. Extract it locally. Open `index.html` and `fr.html` at narrow and wide widths and verify every thumbnail, tooltip and full-size link. Check `SHA256SUMS`. Attach the screenshot ZIP to the matching GitHub release and compare the downloaded bytes. Update both gallery download links, the release notes and the site. Recheck all images in both rendered GitHub galleries. Keep firmware, factory content and private files out of the archive.

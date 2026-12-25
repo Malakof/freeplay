@@ -75,8 +75,10 @@ int cfw_art_input(u32 slot, u32 id, u32 val)
         if (j && (j->fill_key || (val == IN_PRESS && (cfw_ram.view.shift & 1) && cfw_is_step_grid(mode) &&
                   !U8(mode, 0x18) && !U32(mode, MODE_PRESSED) && !U32(mode, MODE_PRESSED + 4) &&
                   !U32(mode, MODE_PRESSED + 8) && !U32(mode, MODE_PRESSED + 12)))) {
-            if (val == IN_PRESS)
+            if (val == IN_PRESS) {
                 cfw_ram.view.shift |= 2;
+                cfw_pulse_validate(j);
+            }
             j->fill = j->fill_key = val != IN_RELEASE;
             if (val != IN_HOLD)
                 cfw_toast(j->fill ? "Fill held" : "Fill off");

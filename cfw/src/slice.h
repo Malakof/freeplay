@@ -24,7 +24,9 @@ struct cfw_view {
     u8 cx_a[2];   /* actions 2 / 3 as stock values (0 none) */
     u8 pe_back;   /* Edit patch: Shift + Back's press was ours, so its hold and release are too (patchedit.c) */
     u8 booted;    /* this boot's first main-loop pass done (hooks.c cfw_app_update) */
-    u8 spare[3];  /* (free) */
+    volatile u8 audition; /* track bits owned by Slicer pads until stock's next note (audio interrupt) */
+    volatile u8 pool_busy; /* a pool operation may dispatch input from its progress callback */
+    u8 slicer_keys; /* top, bottom, click and Back through release, even after leaving the Slicer */
     u8 mode;      /* the dialog card (WMODE_DIALOG): 1 = stock's question screen shows a file list (menu.c) */
     u8 wmode;     /* what the widget was created for: 0 none, WMODE_* below */
     u8 shift;     /* bit 0: Shift (button 10) held; bit 1: a FreePlay Shift combo was used in this hold (hooks.c) */
@@ -164,6 +166,15 @@ struct cfw_screen {
     u32 saver, saver_wait; /* Settings > Screensaver: 0 Off, 1 Life, 2 Cascade, 3 Pipes; Screensaver After 0..4 (chrome.c) */
 };
 
+/* The audio IRQ never follows a heap pointer for metering. Main publishes an odd
+ * epoch to enable a session. Audio owns the second group and commits blocks last. */
+struct cfw_meter {
+    volatile u32 epoch, mhz, limit;
+    volatile u32 armed, start, session, sum, blocks, invalid, peak, late, last_ms;
+    volatile u32 drops; /* MIDI producers, updated under PRIMASK */
+    u32 shown_peak, shown_late, shown_drops; /* header cache, main only */
+};
+
 /* cfw_ram is outside every RAM range the firmware initialises: it survives warm resets and
  * firmware updates (and holds noise after power-up). The header below lets cfw_ram_check()
  * (hooks.c) zero the whole block before first use after any reboot, and after a CFW update that
@@ -178,7 +189,7 @@ struct cfw_state {
     struct cfw_rand rand;    /* Play+ synth randomizer (synthrand.c) */
     struct cfw_screen screen; /* the settings and the backlight (settings.c), input activity (hooks.c) */
     struct cfw_tap tap;       /* Tap Tempo (tap.c) */
-    u32 spare;                /* (free: keeps the offsets below) */
+    u32 clip_serial;          /* stock clipboard writes during a pad gesture */
     void *delproj;            /* File > Delete Project's state (delproj.c), heap, allocated once per boot */
     void *pages;              /* knob-page visuals' state (pages.c), heap, allocated once per boot */
     u32 rnd_act;              /* Randomize: the preview's action of the trig being read (rnd.c cfw_rnd_act) */
@@ -191,11 +202,17 @@ struct cfw_state {
     void *stream;             /* SD streaming's state (stream.c), set up once per boot */
     void *st_mute;            /* the sample reader whose block plays silent: stream.c around stock's update, hooks.c's
                                * block gain (the audio interrupt) */
+    struct cfw_meter meter;
 };
 enum { US_THRU, US_REVERB, US_DELAY, US_OPT }; /* cfw_state.usb_set: THROUGH, the sends (0..100 %), options (bits) */
 void cfw_ram_check(void);
 extern struct cfw_state cfw_ram;
 _Static_assert(sizeof(struct cfw_state) <= 256, "cfw_state must fit the 256-byte scratch RAM window");
+_Static_assert(__builtin_offsetof(struct cfw_state, view.audition) == 45 &&
+                   __builtin_offsetof(struct cfw_state, view.pool_busy) == 46, "tests/slicer_audition.py: pad ownership");
+_Static_assert(__builtin_offsetof(struct cfw_state, view.ext) == 51 && __builtin_offsetof(struct cfw_state, mfx) == 156 &&
+                   __builtin_offsetof(struct cfw_state, meter) == 168 && sizeof(struct cfw_meter) == 64,
+               "tests/jam_meter.py: ext, MIDI FX and meter snapshot");
 /* offsets the vdev tests read (cfw/tests): a field that moves fails the build here instead of a test going wrong */
 _Static_assert(__builtin_offsetof(struct cfw_state, view) == 0x08 && __builtin_offsetof(struct cfw_state, view.ctx) == 0x18 &&
                    __builtin_offsetof(struct cfw_state, view.pts) == 0x20 && __builtin_offsetof(struct cfw_state, view.wmode) == 0x31 &&
@@ -238,6 +255,7 @@ const char *cfw_psw_name(u32 slot, u32 idx); /* a held trig's PATCH box: the nam
 /* Audio-IRQ edit lock, nested like the stock code's (counter fw_edit_lock_depth). */
 void cfw_edit_lock(void);
 void cfw_edit_unlock(void);
+void cfw_stop_auditions(u32 from); /* hooks.c: stop pad readers on moving PCM (0: all pad readers) */
 
 /* Append an action item whose std::function captures ctx and calls inv(&capture). */
 void cfw_add_action(void *ctx, void *menu, const char *label, void (*inv)(void *const *));
@@ -365,9 +383,13 @@ enum { MT_VOLUME, MT_PAN, MT_NOTE, MT_MICROTUNE, MT_FILTER, MT_RESO, MT_DRIVE, M
 enum { LFO_SINE, LFO_TRI, LFO_UP, LFO_DOWN, LFO_SQUARE, LFO_RANDOM, LFO_DRIFT, LFO_SHAPES };
 #define LFO_RATES 80
 #define LFO_DIVS 12
+/* Reserved bytes in all older projects. Accept any other marker as Bi. */
+#define LFO_UNI 0xaa55u
 struct mod_lfo {
-    u8 shape, sync, rate, div, depth, retrig, pad[2];
+    u8 shape, sync, rate, div, depth, retrig;
+    u16 polarity;
 };
+_Static_assert(sizeof(struct mod_lfo) == 8, "project LFO layout");
 enum { FT_BI, FT_LP, FT_HP, FT_OFF, FT_BP, FT_24 = 0x10 }; /* mod_save ftype: Bipolar (stock's), LP, HP, Off, BP; 24 dB */
 struct mod_save { /* the file, one per project */
     u32 magic;
@@ -383,7 +405,7 @@ struct mod_save { /* the file, one per project */
      * (%) kept while Off */
     u8 ftype[MOD_TRACKS], famt[MOD_TRACKS];
     /* the decimator (svf.c, 2026-11-24; the Bit Depth knob sets its rate): per track the bits it crushes (0 none .. 12);
-     * spare: was ERODE (dropped 2026-12-05, user), kept so the layout stays */
+     * spare_er: former ERODE values. Extension tag, Fixed mask, then four TRG masks (fixed.c) */
     u8 crush[MOD_TRACKS], spare_er[MOD_TRACKS];
     u32 mfx[16]; /* MIDI FX per MIDI channel (midifx.c, 2026-11-25): bit-fields; bit 31 clear = the defaults */
     u8 pcol[128]; /* pattern colours (pages.c, 2026-12-01): palette index + 1 (ui.c TRACK_PAL), 0 none */
@@ -398,6 +420,7 @@ struct mod_save { /* the file, one per project */
                          * stock's Hard Clip, Soft Clip, Saturate, Overdrive */
 };
 float cfw_sat_y(u32 type, float x); /* svf.c: the drive's curve for a stock saturation type (0..4), x >= 0 */
+_Static_assert(__builtin_offsetof(struct mod_save, mfx) == 588, "tests/jam_meter.py: MIDI FX settings");
 _Static_assert(__builtin_offsetof(struct mod_save, sus) == 4 && __builtin_offsetof(struct mod_save, rel) == 12 &&
                    __builtin_offsetof(struct mod_save, l) == 20 && __builtin_offsetof(struct mod_save, amt) == 52 &&
                    __builtin_offsetof(struct mod_save, cut) == 1344 && sizeof(struct mod_save) == 2376,
@@ -515,7 +538,9 @@ void cfw_mod_tick(void *app);
 void cfw_mod_block(void *reader);  /* audio interrupt */
 s32 cfw_mod_note(void *target, s32 value); /* audio interrupt */
 s32 cfw_lfo_eval(u32 shape, u32 phase, u32 cyc);
+s32 cfw_lfo_sample(const struct mod_lfo *f, u32 phase, u32 cyc);
 s32 cfw_lfo_out(u32 l);
+void cfw_lfo_trigger(u32 l, u32 tracks);
 s32 cfw_mod_live(u32 i);           /* the LFOs' offset now, for the knob pages */
 s32 cfw_mod_live_t(u32 i, u32 t); /* what the LFOs add to target i of track t now */
 int cfw_mod_mapped(u32 i); /* which LFOs move target i on the current track: bit l = LFO l + 1 */
@@ -539,9 +564,32 @@ int cfw_icon(const char *name, int x, int y, int sc, u32 c); /* icon.c: a 24 x 2
 void cfw_dbg_led(u32 led, const u8 *in, const u8 *out); /* debug.c (CFW_SELFTEST): the pad trace */
 const char *cfw_se_dur(char *p, u32 pos, const struct sample *smp); /* pages.c: a time to show, ms or s (1 s up): its unit */
 int cfw_slicer_on(u32 track);                    /* slicer.c: the track is a Slice track */
+/* Never repurpose the old chance-pair count. Unmarked projects have no overrides. */
+static inline int cfw_extra(const struct mod_save *s)
+{
+    return s && s->spare_er[0] == 0xfe && s->spare_er[1] == 0x93 && s->spare_er[2] == 0xe5;
+}
+enum { TRG_BASE = 4 };
+_Static_assert(TRG_BASE + MOD_LFOS <= sizeof(((struct mod_save *)0)->spare_er), "TRG mask storage");
+static inline u32 cfw_trg_mask(const struct mod_save *s, u32 l)
+{
+    return cfw_extra(s) && l < MOD_LFOS ? s->spare_er[TRG_BASE + l] : 0;
+}
+void cfw_extra_init(struct mod_save *s);
+u32 cfw_fixed_mask(const struct mod_save *m);
+struct fixed_view {
+    u32 signature, frames;
+    const s16 *pcm;
+    u8 open, track, pick, base, hits, other, merge;
+};
+int cfw_fixed_input(void *app, struct fixed_view *v, u32 t, u32 kind, u32 id, u32 val);
+void cfw_fixed_draw(void *app, const struct fixed_view *v, u32 t, u32 acc);
+void *cfw_fixed_before(void *app, u32 pad);
+void cfw_fixed_after(void *app, u32 pad, void *st);
 int cfw_slicer_engine(void *app, u32 track, u32 kind, u32 id, u32 val); /* Start / End page: Shift + top = ENGINE */
 void cfw_slicer_unlatch(void); /* ENGINE let go (a page change) */
 u32 cfw_slicer_state(void); /* bit 0: Back is the Slicer's (PLACE); bit 1: ENGINE picked; bit 2: a pad pressed in it */
+int cfw_slicer_tail(u32 id, u32 val);
 int cfw_slicer_input(void *app, u32 track, u32 kind, u32 id, u32 val); /* the Slicer view's input; 1 = taken */
 u32 cfw_slicer_key(void *app, u32 track);        /* every tick while the view is up: what it shows (the pads follow) */
 void cfw_slicer_draw(void *app, u32 track); /* the view, inside the knob page's panel */
