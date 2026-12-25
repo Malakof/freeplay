@@ -72,6 +72,8 @@ def main():
         flows.enter_item(s, names.index('Firmware') if 'Firmware' in names else 0)
         fw = rows()
         ver = [i for i, (t, _) in enumerate(fw) if t.startswith('Version: ')]
+        print('Firmware menu', fw)
+        s.shot(os.path.join(out, 'fw_version.png'))
         flows.enter_item(s, ver[0] if ver else 0, after_ms=100)
         return fw, ver
 
@@ -95,7 +97,7 @@ def main():
     end = shot('fwpage_end.png')
     lit = sum(1 for v in end.crop((53, 58, 266, 182)).getdata() if v > 60)
     check('then the whole logo stays, centred', lit > 1500, str(lit))
-    version = '1.0.2-J2'
+    version = '1.0.2-J18'
     num = fw[1][0].split('FreePlay')[-1]
     # (what is seen: the top bar's place dark; texts() logs every text ever drawn, the header's title included, which
     # the page covers)
