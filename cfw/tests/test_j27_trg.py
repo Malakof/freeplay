@@ -44,8 +44,8 @@ def run(root, profile):
         e.w32(inst, vt)
         e.write(inst + 64, struct.pack('<6h', 0, 500, 0, 0, 0, 1000))
 
-    def block():
-        e.w32(b.sym('fw_millis'), e.r32(b.sym('fw_millis')) + 3)
+    def block(dt=3):
+        e.w32(b.sym('fw_millis'), e.r32(b.sym('fw_millis')) + dt)
         p.call('cfw_mod_block', voices[0] + b.INST_READER)
         return tuple(e.r16s(inst + 66) for inst in voices)
 
@@ -99,6 +99,33 @@ def run(root, profile):
             assert a == scaled(expected), (shape, n, wraps, a, scaled(expected))
         assert wraps >= 2, wraps
         completed += wraps
+    # Restart Play in the middle of a local cycle. The test sequencer has
+    # no playing buffer, so reattach both voices after each main-loop tick.
+    def tick():
+        p.call('cfw_mod_tick', p.app)
+        for t, inst in enumerate(voices):
+            e.w32(p.save + SIZE + 4 * t, inst)
+
+    e.w8(p.save + LFO, 0)
+    e.w8(p.save + LFO + 5, 1)
+    hit(0)
+    block()
+    start = p.position(0)[0]
+    for _ in range(13):
+        block()
+    phase = (p.position(0)[0] - start) & 0xffffffff
+    p.playing = True
+    tick()
+    assert p.position(0) == (0, 0)
+    a, bass = block()
+    assert a != bass and bass == scaled(p.signed('cfw_lfo_out', 0))
+    assert a == scaled(p.signed('cfw_lfo_sample', p.save + LFO, (phase + p.position(0)[0]) & 0xffffffff, 0))
+    old = p.position(0)
+    assert block(100) == (a, bass) and p.position(0) == old
+    hit(0)
+    assert block(160)[0] == scaled(p.signed('cfw_lfo_sample', p.save + LFO, 0, 0))
+    p.playing = False
+    tick()
     # Remove the marker without a notification. Never hold the last local value.
     e.w8(p.save + 580, 0)
     for n in range(24):
@@ -110,7 +137,38 @@ def run(root, profile):
     a, bass = block()
     assert a == bass
     assert e.r8(p.save + 583) == 8 and e.r8(p.save + 584) == 0
-    print('PASS', profile, 'Shift + click, workspace, 490 dual-voice blocks, 7 shapes, both polarities, off')
+    # The first Drift hit in a fresh project is reproducible even after
+    # exhausting many cycles on this track in the previous project.
+    def fresh_hit(name):
+        e.write(p.project + b.PROJ_DIR, b'/\0')
+        e.write(p.project + b.PROJ_NAME, name.ljust(32, b'\0'))
+        tick()
+        assert not any(e.mu.mem_read(p.save + 580, 8))
+        e.write(p.save + LFO, bytes([6, 0, 72, 5, 100, 0]) + UNI)
+        e.w8(p.save + AMOUNT + FILTER, 50)
+        p.call('cfw_lfo_trigger', 0, 1)
+        hit(0)
+        return block()[0]
+
+    first = fresh_hit(b'New A')
+    expected = scaled(p.signed('cfw_lfo_sample', p.save + LFO, 0, (1 << 20) + 1))
+    second = fresh_hit(b'New B')
+    assert first == second == expected, ('New inherited TRG cycle', first, second, expected)
+    # Re-arming restarts the local sequence. Other LFOs use their own seed.
+    for _ in range(2):
+        p.call('cfw_lfo_trigger', 0, 1)
+    hit(0)
+    assert block()[0] == first
+    e.w8(p.save + AMOUNT + FILTER, 0)
+    e.write(p.save + LFO + 8, bytes([6, 0, 72, 5, 100, 0]) + UNI)
+    e.w8(p.save + AMOUNT + 14 * 8 + FILTER, 50)
+    p.call('cfw_lfo_trigger', 1, 1)
+    e.w32(b.sym('fw_millis'), e.r32(b.sym('fw_millis')) + 250)
+    tick()
+    hit(0)
+    other = scaled(p.signed('cfw_lfo_sample', p.save + LFO + 8, 0, (1 << 24) + (1 << 20) + 1))
+    assert block()[0] == other != first
+    print('PASS', profile, 'Shift + click, workspace, 490 dual-voice blocks, 7 shapes, both polarities, Play, gaps, New, re-arm, seeds')
 
 
 if __name__ == '__main__':

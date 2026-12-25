@@ -454,7 +454,7 @@ class Audition(World):
         # Reopening the same project overwrites stock's whole name buffer, including the CFW mark.
         mod, project = e.alloc(16384), e.alloc(2048)
         e.w32(self.mod_slot, mod)
-        e.w32(mod, 0x4d4f4431)
+        e.w32(mod, 0x4d4f4432 if 'cfw_lfo_trigger' in self.cfw else 0x4d4f4431)
         for fn in ('cfw_thin_tick', 'cfw_jam_main', 'cfw_lfo_blink'):
             e.stub(self.cfw[fn], lambda *_: 0)
         e.stub(self.fw['fw_file_open'], lambda *_: 0)

@@ -263,6 +263,8 @@ void cfw_lfo_trigger(u32 l, u32 tracks)
     *mask = (u8)((*mask & tracks) == tracks ? *mask & ~tracks : *mask | tracks);
     m->local[l].active &= (u8)~tracks;
     m->local[l].pending &= (u8)~tracks;
+    for (u32 bits = tracks; bits; bits &= bits - 1)
+        m->local[l].cycle[__builtin_ctz(bits)] = 0;
     cfw_edit_unlock();
     cfw_mod_touch();
 }
@@ -280,6 +282,7 @@ static void trigger_block(struct cfw_mod *m, u32 dt)
                 i++;
             if (i == MT_START) {
                 m->local[l].active &= (u8)~bit;
+                m->local[l].cycle[t] = 0;
                 continue;
             }
             u32 before = m->local[l].phase[t], phase = before + m->inc[l] * dt;
@@ -291,7 +294,7 @@ static void trigger_block(struct cfw_mod *m, u32 dt)
                 m->local[l].cycle[t]++;
             m->local[l].phase[t] = phase;
             m->local[l].out[t] = (s16)cfw_lfo_sample(&m->s.l[l], phase,
-                ((t + 1u) << 20) + m->local[l].cycle[t]);
+                (l << 24) | ((t + 1u) << 20) | m->local[l].cycle[t]);
         }
         m->local[l].pending = 0;
     }
@@ -846,6 +849,18 @@ static int same_name(const char *a, const char *b)
     return 1;
 }
 
+/* A new project starts a new random sequence. Save As keeps the live one. */
+static void settings_set(struct cfw_mod *m, const struct mod_save *src)
+{
+    cfw_edit_lock();
+    if (src)
+        cfw_copy(&m->s, src, sizeof *src);
+    else
+        defaults(&m->s);
+    cfw_zero(m->local, sizeof m->local);
+    cfw_edit_unlock();
+}
+
 static int load_ws(struct cfw_mod *m, const char *name)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
@@ -855,12 +870,8 @@ static int load_ws(struct cfw_mod *m, const char *name)
     int n = fw_file_read(f, &r, sizeof r) - PROJ_NAME_LEN; /* (the copies before LFO -> rate, Filter TYPE, ...) */
     int ok = widen(&r.s, n) == (int)sizeof r.s && valid(&r.s) && same_name(r.name, name);
     fw_file_close(f);
-    if (ok) {
-        cfw_edit_lock();
-        cfw_copy(&m->s, &r.s, sizeof r.s);
-        cfw_zero(m->local, sizeof m->local);
-        cfw_edit_unlock();
-    }
+    if (ok)
+        settings_set(m, &r.s);
     return ok;
 }
 
@@ -890,10 +901,7 @@ static void load(struct cfw_mod *m)
     if (!ok)
         defaults(&r);
     m->unread = (u8)(there && !ok);
-    cfw_edit_lock(); /* no half-written settings under the audio interrupt */
-    cfw_copy(&m->s, &r, sizeof r);
-    cfw_zero(m->local, sizeof m->local);
-    cfw_edit_unlock();
+    settings_set(m, &r);
 }
 
 /* a settings file opened to be written over in place when it is there: no truncation and new clusters, so one data
@@ -1076,9 +1084,7 @@ void cfw_mod_tick(void *app)
             } else if (ondisk) { /* Open: its own file, none = everything off */
                 load(m);
             } else { /* a new project: everything off */
-                cfw_edit_lock();
-                defaults(&m->s);
-                cfw_edit_unlock();
+                settings_set(m, 0);
             }
             m->loaded = 1;
             if (!boot || m->ws_read) { /* the workspace copy follows the open project */
