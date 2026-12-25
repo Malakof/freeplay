@@ -86,7 +86,7 @@ class Callback:
                 e.mu.hook_add(UC_HOOK_CODE, lambda *_, i=index: self.advance(i), begin=pc, end=pc)
         pages, self.mod = 0x20010000, 0x20011000
         e.w32(ram + 0x80, pages)
-        e.w32(pages, 0x50414731)
+        e.w32(pages, 0x50414732)  # PAG2, includes the Fixed Sample preview
         e.w32(pages + 268 + 4, self.mod)
         e.w32(self.mod, 0x4d4f4431)
         self.jam = e.call(sym['cfw_jam_state'])

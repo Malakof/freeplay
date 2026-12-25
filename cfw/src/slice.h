@@ -24,7 +24,9 @@ struct cfw_view {
     u8 cx_a[2];   /* actions 2 / 3 as stock values (0 none) */
     u8 pe_back;   /* Edit patch: Shift + Back's press was ours, so its hold and release are too (patchedit.c) */
     u8 booted;    /* this boot's first main-loop pass done (hooks.c cfw_app_update) */
-    u8 spare[3];  /* (free) */
+    volatile u8 audition; /* track bits owned by Slicer pads until stock's next note (audio interrupt) */
+    volatile u8 pool_busy; /* a pool operation may dispatch input from its progress callback */
+    u8 slicer_keys; /* top, bottom and click through release, even after leaving the Slicer */
     u8 mode;      /* the dialog card (WMODE_DIALOG): 1 = stock's question screen shows a file list (menu.c) */
     u8 wmode;     /* what the widget was created for: 0 none, WMODE_* below */
     u8 shift;     /* bit 0: Shift (button 10) held; bit 1: a FreePlay Shift combo was used in this hold (hooks.c) */
@@ -187,7 +189,7 @@ struct cfw_state {
     struct cfw_rand rand;    /* Play+ synth randomizer (synthrand.c) */
     struct cfw_screen screen; /* the settings and the backlight (settings.c), input activity (hooks.c) */
     struct cfw_tap tap;       /* Tap Tempo (tap.c) */
-    u32 spare;                /* (free: keeps the offsets below) */
+    u32 clip_serial;          /* stock clipboard writes during a pad gesture */
     void *delproj;            /* File > Delete Project's state (delproj.c), heap, allocated once per boot */
     void *pages;              /* knob-page visuals' state (pages.c), heap, allocated once per boot */
     u32 rnd_act;              /* Randomize: the preview's action of the trig being read (rnd.c cfw_rnd_act) */
@@ -206,6 +208,8 @@ enum { US_THRU, US_REVERB, US_DELAY, US_OPT }; /* cfw_state.usb_set: THROUGH, th
 void cfw_ram_check(void);
 extern struct cfw_state cfw_ram;
 _Static_assert(sizeof(struct cfw_state) <= 256, "cfw_state must fit the 256-byte scratch RAM window");
+_Static_assert(__builtin_offsetof(struct cfw_state, view.audition) == 45 &&
+                   __builtin_offsetof(struct cfw_state, view.pool_busy) == 46, "tests/slicer_audition.py: pad ownership");
 _Static_assert(__builtin_offsetof(struct cfw_state, view.ext) == 51 && __builtin_offsetof(struct cfw_state, mfx) == 156 &&
                    __builtin_offsetof(struct cfw_state, meter) == 168 && sizeof(struct cfw_meter) == 64,
                "tests/jam_meter.py: ext, MIDI FX and meter snapshot");
@@ -251,6 +255,7 @@ const char *cfw_psw_name(u32 slot, u32 idx); /* a held trig's PATCH box: the nam
 /* Audio-IRQ edit lock, nested like the stock code's (counter fw_edit_lock_depth). */
 void cfw_edit_lock(void);
 void cfw_edit_unlock(void);
+void cfw_stop_auditions(u32 from); /* hooks.c: stop pad readers on moving PCM (0: all pad readers) */
 
 /* Append an action item whose std::function captures ctx and calls inv(&capture). */
 void cfw_add_action(void *ctx, void *menu, const char *label, void (*inv)(void *const *));
@@ -400,7 +405,7 @@ struct mod_save { /* the file, one per project */
      * (%) kept while Off */
     u8 ftype[MOD_TRACKS], famt[MOD_TRACKS];
     /* the decimator (svf.c, 2026-11-24; the Bit Depth knob sets its rate): per track the bits it crushes (0 none .. 12);
-     * spare: was ERODE (dropped 2026-12-05, user), kept so the layout stays */
+     * spare_er: former ERODE values. Extension tag, Fixed mask, then four TRG masks (fixed.c) */
     u8 crush[MOD_TRACKS], spare_er[MOD_TRACKS];
     u32 mfx[16]; /* MIDI FX per MIDI channel (midifx.c, 2026-11-25): bit-fields; bit 31 clear = the defaults */
     u8 pcol[128]; /* pattern colours (pages.c, 2026-12-01): palette index + 1 (ui.c TRACK_PAL), 0 none */
@@ -558,9 +563,26 @@ int cfw_icon(const char *name, int x, int y, int sc, u32 c); /* icon.c: a 24 x 2
 void cfw_dbg_led(u32 led, const u8 *in, const u8 *out); /* debug.c (CFW_SELFTEST): the pad trace */
 const char *cfw_se_dur(char *p, u32 pos, const struct sample *smp); /* pages.c: a time to show, ms or s (1 s up): its unit */
 int cfw_slicer_on(u32 track);                    /* slicer.c: the track is a Slice track */
+/* Never repurpose the old chance-pair count. Unmarked projects have no overrides. */
+static inline int cfw_extra(const struct mod_save *s)
+{
+    return s && s->spare_er[0] == 0xfe && s->spare_er[1] == 0x93 && s->spare_er[2] == 0xe5;
+}
+void cfw_extra_init(struct mod_save *s);
+u32 cfw_fixed_mask(const struct mod_save *m);
+struct fixed_view {
+    u32 signature, frames;
+    const s16 *pcm;
+    u8 open, track, pick, base, hits, other, merge;
+};
+int cfw_fixed_input(void *app, struct fixed_view *v, u32 t, u32 kind, u32 id, u32 val);
+void cfw_fixed_draw(void *app, const struct fixed_view *v, u32 t, u32 acc);
+void *cfw_fixed_before(void *app, u32 pad);
+void cfw_fixed_after(void *app, u32 pad, void *st);
 int cfw_slicer_engine(void *app, u32 track, u32 kind, u32 id, u32 val); /* Start / End page: Shift + top = ENGINE */
 void cfw_slicer_unlatch(void); /* ENGINE let go (a page change) */
 u32 cfw_slicer_state(void); /* bit 0: Back is the Slicer's (PLACE); bit 1: ENGINE picked; bit 2: a pad pressed in it */
+int cfw_slicer_tail(u32 id, u32 val);
 int cfw_slicer_input(void *app, u32 track, u32 kind, u32 id, u32 val); /* the Slicer view's input; 1 = taken */
 u32 cfw_slicer_key(void *app, u32 track);        /* every tick while the view is up: what it shows (the pads follow) */
 void cfw_slicer_draw(void *app, u32 track); /* the view, inside the knob page's panel */

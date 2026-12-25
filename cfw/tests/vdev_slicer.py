@@ -59,7 +59,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ppf')
     ap.add_argument('--out', default=None)
-    ap.add_argument('--cold', action='store_true', help='require audition before the first Play, then exit')
+    ap.add_argument('--cold', action='store_true', help='require audition before the first Play')
     ap.add_argument('--cut-undo', action='store_true', help='check the local Undo of the last cut gesture')
     ap.add_argument('--shuffle', action='store_true', help='preview, reroll, cancel, apply and Undo Shuffle')
     a = ap.parse_args()
@@ -231,7 +231,8 @@ def main():
         check('reader stops at the end of the slice', rd and not vp.mu.mem_read(rd + RD_ACTIVE, 1)[0])
         check('audition leaves all four triggers untouched', on_steps(d) == TRIGS and se(d, TRIGS) == before)
         s.shot(os.path.join(out, 'slicer-cold.png'))
-        raise SystemExit(0 if all(results) and not vp.stopped else 1)
+        if not (a.shuffle or a.cut_undo):
+            raise SystemExit(0 if all(results) and not vp.stopped else 1)
     s.tap(BTN_PLAY, hold_ms=40, after_ms=300)        # (the track's voice plays the sample once)
     s.tap(BTN_PLAY, hold_ms=40, after_ms=2300)
     s.pad(0, 3, hold_ms=40, after_ms=40)
@@ -304,6 +305,16 @@ def main():
     shift_tap(d, BTN_CLICK)
     s.turn(-2, after_ms=400)                         # (16 -> 8 again, as before)
 
+    import boards
+    from unicorn.arm_const import UC_ARM_REG_R1
+    pushes = []
+
+    def record_push(cpu):
+        label = cpu.mu.reg_read(UC_ARM_REG_R1)
+        pushes.append(bytes(cpu.mu.mem_read(label, 12)).split(b'\0')[0] if label else b'')
+
+    vp.hook_addr(boards.of(vp).code('fw_undo_push'), record_push)
+
     # --- 6. PLACE ------------------------------------------------------------------------------------
     shift_tap(d, BTN_BOT)
     t = texts(d)
@@ -327,6 +338,7 @@ def main():
     check('click: the four trigs get slices 1-4', on_steps(d) == TRIGS and se(d, TRIGS) == want and d.tiles() == ['SLICES', 'CUT'],
           f'{se(d, TRIGS)} vs {want}')
     check('boxes: 4/8 placed', '4/8' in texts(d), str(texts(d)[-8:]))
+    check('one placement history entry, no stock Menu', pushes == [b'Place'] and not d.menu_is_open(), str(pushes))
     if a.shuffle:
         def shuffle_preview():
             shift_tap(d, BTN_BOT)
@@ -347,15 +359,21 @@ def main():
         assigned = se(d, TRIGS)
         check('Shuffle changes only slice assignments', on_steps(d) == TRIGS and assigned != want and
               sorted(assigned) == sorted(want) and cutlist(d) == equal(8), str(assigned))
+        check('one Shuffle history entry, no stock Menu', pushes == [b'Place', b'Shuffle'] and not d.menu_is_open(), str(pushes))
         s.tap(BTN_BACK, after_ms=400)
+        check('Shuffle exits to home', d.tiles() == ['LFO', 'SAMPLE'], str(d.tiles()))
         shift_tap(d, BTN_BACK)
         check('one stock Undo restores original slices', se(d, TRIGS) == want)
+        if not results[-1]:
+            raise SystemExit(1)
         shift_tap(d, BTN_PERFORM)
         check('one Redo recalls the same draw', se(d, TRIGS) == assigned and cutlist(d) == equal(8))
-        raise SystemExit(0 if all(results) and not vp.stopped else 1)
-
-    s.tap(BTN_BACK, after_ms=400)  # close the Slicer before invoking stock Undo
-    check('Back closes the Slicer without editing', d.tiles() != ['SLICES', 'CUT'] and se(d, TRIGS) == want)
+        if not a.cut_undo:
+            raise SystemExit(0 if all(results) and not vp.stopped else 1)
+        shift_tap(d, BTN_BACK)
+    else:
+        s.tap(BTN_BACK, after_ms=400)  # close the Slicer before invoking stock Undo
+    check('Back closes the Slicer without editing', d.tiles() == ['LFO', 'SAMPLE'] and se(d, TRIGS) == want)
     shift_tap(d, BTN_BACK)
     check('one Undo from home restores all four trigs', se(d, TRIGS) == before, str(se(d, TRIGS)))
 

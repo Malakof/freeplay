@@ -129,8 +129,8 @@ class Shuffle(Slicer):
 
     def click(self):
         b = self.b
-        self.event(b.IN_KEY, b.BTN_CLICK, b.IN_PRESS)
-        self.event(b.IN_KEY, b.BTN_CLICK, b.IN_RELEASE)
+        taken = [self.event(b.IN_KEY, b.BTN_CLICK, value) for value in (b.IN_PRESS, b.IN_HOLD, b.IN_RELEASE)]
+        assert all(taken), ('leaked PLACE key', taken)
 
     def confirm(self, slices, chosen):
         self.click()
@@ -240,6 +240,42 @@ def check_reroll(d):
         d.untouched()
 
 
+def check_release(d):
+    b = d.b
+    d.pattern(SPARSE)
+    d.tap(b.BTN_BOT, True)
+    assert d.event(b.IN_KEY, b.BTN_CLICK, b.IN_PRESS)
+    assert not d.event(b.IN_KEY, b.BTN_PLAY, b.IN_PRESS)
+    assert d.event(b.IN_KEY, b.BTN_CLICK, b.IN_RELEASE)
+    assert not d.event(b.IN_KEY, b.BTN_CLICK, b.IN_PRESS)
+    assert not d.event(b.IN_KEY, b.BTN_CLICK, b.IN_RELEASE)
+    assert d.event(b.IN_KEY, b.BTN_CLICK, b.IN_PRESS, True)
+    d.e.call(d.cfw['cfw_slicer_unlatch'])
+    assert d.e.call(d.cfw['cfw_slicer_tail'], b.BTN_CLICK, b.IN_RELEASE)
+    assert not d.e.call(d.cfw['cfw_slicer_tail'], b.BTN_CLICK, b.IN_RELEASE)
+
+
+def check_missing(d):
+    b = d.b
+    for gesture in (b.BTN_CLICK, b.BTN_TOP, b.BTN_BOT, b.BTN_PLAY, None):
+        d.pattern(SPARSE)
+        d.tap(b.BTN_BOT, True)
+        assert d.e.call(d.cfw['cfw_slicer_state']) & 1
+        d.e.w32(d.entries + b.ENT_FRAMES, 0)
+        d.toasts.clear()
+        try:
+            if gesture is None:
+                d.turn(3)
+            else:
+                for value in (b.IN_PRESS, b.IN_HOLD, b.IN_RELEASE):
+                    assert bool(d.event(b.IN_KEY, gesture, value)) == (gesture != b.BTN_PLAY), (gesture, value)
+            d.untouched()
+            assert d.toasts == ['Sample missing'], d.toasts
+            assert not d.e.call(d.cfw['cfw_slicer_state']) & 1
+        finally:
+            d.e.w32(d.entries + b.ENT_FRAMES, 128)
+
+
 def check_inert(d):
     for slices in ({0: 1}, {0: 2, 4: 2, 63: 2}):
         d.pattern(slices, extras=True)
@@ -259,7 +295,7 @@ def main():
     failures = 0
     for profile in (PLUS, RT, K66):
         d = Shuffle(args.images, profile)
-        for check in (check_cancel, check_pads, check_confirm, check_stale, check_inert, check_reroll):
+        for check in (check_cancel, check_pads, check_confirm, check_stale, check_inert, check_reroll, check_missing, check_release):
             try:
                 check(d)
             except AssertionError as error:

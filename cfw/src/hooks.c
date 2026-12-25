@@ -13,6 +13,8 @@
 #include "jam.h"
 #include "ui.h"
 
+extern char fw_app_obj[];
+extern const char fw_inst_vt_sample[];
 extern void fw_app_update(void *app);
 extern void fw_in_pad(void *l, u32 a, u32 b, u32 c);
 extern void fw_in_button(void *l, u32 a, u32 b, u32 c);
@@ -62,7 +64,6 @@ void *cfw_state_get(void *slot, u32 size, u32 magic, int alloc)
  * bytes above the arena} (the Play+: patchsw.c's patch heap may sit between the end
  * and the arena, its header at the end linking up). A pool already fuller than that: stock's heap stands in.
  * Bump allocation, 8-byte aligned. */
-extern char fw_app_obj[];
 static u32 *arena(void) /* its header, the arena taken now if not yet this boot (0: no pool, or no room) */
 {
     void *pool = cfw_app_pool(fw_app_obj);
@@ -117,6 +118,55 @@ void cfw_reader_gain(void *reader)
     }
 }
 
+/* Stock moves the pool's later plans but leaves their readers where they were. Only a Slicer pad owns a bit.
+ * A new stock note takes the voice back even when there is no LFO mapping. The engine's instrument table is
+ * in track order, independent of the current sequencer buffer. Never save a reader or sample pointer here. */
+static char *instrument(u32 t) { return PTR(fw_app_obj, APP_ENGINE + 4 + 4 * t); }
+
+void cfw_stop_auditions(u32 from)
+{
+    if (!cfw_ram.view.audition)
+        return;
+    cfw_edit_lock();
+    u32 keep = 0;
+    for (u32 bits = cfw_ram.view.audition; bits; bits &= bits - 1) {
+        u32 t = (u32)__builtin_ctz(bits);
+        char *inst = instrument(t);
+        if (!CFW_IS_RAM((u32)inst) || U32(inst, 0) != (u32)fw_inst_vt_sample)
+            continue;
+        char *rd = inst + INST_READER;
+        if (!U8(rd, RD_ACTIVE))
+            continue;
+        if (U32(rd, RD_DATA) < from)
+            keep |= 1u << t;
+        else
+            U8(rd, RD_ACTIVE) = 0;
+    }
+    cfw_ram.view.audition = (u8)keep;
+    cfw_edit_unlock();
+}
+
+/* The pool changes only on the main thread. Find the first moved plane outside the edit lock. Inserting
+ * into a hole moves the following samples up. Keep reentrant pads out until the whole operation returns. */
+static u8 pool_begin(void *pool, u32 slot, int insert)
+{
+    u8 busy = cfw_ram.view.pool_busy;
+    cfw_ram.view.pool_busy = 1;
+    if (cfw_ram.view.audition && cfw_ram.layout == CFW_RAM_LAYOUT &&
+        (s32)(fw_millis - cfw_ram.alive_ms) >= 0 && pool && slot < POOL_SLOTS) {
+        char *entries = PTR(pool, POOL_ENTRIES);
+        for (u32 i = slot; entries && i < (insert ? POOL_SLOTS : slot + 1); i++) {
+            char *e = entries + i * POOL_ENTRY_SIZE;
+            u32 *planes = PTR(e, ENT_CH_BEGIN);
+            if (planes && planes != PTR(e, ENT_CH_END) && *planes) {
+                cfw_stop_auditions(*planes);
+                break;
+            }
+        }
+    }
+    return busy;
+}
+
 /* SD streaming's hooks (stream.c, past the image end: ext_st_*): with the block missing, the stock callee each replaced */
 extern int fw_pool_insert(void *pool, u32 slot, const char *path, u32 a4, void *progress);
 extern void fw_pool_delete(void *pool, u32 slot);
@@ -139,9 +189,17 @@ int cfw_st_insert(void *pool, u32 slot, const char *path, u32 a4, void *progress
     if (ext)
         cfw_psw_room(); /* (samples first: the patches nothing uses give their room back) */
 #endif
-    return (ext ? ext_st_insert : fw_pool_insert)(pool, slot, path, a4, progress);
+    u8 busy = pool_begin(pool, slot, 1);
+    int result = (ext ? ext_st_insert : fw_pool_insert)(pool, slot, path, a4, progress);
+    cfw_ram.view.pool_busy = busy;
+    return result;
 }
-void cfw_st_delete(void *pool, u32 slot) { (cfw_ext_ok() ? ext_st_delete : fw_pool_delete)(pool, slot); }
+void cfw_st_delete(void *pool, u32 slot)
+{
+    u8 busy = pool_begin(pool, slot, 0);
+    (cfw_ext_ok() ? ext_st_delete : fw_pool_delete)(pool, slot);
+    cfw_ram.view.pool_busy = busy;
+}
 int cfw_st_hdr(void *fsc, const char *path, u32 *frames, u32 *chans)
 {
     return (cfw_ext_ok() ? ext_st_hdr : fw_wav_hdr)(fsc, path, frames, chans);
@@ -277,6 +335,7 @@ void cfw_clip_store(void *a, void *step, u8 *entry, void *d)
 }
 void cfw_clip_load(void *sel, u8 *entry, void *step)
 {
+    cfw_ram.clip_serial++;
     fw_clip_load(sel, entry, step);
     if (cfw_ext_ok() && cfw_step_ok(step)) {
         u8 *b = step;
@@ -437,7 +496,16 @@ void cfw_audio_post_k66(void *o)
 s32 cfw_tgt_note(void *target)
 {
     s32 v = fw_tgt_get(target);
-    return cfw_live() ? cfw_mod_note(target, v) : v;
+    if (!cfw_live())
+        return v;
+    for (u32 bits = cfw_ram.view.audition; bits; bits &= bits - 1) {
+        u32 t = (u32)__builtin_ctz(bits);
+        if ((u32)target - (u32)instrument(t) < INST_READER) {
+            cfw_ram.view.audition &= (u8)~(1u << t);
+            break;
+        }
+    }
+    return cfw_mod_note(target, v);
 }
 
 /* Save Project of a new project (its name, the overwrite question, the save) takes its folder from the Open Project
@@ -658,7 +726,12 @@ void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
     int ok = cfw_ext_ok();
     if ((ok && (cfw_jam_select(l, a, b) || cfw_jam_pad(l, a, b))) || taken(ok, IN_PAD, a, b))
         return;
+    void *app = (char *)l - APP_LISTENER;
+    void *empty = ok && (b == IN_PRESS || b == IN_RELEASE) ? cfw_fixed_before(app, a) : 0;
+    u32 serial = cfw_ram.clip_serial;
     fw_in_pad(l, a, b, c);
+    if (empty && serial == cfw_ram.clip_serial)
+        cfw_fixed_after(app, a, empty);
 }
 void cfw_in_button(void *l, u32 a, u32 b, u32 c)
 {
