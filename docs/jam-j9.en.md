@@ -19,6 +19,12 @@ This branch marks the articulation in MIDI parameter 11. Untagged steps keep the
 
 **Starting with J10**, project loading accepts this tag in the MIDI bank. In J9 alone, reopening a project clears the articulation. Sample End retains its original range. The `vdev_jam_project.py` test saves Strum, changes the value in memory and recovers Strum and the major chord when reopening the project from a virtual SD card.
 
+| Up 1/16 | Strum |
+|---|---|
+| [![Up 1/16](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-arp.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-arp.png) | [![Strum](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png) |
+
 ## Tests
 
 Run `cfw/tests/vdev_chord.py` with the profile’s PPF and virtual SD on Play+ 1.3.0 and Play 1.6.0 RT and K66. These checks cover emulated firmware. Controls, latency and musical results still need testing on hardware.
+
+[Test results and limits](jam-tests.en.md)

@@ -21,6 +21,12 @@ Le premier pad fige les 32 départs de notes les plus récents du dernier temps.
 
 Utilise des notes simples pour commencer. Le moteur mémorise les départs du séquenceur, sans les notes du clavier, les contrôleurs ou les arpèges générés. Les accords denses sont étalés sur plusieurs blocs audio. Sur la sortie Jack, réserve les découpes 1/64 et 1/128 aux lignes simples en attendant les mesures sur câble. Les commandes de scène sont exclusives. Après Stop ou une sortie de boucle, laisse la Play rejouer la phrase avant de la reprendre.
 
+| Loop 1/4 | Reverse 1/4 |
+|---|---|
+| [![Loop 1/4](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-loop.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-loop.png) | [![Reverse 1/4](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png) |
+
 ## Tests
 
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_loop.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.
+
+[Résultats et limites des essais](jam-tests.fr.md)

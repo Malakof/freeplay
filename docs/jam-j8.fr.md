@@ -19,6 +19,12 @@ Relâcher, changer la sélection ou le tampon de lecture, ou arrêter rétablit 
 
 La modulation vise au plus quatre canaux par port Jack ou USB. Deux pistes entendues sur le même port et le même canal doivent toutes deux être sélectionnées. Les synthés internes restent hors de ce geste. Le dernier pad de scène prend la main.
 
+| Cutoff 1/16 |
+|---|
+| [![Cutoff 1/16](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-motion.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-motion.png) |
+
 ## Tests
 
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_motion.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.
+
+[Résultats et limites des essais](jam-tests.fr.md)

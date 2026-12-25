@@ -19,6 +19,12 @@ Release, selection or playback buffer changes and Stop restore the last outgoing
 
 Motion targets up to four channels per Jack or USB port. If two tracks have played on the same port and channel, select both. This gesture excludes internal synths. The latest scene pad takes over.
 
+| Cutoff 1/16 |
+|---|
+| [![Cutoff 1/16](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-motion.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-motion.png) |
+
 ## Tests
 
 Run `cfw/tests/vdev_motion.py` with the profile’s PPF and virtual SD on Play+ 1.3.0 and Play 1.6.0 RT and K66. These checks cover emulated firmware. Controls, latency and musical results still need testing on hardware.
+
+[Test results and limits](jam-tests.en.md)

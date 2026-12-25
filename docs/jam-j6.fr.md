@@ -11,3 +11,5 @@ Deux pistes peuvent envoyer sur le même canal. FreePlay identifie la piste au d
 ## Tests
 
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_jam.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.
+
+[Résultats et limites des essais](jam-tests.fr.md)

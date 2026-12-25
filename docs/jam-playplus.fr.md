@@ -1,5 +1,7 @@
 # Quels ports d’envyu pour jouer en direct sur Play et Play+ ?
 
+**[Après J10 · envyu, Torso T‑1 et Elektron](jam-roadmap.fr.md)**
+
 [English](jam-playplus.en.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.fr.md)
 
 Ce classement concerne la branche expérimentale J2, basée sur [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) et [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f). **[J2](jam-j2.fr.md) inclut les cinq premières entrées du classement sur les trois profils** et conserve les [correctifs MIDI de J1](jam-j1.fr.md#correctifs-midi). Beat Slicer reste propre à la Play+. Les 13 fonctions du classement existent dans les sources d’envyu. Les idées inspirées d’autres machines figurent à part.

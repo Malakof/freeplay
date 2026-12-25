@@ -17,6 +17,12 @@ In the MIDI bank, select a track with its rightmost pad. Press **Perform**, star
 
 New sequencer notes feed the repeats. The most recent pad takes over. Release it, change selection or stop playback to cancel its repeats. After a pattern change or Stop, release and press again. Permanent ARP takes priority over scene echo. Permanent echo on **Repeat** keeps its settings and can play alongside it. At twelve simultaneous echo voices additional notes stay dry. Two tracks on one channel trigger echo independently, though a receiving synth may merge overlapping notes of identical pitch.
 
+| Echo 1/16 |
+|---|
+| [![Echo 1/16](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-echo.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-echo.png) |
+
 ## Tests
 
 Run `cfw/tests/vdev_scene_echo.py` with the profile’s PPF and virtual SD on Play+ 1.3.0 and Play 1.6.0 RT and K66. These checks cover emulated firmware. Controls, latency and musical results still need testing on hardware.
+
+[Test results and limits](jam-tests.en.md)

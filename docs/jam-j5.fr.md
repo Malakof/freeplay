@@ -12,6 +12,12 @@ Sur une piste de seize pas, place huit notes puis sélectionne la piste avec le 
 
 Les silences, les pas MIDI sans note et les pas de contrôleur seuls sont protégés. Tourne jusqu’à 0 % pour abandonner la préécoute, ou appuie sur **Save** pour appliquer. Pour annuler, appuie sur **Back** puis **Shift + Back**.
 
+| Beat Accent | Loose Timing | Scale Walk |
+|---|---|---|
+| [![Beat Accent](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/beat-accent.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/beat-accent.png) | [![Loose Timing](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/loose-timing.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/loose-timing.png) | [![Scale Walk](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png) |
+
 ## Tests
 
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_grooves.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.
+
+[Résultats et limites des essais](jam-tests.fr.md)

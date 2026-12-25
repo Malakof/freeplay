@@ -12,6 +12,12 @@ On a sixteen-step track, enter eight notes and tap the rightmost pad to select t
 
 Rests, MIDI No Note and controller-only steps are protected. Turn back to 0% to discard the preview or press **Save** to apply. To undo, press **Back**, then **Shift + Back**.
 
+| Beat Accent | Loose Timing | Scale Walk |
+|---|---|---|
+| [![Beat Accent](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/beat-accent.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/beat-accent.png) | [![Loose Timing](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/loose-timing.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/loose-timing.png) | [![Scale Walk](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png) |
+
 ## Tests
 
 Run `cfw/tests/vdev_grooves.py` with the profile’s PPF and virtual SD on Play+ 1.3.0 and Play 1.6.0 RT and K66. These checks cover emulated firmware. Controls, latency and musical results still need testing on hardware.
+
+[Test results and limits](jam-tests.en.md)

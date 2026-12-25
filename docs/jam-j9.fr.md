@@ -19,6 +19,12 @@ Le mode utilise le paramètre MIDI 11 avec une marque propre à cette branche. L
 
 **À partir de J10**, le chargement du projet accepte cette marque dans la banque MIDI. Dans J9 seul, une réouverture efface l’articulation. Le réglage End de la banque de samples garde sa plage habituelle. Le test `vdev_jam_project.py` enregistre Strum, change la valeur en mémoire puis retrouve Strum et l’accord majeur à la réouverture sur SD virtuelle.
 
+| Up 1/16 | Strum |
+|---|---|
+| [![Up 1/16](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-arp.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-arp.png) | [![Strum](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png) |
+
 ## Tests
 
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_chord.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.
+
+[Résultats et limites des essais](jam-tests.fr.md)

@@ -21,6 +21,12 @@ The first pad freezes up to 32 recent note starts from the last beat. All unmute
 
 Start with single notes. The engine records sequencer attacks, excluding live keyboard input, controllers and generated arpeggios. Dense chords spread across multiple audio blocks. On Jack, keep 1/64 and 1/128 cuts to single-note lines until physical throughput has been measured. Only one scene pad takes effect at a time. After Stop or leaving a loop, let the Play perform the phrase again before recapturing it.
 
+| Loop 1/4 | Reverse 1/4 |
+|---|---|
+| [![Loop 1/4](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-loop.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-loop.png) | [![Reverse 1/4](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png) |
+
 ## Tests
 
 Run `cfw/tests/vdev_loop.py` with the profile’s PPF and virtual SD on Play+ 1.3.0 and Play 1.6.0 RT and K66. These checks cover emulated firmware. Controls, latency and musical results still need testing on hardware.
+
+[Test results and limits](jam-tests.en.md)
