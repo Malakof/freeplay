@@ -269,7 +269,7 @@ def panel(ppf, work):
         if (cpu.mu.reg_read(UC_ARM_REG_LR) & ~1) == ret and cpu.r32(m) == OFF and cpu.mu.mem_read(m + 6, 1)[0] == 72:
             assert cpu.r32(m + 8) == cpu.mu.reg_read(UC_ARM_REG_R0)
             sources.append(cpu.r32(m + 12))
-            print('Expiry row', hex(cpu.r32(jam)), hex(sources[-1]), 'grid step', hex(st))
+            print('Expiry buffer', hex(cpu.r32(jam)), hex(sources[-1]), 'grid step', hex(st))
 
     v.hook_addr(link_symbol(ppf, 'cfw_midi_jack') & ~1, trace)
     second = d.step(8, 1)
@@ -280,22 +280,30 @@ def panel(ppf, work):
     v.mu.mem_write(st + 20, bytes(2))
     v.mu.mem_write(st + 39, bytes([v.mu.mem_read(st + 39, 1)[0] & ~8]))
     assert v.call_fn(art, st) == 0 and v.call_fn(art, second) == 15
-    for shared in (False, True):
-        if shared:
+    for case in ('one track', 'two tracks', 'MIDI 2 steps 2 and 3'):
+        if case == 'two tracks':
             # Same Jack channel and same pitch, now on independent tracks.
             other = d.step(9, 1)
             v.mu.mem_write(other, bytes(v.mu.mem_read(second, 42)))
             v.call_fn(d.vfn(second, 8), second, 0)
             assert v.call_fn(art, other) == 15
+        elif case == 'MIDI 2 steps 2 and 3':
+            # Exercise the row stride and a nonzero step offset together.
+            third = d.step(9, 2)
+            v.mu.mem_write(third, bytes(v.mu.mem_read(other, 42)))
+            v.mu.mem_write(other, bytes(v.mu.mem_read(st, 42)))
+            v.call_fn(d.vfn(st, 8), st, 0)
+            st = other
+            assert v.call_fn(art, st) == 0 and v.call_fn(art, third) == 15
         events.clear()
         sources.clear()
         s.tap(BTN_PLAY, hold_ms=40, after_ms=900)
         high = [(k, b) for dev, k, n, b in events if dev == 'Jack' and n == 72]
-        print('Jack 72 through the scheduler', 'two tracks' if shared else 'one track', high)
+        print('Jack 72 through the scheduler', case, high)
         assert sources == [st], sources
         assert [k for k, b in high] == [ON, ON, OFF, OFF]
         assert high[3][1] == high[1][1] + 26
-        if shared:
+        if case == 'two tracks':
             assert high[1][1] < high[2][1] < high[3][1]
         else:
             assert high[2][1] == high[3][1]

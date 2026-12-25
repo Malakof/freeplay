@@ -20,6 +20,8 @@ REFERENCES = {
             'dd0cd056f0b54b4bd7e9ca327a42736cf03dcaa5c0cb1923d2dc38bf93c9d6c9'),
     'J27': ('b8fa81bbd94de451f79836b97582726538a26ba3',
             'c23359ad04cb99ba45dc6e0bf8d13d3695f7c1a8d361444b56e201191d11a024'),
+    'J42A': ('9abeaf5d098a0ef5b4f1270b68e8f85a292fdb32',
+             '3913ff3920c28472a6d632ce596f8a5f0b5b186d50d3dfb661c4f20a7c260983'),
 }
 DEFAULT = 'J19'
 
