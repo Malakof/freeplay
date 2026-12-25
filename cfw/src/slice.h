@@ -26,7 +26,7 @@ struct cfw_view {
     u8 booted;    /* this boot's first main-loop pass done (hooks.c cfw_app_update) */
     volatile u8 audition; /* track bits owned by Slicer pads until stock's next note (audio interrupt) */
     volatile u8 pool_busy; /* a pool operation may dispatch input from its progress callback */
-    u8 slicer_keys; /* top, bottom and click through release, even after leaving the Slicer */
+    u8 slicer_keys; /* top, bottom, click and Back through release, even after leaving the Slicer */
     u8 mode;      /* the dialog card (WMODE_DIALOG): 1 = stock's question screen shows a file list (menu.c) */
     u8 wmode;     /* what the widget was created for: 0 none, WMODE_* below */
     u8 shift;     /* bit 0: Shift (button 10) held; bit 1: a FreePlay Shift combo was used in this hold (hooks.c) */
@@ -570,6 +570,7 @@ static inline int cfw_extra(const struct mod_save *s)
     return s && s->spare_er[0] == 0xfe && s->spare_er[1] == 0x93 && s->spare_er[2] == 0xe5;
 }
 enum { TRG_BASE = 4 };
+_Static_assert(TRG_BASE + MOD_LFOS <= sizeof(((struct mod_save *)0)->spare_er), "TRG mask storage");
 static inline u32 cfw_trg_mask(const struct mod_save *s, u32 l)
 {
     return cfw_extra(s) && l < MOD_LFOS ? s->spare_er[TRG_BASE + l] : 0;
