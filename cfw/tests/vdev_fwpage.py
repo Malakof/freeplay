@@ -71,10 +71,16 @@ def main():
         names = [r[0] for r in rows()]
         flows.enter_item(s, names.index('Firmware') if 'Firmware' in names else 0)
         fw = rows()
-        ver = [i for i, (t, _) in enumerate(fw) if t.startswith('Version: ')]
+        ver = [i for i, (t, _) in enumerate(fw) if t.startswith('FreePlay Jam ')]
         print('Firmware menu', fw)
+        check('short version is visible in full', label in d.texts(), str(d.texts()[-10:]))
         s.shot(os.path.join(out, 'fw_version.png'))
-        flows.enter_item(s, ver[0] if ver else 0, after_ms=100)
+        # Use freshly drawn text, not the label cached in the menu object.
+        before = len(d.texts())
+        s.turn(1, after_ms=220)
+        check('selected version is visible in full', label in d.texts()[before:], str(d.texts()[-10:]))
+        s.shot(os.path.join(out, 'fw_selected.png'))
+        s.tap(flows.BTN_ENTER, after_ms=100)
         return fw, ver
 
     def shot(name):
@@ -82,11 +88,19 @@ def main():
         s.shot(p)
         return Image.open(p).convert('L').resize((320, 240))
 
+    from vdev_sliceview import link_symbol
+    version = os.environ.get('VPLAY_EXPECT_VERSION', '1.0.2-J43')
+    base = '1.3.0' if vp.profile['name'].startswith('playplus') else '1.6.0'
+    label = f'FreePlay Jam {version.split("-")[-1]}  {base}'
+    ptr = link_symbol(a.ppf, 'cfw_version')
+    actual = bytes(vp.mu.mem_read(ptr, 40)).split(b'\0')[0].decode('ascii')
+    check('full system version preserved', actual == base + '-FreePlay' + version, actual)
     fw, ver = open_page()
     check('the Firmware list: stock rows, Version second, as a submenu row',
           len(ver) == 1 and ver[0] == 1 and fw[1][1] == 0 and fw[0][0] == 'Update Firmware' and
-          fw[2][0].startswith('Build: ') and 'FreePlay' in fw[1][0], str(fw))
+          fw[2][0].startswith('Build: ') and fw[1][0] == label, str(fw))
     check('a click opens the page', wmode() == ABOUT, str(wmode()))
+    opened = len(d.texts())
     pics = []
     for k in range(6):  # the first ~0.6 s: the animation's early frames
         pics.append(list(shot(f'fwpage_{k}.png').crop((53, 58, 266, 182)).getdata()))
@@ -97,13 +111,11 @@ def main():
     end = shot('fwpage_end.png')
     lit = sum(1 for v in end.crop((53, 58, 266, 182)).getdata() if v > 60)
     check('then the whole logo stays, centred', lit > 1500, str(lit))
-    version = os.environ.get('VPLAY_EXPECT_VERSION', '1.0.2-J44')
-    num = fw[1][0].split('FreePlay')[-1]
     # (what is seen: the top bar's place dark; texts() logs every text ever drawn, the header's title included, which
     # the page covers)
     bar = max(end.crop((0, 0, 320, 28)).getdata())
-    check('nothing else on the page (no version number, no title)', num == version and num not in d.texts() and
-          bar < 40, f'{num} bar {bar}')
+    check('nothing else on the page (no version number, no title)',
+          not any(version in text or label in text for text in d.texts()[opened:]) and bar < 40, f'{version} bar {bar}')
     s.run_ms(500)
     check('it holds (still the page, the same picture)', wmode() == ABOUT and
           list(shot('fwpage_hold.png').getdata()) == list(end.getdata()))
@@ -125,7 +137,6 @@ def main():
     ui = flows.ui_manager(vp)
     in_ram = lambda v: 0x1FFF0000 <= v < 0x20280000 or 0x80000000 <= v < 0x82000000  # noqa: E731
 
-    from vdev_sliceview import link_symbol
     wave_vt = link_symbol(a.ppf, 'cfw_wave_vt')              # (FreePlay's own class: drawn empty under the saver)
 
     def stock_vts():

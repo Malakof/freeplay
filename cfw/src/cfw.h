@@ -6,6 +6,9 @@
 #ifndef CFW_H
 #define CFW_H
 
+#define CFW_JAM_REVISION "J43"
+#define CFW_VERSION_STRING CFW_BASE_VERSION "-FreePlay1.0.2-" CFW_JAM_REVISION
+
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;

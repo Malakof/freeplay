@@ -2,7 +2,7 @@
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Le candidat local J42a traite [Step ARP nº 2](https://github.com/Malakof/freeplay/issues/2) et explicite les refus du Slicer. Aucun de ces résultats ne qualifie une carte physique. Le [prototype J44a](jam-j44.fr.md) reprend ces changements et traite la lecture des sets en parallèle du rang 1a.
+**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Le candidat local J42a traite [Step ARP nº 2](https://github.com/Malakof/freeplay/issues/2) et explicite les refus du Slicer. Aucun de ces résultats ne qualifie une carte physique. Le [prototype J44a](jam-j44.fr.md) reprend ces changements et traite la lecture des sets en parallèle du rang 1a. Le [premier essai de façade J43](jam-j43.fr.md) rend le nom et le numéro lisibles. Le regroupement des commandes reste à faire.
 
 [Priorités par lot](#priorités-par-lot) · [Architecture et parcours](jam-integration.fr.md) · [Mesures et essais](jam-campagne.fr.md)
 

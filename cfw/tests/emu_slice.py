@@ -103,15 +103,19 @@ class World:
         self.fw = {}
         for sp in im['symbols']:
             self.fw.update(load_symbols(os.path.join(tdir, sp)))
-        # expected version string: CFW_VERSION_STRING from the image's target.h
-        self.version_text = None
-        for inc in im.get('include', ['.']):
-            th = os.path.join(tdir, inc, 'target.h')
-            if os.path.exists(th):
-                import re
-                m = re.search(r'#define\s+CFW_VERSION_STRING\s+"([^"]+)"', open(th).read())
-                if m:
-                    self.version_text = m.group(1)
+        # Resolve the shared release and the board-specific base with the target preprocessor.
+        import subprocess
+        import ast
+        import re
+        includes = [os.path.join(tdir, inc) for inc in im.get('include', ['.'])]
+        includes.append(os.path.join(os.path.dirname(__file__), '..', 'src'))
+        cmd = [os.environ.get('CC', 'clang'), '--target=arm-none-eabi', '-E', '-P', '-x', 'c',
+               *['-I' + p for p in includes], '-']
+        source = '#include "target.h"\n#include "cfw.h"\nCFW_VERSION_STRING\n'
+        expanded = subprocess.check_output(cmd, input=source, text=True).strip().splitlines()[-1]
+        if not re.fullmatch(r'(?:"[^"]+"\s*)+', expanded):
+            raise ValueError(f'Cannot resolve firmware version: {expanded}')
+        self.version_text = ast.literal_eval(expanded)
         ppf = PPF(ppf_path)
         img = ppf.image(P['image_base'])
         if 'flash_end' in P:  # appended records: one flash buffer with 0xFF in the gaps
