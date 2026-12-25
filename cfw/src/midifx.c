@@ -3,11 +3,11 @@
  *
  *   ARP   plays the held notes (pads, or the trigs while they last) one by one: Up / Down / Up-Down / Random / Converge / Diverge / Pinky,
  *         Rate 1/32 .. 1/2, Octaves 1..4, Gate 10..100 %
- *   ECHO  repeats each note: Repeats 1..8, Time 1/16 .. 16/16, Fade 0..90 % softer each time, Pitch -12..+12 per repeat
+ *   ECHO  repeats each note: Repeats 1..8, Time 1/16 .. 16/16, Fade 0..90 % or Swell, Pitch -12..+12 or Oct PP
  *   (both on: the arp's notes are echoed)
  *
- *   Shift held: both, in a line each.  Shift + top / bottom key: the ARP / ECHO editor (rows ON + four settings: the
- *   encoder moves, a click edits, turning sets; Back stops, then closes). The settings are the track's MIDI channel's.
+ *   Hold Shift for both summaries. Shift + top / bottom key opens ARP / ECHO. Turn to move, click to edit.
+ *   After the four Echo settings, choose a preset. Click again to load it or Back to cancel.
  *
  * Every note of a MIDI track goes to one of two MIDI outputs, Jack or USB (each an object whose flash vtable's slot 0
  * is its message handler; messages {u32 type: 4 on / 5 off, u8 channel @4, note @6, velocity @7}). hooks.c points both
@@ -41,7 +41,7 @@ enum { ARPM_UP, ARPM_DOWN, ARPM_UPDOWN, ARPM_RANDOM, ARPM_CONVERGE, ARPM_DIVERGE
 #define MSG_ON 4  /* stock's MIDI message types */
 #define MSG_OFF 5
 #define MSG_CC 6
-static const u8 f_sh[8] = {2, 4, 7, 9, 13, 16, 20, 24}, f_n[8] = {7, 7, 4, 10, 8, 16, 10, 25};
+static const u8 f_sh[8] = {2, 4, 7, 9, 13, 16, 20, 24}, f_n[8] = {7, 7, 4, 10, 8, 16, 11, 26};
 #define MFX_DEF (1u << 31 | 2u << 4 | 5u << 9 | 3u << 13 | 2u << 16 | 3u << 20 | 12u << 24) /* 1/16, 60 %, 4 x 3/16, 30 % */
 struct arp {
     u8 ch, n, pad[2];     /* ch: its channel | output << 4 */
@@ -52,7 +52,7 @@ struct arp {
 struct mfx {
     u32 magic, now, beat; /* samples: the clock, one beat at the tempo (main loop) */
     void *dev[3];         /* the MIDI outputs, in the order their first notes came; [2] the Play+'s synths' input */
-    u8 ed, sel, edit;     /* the Repeat page's editor: 0 / 1 ARP / 2 ECHO, its row (0 ON, 1..4 the settings), editing */
+    u8 ed, sel, edit, pending; /* Repeat editor, row (0 ON, 1..4 settings, 5 Echo preset), editing, staged preset */
     struct arp a[SLOTS];
     struct { u32 due; u8 ch, note, vel, off; } ev[EVENTS]; /* off: paired slot + 1 for an On, 0 for an Off */
     u32 (*send[3])(void *, const u32 *); /* each output's stock handler */
@@ -88,12 +88,44 @@ static u32 cfg(u32 ch)
  * place and take the high mode bit from unused bit 29 (Pitch ends at 28). */
 #define MODE_HIGH (1u << 29)
 static u32 fmask(u32 i) { return i == ARP_MODE ? 3u : (2u << (31 - __builtin_clz(f_n[i] - 1u))) - 1; }
-static u32 fld(u32 c, u32 i) /* field i's value (one from the file past the field's count: its last) */
+static u32 fld(u32 c, u32 i) /* invalid saved values clamp to the last ordinary numeric setting */
 {
     u32 v = c >> f_sh[i] & fmask(i);
     if (i == ARP_MODE && v != ARPM_RANDOM && (c & MODE_HIGH))
         v |= 4;
-    return v < f_n[i] ? v : f_n[i] - 1u;
+    return v < f_n[i] ? v : f_n[i] - (i == ECHO_FADE || i == ECHO_PITCH ? 2u : 1u);
+}
+
+/* play-envyu fx.c, CFG[11] and CFG[14]. Use unassigned values in the existing
+ * fields. A preset writes only the four Echo fields, so edits still work and the
+ * ARP settings, both switches and project layout stay intact. */
+#define OCT_PP 25u
+#define SWELL 10u
+#define ECHO_MASK 0x1fffe000u
+#define ECHO_PRESET 5
+static const u16 presets[] = {(MFX_DEF & ECHO_MASK) >> 13,
+                              3u | 2u << 7 | OCT_PP << 11,
+                              3u | 1u << 3 | SWELL << 7 | 12u << 11};
+
+static u32 preset_of(u32 c)
+{
+    for (u32 i = 0; i < 3; i++)
+        if ((u16)(c >> 13) == presets[i])
+            return i;
+    return 3;
+}
+
+static u32 echo_vel(u32 fade, u32 pitch, u32 v)
+{
+    if (fade == SWELL)
+        return v * 5 / 4 > 127 ? 127 : v * 5 / 4;
+    v = v * (10 - fade) / 10;
+    return !v && pitch == OCT_PP ? 1 : v;
+}
+
+static s32 echo_delta(u32 pitch, u32 k)
+{
+    return pitch == OCT_PP ? (k & 1 ? 12 : -12) : (s32)pitch - 12;
 }
 
 /* Index for step k, over the whole held chord and its octave copies. */
@@ -157,9 +189,10 @@ static void play(struct mfx *x, u32 ch, u32 note, u32 vel, u32 c)
         return;
     u32 t = (fld(c, ECHO_TIME) + 1) * x->beat / 4, v = vel;
     s32 n = (s32)note;
+    u32 fade = fld(c, ECHO_FADE), pitch = fld(c, ECHO_PITCH);
     for (u32 k = 1; k <= fld(c, ECHO_COUNT) + 1; k++) {
-        v = v * (10 - fld(c, ECHO_FADE)) / 10;
-        n += (s32)fld(c, ECHO_PITCH) - 12;
+        v = echo_vel(fade, pitch, v);
+        n += echo_delta(pitch, k);
         if (!v || n < 0 || n > 127)
             break;
         later(x, x->now + k * t, t / 2, ch, (u32)n, v);
@@ -315,7 +348,8 @@ void cfw_mfx_tick(void)
  * Shift held: ARP and ECHO, each a card with its settings in a line (or Off) and a small picture. Shift + top / bottom
  * key: that effect's editor (the picture, the ON chip, four boxes), like the FX page's Reverb / Delay editors: the
  * encoder moves along the rows (ON first), a click edits the row (on ON: flips it), turning changes it; a click or Back
- * stops editing, Back again or the same key = the page. The track's channel (its trigs' Device) picks the settings. */
+ * stops editing. On the Echo preset a click loads the choice and Back cancels it. Back again or the same key
+ * returns to the page. The track's channel (its trigs' Device) picks the settings. */
 
 int cfw_mfx_open(void)
 {
@@ -347,11 +381,24 @@ int cfw_mfx_input(u32 ch, u32 kind, u32 id, u32 val)
                                                                               * row's value (the control rules) */
         s32 d = (s32)val, r = (s32)x->sel + d;
         if (kind == IN_ENC && !x->edit) {
-            x->sel = (u8)(r < 0 ? 0 : r > 4 ? 4 : r);
-        } else { /* the value, clamped */
+            s32 end = x->ed == ED_ECHO ? ECHO_PRESET : 4;
+            x->sel = (u8)(r < 0 ? 0 : r > end ? end : r);
+        } else if (x->sel == ECHO_PRESET) {
+            /* Browse without replacing four custom values until Click. Back cancels. */
+            if (x->ed == ED_ECHO && x->edit && d) {
+                s32 next = (x->pending == 3 ? 0 : (s32)x->pending) + d;
+                x->pending = (u8)(next < 0 ? 0 : next > 2 ? 2 : next);
+            }
+        } else if (x->ed && x->sel && x->sel <= 4) {
             u32 b = (x->ed - 1u) * 4u + x->sel - 1u;
-            s32 n = (s32)f_n[b], v = (s32)fld(c, b) + d;
+            s32 n = (s32)f_n[b], v = (s32)fld(c, b);
+            /* Swell sits just below zero attenuation on the dial. */
+            if (b == ECHO_FADE)
+                v = (v + 1) % n;
+            v += d;
             v = v < 0 ? 0 : v >= n ? n - 1 : v;
+            if (b == ECHO_FADE)
+                v = v ? v - 1 : (s32)SWELL;
             u32 m = fmask(b) << f_sh[b];
             if (b == ARP_MODE)
                 c = (c & ~MODE_HIGH) | (v >= 4 ? MODE_HIGH : 0);
@@ -371,6 +418,12 @@ int cfw_mfx_input(u32 ch, u32 kind, u32 id, u32 val)
     } else if (id == BTN_CLICK && !x->sel) {
         set(ch, c ^ (x->ed == ED_ECHO ? F_ECHO : F_ARP));
     } else if (id == BTN_CLICK) {
+        if (x->ed == ED_ECHO && x->sel == ECHO_PRESET) {
+            if (!x->edit)
+                x->pending = (u8)preset_of(c);
+            else if (x->pending < 3 && x->pending != preset_of(c))
+                set(ch, (c & ~ECHO_MASK) | (u32)presets[x->pending] << 13);
+        }
         x->edit = !x->edit;
     } else if (x->edit) { /* Back: done editing, then the editor */
         x->edit = 0;
@@ -388,6 +441,8 @@ u32 cfw_mfx_key(u32 ch)
         return 0;
     const struct arp *a = arp_of(x, ch);
     u32 h = cfg(ch) ^ (u32)x->ed << 1 ^ (u32)x->sel << 3 ^ (u32)x->edit << 6 ^ ch << 7;
+    if (x->edit && x->sel == ECHO_PRESET)
+        h ^= (u32)x->pending << 16;
     return a ? ui_fnv(h ^ a->n, a->note, a->n) : h;
 }
 
@@ -433,14 +488,22 @@ static void roll(const struct mfx *x, u32 ch, u32 c, u32 fx, int x0, int y0, int
         int y = ROLL_Y(a ? a->note[i] : 60 + demo[i]);
         ui_rect(UI_GRID, x0 + 2, y, x1 - 2, y + 2, 1);
     }
+    u32 fade = fld(c, ECHO_FADE), pitch = fld(c, ECHO_PITCH), vel = fade == SWELL ? 48 : 100;
+    s32 echo = 60;
     for (u32 k = 0; k < 16; k++) {
         u32 note, ht = 4;
-        if (fx) { /* one note and its repeats, each softer */
+        if (fx) { /* one note and its repeats, height follows velocity */
             u32 t = fld(c, ECHO_TIME) + 1, r = k / t;
             if (k % t || r > fld(c, ECHO_COUNT) + 1)
                 continue;
-            note = (u32)(60 + (s32)r * ((s32)fld(c, ECHO_PITCH) - 12));
-            ht = r ? 3 + 7 * (10 - fld(c, ECHO_FADE)) / 10 : 10;
+            if (r) {
+                echo += echo_delta(pitch, r);
+                vel = echo_vel(fade, pitch, vel);
+                if (!vel || echo < 0 || echo > 127)
+                    break;
+            }
+            note = (u32)echo;
+            ht = 2 + vel / 12;
         } else {
             u32 tot = n * (fld(c, ARP_OCT) + 1), i = arp_at(fld(c, ARP_MODE), k, tot, k * 7 + 3);
             note = (a ? a->note[i % n] : 60 + demo[i % n]) + 12 * (i / n);
@@ -463,6 +526,10 @@ static const char *val_of(u32 c, u32 f, char *q)
         return v == ARPM_CONVERGE ? "Converge" : v == ARPM_DIVERGE ? "Diverge" : mode[v];
     if (f == 1)
         return rate[v];
+    if (f == ECHO_FADE && v == SWELL)
+        return "Swell";
+    if (f == ECHO_PITCH && v == OCT_PP)
+        return "Oct PP";
     char *p = q;
     if (f == 7)
         *p++ = v < 12 ? '-' : '+', v = v < 12 ? 12 - v : v - 12;
@@ -478,6 +545,11 @@ int cfw_mfx_draw(u32 ch)
         return 0;
     u32 c = cfg(ch);
     char b[4][17]; /* use the short mode names in the summary beside the roll */
+    static const char *const names[4] = {"Default", "Oct PingPong", "Swell", "Custom"};
+    int pending = x->ed == ED_ECHO && x->sel == ECHO_PRESET && x->edit && x->pending < 3;
+    if (pending)
+        c = (c & ~ECHO_MASK) | (u32)presets[x->pending] << 13;
+    u32 style = preset_of(c);
     if (!x->ed) { /* the Shift layer: a card per effect */
         for (u32 k = 0; k < 2; k++) {
             const int x0 = UI_LKEY_W + 3, x1 = 316, y = k ? 122 : 28, h = 90;
@@ -490,6 +562,8 @@ int cfw_mfx_draw(u32 ch)
             else if (!k) /* Up 1/16 x2 */
                 p = cfw_put_str(cfw_put_str(cfw_put_str(cfw_put_str(p, mode[fld(c, ARP_MODE)]), " "), rate[fld(c, ARP_RATE)]), " x"),
                 p = cfw_put_uint(p, fld(c, ARP_OCT) + 1);
+            else if (style == 1 || style == 2)
+                p = cfw_put_str(p, names[style]);
             else /* 4 x 3/16 */
                 p = cfw_put_str(cfw_put_uint(p, fld(c, ECHO_COUNT) + 1), " x "), p = cfw_put_uint(p, fld(c, ECHO_TIME) + 1),
                 p = cfw_put_str(p, "/16");
@@ -506,18 +580,27 @@ int cfw_mfx_draw(u32 ch)
     *cfw_put_uint(cfw_put_str(b[0], ch & 0x20 ? "Synth " : "Channel "), (ch & 15) + 1u) = 0;
     ui_text(RX0, 26, UI_M, UI_TEXT, 0, nm);
     ui_text(RX0 + ui_text_w(UI_M, nm) + 8, 29, UI_S, UI_SUB, 0, b[0]);
+    if (fx) {
+        int active = x->sel == ECHO_PRESET;
+        if (active && !x->edit)
+            ui_rect(ui_shade(ACC, 200), 161, 24, 164 + ui_text_w(UI_S, names[style]) + 15, 45, 4);
+        ui_chip(164, 27, UI_S, active ? (x->edit ? 0 : ACC) : UI_SUB,
+                active ? (x->edit ? ACC : UI_CELL) : UI_CARD, names[style]);
+    }
     if (!x->sel) /* the ON row */
         ui_rect(ui_shade(ACC, 200), RX1 - 40, 24, RX1 + 2, 45, 4);
     const char *os = on ? "ON" : "OFF"; /* centred in the row's frame (ui_chip: the text + 12) */
     ui_chip(RX1 - 19 - (ui_text_w(UI_S, os) + 12) / 2, 27, UI_S, on ? 0 : UI_SUB, on ? ACC : UI_CELL, os);
     ui_rect(UI_CARD, RX0, RY0, RX1, RY1, 4);
     roll(x, ch, c, fx, RX0, RY0, RX1, RY1);
+    if (pending)
+        ui_text(RX1 - 8, RY0 + 5, UI_S, ACC, OPT_RIGHTX, "Click to load");
     for (u32 i = 0; i < 4; i++) {
         u32 f = fx * 4 + i;
         val[i] = val_of(c, f, b[i]);
-        unit[i] = f == 3 || f == 6 ? "%" : "";
+        unit[i] = f == 3 || (f == ECHO_FADE && fld(c, f) != SWELL) ? "%" : "";
     }
-    cfw_v3_boxes(lab + fx * 4, val, unit, x->sel ? (s32)(x->sel - 1u) | (x->edit ? V3_EDIT : 0) : -1, ACC, 4);
+    cfw_v3_boxes(lab + fx * 4, val, unit, x->sel && x->sel <= 4 ? (s32)(x->sel - 1u) | (x->edit ? V3_EDIT : 0) : -1, ACC, 4);
     ui_leftkeys("ARP", "ECHO", fx, ACC);
     return 1;
 }

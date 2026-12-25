@@ -13,12 +13,11 @@ extern void fw_rnd_apply(void *rnd, void *pattern);
 extern void fw_rnd_reroll(void *rnd);
 extern u32 fw_rnd_samples[], fw_rnd_synths[]; /* stock type records: 0x64 B, +0 name */
 
-#define RND_SEL 0x04    /* the selection (layout.h SEL_*) */
 #define RND_TYPE 0x0c
-#define RND_SEED 0x10   /* u32: its first entry's */
-enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
+enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_THIN, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
+_Static_assert(T_THIN + 1 == RND_THIN, "Thin Out knob position");
 static const char names[] = "Melodic Walk\0Octave Jump\0Mirror\0Humanize\0Accent\0Ratchet\0Chance Dice\0Action Dice\0"
-                            "In Scale\0Note Length\0Call & Response\0Start Scatter";
+                            "Thin Out\0In Scale\0Note Length\0Call & Response\0Start Scatter";
 
 static int bank(void *rnd) { return U8(PTR(rnd, RND_SEL), SEL_SYNTH_BANK) != 0; }
 static int smax(void *rnd) { return bank(rnd) ? 3 : 9; }
@@ -67,7 +66,7 @@ void cfw_rnd_text(void *rnd, void *w)
 /* the parameters each type sets */
 static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},
                                {SP_MICROMOVE, SP_VOLUME}, {SP_VOLUME, SP_VOLUME}, {SP_REPEAT_TYPE, SP_REPEAT_TYPE},
-                               {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {SP_NOTE, SP_NOTE},
+                               {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {255, 255}, {SP_NOTE, SP_NOTE},
                                {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}};
 
 struct sel1 { /* a track of the selection */
@@ -260,6 +259,11 @@ static u32 percent(void *rnd)
     return af <= 0 ? 0 : af >= 1 ? 100 : (u32)(af * 100 + 0.5f);
 }
 
+u32 cfw_thin_amount(void *rnd)
+{
+    return cfw_ram.rnd_x == RND_THIN && cfw_ptr_ok(PTR(rnd, RND_SEL)) && kind(rnd) == T_THIN ? percent(rnd) : 0;
+}
+
 /* the live preview (the audio interrupt, hooks.c): one of our types with its amount up */
 int cfw_rnd_own(void *rnd) { return U32(rnd, RND_AMOUNT) && ours(rnd); }
 /* ... it sets parameter id of this playing step: 1, *v the new value (v 0: only asked) */
@@ -268,7 +272,7 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
     u32 x = kind(rnd), off, t;
     u8 *pv = PTR(PTR(rnd, RND_SEL), SEL_PVIEW);
     struct sel1 q;
-    if (x >= T_N || (ids[x][0] != id && ids[x][1] != id) || !cfw_ptr_ok(pv))
+    if (x >= T_N || x == T_THIN || (ids[x][0] != id && ids[x][1] != id) || !cfw_ptr_ok(pv))
         return 0;
     off = (u32)((u8 *)st - pv - BUF_STEP0), t = off / BUF_TRACK_STRIDE, off = off % BUF_TRACK_STRIDE / BUF_STEP_SIZE;
     if (t >= NUM_TRACKS || off >= NUM_STEPS ||
@@ -298,6 +302,13 @@ void cfw_rnd_apply(void *rnd, void *pattern)
     u32 x = kind(rnd), a = percent(rnd);
     if (x >= T_N) {
         fw_rnd_apply(rnd, pattern);
+        return;
+    }
+    if (x == T_THIN) {
+        if (a && CFW_EXT_CHECKED)
+            cfw_thin_apply(rnd, pattern);
+        AT(rnd, RND_AMOUNT, float) = 0;
+        fw_rnd_reroll(rnd);
         return;
     }
     cfw_edit_lock();

@@ -11,9 +11,11 @@ FreePlay's own code is under the MIT License (`LICENSE`). These parts come from 
 | Call & Response adapted from [play-envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c#L403-L416) (2026 play-envyu contributors) | `cfw/src/rnd.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
 | In Scale, Note Length and Octave Jump adapted from [play-envyu Randomize](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c) (2026 play-envyu contributors) | `cfw/src/rnd.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
 | Arpeggio patterns adapted from [play-envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/arp.c#L206-L219) (2026 play-envyu contributors) | `cfw/src/midifx.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
+| Oct PingPong and Swell adapted from [play-envyu Echo](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/fx.c) (2026 play-envyu contributors) | `cfw/src/midifx.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
+| Thin Out adapted from [play-envyu Randomize](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c#L629-L639) (2026 play-envyu contributors) | `cfw/src/thin.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
 | Ideas from play-envyu (envyuu), used with the author's permission | `cfw/src/midifx.c`, `cfw/src/usbaudio.c` | MIT |
 
-Include `cfw/licenses/play-envyu-LICENSE.txt` with any distribution of the Beat, Randomize or ARP adaptations.
+Include `cfw/licenses/play-envyu-LICENSE.txt` with any distribution of the Beat, Randomize, Echo or ARP adaptations.
 
 The upstream installer saves `Inter-LICENSE.txt` and `Elements-LICENSE.txt` next to the firmware file.
 

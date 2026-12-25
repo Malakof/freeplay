@@ -429,6 +429,22 @@ void cfw_sel_each(void (*cb)(void *trk, void *st, u32 t, u32 k, void *arg), void
 u32 cfw_chance_act(void *step, u32 v);  /* the sequencer's Action read: pair 1's only when it passed */
 extern s32 fw_rnd_mod(void *mod, void *st, u32 idx, s32 v, u32 passed); /* stock's randomizer modulator's two slots */
 extern u32 fw_rnd_aff(void *mod, void *st, u32 idx);
+/* Thin Out is a transient preview, never part of a project. */
+#define RND_THIN 9
+#define THIN_SKIP 0x7d
+struct thin_plan {
+    u8 *pv;
+    u32 seed, amount, muted[NUM_TRACKS][2];
+};
+struct thin_state {
+    u32 ms, index;
+    struct thin_plan plan[2];
+};
+struct thin_state *cfw_thin_state(void);
+u32 cfw_thin_amount(void *rnd);
+void cfw_thin_tick(struct thin_state *state, void *rnd);
+int cfw_thin_muted(void *step);
+void cfw_thin_apply(void *rnd, void *pattern);
 int cfw_rnd_own(void *rnd);                              /* rnd.c: the live preview of FreePlay's Randomize types */
 int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v);
 int cfw_rnd_act(void *rnd, void *st);

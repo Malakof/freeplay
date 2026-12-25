@@ -82,7 +82,7 @@ def as_read(c, pid):
 ALL = [0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 18, 19, 20]
 for x, nm in enumerate(names):
     vp.call_fn(step, rnd, -40)
-    vp.call_fn(step, rnd, 9 + x + 1)
+    vp.call_fn(step, rnd, 9 + x + 1 + int(x >= 8))  # Thin Out has its own trig tests
     sel = vp.r32(rnd + 4)
     pairs = vp.r32(sel + 4)
     for j, c in enumerate(STEPS):
@@ -134,5 +134,21 @@ while presses < 4 and snapshot(PIDS[1]) != before:
     s.run_ms(100)
     presses += 1
 check('Shift + Back undoes it', snapshot(PIDS[1]) == before, f'{snapshot(PIDS[1])} (before {before}), {presses} presses')
+# Thin Out changes trig activation rather than a parameter. Use a sample from the card.
+vp.call_fn(step, rnd, -40)
+vp.call_fn(step, rnd, 9 + 9)
+muted = link_symbol(ppf, 'cfw_thin_muted')
+for j, c in enumerate(STEPS):
+    vp.mu.mem_write(pairs + 2 * j, bytes([0, c]))
+vp.w32(pairs + 0x800, len(STEPS))
+for pct, n in [(50, 2), (100, 7)]:
+    vp.mu.mem_write(rnd + 0x30, struct.pack('<f', pct / 100))
+    s.run_ms(110)
+    silent = [c for c in STEPS if vp.call_fn(muted, d.step(0, c))]
+    check(f'Thin Out {pct}% on samples', len(silent) == n and (pct == 100 or all(c % 4 for c in silent))
+          and all(d.is_on(0, c) for c in STEPS), str(silent))
+vp.call_fn(apply, rnd, pv)
+after = [c for c in STEPS if not d.is_on(0, c)]
+check('sample Apply matches the last preview', after == silent, str(after))
 print(f'{sum(res)}/{len(res)} passed')
 sys.exit(0 if all(res) else 1)

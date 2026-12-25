@@ -184,6 +184,8 @@ u32 cfw_seq_param(void *step, u32 i, void *trk, void *data)
     u32 v = fw_param_get(step, i, trk, data);
     if (!cfw_live()) /* (the audio interrupt) */
         return v;
+    if ((i == SP_CHANCE || i == SP_ACTION) && cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step))
+        return i == SP_CHANCE ? THIN_SKIP : 0;
     if (i == SP_CHANCE)
         return !(v & 0xff) && cfw_chance_tl(step) ? CX_MARK : v;
     if (i == SP_ACTION) /* (read after the decision: pair 1's action only when pair 1 passed; chance.c) */
@@ -199,6 +201,10 @@ u32 cfw_seq_param(void *step, u32 i, void *trk, void *data)
 extern u32 fw_chance(void *st, u32 c, void *data);
 u32 cfw_chance_dec(void *st, u32 c, void *data)
 {
+    if (c == THIN_SKIP && cfw_live()) {
+        cfw_ram.view.cx_st = 0;
+        return 0; /* skip all action pairs too */
+    }
     u32 r = c == CX_MARK ? 1 : fw_chance(st, c, data) & 0xff;
     return cfw_live() ? cfw_chance_more(st, data, r) : r;
 }

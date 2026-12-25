@@ -231,6 +231,71 @@ class MidiInterrupt(unittest.TestCase):
                     mu.hook_del(hook)
                     mu.reg_write(arm.UC_ARM_REG_PRIMASK, 0)
 
+    def test_echo_bounds_and_legacy_words(self):
+        # The first out-of-range repeat ends the chain, never wrapping a MIDI pitch.
+        self.e.w32(self.save + MFX, 1 << 31 | 2 | 3 << 13 | 2 << 20 | 25 << 24)
+        self.event(ON, 116, 100)
+        self.tick(80)
+        self.assertEqual(self.sent, [(ON, 116, 100)])
+        self.sent.clear()
+        self.event(ON, 115, 1)
+        self.tick(80)
+        self.assertEqual(self.sent, [(ON, 115, 1)] +
+                         [(k, p, int(k == ON)) for p in (127, 115, 127, 115) for k in (ON, OFF)])
+        self.assertEqual(self.e.call(self.sym['fld'], 15 << 20, 6), 9)
+        self.assertEqual(self.e.call(self.sym['fld'], 31 << 24, 7), 24)
+        self.sent.clear()
+        self.e.w32(self.save + MFX, ECHO | 9 << 20)
+        self.event(ON, 60, 1)
+        self.tick(145)
+        self.assertEqual(self.sent, [(ON, 60, 1)])  # classic decay still reaches zero
+
+    def test_echo_fields_and_custom_preset(self):
+        e = self.e
+        edit = self.sym['cfw_mfx_input']
+        e.stub(self.sym['cfw_mod_touch'], lambda *_: 0)
+        base = ARP | 2 | 1 << 29 | 6 << 4 | 9 << 9 | 4 << 13 | 3 << 16 | 24 << 24
+        e.w32(self.save + MFX, base)
+        e.call(edit, 0, 1, 3, 0)  # bottom key, Echo
+        e.call(edit, 0, 4, 0, 3)  # Fade
+        e.call(edit, 0, 1, 6, 0)
+        e.call(edit, 0, 4, 0, 0xffffffff)  # below 0%
+        self.assertEqual(e.r32(self.save + MFX), base | 10 << 20)
+        e.call(edit, 0, 4, 0, 1)
+        self.assertEqual(e.r32(self.save + MFX), base)
+        e.call(edit, 0, 1, 6, 0)
+        e.call(edit, 0, 4, 0, 1)  # Pitch
+        e.call(edit, 0, 1, 6, 0)
+        e.call(edit, 0, 4, 0, 1)
+        custom = base | 1 << 24
+        self.assertEqual(e.r32(self.save + MFX), custom)
+        e.call(edit, 0, 1, 6, 0)
+        e.call(edit, 0, 4, 0, 8)  # last row
+        for key in (7, 6):  # Back cancels, Click commits
+            e.call(edit, 0, 1, 6, 0)
+            e.call(edit, 0, 4, 0, 2)
+            self.assertEqual(e.r32(self.save + MFX), custom)
+            e.call(edit, 0, 1, key, 0)
+        self.assertEqual(e.r32(self.save + MFX), (base & ~0x1fffe000) | 3 << 13 | 1 << 16 | 10 << 20 | 12 << 24)
+
+    def test_confirm_unchanged_preset_does_not_dirty_project(self):
+        e = self.e
+        edit = self.sym['cfw_mfx_input']
+        changes = []
+        e.stub(self.sym['cfw_mod_touch'], lambda *_: changes.append(True) or 0)
+        e.call(edit, 0, 1, 3, 0)
+        e.call(edit, 0, 4, 0, 5)
+        for word in (0x8c326a22, 0xb9206a63, 0xaca16a6b):
+            e.w32(self.save + MFX, word)
+            e.call(edit, 0, 1, 6, 0)
+            e.call(edit, 0, 1, 6, 0)
+            self.assertEqual(e.r32(self.save + MFX), word)
+        self.assertEqual(changes, [])
+        e.call(edit, 0, 1, 6, 0)
+        e.call(edit, 0, 4, 0, 0xffffffff)
+        e.call(edit, 0, 1, 6, 0)
+        self.assertEqual(changes, [True])
+
     def test_fragmented_full_queue(self):
         self.e.w32(self.save + MFX, ECHO)
         for note in (60, 62, 64):
