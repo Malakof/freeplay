@@ -17,6 +17,7 @@ Turn back to **0%** to discard the preview. Press the physical **Save** key to a
 
 | Jam guides | English | Français |
 |---|---|---|
+| J6 | [Perform track selection and mute lights](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j6.en.md) | [Sélection des pistes et témoins de Perform](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j6.fr.md) |
 | J5 | [Beat Accent, Loose Timing and Scale Walk](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j5.en.md) | [Beat Accent, Loose Timing et Scale Walk](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j5.fr.md) |
 | J4 | [Swap Steps, Scatter Steps and In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.en.md) | [Swap Steps, Scatter Steps et In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.fr.md) |
 | J3 | [Echo and Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.en.md) | [Echo et Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md) |

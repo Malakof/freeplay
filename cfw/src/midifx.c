@@ -16,6 +16,7 @@
  * (cfw_mfx_tick, every 128 frames: 2.9 ms), the same interrupt the sequencer plays notes from. Settings: one u32 per
  * channel in the project's FreePlay file (mod_save.mfx; bit 31 clear = the defaults). */
 #include "slice.h"
+#include "jam.h"
 #include "dlw.h"
 #include "ui.h"
 
@@ -273,6 +274,8 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
     x->dev[p] = dev, x->send[p] = send;
     if (type == MSG_ON && !vel)
         type = MSG_OFF;
+    if (type == MSG_ON)
+        cfw_jam_route(ch);
     struct arp *a = 0, *f = 0;
     for (u32 s = 0; s < SLOTS; s++) {
         if (x->a[s].n && x->a[s].ch == ch)

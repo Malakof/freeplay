@@ -10,6 +10,7 @@
  *   - the pads' LEDs: folder, track and LFO colours; each frame sent once
  *   - Save Project's folder (a new project's: always under /Projects) */
 #include "slice.h"
+#include "jam.h"
 #include "ui.h"
 
 extern void fw_app_update(void *app);
@@ -632,7 +633,10 @@ __attribute__((noinline)) static int taken(int ok, u32 slot, u32 a, u32 b)
 
 void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
 {
-    if (activity(IN_PAD, a, b) || taken(cfw_ext_ok(), IN_PAD, a, b))
+    if (activity(IN_PAD, a, b))
+        return;
+    int ok = cfw_ext_ok();
+    if ((ok && cfw_jam_select(l, a, b)) || taken(ok, IN_PAD, a, b))
         return;
     fw_in_pad(l, a, b, c);
 }
@@ -669,7 +673,10 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
         v->shift |= v->shift & 1 ? 2 : 0; /* (a FreePlay Shift combo: Shift's release no lone tap, the tracks kept) */
         return;
     }
-    fw_in_button(l, a, b, c);
+    if (ok && a == BTN_PERFORM)
+        cfw_jam_button(l, a, b, c);
+    else
+        fw_in_button(l, a, b, c);
 }
 void cfw_in_knob(void *l, u32 a, u32 b, u32 c)
 {

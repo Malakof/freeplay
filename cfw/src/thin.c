@@ -1,6 +1,7 @@
 /* Randomize step maps (play-envyu, fw/nis.c and fw/pf.c, MIT). Only the
  * main loop builds maps. The sequencer and the pads read the published one. */
 #include "slice.h"
+#include "jam.h"
 
 extern char fw_app_obj[];
 extern void fw_trigger_step(void *step, void *ctx, void *event);
@@ -165,7 +166,10 @@ void cfw_trigger_step(void *step, void *ctx, void *event)
 {
     if ((cfw_ram.rnd_x == RND_SWAP || cfw_ram.rnd_x == RND_SCAT) && cfw_live())
         step = cfw_step_source(step);
-    fw_trigger_step(step, ctx, event);
+    if (cfw_live())
+        cfw_jam_trigger(step, ctx, event);
+    else
+        fw_trigger_step(step, ctx, event);
 }
 
 /* Check the complete permutation before writing the first byte. */

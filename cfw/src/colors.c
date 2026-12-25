@@ -9,6 +9,7 @@
  * not written over: the picker reads it again first.
  * The pad part runs from the LED set hook (cfw_led_set) and the main loop's tick. */
 #include "slice.h"
+#include "jam.h"
 #include "dlw.h"
 #include "ui.h"
 extern char fw_app_obj[];
@@ -203,6 +204,8 @@ const u8 *cfw_track_pad(u32 idx, const u8 *rgb)
             return 0;
         return c->pat[k >> 3] & bit ? pal_led[pc - 1] : pal_dim[pc - 1];
     }
+    if (col == 16 && !cfw_is_step_grid(mode))
+        return cfw_jam_led(ctrl, row);
     if (!cfw_is_step_grid(mode))
         return 0; /* Perform, pattern mode: stock */
     u32 bank = U8(mode, MODE_BANK) ? 1u : 0u, k = row;

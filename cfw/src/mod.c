@@ -19,6 +19,7 @@
  * Settings are per project: /Projects/cfwMod.<name>, written a moment after the last change. No file = all
  * off. Heap state, allocated once per boot, its pointer on the knob pages' state (cfw_ram is full). */
 #include "slice.h"
+#include "jam.h"
 #include "dlw.h"
 #include "ui.h" /* (TRACK_PAL) */
 
@@ -121,6 +122,7 @@ struct cfw_mod {
     u8 active[MT_START]; /* bit = track (the live targets: mod_set, lfo_write) */
     s16 base[MT_START][MOD_TRACKS], last[MT_START][MOD_TRACKS];
     struct thin_state thin;
+    struct jam jam;
     u32 crush_st[MOD_TRACKS][2][4]; /* the decimator, per channel: phase, hold step, held sample, noise (svf.c) */
 };
 
@@ -129,6 +131,12 @@ static inline struct cfw_mod *peek(void)
     void **slot = cfw_pages_mod(0);
     struct cfw_mod *m = slot ? *slot : 0;
     return m && m->magic == MOD_MAGIC ? m : 0;
+}
+
+struct jam *cfw_jam_state(void)
+{
+    struct cfw_mod *m = peek();
+    return m ? &m->jam : 0;
 }
 
 struct thin_state *cfw_thin_state(void)
@@ -863,6 +871,7 @@ void cfw_mod_tick(void *app)
     char *buf = sq ? VFN(seq, SEQ_VT_PLAY_BUF, char *)(seq) : 0;
     if (!cfw_ptr_ok(buf))
         buf = 0;
+    cfw_jam_main(&m->jam, app, buf);
     for (u32 t = 0; t < MOD_TRACKS; t++) {
         void **ctx = buf ? (void **)(buf + BUF_CTX + t * BUF_TRACK_STRIDE) : 0;
         void *inst = ctx ? ctx[0] : 0, *mix = ctx ? ctx[1] : 0;
