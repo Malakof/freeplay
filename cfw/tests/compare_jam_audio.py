@@ -32,7 +32,7 @@ def probe(root, profile, channels):
     read, write = v.mu.mem_read, v.mu.mem_write
     v.mu.mem_map(SCRATCH, 0x10000)
     mod, usb, block, ring = [SCRATCH + off for off in (0, 0x5000, 0x7000, 0x8000)]
-    v.w32(mod, 0x4d4f4431)
+    v.w32(mod, 0x4d4f4432 if 'cfw_lfo_trigger' in syms else 0x4d4f4431)
     for track, target, mask in product(range(8), range(14), range(16)):
         for lfo, amount in enumerate((-128, 127, -1, 1)):
             addr = mod + 4 + 52 + (lfo * 8 + track) * 14 + target

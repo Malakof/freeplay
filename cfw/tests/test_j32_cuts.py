@@ -54,7 +54,7 @@ class Slicer(World):
         self.entries, self.chans = entries, chans
         self.slots, self.mod = e.alloc(32), e.alloc(16384)
         e.w32(self.slots + 4, self.mod)  # PS_MOD
-        e.w32(self.mod, 0x4d4f4431)
+        e.w32(self.mod, 0x4d4f4432 if 'cfw_lfo_trigger' in self.cfw else 0x4d4f4431)
         e.stub(self.cfw['cfw_pages_slot'], lambda _, k, *_a: self.slots + 4 * k)
         e.stub(self.cfw['cfw_state_make'], self.allocate)
         e.stub(self.cfw['cfw_held_steps'], lambda *_: self.held)
