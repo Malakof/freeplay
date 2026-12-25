@@ -42,6 +42,22 @@ static struct beat_scan scan(const int16_t *a, const int16_t *b, uint32_t frames
         assert(j >= previous[0]); /* higher sensitivity never removes an earlier marker */
         memcpy(previous, cuts, sizeof previous);
     }
+    for (unsigned level = 1; level <= 16; level++) {
+        for (int dir = -1; dir <= 1; dir++) {
+            uint16_t target[BEAT_SLICES] = {0};
+            beat_pick(&s, level, cuts);
+            unsigned expected = level;
+            for (int i = 1; i <= 16; i++) {
+                expected = 1 + ((int)level - 1 + 16 + dir * i) % 16;
+                beat_pick(&s, expected, target);
+                if (target[0] != cuts[0] || memcmp(cuts, target, target[0] * sizeof *cuts))
+                    break;
+            }
+            assert(beat_distinct(&s, level, dir, cuts) == expected);
+            assert(cuts[0] == target[0] && !memcmp(cuts, target, target[0] * sizeof *cuts));
+        }
+    }
+    beat_pick(&s, 16, cuts); /* scan callers inspect the highest sensitivity */
     return s;
 }
 

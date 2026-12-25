@@ -14,4 +14,7 @@ struct beat_scan {
 int beat_scan_tick(struct beat_scan *s, const int16_t *left, const int16_t *right, uint32_t frames, uint32_t rate);
 /* Emit a FreePlay cut list (count in slot 0). Zero count means no usable internal cuts. */
 void beat_pick(const struct beat_scan *s, uint32_t level, uint16_t *cuts);
+/* Search at most 15 other levels, wrapping at either end. cuts is the
+ * current beat_pick result. No PCM access or change to the scan. */
+uint32_t beat_distinct(const struct beat_scan *s, uint32_t level, int direction, uint16_t *cuts);
 #endif
