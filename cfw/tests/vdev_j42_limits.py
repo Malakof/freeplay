@@ -188,8 +188,8 @@ def direct(ppf, work):
         expect()
         gate(route, 52, 1)
         print('PASS', port, 'silent retrigger cancels only its own unisons')
-    # Inversions predate the Step ARP provenance check. A standalone pad
-    # Off at the displaced pitch is also deferred, even with no step pointer.
+    # Inversions must pass a live pad release immediately with its original
+    # velocity. Only a scheduled expiration on this row can be deferred.
     jam = midi.v.call_fn(link_symbol(ppf, 'cfw_jam_state'))
     for port in midi.ports:
         route = (port, 0)
@@ -209,6 +209,7 @@ def direct(ppf, work):
             tick(5)
             expect(*[(route, ON, n, 90) for n in voiced])
             msg(route, OFF, pitch, 77)
+            expect((route, OFF, pitch, 77))
             tick(14)
             expect()
             if style < 31:
@@ -219,11 +220,11 @@ def direct(ppf, work):
                 msg(route, CC, 123)
                 expect((route, CC, 123, 0))
             tick(1)
-            expect((route, OFF, pitch, 0), *[(route, OFF, n, 0) for n in voiced])
+            expect(*[(route, OFF, n, 0) for n in voiced])
             msg(route, ON, pitch, 83)
             msg(route, OFF, pitch, 77)
             expect((route, ON, pitch, 83), (route, OFF, pitch, 77))
-            print('PASS known inversion limit', port, style, pitch, 'live Off 77 deferred to 0')
+            print('PASS inversion', port, style, pitch, 'live Off 77 preserved')
     return True
 
 
