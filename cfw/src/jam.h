@@ -68,6 +68,7 @@ int cfw_arp_enabled(u32 ch);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
 void cfw_jam_main(struct jam *j, void *app, void *buf);
 const u8 *cfw_jam_led(void *ctrl, u32 row);
+void cfw_pulse_validate(struct jam *j);
 int cfw_pulse_input(u32 slot, u32 id, u32 val);
 void *cfw_pulse_source(void *step);
 const u8 *cfw_pulse_led(u32 t, u32 s);

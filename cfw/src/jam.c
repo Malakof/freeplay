@@ -452,6 +452,8 @@ static void option_changed(void *const *f)
     struct jam *j = cfw_jam_state();
     if (j && !j->pulse_on)
         j->pulse.state = 0;
+    else if (j && j->pulse.state == 1)
+        cfw_pulse_validate(j);
     if (j && j->classic)
         j->request = 0;
     cfw_colors_refresh_pads();
@@ -688,6 +690,43 @@ static void pulse_number(const char *label, u32 n)
     cfw_toast(msg);
 }
 
+/* Only the foreground inspects the track. Until Store, body is unused:
+ * keep a byte per step to detect Undo/Redo changing eligibility. */
+static u8 pulse_kind(struct jam *j, u32 i)
+{
+    u8 *st = pulse_step(j, i);
+    s16 note;
+    if (!cfw_step_on(st))
+        return 0;
+    if ((st[STEP_MASK + 3] & (MASK_CXTL >> 24)) ||
+        (j->pulse.track >= MOD_TRACKS && (!cfw_param(st, SP_NOTE, &note) || note < 12)))
+        return 2;
+    return 1;
+}
+
+static u32 pulse_length(struct jam *j, u32 t)
+{
+    void *trk = VFN(j->buf, PV_VT_TRACK, void *, int)(j->buf, (int)t);
+    return cfw_step_ok(trk) ? VFN(trk, TRACK_VT_LEN, u32)(trk) : 0;
+}
+
+void cfw_pulse_validate(struct jam *j)
+{
+    struct pulses *p = &j->pulse;
+    if (p->state != 1)
+        return;
+    if (cfw_ptr_ok(j->buf) && PTR((u8 *)fw_app_obj + APP_CTRL + CTRL_SEL, SEL_PVIEW) == j->buf &&
+        p->length == pulse_length(j, p->track)) {
+        u32 i = 0;
+        while (i < p->length && p->body[i][0] == pulse_kind(j, i))
+            i++;
+        if (i == p->length)
+            return;
+    }
+    p->state = 0;
+    cfw_colors_refresh_pads();
+}
+
 static void distribute(struct jam *j, u32 id, s32 delta)
 {
     struct pulses *p = &j->pulse;
@@ -701,16 +740,13 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     if (id == 13)
         p->keep[p->cursor] = d > 0;
     for (u32 i = 0; i < n; i++) {
-        u8 *st = pulse_step(j, i);
-        s16 note;
-        map[i] = cfw_step_on(st) ? i + 1 : 0;
-        if (map[i]) {
-            if ((st[STEP_MASK + 3] & (MASK_CXTL >> 24)) ||
-                (p->track >= MOD_TRACKS && (!cfw_param(st, SP_NOTE, &note) || note < 12)))
-                p->keep[i] = 1;
-            else if (!seed)
-                seed = i + 1;
-        }
+        u8 kind = pulse_kind(j, i);
+        p->body[i][0] = kind;
+        map[i] = kind ? i + 1 : 0;
+        if (kind == 2)
+            p->keep[i] = 1;
+        else if (kind && !seed)
+            seed = i + 1;
         if (!p->keep[i])
             free++;
         else if (map[i])
@@ -741,7 +777,7 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     else if (id == 11)
         pulse_number("Rotate ", p->rotate);
     else if (on_fill(j) && cfw_gate_of(pulse_step(j, seed - 1)) == 4)
-        pulse_number("No Fill source ", seed);
+        pulse_number("No Fill / hits ", p->count);
     else
         pulse_number("Pulses ", p->count);
 }
@@ -754,6 +790,11 @@ static void pulse_store(struct jam *j, u8 *ctrl, u32 id, s32 delta)
         return;
     }
     if (p->state == 1) {
+        cfw_pulse_validate(j);
+        if (!p->state) {
+            cfw_toast("Source changed");
+            return;
+        }
         if (!p->count) {
             cfw_toast("No pulses");
             return;
@@ -761,11 +802,6 @@ static void pulse_store(struct jam *j, u8 *ctrl, u32 id, s32 delta)
         for (u32 i = 0; i < p->length; i++)
             if (p->map[i]) {
                 u8 *src = pulse_step(j, p->map[i] - 1);
-                if (!cfw_step_on(src)) {
-                    p->state = 0;
-                    cfw_toast("Source changed");
-                    return;
-                }
                 cfw_copy(p->body[i], src + 4, BUF_STEP_SIZE - 4);
             }
         p->state = 2;
@@ -837,8 +873,7 @@ int cfw_pulse_input(u32 slot, u32 id, u32 val)
             cfw_toast("Select same row");
             return 1;
         }
-        void *trk = VFN(j->buf, PV_VT_TRACK, void *, int)(j->buf, (int)t);
-        u32 n = cfw_step_ok(trk) ? VFN(trk, TRACK_VT_LEN, u32)(trk) : 0;
+        u32 n = pulse_length(j, t);
         if (!n || n > NUM_STEPS || (p->state && n != p->length)) {
             if (p->state == 1) {
                 p->state = 0;
