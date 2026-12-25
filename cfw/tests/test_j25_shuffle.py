@@ -38,6 +38,8 @@ class Shuffle(Slicer):
         e.stub(self.fw['fw_step_toggle'], self.toggle)
         self.tiles = []
         self.levels = []
+        self.toasts = []
+        e.stub(self.cfw['cfw_toast'], lambda cpu, msg, *_: self.toasts.append(cpu.cstr(msg)) or 1)
         # Warm reader bound to the fixture. Verify only the pad-to-slice
         # assignment and frame limits, not the PCM, gain or transport.
         self.reader = e.alloc(512)
@@ -129,8 +131,8 @@ class Shuffle(Slicer):
 
     def click(self):
         b = self.b
-        self.event(b.IN_KEY, b.BTN_CLICK, b.IN_PRESS)
-        self.event(b.IN_KEY, b.BTN_CLICK, b.IN_RELEASE)
+        for value in (b.IN_PRESS, b.IN_HOLD, b.IN_RELEASE):
+            assert self.event(b.IN_KEY, b.BTN_CLICK, value), ('leaked PLACE key', value)
 
     def confirm(self, slices, chosen):
         self.click()
@@ -241,16 +243,24 @@ def check_reroll(d):
 
 
 def check_missing(d):
-    d.pattern(SPARSE)
-    d.tap(d.b.BTN_BOT, True)
-    assert d.e.call(d.cfw['cfw_slicer_state']) & 1
-    d.e.w32(d.entries + d.b.ENT_FRAMES, 0)
-    try:
-        d.turn(3)
-        d.untouched()
-        assert not d.e.call(d.cfw['cfw_slicer_state']) & 1, 'sample gone while PLACE open'
-    finally:
-        d.e.w32(d.entries + d.b.ENT_FRAMES, 128)
+    b = d.b
+    for gesture in (b.BTN_CLICK, b.BTN_TOP, b.BTN_BOT, b.BTN_PLAY, None):
+        d.pattern(SPARSE)
+        d.tap(b.BTN_BOT, True)
+        assert d.e.call(d.cfw['cfw_slicer_state']) & 1
+        d.e.w32(d.entries + b.ENT_FRAMES, 0)
+        d.toasts.clear()
+        try:
+            if gesture is None:
+                d.turn(3)
+            else:
+                for value in (b.IN_PRESS, b.IN_HOLD, b.IN_RELEASE):
+                    assert bool(d.event(b.IN_KEY, gesture, value)) == (gesture != b.BTN_PLAY)
+            d.untouched()
+            assert d.toasts == ['Sample missing'], d.toasts
+            assert not d.e.call(d.cfw['cfw_slicer_state']) & 1
+        finally:
+            d.e.w32(d.entries + b.ENT_FRAMES, 128)
 
 
 def check_inert(d):

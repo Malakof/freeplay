@@ -83,6 +83,7 @@ struct slicer {
     u8 shuffle[NUM_STEPS];
     u32 seed, source_sig;
     s16 source_sample;
+    u8 place_keys; /* consumed PLACE presses, even after the plan closes */
 };
 
 static struct slicer *state(int alloc)
@@ -797,7 +798,7 @@ void cfw_slicer_unlatch(void) /* (pages.c: the page changed) */
 {
     struct slicer *l = state(0);
     if (l) {
-        l->eng = l->editing = l->undo.live = 0;
+        l->eng = l->editing = l->undo.live = l->place_keys = l->place = 0;
 #ifdef BEAT_SLICER
         beat_cancel(l);
 #endif
@@ -820,6 +821,17 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
     u32 shift = cfw_ram.view.shift & 1;
     if (!l || !pt || !c)
         return 0;
+    int place_key = kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT);
+    if (place_key) {
+        u32 bit = 1u << id;
+        if (val == IN_PRESS)
+            l->place_keys = (u8)((l->place_keys & ~bit) | (l->place ? bit : 0));
+        else if (l->place_keys & bit) {
+            if (val == IN_RELEASE)
+                l->place_keys &= (u8)~bit;
+            return 1;
+        }
+    }
 #ifndef BEAT_SLICER
     follow(l, pt, t, c);
 #endif
@@ -926,7 +938,7 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         if (!have) {
             l->place = 0;
             cfw_toast("Sample missing");
-            return kind == IN_ENC || knob || (kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT));
+            return kind == IN_ENC || knob || place_key;
         }
         if (kind == IN_ENC || knob) {
             u32 old = l->place;
@@ -936,7 +948,7 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
                 shuffle(l, app, t, c, sample);
             return 1;
         }
-        if (kind != IN_KEY || (id != BTN_TOP && id != BTN_BOT && id != BTN_CLICK))
+        if (!place_key)
             return 0;
         if (val == IN_PRESS) {
             if (l->place == PL_SHUFFLE + 1) {
