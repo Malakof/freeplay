@@ -46,4 +46,6 @@ To exit, release Chance and choose **Auto Fill → Off**. This session setting l
 <a href="../screens/jam/b01-stop-to-arm.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@68df10735fbff3e803837f4fc0bf96d1de3d0623/screens/jam/b01-stop-to-arm.png" width="49%" align="top" alt="Auto Fill · change the reference while playing" title="Auto Fill · change the reference while playing"></a><a href="../screens/jam/b01-disabled.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@68df10735fbff3e803837f4fc0bf96d1de3d0623/screens/jam/b01-disabled.png" width="49%" align="top" alt="Auto Fill · return to manual Fill" title="Auto Fill · return to manual Fill"></a>
 </p>
 
+If in doubt, leave the transport stopped before restarting. With an external clock, check all four passes on a copy. If Jam misses both the stop and the MIDI All Notes Off message, the count can continue from its old position.
+
 [Private Play+ kit and checks](jam-b01-install.en.md)

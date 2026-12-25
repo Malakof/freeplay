@@ -315,6 +315,10 @@ Le [guide B01](jam-b01.fr.md) décrit le geste et la sortie. À l’ouverture d�
 
 Le [test des conditions](../cfw/tests/vdev_j57_fill.py) observe le déclenchement sample, les paquets Jack, les relâchements et la direction de Hits Mirror. L’option `--manual` ajoute le geste Shift et Chance pendant la lecture. Il passe sur les trois profils. Le test différencie le contact injecté exactement au pas et la commande de façade. Une préécoute On Fill ou Fill Follow conserve sa commande manuelle sur la piste concernée.
 
+**Séquenceur et façade.** Les [quinze parcours](../cfw/tests/vdev_j57_order.py) sur B01 passent, cinq par profil. Sur chaque cible, une référence de 64 pas a produit 4 224 passages de grille et 36 rappels Repeat. Aux rangs 191, 192, 255 et 256 comptés depuis zéro, le masque passe de nul à complet, reste complet puis revient à zéro. Les longueurs 15 contre 16 et 16 contre 15, le clavier, Live Rec, Reverse, Perform, la variation et le changement de motif ont été rejoués. La [modification en lecture](../cfw/tests/vdev_j57_panel.py) confirme sur les trois profils le message Stop to arm, le réarmement après un arrêt observé et la coupure immédiate avec Off.
+
+**Arrêt très bref.** Dans le scénario de 1 ms, Play+ observe l’arrêt et recommence au premier pas. Sur les deux Play, le premier plan manque l’arrêt et la réception de CC123 coupe le Fill automatique. Le test vérifie l’absence d’accent parasite. Avec 65 ms, les trois profils repartent au premier pas. Ces valeurs décrivent les scénarios, sans définir un délai garanti. Une injection qui empêche uniquement Jam de traiter CC123 et manque simultanément l’arrêt conserve l’ancien compteur sur les deux Play. Cette panne n’a pas été reproduite avec les messages normaux. Vérifier séparément le transport externe et les reprises rapides sur machine.
+
 | Mesure B01 | Play+ | Play RT | Play K66 |
 |---|---:|---:|---:|
 | Bloc ajouté libre (octets) | 1 888 | 1 388 | 8 084 |

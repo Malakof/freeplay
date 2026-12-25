@@ -46,4 +46,6 @@ Pour quitter, relâche Chance et règle **Auto Fill → Off**. Ce réglage de se
 <a href="../screens/jam/b01-stop-to-arm.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@68df10735fbff3e803837f4fc0bf96d1de3d0623/screens/jam/b01-stop-to-arm.png" width="49%" align="top" alt="Auto Fill · changement de référence en lecture" title="Auto Fill · changement de référence en lecture"></a><a href="../screens/jam/b01-disabled.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@68df10735fbff3e803837f4fc0bf96d1de3d0623/screens/jam/b01-disabled.png" width="49%" align="top" alt="Auto Fill · retour au Fill manuel" title="Auto Fill · retour au Fill manuel"></a>
 </p>
 
+En cas de doute, laisse le transport à l’arrêt avant de relancer. Avec une horloge externe, vérifie les quatre tours sur une copie. Si Jam ne reçoit ni l’arrêt ni le message MIDI de fin de toutes les notes, le compte peut continuer depuis l’ancienne position.
+
 [Kit privé Play+ et contrôles](jam-b01-install.fr.md)
