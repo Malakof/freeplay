@@ -711,10 +711,11 @@ def write_report(t, stock, out, out_path, changed, lines, inserted, imgs):
 
 
 RECOVERY = """\
-- Keep the stock `{stock}` in the SD card's `/Firmware` folder next to the CFW file.
-- To go back: System Settings > Firmware > Update Firmware and pick the stock file.
-- If the device does not boot to the UI: power off, press the hidden reset button on the back; the
-  bootloader re-flashes from `/Firmware` (keep only the stock `.ppf` there for this).
+- Prepare a separate recovery card with just the official `{stock}` in `/Firmware`.
+- With working menus use Settings > Firmware > Update Firmware and pick that file.
+- If the device does not boot, follow the emergency procedure for your exact model.
+  On Play+, Reset can select a file at random. Never use Reset with a test image on the card.
+  Physical recovery has not been verified for J18.
 """
 
 

@@ -10,9 +10,9 @@ in place, and checks that the result is byte-identical to the build the FreePlay
 SD card files, for a version that has any, come from ../sd (each file checked).
 It never contains or downloads Polyend firmware. Python 3.8+, no other packages.
 
-Recovery: keep the official .ppf in /Firmware on the SD card. Flash it from Settings > Firmware >
-Update Firmware. If the device won't start, leave only the official file in /Firmware and press
-the reset button on the back.
+The bundled patches produce upstream 1.0.2. Build Jam J18 from source (docs/DEVELOPING.md).
+Keep a separate recovery card with just the official file under /Firmware.
+Follow the device manual for recovery. Reset may select a file at random on Play+.
 """
 import argparse
 import glob
@@ -28,13 +28,22 @@ sys.path.insert(0, HERE)
 from ppf import PPF  # noqa: E402
 
 
+LEGACY_OUTPUTS = {
+    "PolyendPlay_FreePlay.ppf": "2c16bd9990fc9a4b43238703a5ea2fb546c25272452d0b60826ad9221881f50b",
+    "PlayPlus_FreePlay.ppf": "50003bdbc3dfaf15a76bab56121beee5f7c0ae2fa2fac092a333d2c96d40b842"
+}
+
+
 def main():
     ap = argparse.ArgumentParser(description='Apply FreePlay to an official Polyend Play / Play+ .ppf')
     ap.add_argument('ppf', help='the official firmware file from polyend.com')
     ap.add_argument('--patches', default=os.path.join(HERE, '..', 'patches'))
-    ap.add_argument('--out', help='output folder (default: next to the input)')
+    ap.add_argument('--out', help='local output directory (default: FreePlay-build/<model>)')
     a = ap.parse_args()
 
+    bundled = os.path.realpath(a.patches) == os.path.realpath(os.path.join(HERE, '..', 'patches'))
+    if bundled:
+        print('Bundled patches build FreePlay 1.0.2. For Jam J18 see docs/DEVELOPING.md.')
     data = open(a.ppf, 'rb').read()
     if zipfile.is_zipfile(a.ppf):   # Polyend's download: the .ppf inside (not macOS's __MACOSX / ._ copies)
         z = zipfile.ZipFile(a.ppf)
@@ -54,6 +63,9 @@ def main():
             print(f"  {p['input']}  ({p['device']})  SHA-256 {p['input_sha256']}")
         return 1
     pkg = match[0]
+    if bundled and LEGACY_OUTPUTS.get(pkg['output']) != pkg['output_sha256']:
+        print('Unexpected bundled version. Use --patches with a separate directory for custom patches.')
+        return 1
     stock = PPF(text=data)
     out = stock.patched({int(k, 16): bytes.fromhex(v) for k, v in pkg['patches'].items()})
     for ap_ in pkg['appends']:
@@ -67,9 +79,23 @@ def main():
         if not os.path.exists(f) or hashlib.sha256(open(f, 'rb').read()).hexdigest() != h:
             print(f'sd/{n} does not match the tested build. Nothing written.')
             return 1
-    od = a.out or os.path.dirname(os.path.abspath(a.ppf))
+    od = os.path.realpath(a.out or os.path.join('FreePlay-build', pkg['output'].split('_')[0]))
+    if os.path.basename(od).lower() == 'firmware':
+        print('Choose a local build directory outside the Firmware folder.')
+        return 1
+    os.makedirs(od, exist_ok=True)
     path = os.path.join(od, pkg['output'])
-    out.save(path)
+    for filename in os.listdir(od):
+        if filename.lower().endswith('.ppf') and filename != pkg['output']:
+            print('Another image is present. Choose a separate output directory.')
+            return 1
+    if os.path.lexists(path):
+        if not os.path.isfile(path) or os.path.islink(path) or open(path, 'rb').read() != out.text:
+            print('Refusing to overwrite an existing image. Choose a new output directory.')
+            return 1
+    else:
+        with open(path, 'xb') as f:
+            f.write(out.text)
     print(f"Wrote {path}")
     print(f"  {pkg['device']}, SHA-256 {pkg['output_sha256']} (identical to the tested build)")
     if pkg['sd']:   # (a version with SD card files; 1.0 needs none)
@@ -77,8 +103,8 @@ def main():
         for n in pkg['sd']:
             shutil.copyfile(os.path.join(sd, n), os.path.join(od, 'FreePlay', n))
         print(f"Wrote {os.path.join(od, 'FreePlay')} ({', '.join(pkg['sd'])}): copy its files to /FreePlay on the SD card.")
-    print('Copy it to /Firmware on the SD card, next to the official file, and flash it from')
-    print('Settings > Firmware > Update Firmware. To go back, flash the official file the same way.')
+    print('Use an empty /Firmware folder on a test card and keep the official file on a separate recovery card.')
+    print('See the device manual before using Settings > Firmware > Update Firmware.')
     return 0
 
 

@@ -6,7 +6,7 @@
 <title>FreePlay: free custom firmware for the Polyend Play and Play+</title>
 <meta name="description" content="FreePlay is unofficial, free and open-source custom firmware for the Polyend Play and Play+: a fully redrawn UI, a proper slicer, four assignable LFOs and much more.">
 <meta name="theme-color" content="#1d1d1c">
-<meta property="og:title" content="FreePlay 1.0">
+<meta property="og:title" content="FreePlay Jam J18">
 <meta property="og:description" content="Free custom firmware for the Polyend Play and Play+. All the things you always wished your Play could do.">
 <meta property="og:image" content="https://sloppyjoo.github.io/freeplay/site/img/poster.jpg">
 <meta property="og:type" content="website">
@@ -19,8 +19,8 @@
 <nav class="nav">
   <a class="logo" href="#top"><i><b style="background:var(--t1)"></b><b style="background:var(--t2)"></b><b style="background:var(--t4)"></b><b style="background:var(--t8)"></b></i>FreePlay</a>
   <a class="hide-sm" href="#features">Features</a>
-  <a class="hide-sm" href="https://github.com/sloppyjoo/freeplay">GitHub</a>
-  <a class="btn" href="install.html">Install FreePlay</a>
+  <a class="hide-sm" href="https://github.com/Malakof/freeplay">GitHub</a>
+  <a class="btn" href="https://github.com/Malakof/freeplay/blob/main/docs/DEVELOPING.md">Build J18</a>
 </nav>
 
 <main id="top">
@@ -32,11 +32,11 @@
   </div>
   <header class="hero" data-act="hero">
     <div class="copy">
-      <div class="kick">FreePlay 1.0 · free and open source</div>
+      <div class="kick">FreePlay Jam J18 · experimental source build</div>
       <h1>A little more Play.</h1>
-      <p>Custom firmware for the Polyend Play and Play+.<br>It only adds to the stock firmware, so everything you already know still works exactly as before.</p>
-      <div class="btns"><a class="btn" href="install.html">Install FreePlay</a><a class="btn ghost" href="https://github.com/sloppyjoo/freeplay">Guide and source code</a></div>
-      <p class="meta"><span class="ok">Play+</span><span class="ok">Play (RT)</span><span class="ok">Play (K66)</span>tested on hardware</p>
+      <p>Custom firmware for the Polyend Play and Play+.<br>Try generated rhythms, live MIDI effects and per-track variations on a virtual device. Hardware tests are still pending.</p>
+      <div class="btns"><a class="btn" href="https://github.com/Malakof/freeplay/blob/main/docs/DEVELOPING.md">Build J18</a><a class="btn ghost" href="https://github.com/Malakof/freeplay">Guide and source code</a></div>
+      <p class="meta"><span class="ok">Play+</span><span class="ok">Play (RT)</span><span class="ok">Play (K66)</span>tested in emulation</p>
     </div>
   </header>
 
@@ -124,23 +124,23 @@
 
   <section class="install" id="install">
     <div class="intro">
-      <div class="kick">Install</div>
-      <h2>Flash it like the stock firmware.</h2>
-      <p>The installer builds FreePlay from your own copy of the official firmware, right in your browser. Nothing gets uploaded.</p>
+      <div class="kick">Original FreePlay</div>
+      <h2>Legacy installer · 1.0.2</h2>
+      <p>This installer predates Jam J18. It builds 1.0.2 from your own copy of the official firmware, right in your browser. Nothing gets uploaded.</p>
     </div>
     <ol class="steps">
       <li class="step"><h3>Get the official firmware</h3><p>From polyend.com. It has to be exactly one of these versions:</p><p class="tags"><i>Play (RT and K66) v1.6.0</i><i>Play+ v1.3.0</i></p></li>
-      <li class="step"><h3>Drop it into the installer</h3><p>Then copy the files it gives you onto your SD card.</p></li>
+      <li class="step"><h3>Drop it into the installer</h3><p>Use a backed-up test card with an empty Firmware folder.</p></li>
       <li class="step"><h3>Update your Play</h3><p>Go to Settings → Firmware → Update Firmware and pick FreePlay. Don’t unplug or touch anything while it runs (about 45 seconds).</p></li>
     </ol>
-    <div class="btns"><a class="btn" href="install.html">Open the installer</a><a class="btn ghost" href="https://github.com/sloppyjoo/freeplay#readme">Read the guide</a></div>
-    <div class="note">Want to go back? Keep the official <code>.ppf</code> in <code>/Firmware</code> and flash it the same way. FreePlay never touches the bootloader, so the reset button on the back can always re-flash from <code>/Firmware</code>. Back up your card first anyway.</div>
-    <div class="note">Got an older Play with the K66 board? It gets every feature too, and it’s been tested on a real one.</div>
+    <div class="btns"><a class="btn" href="install.html">Open the 1.0.2 installer</a><a class="btn ghost" href="https://github.com/Malakof/freeplay#readme">Read the guide</a></div>
+    <div class="note">Keep the official firmware on a separate recovery card as the only file in <code>/Firmware</code>. Read the manual for your exact model before updating. Recovery can fail.</div>
+    <div class="note">The original Play package contains images for both RT and K66 boards.</div>
   </section>
 </main>
 
 <footer>
-  <div><h3>FreePlay</h3><ul><li><a href="https://github.com/sloppyjoo/freeplay">Source code and manual</a></li><li><a href="https://github.com/sloppyjoo/freeplay/issues">Report a bug or request a feature</a></li><li><a href="install.html">Installer</a></li></ul></div>
+  <div><h3>FreePlay</h3><ul><li><a href="https://github.com/Malakof/freeplay">Source code and manual</a></li><li><a href="https://github.com/Malakof/freeplay/issues">Report a bug or request a feature</a></li><li><a href="install.html">Installer</a></li></ul></div>
   <div><h3>Credits</h3><ul>
     <li>A big thank you to envyuu: USB audio, several Randomize types and Arp / Echo build on ideas from <a href="https://github.com/envyuu/play-envyu">play-envyu</a> (MIT).</li>
     <li>Long samples stream with the hybrid SD streaming from Tracker CE (MIT).</li>
