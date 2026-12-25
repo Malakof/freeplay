@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """J20 live On Fill. Add --mirror for J21 to combine it with Hits Mirror.
 Run separately with --follow on J22 to cover Follow and Fill Follow.
+Use --stale to model a changed source at the next Fill press (J20+).
 
 Use a separate VPLAY_DIR for each profile and image. Only the source steps
 and Echo preset are fixtures. The panel and sequencer run with audio IRQs.

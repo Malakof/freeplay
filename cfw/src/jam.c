@@ -447,14 +447,23 @@ extern void *fw_menu_option_init(void *, void *, const char *, u32 *, u32, const
 extern int fw_fn_manager_word(void *, const void *, int);
 extern const volatile u32 fw_jam_prof[];
 
+/* Touch bits 0..4 belong to the five Pulse knobs. */
+#define PULSE_CONFIRMED 0x20u
+#define PULSE_FOLLOW 0x40u
+#define PULSE_REMAP 15u
+static void distribute(struct jam *j, u32 id, s32 delta);
+
 static void option_changed(void *const *f)
 {
     (void)f;
     struct jam *j = cfw_jam_state();
     if (j && !j->pulse_on)
         j->pulse.state = 0;
-    else if (j && j->pulse.state == 1)
+    else if (j && j->pulse.state == 1) {
         cfw_pulse_validate(j);
+        if (j->pulse.state == 1 && !!(j->pulse.touched & PULSE_FOLLOW) != (j->pulse_on >= 3))
+            distribute(j, PULSE_REMAP, 0);
+    }
     if (j && j->classic)
         j->request = 0;
     cfw_colors_refresh_pads();
@@ -471,7 +480,7 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const fx[] = {"Creative", "Classic"};
     static const char *const keep[] = {"On", "Off"};
     static const char *const toggle[] = {"Off", "On"};
-    static const char *const pulse_modes[] = {"Off", "On", "On Fill"};
+    static const char *const pulse_modes[] = {"Off", "On", "On Fill", "Follow", "Fill Follow"};
     static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
     static const char *const rows[] = {"Off","MIDI 1","MIDI 2","MIDI 3","MIDI 4","MIDI 5","MIDI 6","MIDI 7","MIDI 8","All MIDI"};
@@ -644,7 +653,7 @@ s32 cfw_line_param(void *step, u32 id, s32 value)
  * table. The sequencer never writes a step, allocates memory or runs a search. */
 extern char fw_app_obj[];
 
-static int on_fill(const struct jam *j) { return j->pulse_on == 2; }
+static int on_fill(const struct jam *j) { return j->pulse_on == 2 || j->pulse_on == 4; }
 
 static u8 *pulse_step(struct jam *j, u32 i)
 {
@@ -733,6 +742,7 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     struct pulses *p = &j->pulse;
     u32 n = p->length, free = 0, fixed = 0, seed = 0, rank = 0;
     u8 map[NUM_STEPS];
+    int follow = j->pulse_on >= 3;
     s32 d = delta > 64 ? 64 : delta < -64 ? -64 : delta;
     if (id < 12)
         p->changed = 1;
@@ -746,38 +756,46 @@ static void distribute(struct jam *j, u32 id, s32 delta)
         map[i] = kind ? i + 1 : 0;
         if (kind == 2)
             p->keep[i] = 1;
-        else if (kind && !seed)
+        else if (kind && !seed && (!follow || !p->keep[i]))
             seed = i + 1;
         if (!p->keep[i])
             free++;
         else if (map[i])
             fixed++;
     }
-    if (!seed) {
+    if (!seed && !(follow && fixed)) {
         p->state = 0;
         cfw_toast("Need a note");
         return;
     }
-    s32 count = p->count + (id == 10 ? d : 0);
+    s32 count = seed ? p->count + (id == 10 ? d : 0) : (s32)fixed;
     p->count = count < (s32)fixed ? fixed : count > (s32)(fixed + free) ? fixed + free : (u32)count;
     p->rotate = free ? (p->rotate + free * 64 + (id == 11 ? d : 0)) % free : 0;
+    /* Read the original before redistributing it. A displaced step can
+     * still seed the following slots, even if it will no longer sound. */
+    u32 last = seed;
     for (u32 i = 0; i < n; i++) {
         if (!p->changed || p->keep[i])
             continue;
+        if (follow && map[i])
+            last = map[i];
         u32 at = (rank++ + free - p->rotate) % free, hits = p->count - fixed;
-        map[i] = (at * hits) % free < hits ? (map[i] ? map[i] : seed) : 0;
+        map[i] = (at * hits) % free < hits ? (map[i] ? map[i] : last) : 0;
     }
+    p->touched = (p->touched & ~PULSE_FOLLOW) | (follow ? PULSE_FOLLOW : 0);
     cfw_edit_lock();
     cfw_copy(p->map, map, n);
     p->state = 1;
     cfw_edit_unlock();
+    if (id == PULSE_REMAP)
+        return;
     if (id == 13)
         pulse_number(p->keep[p->cursor] ? "Pinned " : "Free ", p->cursor + 1);
     else if (id == 12)
         pulse_number("Step ", p->cursor + 1);
     else if (id == 11)
         pulse_number("Rotate ", p->rotate);
-    else if (on_fill(j) && cfw_gate_of(pulse_step(j, seed - 1)) == 4)
+    else if (seed && on_fill(j) && cfw_gate_of(pulse_step(j, seed - 1)) == 4)
         pulse_number("No Fill / hits ", p->count);
     else
         pulse_number("Pulses ", p->count);
@@ -825,10 +843,27 @@ static void pulse_store(struct jam *j, u8 *ctrl, u32 id, s32 delta)
                 cfw_copy(pulse_step(j, i) + 4, p->body[i], BUF_STEP_SIZE - 4);
         p->state = 0;
         cfw_edit_unlock();
+        p->touched |= PULSE_CONFIRMED;
         cfw_toast("Pulses saved");
         return;
     }
     cfw_toast(p->state == 3 ? "4 Repeat + Save" : "5 Move + Arm");
+}
+
+/* Keep turns from one successful confirmation out of every other page.
+ * A fresh press also recovers from a lost release, even before Shift. */
+int cfw_repeat_guard(u32 slot, u32 val)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return 0;
+    if (slot == IN_KNOB)
+        return !!(j->pulse.touched & PULSE_CONFIRMED);
+    if (val == IN_PRESS || val == IN_RELEASE)
+        j->pulse.touched &= (u8)~PULSE_CONFIRMED;
+    if (val == IN_PRESS)
+        j->pulse.touched &= (u8)~(1u << (13 - 10));
+    return 0;
 }
 
 int cfw_pulse_input(u32 slot, u32 id, u32 val)

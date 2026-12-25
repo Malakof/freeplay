@@ -691,6 +691,8 @@ void cfw_in_knob(void *l, u32 a, u32 b, u32 c)
     if (activity(IN_KNOB, a, b))
         return;
     int ok = cfw_ext_ok();
+    if (ok && a == 13 && cfw_repeat_guard(IN_KNOB, b))
+        return;
     if (taken(ok, IN_KNOB, a, b))
         return;
     if (ok) /* Filter TYPE LP / HP / Off: the cutoff stays on its side; Bit Depth turned round (pages.c) */
@@ -703,6 +705,8 @@ void cfw_in_track(void *l, u32 a, u32 b, u32 c)
     if (activity(IN_TOUCH, a, b))
         return;
     int ok = cfw_ext_ok();
+    if (ok && a == 13)
+        cfw_repeat_guard(IN_TOUCH, b);
     /* A touch begun on the grid must end there even over Matrix. Never
      * hand a held grid contact to MAP without the initial press. */
     if (ok && b != IN_PRESS && (a == 4 || (a >= 10 && a <= 14)) &&
