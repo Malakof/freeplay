@@ -1,10 +1,28 @@
 # FreePlay
 
+## Play+ · Beat Slicer preview
+
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/jam-playplus.fr.md)
+
+Tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **APPLY** keeps the cuts and opens **CUT**. **PLACE** writes the steps separately.
+
+[![Beat preview on a virtual Play+ with eight detected slices](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/attacks.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/attacks.png)
+
+| Open Beat from SLICES | Adjust a cut after APPLY |
+|---|---|
+| [![Tap SLICES for Beat](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/slices.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/slices.png) | [![CUT selected after APPLY](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/applied.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/applied.png) |
+| **No hits at this sensitivity** | **Sample over the analysis limit** |
+| [![No hits, Cancel only](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png) | [![Sample too long for Beat](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png) |
+
+**Virtual Play+ only.** These screenshots come from the B1 experiment on Play+ 1.3.0. Select any image to open its full-size file. B1 has no hardware validation or installer release. The installation guide, device reports and bundled patches below refer to upstream FreePlay 1.0.2.
+
+## Upstream FreePlay guide
+
 Custom firmware for the Polyend Play and the Play+.\
 A proper slicer, four fully assignable LFOs and a mod matrix, an arp for MIDI tracks, and sample streaming from the SD card, just to name a few!\
 FreePlay only adds to the stock Polyend experience: everything you’re familiar with still works as you’d expect.
 
-![Redrawn Home Screen, track 1 selected, track 1 contains a sliced drum break. sequence playing at 120 bpm](screens/home.png)
+![Redrawn Home Screen, track 1 selected, track 1 contains a sliced drum break. sequence playing at 120 bpm](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/home.png)
 
 ## Read this first
 
@@ -142,7 +160,7 @@ FreePlay only changes the main application. It doesn't touch the bootloader, the
 
 Every sample track runs one of two engines: One Shot (the stock way) or Slice. On the Start/End page, Shift + top key picks one (more to come). On a Slice track, that page is the Slicer.
 
-![The slicer](screens/slicer_main.png)
+![The slicer](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/slicer_main.png)
 
 - **SLICES** (top key): the encoder sets 2 to 64 even slices.
 - **CUT** (bottom key): the encoder moves the selected cut. It snaps to a quiet point, so there's no click. Click splits the slice in two, Shift + click removes the cut.
@@ -165,7 +183,7 @@ After that, moving a cut only changes the trigs that play its slices. Back on On
 
 A full waveform view. The encoder moves a cursor, the top key sets the start and the bottom key the end. Shift + encoder zooms in, up to 128 times.
 
-![The Start / End editor](screens/startend.png)
+![The Start / End editor](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/startend.png)
 
 It shows the trigs you're holding, or else the home track. If the end is before the start, the page says REV.
 
@@ -173,7 +191,7 @@ It shows the trigs you're holding, or else the home track. If the end is before 
 
 An amber line shows where the sample is as it plays, on the home screen, in the Start / End editor and the Slicer. The Attack / Decay page shows it on the envelope too.
 
-![The playhead](screens/playhead.png)
+![The playhead](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/playhead.png)
 
 ## LFOs and Matrix
 
@@ -183,7 +201,7 @@ Open it from Menu → LFO, or from the LFO key on the home screen.
 
 ### Setting up an LFO: Menu → LFO
 
-![The LFO screen](screens/lfo.png)
+![The LFO screen](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/lfo.png)
 
 There are four LFOs. The top key steps through them (Shift + top key goes back), each in its own colour.
 
@@ -201,13 +219,13 @@ Turn the encoder to move between the settings, click to take one, turn to change
 
 Hold MAP and touch a knob, then turn it to set the amount. Tap MAP to open the Matrix.
 
-![Mapping the Filter knob](screens/lfo_map.png)
+![Mapping the Filter knob](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/lfo_map.png)
 
 That's it. Press Play and listen. Hold Shift as well to reach the knob's second parameter, like Resonance on the Filter knob. To remove a mapping, hold Map, touch the knob and let go.
 
 ### Seeing it all: Menu → Matrix
 
-![The Matrix](screens/matrix.png)
+![The Matrix](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/matrix.png)
 
 Open it from Menu → Matrix, or from the LFO page. It turns all the pads into a patch bay.
 
@@ -227,7 +245,7 @@ The boxes at the top right show the tracks: a lit box means this LFO is moving t
 
 Every page shows its parameters moving in real time. Turning a knob yourself shifts the LFO’s movement with it.
 
-![The filter page following an LFO](screens/lfo_filter.png)
+![The filter page following an LFO](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/lfo_filter.png)
 
 **Good to know:**
 - LFOs work on sample tracks only for now.
@@ -291,15 +309,15 @@ Pages without a picture of their own, like Chance, Randomize, Play Mode and Repe
 
 Turn a knob while a sample plays and you hear the change right away, not just on the next trig.
 
-![The Master page](screens/page_master.png)
+![The Master page](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_master.png)
 
-![The Note page](screens/page_note.png)
+![The Note page](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_note.png)
 
-![The Volume and Pan page](screens/page_volume.png)
+![The Volume and Pan page](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_volume.png)
 
-![The filter response curve](screens/page_filter.png)
+![The filter response curve](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_filter.png)
 
-![The Attack / Decay envelope](screens/page_envelope.png)
+![The Attack / Decay envelope](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/page_envelope.png)
 
 ## A new filter
 
@@ -319,7 +337,7 @@ The official reverb clicked when it was fed something loud. FreePlay's doesn't.
 
 On the Attack / Decay page, hold Shift and pick SUSTAIN or RELEASE with the left keys.
 
-![Sustain and Release](screens/envelope.png)
+![Sustain and Release](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/envelope.png)
 
 - **Sustain** is the level the sound falls to after the Attack, over the time set by Decay. Off, the default, behaves exactly like the official firmware.
 - **Release** fades out the last part of the sample.
@@ -368,7 +386,7 @@ Go to *Menu → MIDI → CC Mapping*, pick a channel, and scroll to the bottom o
 - **Load Preset** lists your own presets, then 43 synths. Pick one and the channel's 8 CC numbers are filled in.
 - **Save Preset** stores the channel's numbers in one of 8 slots, which every project can use.
 
-![CC presets](screens/cc_presets.png)
+![CC presets](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/cc_presets.png)
 
 Korg, Novation, Arturia, Moog, Sequential, Oberheim, Roland, Behringer, Elektron, Waldorf, ASM, Modal, Dreadbox, Access, UDO and Yamaha are included. The full list, with what every slot does on each synth, is in [`cfw/presets/cc_presets.csv`](cfw/presets/cc_presets.csv).
 
@@ -394,7 +412,7 @@ Give every track and sample folder its own colour. Hate colours? No judgement: t
 - Folder colours: in *Samples → View Sample Pool*, press COLOR. Trigs light in their sample's folder colour, in every project.
 - Pattern colours: hold a pattern pad and turn the encoder.
 
-![Choosing a folder colour](screens/colours.png)
+![Choosing a folder colour](https://raw.githubusercontent.com/Malakof/freeplay/main/screens/colours.png)
 
 ## Screensavers
 
