@@ -3,7 +3,7 @@
 #include "slice.h"
 
 /* Settings > Firmware (stock's builder, hooked in the Settings builder's literal pool): stock's rows, then its
- * "Version: ..." text row becomes a submenu row without rows, the same label, in the same place: a click opens
+ * "Version: ..." text row becomes a submenu row without rows, a shorter label in the same place: a click opens
  * FreePlay's page (sliceview.c WMODE_ABOUT, bootanim.c); any key leaves it (cfw_about_input). Stock's menu classes
  * (menu.c): an item +0x08 type (1 text), a submenu +0x28 / +0x2c its rows, +0x34 / +0x38 their labels, +0x0c their
  * count; a text row's deleting destructor is its vtable +0x04. */
@@ -21,7 +21,8 @@ void cfw_menu_build_fw(void *ctx, void *menu)
         const char *l = ((const char **)PTR(menu, SUB_LABELS))[i];
         if (!cfw_ptr_ok(it) || U8(it, IT_TYPE) != IT_TEXT || !cfw_ptr_ok(l) || !cfw_str_is(l, "Version:"))
             continue;
-        cfw_add_submenu(menu, l, (void *)cfw_menu_build_about); /* (appended) */
+        /* The stock label clips the release suffix even when selected. */
+        cfw_add_submenu(menu, "FreePlay Jam " CFW_JAM_REVISION "  " CFW_BASE_VERSION, (void *)cfw_menu_build_about);
         void **rows = PTR(menu, SUB_ROWS);
         const char **labs = PTR(menu, SUB_LABELS);
         rows[i] = rows[n], labs[i] = labs[n];

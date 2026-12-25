@@ -7,7 +7,7 @@
 #include "../play160.h"
 
 #define MIDI_EXPIRY_RETURN 0x4b244u /* PC after the gate queue calls device slot 0 */
-#define CFW_VERSION_STRING "1.6.0-FreePlay1.0.2-J44"
+#define CFW_BASE_VERSION "1.6.0"
 
 /* K66 memory (see src/cfw.h): SRAM_L + SRAM_U 0x1FFF0000..0x2002FFFF, FlexBus RAM 0x70000000 (32 MB); program flash
  * 0x00000000..0x000FFFFF (0 itself is never a valid pointer) */

@@ -6,7 +6,7 @@
 #include "../play160.h"
 
 #define MIDI_EXPIRY_RETURN 0x60070e56u /* PC after the gate queue calls device slot 0 */
-#define CFW_VERSION_STRING "1.6.0-FreePlay1.0.2-J44"
+#define CFW_BASE_VERSION "1.6.0"
 
 /* (ITCM 0x3000..0x8000 held the SD module rt.mod until RC10; nothing of FreePlay's runs there now) */
 #define CFW_IS_CODE(a) (((a) >= 0x60000000u && (a) < 0x61000000u) || ((a) >= 0x3000u && (a) < 0x8000u))
