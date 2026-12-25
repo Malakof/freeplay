@@ -1,6 +1,6 @@
 # FreePlay Jam · Captures d’écran
 
-[Retour au guide](../README.fr.md) · [English](screenshots.md)
+[Retour au guide](../README.fr.md) · [English](screenshots.md) · [Télécharger les 73 captures · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-j19-beta.1/FreePlay-jam-j19-beta.1-screenshots.zip)
 
 <p>
 <a href="../screens/home.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/home.png" width="25%" align="top" alt="Accueil · boucle découpée à 120 BPM" title="Accueil · boucle découpée à 120 BPM"></a><a
