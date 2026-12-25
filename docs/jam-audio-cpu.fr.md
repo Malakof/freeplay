@@ -4,6 +4,8 @@
 
 **Instrumentation en développement pour Play+, Play RT et Play K66.** La bêta J19 n’a que le choix Off / On. Sur Play+ et RT, sa moyenne peut être erronée. Sur K66, une moyenne basse peut masquer un bloc en retard. Les vues ci-dessous concernent le nouveau compteur.
 
+[![Audio CPU sans rappel audio · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/cpu-idle.png)](../screens/jam/cpu-idle.png)
+
 ## Lire le bandeau
 
 Ouvre **Menu → Jam → Audio CPU**, choisis une vue et reviens à la grille. L’indication prend la place du numéro de motif. Un bloc de 128 trames à 44,1 kHz dispose d’environ **2,90 ms**. Le bandeau s’actualise environ une fois par seconde.

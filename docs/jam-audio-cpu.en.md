@@ -4,6 +4,8 @@
 
 **Instrumentation in development for Play+, Play RT and Play K66.** The J19 beta only offers Off / On. Its average can be wrong on Play+ and RT. On K66 a low average can hide a late block. The views below describe the new meter.
 
+[![Audio CPU without audio callbacks · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/cpu-idle.png)](../screens/jam/cpu-idle.png)
+
 ## Read the top bar
 
 Open **Menu → Jam → Audio CPU**, choose a view and return to the grid. The reading replaces the pattern number. Each block of 128 frames at 44.1 kHz has about **2.90 ms** available. The display updates roughly once a second.
