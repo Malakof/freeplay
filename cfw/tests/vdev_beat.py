@@ -62,10 +62,10 @@ def main(ppf, mono, cut_undo):
         if reason:
             os.remove(snap)
             raise RuntimeError(reason)
-    exercise(ppf, snap, out, mono)
+    exercise(ppf, snap, out, mono, cut_undo)
 
 
-def exercise(ppf, snap, out, mono):
+def exercise(ppf, snap, out, mono, cut_undo):
     sym_save = link_symbol(ppf, 'cfw_mod_save_data')
     sym_rd = link_symbol(ppf, 'cfw_mod_reader')
     results = []
