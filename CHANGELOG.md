@@ -4,7 +4,13 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md), [feuille de route 1.0](docs/jam-roadmap.fr.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
-### J42a · Local candidate
+### J44a · Local prototype
+
+- [Opening older projects and factory sets](docs/jam-j44.en.md) clears active Jam transformations while keeping session preferences. Missing settings get neutral defaults. The firmware menu label contains the **J44** suffix but clips it on screen. This build includes J42a. [Guide français](docs/jam-j44.fr.md)
+- **Settings unsaved** warns that Jam rejected the project settings file and will skip writing it. Use **Save Project As** with an unused name. Older firmware may overwrite newer formats.
+- In-memory ARM checks passed for 11 project formats and 10 workspace formats on Play+, RT and K66. Demo and virtual panel checks are in progress. Hardware testing is pending.
+
+### J42a · Step ARP and Slicer
 
 - [Step ARP overlap](docs/jam-j42.en.md) addresses [issue #2](https://github.com/Malakof/freeplay/issues/2) during uninterrupted playback. A scheduled release from the same track can wait for the generated upper note to end. The Jack test passed in emulation on all three profiles. Hardware checks are pending. [Guide français](docs/jam-j42.fr.md)
 - The Slicer shows **Release steps** when a held step blocks Shuffle or cut undo. Cut undo distinguishes **No cut undo** from **Source changed**.

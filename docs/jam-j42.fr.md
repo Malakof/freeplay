@@ -4,7 +4,7 @@
 
 **Candidat local testé en émulation sur Play+ 1.3.0 et Play 1.6.0 (RT et K66).** La [bêta publique J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) reste inchangée. Aucun essai sur machine.
 
-[![Step ARP · Up 2 Oct, Jack 1 à 120 BPM](https://cdn.jsdelivr.net/gh/Malakof/freeplay@54093e8913a332d8e71eb8d0726698e92ddb3c33/screens/jam/j42-step-arp.png)](../screens/jam/j42-step-arp.png)
+[![Play+ virtuelle sous J42a · Step ARP Up 2 Oct, Jack 1 à 120 BPM](https://cdn.jsdelivr.net/gh/Malakof/freeplay@54093e8913a332d8e71eb8d0726698e92ddb3c33/screens/jam/j42-step-arp.png)](../screens/jam/j42-step-arp.png)
 
 ## Garder la note aiguë jusqu’au bout
 

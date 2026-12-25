@@ -2,7 +2,7 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). Local candidate J42a addresses [Step ARP #2](https://github.com/Malakof/freeplay/issues/2) and explains refused Slicer operations. Hardware qualification is outstanding.
+**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). Local candidate J42a addresses [Step ARP #2](https://github.com/Malakof/freeplay/issues/2) and explains refused Slicer operations. Hardware qualification is outstanding. The [J44a prototype](jam-j44.en.md) includes those changes and tackles project loading alongside rank 1a.
 
 [Priorities by lot](#priorities-by-lot) · [Architecture and walkthroughs in French](jam-integration.fr.md) · [Test record in French](jam-campagne.fr.md)
 
@@ -33,16 +33,18 @@ Start after the local J42a fix. Numbers track use cases and letters identify tes
 
 Estimates in bytes, with no reservations. Measure stack and placement by region on all three profiles. Any estimate exceeding Jam’s 44 spare bytes requires simplification or proven non-overlapping lifetimes. No higher ceiling without measuring the M7 arena and K66 heap.
 
-| Rank | Requirement to verify |
-|---|---|
-| 1–3 | External tests, target zero increase. Measure menu bindings before and after J43a. Preserve headroom if grouping saves nothing. |
-| 4 | J57a · reference counter and state, 2–4 bytes plus 4 if a menu word is required. |
-| 5 | J58a and J79a · prove exclusive reuse of the Thin double plan. Otherwise fund two 64-byte maps outside Jam. One 4-byte seed plus context and invalidation to size. |
-| 6 | J52a · reuse pass counters, 0–4 bytes for the setting. |
-| 7 | J60a · about 4–8 bytes for period, generation and freeze if the second plan can be reused. |
-| 8 | J65a · 64-slice mask, 8 bytes inside Slicer subject to space checks. |
-| 9 | J28a · 4–8 bytes for target, owner and held offset. |
-| 10 | J59a and J72a · 16 values and 4–11 bytes for controls and phase. Check cumulative cost before admission. |
+| Rank | Requirement to verify | Cumulative Jam bytes |
+|---|---| ---: |
+| 1–3 | J42b measures behaviour. J43a targets zero permanent growth. Test a single temporary menu value. J44a adds code without growing structures. | 0 |
+| 4 | J57a · reference counter and state, 2–4 bytes plus 4 if a menu word is required. | 2–8 |
+| 5 | J58a and J79a · prove exclusive reuse of the Thin double plan. Otherwise fund two 64-byte maps outside Jam. One 4-byte seed plus context and invalidation to size. | 6–12 |
+| 6 | J52a · reuse pass counters, 0–4 bytes for the setting. | 6–16 |
+| 7 | J60a · about 4–8 bytes for period, generation and freeze if the second plan can be reused. | 10–24 |
+| 8 | J65a · 64-slice mask, 8 bytes inside Slicer subject to space checks. | 10–24 |
+| 9 | J28a · 4–8 bytes for target, owner and held offset. | 14–32 |
+| 10 | J59a and J72a · 16 values and 4–11 bytes for controls and phase. Check cumulative cost before admission. | 34–59 |
+
+The total conservatively charges the full seed to Jam. It excludes the J79a context, any separate maps and the Slicer mask. At rank 10 the upper bound already exceeds headroom by 15 bytes. Before accepting both loops, measure menu binding savings or shorten the first loop. Check again at each build.
 
 ## Playable milestones
 
@@ -106,7 +108,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J25 | P0 | 2 | S2 | Remix without moving the beat | `slicer` | J31 | Shuffle · fingerprint and preview for J65 | Same Undo and Redo, held step |
 | J26 | P0 | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
 | J27 | P0 | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
-| J28 | P1 | 3 | M2 | Build tension by touch | `jam+hooks` | J43a | a · held offset on one MIDI length, base shared with J55 | Release, Stop, page, Save excludes offset |
+| J28 | P1 | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | a · held offset on one MIDI length, base shared with J55 | Release, Stop, page, Save excludes offset |
 | J29 | P2 | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | a · known CC, clock without voices, Motion queue | Jack and USB, duplicates, Off first |
 | J30 | P3 | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | a · Matrix target, patch locks | Switch patches with no residual value |
 | J31 | P0 | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
@@ -122,7 +124,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J41 | P2 | 2 | L3 | Play Echo with Loop | `jam+jam_loop` | J42b,J24M | a · two requests, shared voice budget | Count overload, Stop drains all |
 | J42 | P0 | 3 | M2 | Preserve note tails | `jam_chord+midifx` | — | a · stock origin and existing counter, b · stress | Two Offs at block 396, live pad immediate |
 | J43 | P0 | 3 | M2 | See what is playing | `jam+ui` | — | a · group descriptors and show target | Back during playback, no lost release |
-| J44 | P0 | 3 | M3 | Reopen projects safely | `mod+fixed` | — | a · inventory and tests, b · first required recall | Factory and old→Jam, preserve unknowns |
+| J44 | P0 | 3 | M3 | Reopen projects safely | `mod+fixed` | — | a · neutral defaults and protection, b · first required recall | Factory and old→Jam, preserve unknowns |
 | J45 | P3 | 1 | L3 | More independent motion | `mod+lfoui` | J24M,J44b\* | a · measure four saturated sources before banks | Legacy routes, stack and CPU |
 | J46 | P4 | 1 | L3 | Granular textures | `stream` | J24M | a · one resident track, grain limit | Bounded peaks, no audio SD access |
 | J47 | P3 | 1 | M3 | Carve out frequencies | `svf` | J24M | a · SVF notch, other filters P4 | Resonance and level on eight tracks |
@@ -136,7 +138,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J55 | P2 | 3 | M3 | Move between two textures | `mod+jam` | J28a | a · one manual source, two Matrix endpoints | Endpoints and return, CC only after J29 |
 | J56 | P3 | 1 | L3 | Chain sections | `jam+hooks` | — | a · arbitrate at variation boundary | Two nonempty variations, manual wins |
 | J57 | P1 | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | a · reference counter independent of Cycles | Manual priority, Stop and restart |
-| J58 | P1 | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | a · published pitch map and Randomize seed | Off-page preview = Save = Redo on both banks |
+| J58 | P1 | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | a · compare `val()` with a pitch map prepared outside audio, Randomize seed | Off-page preview = Save = Redo on both banks |
 | J59 | P1 | 3 | M2 | Keep a melody for this session | `jam` | MIDI | a · degree table and lock in Line with J72a | Five values over sixteen, rest and resume |
 | J60 | P1 | 2 | M2 | Evolve a phrase in either bank | `rnd+thin` | J58a,J57a | a · next map from base, same publication | Four passes, freeze, return, no automatic Undo |
 | J61 | P2 | 2 | M2 | Make space for bass | `jam` | — | a · frozen source mask in Pulses, Together and Avoid | Same with reversed order, preserve protections |
@@ -160,7 +162,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J79 | P1 | 3 | S2 | Compare two ideas before Save | `rnd` | J58a | a · one previous seed in Vary, both banks | Exact A↔B, invalidate after edit |
 | J80 | P3 | 1 | M2 | Invert a phrase | `rnd` | — | a · test Mirror, add only useful pitch inversion | Double reversal identical, scale and limits |
 
-**J42a candidate.** The appended block has 2,456, 2,052 and 8,620 bytes free on Play+, RT and K66. Jam has 44 bytes left. See [measurements by region and qualification conditions](jam-campagne.fr.md#j42a).
+**J44a prototype.** The appended block has 2,312, 1,636 and 8,396 bytes free on Play+, RT and K66. Jam has 44 bytes left. See [measurements and qualification conditions](jam-campagne.fr.md#j44a).
 
 ## FreePlay limitations to address
 

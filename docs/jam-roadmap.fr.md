@@ -2,7 +2,7 @@
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Le candidat local J42a traite [Step ARP nº 2](https://github.com/Malakof/freeplay/issues/2) et explicite les refus du Slicer. Aucun de ces résultats ne qualifie une carte physique.
+**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Le candidat local J42a traite [Step ARP nº 2](https://github.com/Malakof/freeplay/issues/2) et explicite les refus du Slicer. Aucun de ces résultats ne qualifie une carte physique. Le [prototype J44a](jam-j44.fr.md) reprend ces changements et traite la lecture des sets en parallèle du rang 1a.
 
 [Priorités par lot](#priorités-par-lot) · [Architecture et parcours](jam-integration.fr.md) · [Mesures et essais](jam-campagne.fr.md)
 
@@ -33,16 +33,18 @@ L’ordre commence après le correctif local J42a. Un numéro identifie un usage
 
 Estimations en octets, sans réservation. Mesurer aussi la pile et le placement de chaque région sur les trois profils. Une estimation qui dépasse les 44 octets restants de Jam oblige à simplifier ou à démontrer une autre durée de vie. Aucun relèvement du plafond sans mesure de l’arène M7 et du tas K66.
 
-| Rang | Besoin à vérifier |
-|---|---|
-| 1–3 | Tests hors firmware, 0 supplémentaire visé. À J43a, mesurer les liaisons de menu avant et après. Conserver la marge si le regroupement ne libère rien. |
-| 4 | J57a · un compteur et un état de référence, 2 à 4 octets plus 4 si le menu exige un mot. |
-| 5 | J58a et J79a · réemploi exclusif du double plan Thin à prouver. Sinon deux cartes de 64 octets hors Jam à financer. Une graine de 4 octets plus contexte et invalidation à chiffrer. |
-| 6 | J52a · réemploi des tours existants, 0 à 4 octets de réglage. |
-| 7 | J60a · environ 4 à 8 octets pour période, génération et gel si le second plan est réutilisable. |
-| 8 | J65a · masque de 64 tranches, 8 octets dans le Slicer si sa place est démontrée. |
-| 9 | J28a · 4 à 8 octets pour cible, propriétaire et écart tenu. |
-| 10 | J59a et J72a · 16 valeurs et 4 à 11 octets de commande et phase. Refaire le cumul avant admission. |
+| Rang | Besoin à vérifier | Cumul dans Jam (octets) |
+|---|---| ---: |
+| 1–3 | J42b mesure le comportement. J43a vise 0 octet permanent de plus. Tester une seule valeur temporaire pour le menu. J44a ajoute du code sans grossir les structures. | 0 |
+| 4 | J57a · un compteur et un état de référence, 2 à 4 octets plus 4 si le menu exige un mot. | 2–8 |
+| 5 | J58a et J79a · réemploi exclusif du double plan Thin à prouver. Sinon deux cartes de 64 octets hors Jam à financer. Une graine de 4 octets plus contexte et invalidation à chiffrer. | 6–12 |
+| 6 | J52a · réemploi des tours existants, 0 à 4 octets de réglage. | 6–16 |
+| 7 | J60a · environ 4 à 8 octets pour période, génération et gel si le second plan est réutilisable. | 10–24 |
+| 8 | J65a · masque de 64 tranches, 8 octets dans le Slicer si sa place est démontrée. | 10–24 |
+| 9 | J28a · 4 à 8 octets pour cible, propriétaire et écart tenu. | 14–32 |
+| 10 | J59a et J72a · 16 valeurs et 4 à 11 octets de commande et phase. Refaire le cumul avant admission. | 34–59 |
+
+Le cumul impute par prudence toute la graine à Jam. Il exclut le contexte J79a, les éventuelles cartes et le masque du Slicer. Au rang 10, la borne haute dépasse déjà la marge de 15 octets. Avant de retenir les deux boucles, mesurer le gain des liaisons de menu ou raccourcir la première boucle. Vérifier de nouveau à chaque compilation.
 
 ## Versions intermédiaires
 
@@ -106,7 +108,7 @@ Les modules désignent les fichiers de [cfw/src](../cfw/src) sans extension. **A
 | J25 | P0 | 2 | S2 | Remixer sans déplacer le rythme | `slicer` | J31 | Shuffle · signature et aperçu pour J65 | Undo et Redo identiques, pas tenu |
 | J26 | P0 | 2 | M2 | Changer un kit en gardant les exceptions | `fixed` | J24M | Fixed · marqueur partagé J27 | Anciens projets, Undo, réouverture |
 | J27 | P0 | 2 | M3 | Relance locale du filtre | `mod+lfoui` | J24M | TRG · phase locale pour J54 | Drift long, 32 couples, piste voisine |
-| J28 | P1 | 3 | M2 | Tendre la phrase au toucher | `jam+hooks` | J43a | a · écart tenu sur une durée MIDI, même base que J55 | Relâcher, Stop, page, Save sans effet |
+| J28 | P1 | 3 | M2 | Tendre la phrase au toucher | `jam+hooks` | MIDI,J43a | a · écart tenu sur une durée MIDI, même base que J55 | Relâcher, Stop, page, Save sans effet |
 | J29 | P2 | 2 | M3 | Animer un synthé externe | `jam+midifx` | J24M | a · CC connu, cadence sans voix, file Motion | Jack et USB, doublons, Off prioritaires |
 | J30 | P3 | 2 | L3 | Moduler une macro interne | `mod+synthed` | + | a · destination Matrix, verrous du patch | Changer de patch sans valeur résiduelle |
 | J31 | P0 | 3 | M3 | Écouter avant de placer | `slicer` | J24M | Pads · lecteur résident pour J25 et J65 | Avant Play, rechargement, DMA |
@@ -122,7 +124,7 @@ Les modules désignent les fichiers de [cfw/src](../cfw/src) sans extension. **A
 | J41 | P2 | 2 | L3 | Jouer Echo avec Loop | `jam+jam_loop` | J42b,J24M | a · deux requêtes, budget de voix partagé | Saturation comptée, Stop vide tout |
 | J42 | P0 | 3 | M2 | Préserver les fins de notes | `jam_chord+midifx` | — | a · provenance stock et compteur existant, b · stress | Deux Off au bloc 396, pad immédiat |
 | J43 | P0 | 3 | M2 | Comprendre ce qui joue | `jam+ui` | — | a · grouper les descripteurs et afficher la cible | Back en lecture, aucun contact perdu |
-| J44 | P0 | 3 | M3 | Rouvrir sans perdre le projet | `mod+fixed` | — | a · inventaire et tests, b · premier rappel nécessaire | Usine et ancien→Jam, inconnu préservé |
+| J44 | P0 | 3 | M3 | Rouvrir sans perdre le projet | `mod+fixed` | — | a · défauts neutres et protection, b · premier rappel nécessaire | Usine et ancien→Jam, inconnu préservé |
 | J45 | P3 | 1 | L3 | Plus de mouvements indépendants | `mod+lfoui` | J24M,J44b\* | a · mesurer quatre sources saturées puis banques | Anciens routages, pile et CPU |
 | J46 | P4 | 1 | L3 | Textures granulaires | `stream` | J24M | a · une piste résidente, plafond de grains | Pics bornés, aucun accès SD audio |
 | J47 | P3 | 1 | M3 | Creuser le spectre | `svf` | J24M | a · Notch par SVF, autres filtres P4 | Résonance et niveau sur huit pistes |
@@ -136,7 +138,7 @@ Les modules désignent les fichiers de [cfw/src](../cfw/src) sans extension. **A
 | J55 | P2 | 3 | M3 | Passer entre deux textures | `mod+jam` | J28a | a · une source manuelle, deux bornes Matrix | Extrêmes et retour, CC seulement après J29 |
 | J56 | P3 | 1 | L3 | Enchaîner des sections | `jam+hooks` | — | a · arbitre à la frontière de variation | Deux variations non vides, manuel prioritaire |
 | J57 | P1 | 3 | S2 | Relancer un groove tous les quatre tours | `jam` | J43a | a · compteur de référence indépendant de Cycles | Manuel prioritaire, Stop et redémarrage |
-| J58 | P1 | 3 | M2 | Varier la basse sans perdre son vocabulaire | `rnd+thin` | — | a · carte de hauteurs publiée et graine Randomize | Hors page, écoute = Save = Redo sur les deux banques |
+| J58 | P1 | 3 | M2 | Varier la basse sans perdre son vocabulaire | `rnd+thin` | — | a · comparer `val()` à une carte de hauteurs préparée hors audio, graine Randomize | Hors page, écoute = Save = Redo sur les deux banques |
 | J59 | P1 | 3 | M2 | Retenir une mélodie pendant la session | `jam` | MIDI | a · table de degrés et verrou dans Line avec J72a | Cinq valeurs sur seize, silence puis reprise |
 | J60 | P1 | 2 | M2 | Faire évoluer une phrase dans les deux banques | `rnd+thin` | J58a,J57a | a · prochaine carte depuis la base, même publication | Quatre tours, gel, retour, aucun Undo automatique |
 | J61 | P2 | 2 | M2 | Dégager une place pour la basse | `jam` | — | a · masque source figé dans Pulses, Together et Avoid | Ordre inversé identique, protections intactes |
@@ -160,7 +162,7 @@ Les modules désignent les fichiers de [cfw/src](../cfw/src) sans extension. **A
 | J79 | P1 | 3 | S2 | Comparer deux idées avant Save | `rnd` | J58a | a · une graine précédente dans Vary, deux banques | A↔B exact, invalider après édition |
 | J80 | P3 | 1 | M2 | Retourner une phrase | `rnd` | — | a · tester Mirror, ajouter seulement l’inversion utile | Double rétrograde identique, gamme et limites |
 
-**Candidat J42a.** Après compilation, le bloc ajouté laisse 2 456, 2 052 et 8 620 octets sur Play+, RT et K66. Jam garde 44 octets de marge. Voir les [mesures par région et les conditions de validation](jam-campagne.fr.md#j42a).
+**Prototype J44a.** Après compilation, le bloc ajouté laisse 2 312, 1 636 et 8 396 octets sur Play+, RT et K66. Jam garde 44 octets de marge. Voir les [mesures et conditions de validation](jam-campagne.fr.md#j44a).
 
 ## Limites de FreePlay à traiter
 

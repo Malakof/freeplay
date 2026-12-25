@@ -36,7 +36,7 @@ La [revue d’intégration](jam-integration.fr.md) précise les gestes à conser
 | J41 | P2 | Combinaisons Perform | À étudier | Borner les émissions simultanées et vider les voix à Stop |
 | J42 | P0 | Fins de notes et limites J19 | Prototype | [J42a](#j42a) traite Step ARP nº 2. J42b garde Echo seul, cinq groupes, délai supérieur à huit secondes et vélocité de relâchement |
 | J43 | P0 | Onglets et raccourcis | À étudier | Accès moteurs et USB, Back et changement de projet en lecture |
-| J44 | P0 | Compatibilité puis préférences | À étudier | J44a vérifie le retour à J19 et les fichiers inconnus. J44b attend le premier rappel justifié |
+| J44 | P0 | Compatibilité puis préférences | Prototype | [J44a](#j44a) ouvre les projets d’usine ou anciens avec défauts neutres et protège les fichiers refusés. J44b attend le premier rappel justifié |
 | J45 | P3 | Huit LFO et Multi LFO | À étudier | Deux banques, mémoriser la source par piste et vérifier les quatre LFO historiques |
 | J46 | P4 | Granular | À étudier | Une piste résidente, grains bornés. Densité, position, dispersion, sens, longueur, enveloppe et modulation |
 | J47 | P3 | Notch, Ladder, MS-20, Vowel | À étudier | Mesurer séparément la résonance, les niveaux et les pics de chaque filtre sur huit pistes |
@@ -103,6 +103,7 @@ Les compilations release utilisent Clang et les images officielles vérifiées p
 | J25 | `fe81192` | 35,7 / 79,1 | 3576 / 3036 / 9596 | `dd0cd056f0b54b4bd7e9ca327a42736cf03dcaa5c0cb1923d2dc38bf93c9d6c9`<br>`fb12be335b9c60c7141a4cf4a262d96cb8fc0b89615510f6f6d8a88f9d2d3f8f` |
 | J27 | `b8fa81b` | 35,7 / 90,1 | 2568 / 2196 / 8668 | `c23359ad04cb99ba45dc6e0bf8d13d3695f7c1a8d361444b56e201191d11a024`<br>`b7fb1c4d31ab4ed2aded48b0f37de6769e987a16192f9b39ebdf83983f5d87fe` |
 | J42A | `9abeaf5` | 23,5 / 53,6 | 2456 / 2052 / 8620 | `3913ff3920c28472a6d632ce596f8a5f0b5b186d50d3dfb661c4f20a7c260983`<br>`619f866a902c4f5eed8bd6a82055c4672cd7db68d81f6a865ce3da9bb41d4ee5` |
+| J44 | `55b0a03` | 16,6 / 36,5 | 2312 / 1636 / 8396 | `884cf0c29e72ed120ddef14560ef9e1480420547bc130ffd0e8b55efc95bda97`<br>`d32a60345826ac21318e6aef269e56f9d93d79a6d4dad0911eb466f9fb544421` |
 
 Pour chaque paire J20 à J27, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
 
@@ -209,9 +210,25 @@ Le [banc J42b](../cfw/tests/vdev_j42_limits.py) reproduit les limites de J19. Su
 
 Sur 1 536 origines par profil, la section masquée de `cfw_art_defer` sans collision passe de 59 à 69 instructions ARM. Le maximum observé avec huit notes de même hauteur et une origine mal alignée est de 185 / 193 / 193. Une expiration complète avec collision sur la dernière piste passe de 1 200 / 1 224 / 1 209 à 1 346 / 1 386 / 1 371 instructions, hors pilotes. La fenêtre distincte de `cfw_art_msg` monte à 1 389 / 1 391 / 1 391 avec sept entrées et huit fins antérieures par piste, inchangée. Ce sont des instructions émulées, sans conversion en charge CPU.
 
+**Décision J42b.** Corriger la confusion de fin dans Echo seul et de propriété des inversions avant d’ajouter des émetteurs. Pour deux échos de même hauteur sur la même route, aucun identifiant de voix ne voyage sur le fil. Comparer fusion et relâchement indépendant sur des récepteurs à compteurs et à coupure immédiate. En attendant, conserver le comportement documenté et ne pas augmenter la polyphonie. Cette limite concerne en particulier J41, J51, J52b et J69.
+
+**Revue du plan.** Après la seconde lecture contradictoire et les corrections, la troisième passe de Claude Fable high lève les quatre objections au plan et retient J42a en émulation. La campagne plus large a révélé une troncature du dernier caractère de J42A dans le libellé de version, sur les trois profils. Le numéro suivant tient dans le tampon avec trois caractères, J44. La largeur visible de l’écran est une contrainte distincte.
+
+## J44a
+
+**[Lecture des projets](jam-j44.fr.md).** Le prototype `55b0a03` incorpore J42a. Le [banc ARM](../cfw/tests/test_j44_sets.py) compare les réglages absents à J19. Les onze formats de projet et les dix de reprise passent sur les trois profils. Les options Fixed et TRG reconnues survivent au changement de projet. Une boucle gelée cesse de masquer sa rangée dès le chargement. Les deux notes actives de Loop et Step ARP reçoivent chacune une seule fin au bloc audio suivant. Les préférences du menu restent en mémoire, les transformations actives reviennent au repos. Aucun champ ajouté.
+
+**Protection.** J19 et J42a remplaçaient un fichier de signature inconnue à la première édition. J44a garde le fichier ouvert puis refusé après deux éditions, un redémarrage avec copie de travail valide et un enregistrement sous le même nom. Même règle si une autre destination contient des réglages non reconnus. Une destination neuve récupère les valeurs courantes. `Settings unsaved` est proposé jusqu’à ce que l’interface soit prête, dans la limite de 254 tentatives. Un fichier valide plus long conserve sa fin lors d’une écriture en place. [Cas non garantis](jam-integration.fr.md#compatibilité-des-sets) dont échec d’ouverture, collision de noms et changement de génération.
+
+**Coût mesuré par rapport à J42a.** Dans l’ordre Play+, Play RT, Play K66, le bloc ajouté consomme 144 / 416 / 224 octets de plus. K66 récupère aussi un octet dans les noms automatiques. Les marges des autres régions du tableau J42a sont inchangées. Les 149 objets de mesure sont identiques aux objets de production locale. `struct jam` reste à 4 076 octets, `cfw_mod` à 9 844 et le fichier à 2 376. Aucun stockage permanent supplémentaire.
+
+**Pile.** Une première compilation imbriquait les deux zones de lecture avec 5 208 / 5 216 / 5 216 octets pour le chemin `cfw_mod_tick → load`. En isolant `load_ws`, la boucle principale requiert 304 / 312 / 312 octets. Les deux lectures successives utilisent respectivement 2 536 / 2 544 / 2 544 et 2 576 octets. Le plus grand sous-total est donc de 2 880 / 2 888 / 2 888 octets. Comparer ces cadres compilés à chaque modification des options d’optimisation. Restent les appels du système de fichiers, l’interruption audio et le pic réel sur appareil. Aucune lecture de carte ajoutée en interruption.
+
+**Revue du code.** Fable high accepte le prototype en émulation sous réserve de la façade d’usine et du relâchement Latch. Le code confirme que `mute` reflète les mutes et solos de la grille pour Loop, `write` désigne la prochaine entrée de son historique vidé et `classic` rend les pads Perform à leur comportement d’origine. Aucun de ces champs n’active un effet sur un projet neuf. Avant diffusion, traiter l’erreur d’ouverture, mesurer le délai réel de l’avertissement et revérifier la pile. L’édition d’un nouveau format attend une protection contre les copies de reprise d’ancienne génération.
+
 ### Sortie de la vague A
 
 **1a en émulation.** J24M et J42b couvrent les autres cas J19, la pression cumulée des émetteurs, les commandes pendant lecture, les 300 gestes, les protections de démarrage et le rejeu intégral des parcours sur les images finales. Distinguer les rapports antérieurs, le test ciblé local et la qualification sur carte. Ne pas étendre le nombre de voix tant que la tenue des fins, le budget de sortie et la pile en charge restent inconnus. Le jugement musical exige une écoute séparée.
 
 
-**1b sur cartes.** La bêta 1.0 exige la lecture des sets d’usine et des anciens projets avec les réglages absents neutralisés, puis les contrôles matériels et musicaux. Les créations Jam peuvent lui être spécifiques. Les mesures sur carte conditionnent la diffusion et J29, J41, J51 et J69. Les tranches 2 à 10 restent accessibles en émulation. Le risque d’écrasement d’un fichier inconnu à la première modification avance J44a en parallèle avec J43a. Voir le [protocole des sets](jam-integration.fr.md#compatibilité-des-sets).
+**1b sur cartes.** La bêta 1.0 exige la lecture des sets d’usine et des anciens projets avec les réglages absents neutralisés, puis les contrôles matériels et musicaux. Les créations Jam peuvent lui être spécifiques. Les mesures sur carte conditionnent la diffusion et J29, J41, J51 et J69. Les tranches 2 à 10 restent accessibles en émulation. La compatibilité des projets a avancé en parallèle du rang 1a. Le retour à J19 sert uniquement de diagnostic sur une copie. Voir le [protocole des sets](jam-integration.fr.md#compatibilité-des-sets).
