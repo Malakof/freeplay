@@ -49,7 +49,7 @@ La [revue d’intégration](jam-integration.fr.md) précise les gestes à conser
 | J54 | P3 | LFO par pas | À étudier | Déclenchement et profondeur temporaires sans déplacer les autres phases |
 | J55 | P2 | Scènes A/B | À étudier | Interpoler quatre paramètres ou CC, atteindre les deux extrêmes et restaurer au relâchement |
 | J56 | P3 | Follow Actions | À étudier | Pondérer après quatre tours, ignorer le vide, priorité aux changements manuels |
-| J57 | P1 | Fill périodique | À étudier | [Ordre de traitement mesuré](#j57a). Vérifier la vitesse et la phase avant d’armer le quatrième tour. |
+| J57 | P1 | [Fill périodique](jam-b01.fr.md) | Prototype | [Ordre de traitement et limites](#j57a). Compter les pas de grille, écarter Repeat et le clavier, repasser en manuel en cas de doute. |
 | J58 | P1 | Vary · Randomize | À étudier | Réutiliser les hauteurs de la sélection, pondérées par fréquence. Même graine à l’écoute et après Save. Conserver rythme, vélocités et microdécalages |
 | J59 | P1 | Déjà Vu dans Line avec J72 | À étudier | Verrouiller cinq degrés sur seize pas, évoluer, geler et rejouer après un silence |
 | J60 | P1 | Step Evolve dans Vary | À étudier | Prochaine proposition préparée hors audio, quatre tours, gel et retour sans écrire |
@@ -106,6 +106,7 @@ Les compilations release utilisent Clang et les images officielles vérifiées p
 | J44 | `55b0a03` | 16,6 / 36,5 | 2312 / 1636 / 8396 | `884cf0c29e72ed120ddef14560ef9e1480420547bc130ffd0e8b55efc95bda97`<br>`d32a60345826ac21318e6aef269e56f9d93d79a6d4dad0911eb466f9fb544421` |
 | J43 | `ca37ea0` | 32,0 / 69,4 | 2312 / 1636 / 8372 | `0f10512fea9f83069fa55a55d644889e4ab92a5db190b9ae5f72f6a5ca109ff7`<br>`4f294654325369dc26f7b0d2dec200038778d7a0a588798b8e433425c5182648` |
 | A01 | `9ae180b` | 24,4 / 83,1 | 1904 / 1404 / 8092 | `c1e0cedfe35bfeb2bd986bb6e39d0f9a0fbe3bcf0658b68e47dd739445193582`<br>`87b35c47667bcebe219a5e96eb3c6876d3953bdaa09fae52d56ce9ed7d027fd4` |
+| B01 | `603202f` | 35,4 / 80,9 | 1888 / 1388 / 8084 | `f17aca69cff0a071a02913d4d4a31a01c5267f452309dff6bd8df8b485af6f3f`<br>`7a0da01dfa5497df180862d7884b1a2958133d0b41d6136499a053067339f013` |
 
 Pour chaque paire J20 à J27, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
 
@@ -305,3 +306,22 @@ Les 149 objets de mesure sont identiques aux objets des images. Sur RT, la fonct
 **Étude de la phase.** Le [banc de l’ordonnanceur](../cfw/tests/trace_fill_order.py) a observé sur J43 les retours des pistes 1 et 16, les silences, les décalages −9 et +9, Repeat et le redémarrage rapide. Avec 15 pas contre 16, la première piste ne voit pas encore le retour au début de la dernière. Un drapeau partagé prendrait effet trop tard pour certaines pistes. Le compteur système à l’octet 10 de l’événement ne suit pas les pistes décalées. La troisième redirection correspond au pas de grille. La première couvre Repeat et l’intermédiaire inclut le clavier, même avec enregistrement en direct sur un pas de la grille.
 
 Sur les trois profils, une référence de 64 pas à vitesse commune ×4 donne 4 112 passages de grille et 36 rappels sur les 257 premiers rangs observés. Sur Play+, après le passage de 3 à 5 pas avec décalage −9, deux pistes avaient déjà joué le huitième rang et les autres le septième. Revenir au Fill manuel en cas de perte de synchronisation. Les chiffres proviennent du moteur existant et d’une relecture des traces. Le Fill automatique ne fait pas partie d’A01.
+
+### Prototype B01
+
+Le [guide B01](jam-b01.fr.md) décrit le geste et la sortie. À l’ouverture d’un projet, **Auto Fill** revient à **Off**. Le fichier de projet reste à 2 376 octets. L’option fixe la période en nombre de pas à partir d’une piste, même silencieuse. Les frappes de chaque piste conservent leur décalage. La grille avance le compteur avant la lecture du pas. Repeat en reprend le résultat et le clavier ne l’avance jamais.
+
+**Revues Fable.** Les traces ont écarté le drapeau commun à toutes les pistes. Une somme de longueurs manquerait deux changements qui se compensent. B01 mémorise donc les seize longueurs et les compare à chaque bloc actif. La première revue du code a révélé qu’un CC123 pouvait remettre le compteur à zéro sans arrêt réel. Le [test de phase](../cfw/tests/vdev_j57_bounds.py) a reproduit la reprise au premier pas sur les trois profils. La correction coupe l’automatisme jusqu’au prochain arrêt observé. Les mêmes trois essais passent, y compris les décalages de longueur opposés, la variation en attente et la vitesse modifiée.
+
+Le [test des conditions](../cfw/tests/vdev_j57_fill.py) observe le déclenchement sample, les paquets Jack, les relâchements et la direction de Hits Mirror. L’option `--manual` ajoute le geste Shift et Chance pendant la lecture. Il passe sur les trois profils. Le test différencie le contact injecté exactement au pas et la commande de façade. Une préécoute On Fill ou Fill Follow conserve sa commande manuelle sur la piste concernée.
+
+| Mesure B01 | Play+ | Play RT | Play K66 |
+|---|---:|---:|---:|
+| Bloc ajouté libre (octets) | 1 888 | 1 388 | 8 084 |
+| Pile statique de `cfw_mod_tick → load → valid` (octets) | 2 948 | 2 960 | 2 960 |
+| Appels du compteur Unicorn par bloc, option coupée | 200 | 216 | 205 |
+| Même mesure pendant le comptage | 1 011 | 1 063 | 1 053 |
+| Premier pas avec validation des en-têtes | 900 | 941 | 931 |
+| Pas courant | 108 | 113 | 102 |
+
+Les valeurs Unicorn portent sur deux points d’entrée séparés, `cfw_jam_audio` et `cfw_auto_grid`. Elles ne mesurent ni les cycles du processeur ni la latence. Sur chaque profil, Jam passe de 4 076 à 4 116 octets sur 4 120 et la modulation à 9 884. La ligne de menu utilise aussi un objet de 96 octets hors Jam. Les 149 objets de mesure coïncident avec ceux des images. La fenêtre fixe de `cfw_mod_tick` sur RT garde 324 octets. Une variante isolée de la première version récupère 16 octets dans Jam en redistribuant les compteurs d’affichage. Elle change la disposition de la RAM au démarrage. B01 conserve la disposition de l’état global. Mesurer la pile, l’arène M7, le tas K66 et la charge sur chaque carte avant diffusion.

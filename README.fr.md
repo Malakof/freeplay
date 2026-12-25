@@ -2,6 +2,8 @@
 
 [English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
 
+**[B01 · Auto Fill](docs/jam-b01.fr.md) est un prototype distinct en cours d’essais.** À l’arrêt, choisis une piste de référence dans **Menu → Jam → Auto Fill**. Tous les quatre tours, remplace une caisse claire **No Fill** par une frappe **Fill held** ou inverse le contour d’une basse MIDI avec **Hits Mirror**. Choisis **Off** pour revenir au Fill manuel.
+
 **[FreePlay Jam A01](docs/jam-a01.fr.md) en développement.** Dans le menu **Jam**, change un réglage de Cycles ou de Line pour lire la piste, la phase et la dernière sortie MIDI observée. Le relâchement d’un pad reste immédiat pendant un renversement. [Reconnaître sa version](docs/jam-j43.fr.md) · [Step ARP et Slicer](docs/jam-j42.fr.md)
 
 **[Sets d’usine et anciens projets](docs/jam-j44.fr.md).** Un réglage absent garde le comportement d’origine. Si **Settings unsaved** apparaît, arrête la lecture et choisis **Save Project As** avec un nom inédit. Garde une copie des originaux. Les créations qui utilisent les fonctions de Jam peuvent nécessiter ce firmware.
@@ -38,6 +40,8 @@ Consulte le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des
 
 | Lot | English | Français |
 |---|---|---|
+| B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) | [Une relance tous les quatre tours](docs/jam-b01.fr.md) |
+| A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) | [Commandes Jam, fins de notes et récupération des projets](docs/jam-a01.fr.md) |
 | J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) | [Anciens projets et message Settings unsaved](docs/jam-j44.fr.md) |
 | J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) | [Chevauchement de Step ARP et messages du Slicer](docs/jam-j42.fr.md) |
 | J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) | [Comparer les découpes de Beat sur Play+](docs/jam-j33.fr.md) |

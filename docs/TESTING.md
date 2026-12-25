@@ -17,6 +17,16 @@ Start with a project you don't mind losing, and load a loop or break into it.
 - [ ] Capture the actual notes on both ports, then the Play+ synth. Include Step ARP, inversions, overlapping unisons, Echo alone, four occupied groups followed by a fifth, saturation and rapid Stop/Play. Record how each receiver handles identical notes.
 - [ ] Measure interrupt duration and entry latency independently, stack high-water marks, MIDI throughput and LED legibility under load. Keep listening notes separate from timing data.
 
+## B01 Auto Fill prototype
+
+Use the [B01 example](jam-b01.en.md) in a future hardware session on Play+ 1.3.0 and each Play 1.6.0 board. Record each result separately from A01. Compare against **Auto Fill → Off** on the same build.
+
+- [ ] Start on step 1 with all 16 tracks playing forwards at 1/1 on their first variation. Check the two snare hits for eight passes. Swap the reference between a 15-step sample track and a 16-step MIDI track. Include a silent first step, Repeat, opposite microtiming offsets and a 64-step reference.
+- [ ] Hold **Shift**, touch **Chance** without turning it and release Chance during the fourth pass. Check that the scheduled Fill finishes and the next one stays on time. Compare **Hits Mirror** with long notes on Jack and USB. Check releases after Stop.
+- [ ] Preview **On Fill**, then **Fill Follow**. Check that the previewed track follows only manual Fill while another track follows the schedule. Compare with continuous **Follow**.
+- [ ] Change the reference while playing. Check **Stop to arm**. Try a length or speed change on another track, Reverse, Rearrange, Live Rec, a queued variation, a pattern change and CC123 separately. Check manual fallback and a fresh count after restoring the settings and stopping. Compare rapid Stop/Play with a full stop.
+- [ ] Open a copy of a factory project after using Auto Fill. Verify **Off** and unchanged steps. Compare audio timing, stack and MIDI throughput with Auto Fill off and on under load. Record listening results separately.
+
 ## Basics
 
 - [ ] It updates, restarts and works as normal.

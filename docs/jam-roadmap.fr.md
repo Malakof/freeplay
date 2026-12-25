@@ -2,7 +2,7 @@
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Les [PR nº 9](https://github.com/Malakof/freeplay/pull/9) puis [nº 8](https://github.com/Malakof/freeplay/pull/8) ont intégré J42a, J44a et l’identification J43 dans `main` (`ee5604a`). [A01](jam-a01.fr.md) poursuit les rangs 1 à 3 avec les renversements, le menu et la protection des projets. Le [suivi des mesures](jam-campagne.fr.md#a01) distingue émulation et essais sur carte.
+**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Les [PR nº 9](https://github.com/Malakof/freeplay/pull/9) puis [nº 8](https://github.com/Malakof/freeplay/pull/8) ont intégré J42a, J44a et l’identification J43 dans `main` (`ee5604a`). [A01](jam-a01.fr.md) poursuit les rangs 1 à 3 avec les renversements, le menu et la protection des projets. Le [suivi des mesures](jam-campagne.fr.md#a01) distingue émulation et essais sur carte. [B01](jam-b01.fr.md) expérimente le Fill tous les quatre tours sur les trois profils, dans une branche séparée.
 
 [Priorités par lot](#priorités-par-lot) · [Architecture et parcours](jam-integration.fr.md) · [Mesures et essais](jam-campagne.fr.md)
 
@@ -31,20 +31,20 @@ L’ordre commence après J42a. Un numéro identifie un usage, une lettre une tr
 
 ### Vérification de la RAM avant chaque tranche
 
-Estimations en octets, sans réservation. Mesurer aussi la pile et le placement de chaque région sur les trois profils. Une estimation qui dépasse les 44 octets restants de Jam oblige à simplifier ou à démontrer une autre durée de vie. Aucun relèvement du plafond sans mesure de l’arène M7 et du tas K66.
+Le tableau compte les octets ajoutés à Jam depuis A01. Avant B01, il restait 44 octets. B01 en utilise 40. Les rangs 5 à 10 restent des estimations, sans réservation. Mesurer aussi la pile et chaque région. Aucun relèvement du plafond sans mesure de l’arène M7 et du tas K66.
 
 | Rang | Besoin à vérifier | Cumul dans Jam (octets) |
 |---|---| ---: |
 | 1–3 | A01 conserve les tailles de Jam et des réglages. Le message du menu utilise un tampon temporaire de 28 octets. | 0 |
-| 4 | J57a · 16 compteurs de piste, phase, longueur et réglage. Le coût dépend de l’alignement. | 20–24 |
-| 5 | J58a et J79a · réemploi exclusif du double plan Thin à prouver. Sinon deux cartes de 64 octets hors Jam à financer. Une graine de 4 octets plus contexte et invalidation à chiffrer. | 24–28 |
-| 6 | J52a · réemploi des tours existants, 0 à 4 octets de réglage. | 24–32 |
-| 7 | J60a · environ 4 à 8 octets pour période, génération et gel si le second plan est réutilisable. | 28–40 |
-| 8 | J65a · masque de 64 tranches, 8 octets dans le Slicer si sa place est démontrée. | 28–40 |
-| 9 | J28a · 4 à 8 octets pour cible, propriétaire et écart tenu. | 32–48 |
-| 10 | J59a et J72a · 16 valeurs et 4 à 11 octets de commande et phase. Refaire le cumul avant admission. | 52–75 |
+| 4 | J57a · mesure B01. Seize compteurs, seize longueurs et la commande. Les masques et indicateurs utilisent aussi les espaces d’alignement. | 40 |
+| 5 | J58a · réemploi exclusif du double tampon Thin à prouver. J79a ajouterait 4 octets pour la graine, hors contexte. Geste de rappel à trouver. | 40–44 |
+| 6 | J52a · réutiliser les quatre styles existants de Cycles et leurs compteurs. | 40–44 |
+| 7 | J60a · environ 4 à 8 octets pour période, génération et gel si le second plan est réutilisable. | 44–52 |
+| 8 | J65a · masque de 64 tranches, 8 octets dans le Slicer si sa place est démontrée. | 44–52 |
+| 9 | J28a · 4 à 8 octets pour cible, propriétaire et écart tenu. | 48–60 |
+| 10 | J59a et J72a · 16 valeurs et 4 à 11 octets de commande et phase. Refaire le cumul avant admission. | 68–87 |
 
-Le cumul impute par prudence toute la graine à Jam. Il exclut le contexte J79a, les éventuelles cartes et le masque du Slicer. Les [mesures de décalage entre pistes](jam-campagne.fr.md#j57a) écartent le compteur partagé. Avec cette hypothèse, la borne haute dépasse la marge de 4 octets au rang 9 et de 31 au rang 10. Avant de retenir les deux boucles, mesurer le gain des liaisons de menu ou raccourcir la première boucle. Vérifier de nouveau à chaque compilation.
+Le [décalage entre pistes](jam-campagne.fr.md#j57a) exclut le compteur partagé. Deux changements opposés de longueur peuvent garder la même somme. Il faut donc comparer les seize longueurs. La borne haute dépasse la marge de 8 octets au rang 7 et de 43 au rang 10, hors contexte et cartes de Vary et hors masque du Slicer. Une étude séparée sur le prototype initial récupère 16 octets par redistribution des compteurs d’affichage. Cette variante change la disposition RAM et doit être requalifiée avant emploi.
 
 ## Versions intermédiaires
 

@@ -2,7 +2,7 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). [PR #9](https://github.com/Malakof/freeplay/pull/9) and then [PR #8](https://github.com/Malakof/freeplay/pull/8) brought J42a, J44a and J43 version identification to `main` (`ee5604a`). [A01](jam-a01.en.md) continues ranks 1–3 with inversions, the menu and project protection. The [test log](jam-campagne.fr.md#a01) separates emulation from hardware checks.
+**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). [PR #9](https://github.com/Malakof/freeplay/pull/9) and then [PR #8](https://github.com/Malakof/freeplay/pull/8) brought J42a, J44a and J43 version identification to `main` (`ee5604a`). [A01](jam-a01.en.md) continues ranks 1–3 with inversions, the menu and project protection. The [test log](jam-campagne.fr.md#a01) separates emulation from hardware checks. [B01](jam-b01.en.md) tests a fourth-pass Fill on all three profiles on a separate branch.
 
 [Priorities by lot](#priorities-by-lot) · [Architecture and walkthroughs in French](jam-integration.fr.md) · [Test record in French](jam-campagne.fr.md)
 
@@ -31,20 +31,20 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 
 ### RAM check before each slice
 
-Estimates in bytes, with no reservations. Measure stack and placement by region on all three profiles. Any estimate exceeding Jam’s 44 spare bytes requires simplification or proven non-overlapping lifetimes. No higher ceiling without measuring the M7 arena and K66 heap.
+The table counts bytes added to Jam since A01. B01 uses 40 of the 44 available bytes. Ranks 5–10 are estimates, with no reservations. Check stack and region placement too. Keep the ceiling until M7 arena and K66 heap measurements are available.
 
 | Rank | Requirement to verify | Cumulative Jam bytes |
 |---|---| ---: |
 | 1–3 | A01 preserves the sizes of Jam and project settings. The menu message uses a temporary 28-byte buffer. | 0 |
-| 4 | J57a · 16 track counters, latched phase, length and setting. Cost depends on alignment. | 20–24 |
-| 5 | J58a and J79a · prove exclusive reuse of the Thin double plan. Otherwise fund two 64-byte maps outside Jam. One 4-byte seed plus context and invalidation to size. | 24–28 |
-| 6 | J52a · reuse pass counters, 0–4 bytes for the setting. | 24–32 |
-| 7 | J60a · about 4–8 bytes for period, generation and freeze if the second plan can be reused. | 28–40 |
-| 8 | J65a · 64-slice mask, 8 bytes inside Slicer subject to space checks. | 28–40 |
-| 9 | J28a · 4–8 bytes for target, owner and held offset. | 32–48 |
-| 10 | J59a and J72a · 16 values and 4–11 bytes for controls and phase. Check cumulative cost before admission. | 52–75 |
+| 4 | J57a · measured in B01. Sixteen counters, sixteen lengths and the control. Masks and flags also use alignment gaps. | 40 |
+| 5 | J58a · prove exclusive use of the Thin double buffer. J79a would add 4 bytes for the seed, excluding context. A recall gesture is still needed. | 40–44 |
+| 6 | J52a · reuse the four existing Cycle slots and counters. | 40–44 |
+| 7 | J60a · about 4–8 bytes for period, generation and freeze if the second plan can be reused. | 44–52 |
+| 8 | J65a · 64-slice mask, 8 bytes inside Slicer subject to space checks. | 44–52 |
+| 9 | J28a · 4–8 bytes for target, owner and held offset. | 48–60 |
+| 10 | J59a and J72a · 16 values and 4–11 bytes for controls and phase. Check cumulative cost before admission. | 68–87 |
 
-The total conservatively charges the full seed to Jam. It excludes the J79a context, any separate maps and the Slicer mask. [Track timing measurements](jam-campagne.fr.md#j57a) rule out a shared counter. With this estimate, the upper bound exceeds headroom by 4 bytes at rank 9 and 31 bytes at rank 10. Before accepting both loops, measure menu binding savings or shorten the first loop. Check again at each build.
+Measured [track offsets](jam-campagne.fr.md#j57a) rule out a shared counter. Opposing length changes can cancel out in a sum, so all sixteen lengths are compared. The upper estimate exceeds the available space by 8 bytes at rank 7 and 43 at rank 10, excluding Vary context and maps and the Slicer mask. A separate experiment on the initial prototype recovered 16 bytes by moving display counters. It changes RAM layout and requires retesting before use.
 
 ## Playable milestones
 

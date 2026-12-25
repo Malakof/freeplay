@@ -4,6 +4,8 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
+**[B01 · Auto Fill](docs/jam-b01.en.md) is a separate prototype under test.** With playback stopped, choose a reference track in **Menu → Jam → Auto Fill**. On every fourth pass, swap a **No Fill** snare for a **Fill held** hit or reverse a MIDI bass contour with **Hits Mirror**. Choose **Off** to return to manual Fill.
+
 **[FreePlay Jam A01](docs/jam-a01.en.md) in development.** Change a Cycles or Line setting in **Jam** to see the track, phase and last observed MIDI output. Live pad releases stay immediate during chord inversions. [Check your version](docs/jam-j43.en.md) · [Step ARP and Slicer](docs/jam-j42.en.md)
 
 **[Factory sets and older projects](docs/jam-j44.en.md).** Missing settings preserve the original behaviour. If **Settings unsaved** appears, stop playback and use **Save Project As** with an unused name. Keep a backup of your originals. Projects that use Jam features may require Jam.
@@ -41,6 +43,8 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 | Stage | English | Français |
 |---|---|---|
+| B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) | [Une relance tous les quatre tours](docs/jam-b01.fr.md) |
+| A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) | [Commandes Jam, fins de notes et récupération des projets](docs/jam-a01.fr.md) |
 | J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) | [Anciens projets et message Settings unsaved](docs/jam-j44.fr.md) |
 | J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) | [Chevauchement de Step ARP et messages du Slicer](docs/jam-j42.fr.md) |
 | J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) | [Comparer les découpes de Beat sur Play+](docs/jam-j33.fr.md) |

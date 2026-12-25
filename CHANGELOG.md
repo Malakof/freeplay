@@ -4,6 +4,12 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md), [feuille de route 1.0](docs/jam-roadmap.fr.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+### B01 · Auto Fill prototype (J57a)
+
+- [Auto Fill](docs/jam-b01.en.md) uses a sample or MIDI track as the reference for a Fill every fourth pass. The setting defaults to **Off** and resets when a project opens. The project format is unchanged. [Guide français](docs/jam-b01.fr.md)
+- **Fill held**, **No Fill** and **Hits Mirror** follow the schedule. Manual Fill can add a turnaround without resetting the count. During an **On Fill** or **Fill Follow** preview, the previewed track responds to manual Fill alone.
+- The prototype requires all 16 tracks to play forwards at 1/1 on their first variation. After a timing or pattern change, restore those settings and restart from a full stop. Emulation checks are in progress. Hardware and listening tests are pending.
+
 ### A01 · Development build for wave A
 
 - [Jam controls](docs/jam-a01.en.md) group performance, pattern, variation and diagnostic settings. Editing Cycles or Line briefly shows the target, phase and last observed MIDI output. [Guide français](docs/jam-a01.fr.md)
