@@ -4,6 +4,10 @@
 
 **In development for Play+, Play RT and Play K66.** Choose **Uni** to open a low-pass filter from its current setting and return to it. With **Bi**, modulation moves on both sides of the starting value. This choice applies to every route from the selected LFO.
 
+[![Bipolar LFO · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-bi.png)](../screens/jam/lfo-bi.png)
+
+[![Unipolar LFO · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-uni.png)](../screens/jam/lfo-uni.png)
+
 ## Give a loop some movement
 
 1. Pick a sustained sound on a sample track. Set its low-pass filter halfway open. Leave other modulation off this filter for the first listen.

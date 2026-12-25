@@ -1,6 +1,6 @@
 # FreePlay Jam · Captures d’écran
 
-[Retour au guide](../README.fr.md) · [English](screenshots.md) · [Télécharger les 73 captures · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-j19-beta.1/FreePlay-jam-j19-beta.1-screenshots.zip)
+[Retour au guide](../README.fr.md) · [English](screenshots.md) · [Bêta J19 · 73 captures · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-j19-beta.1/FreePlay-jam-j19-beta.1-screenshots.zip)
 
 <p>
 <a href="../screens/home.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/home.png" width="25%" align="top" alt="Accueil · boucle découpée à 120 BPM" title="Accueil · boucle découpée à 120 BPM"></a><a
@@ -79,7 +79,9 @@
  href="../screens/jam/on-fill.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png" width="25%" align="top" alt="Pulse Tools · On Fill" title="Pulse Tools · On Fill"></a><a
  href="../screens/jam/hits-mirror.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/screens/jam/hits-mirror.png" width="25%" align="top" alt="Hits Mirror · Play RT" title="Hits Mirror · Play RT"></a><a
  href="../screens/jam/palette-red-green.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png" width="25%" align="top" alt="Palette de LED · red-green" title="Palette de LED · red-green"></a><a
- href="../screens/jam/palette-blue-yellow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png" width="25%" align="top" alt="Palette de LED · blue-yellow" title="Palette de LED · blue-yellow"></a>
+ href="../screens/jam/palette-blue-yellow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png" width="25%" align="top" alt="Palette de LED · blue-yellow" title="Palette de LED · blue-yellow"></a><a
+ href="../screens/jam/lfo-bi.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-bi.png" width="25%" align="top" alt="LFO bipolaire · Play+" title="LFO bipolaire · Play+"></a><a
+ href="../screens/jam/lfo-uni.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-uni.png" width="25%" align="top" alt="LFO unipolaire · Play+" title="LFO unipolaire · Play+"></a>
 </p>
 
 [Retour au guide](../README.fr.md) · [English](screenshots.md)

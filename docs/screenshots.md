@@ -1,6 +1,6 @@
 # FreePlay Jam · Screenshots
 
-[Back to the guide](../README.md) · [Français](screenshots.fr.md) · [Download all 73 screenshots · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-j19-beta.1/FreePlay-jam-j19-beta.1-screenshots.zip)
+[Back to the guide](../README.md) · [Français](screenshots.fr.md) · [J19 beta · 73 screenshots · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-j19-beta.1/FreePlay-jam-j19-beta.1-screenshots.zip)
 
 <p>
 <a href="../screens/home.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/home.png" width="25%" align="top" alt="Home · sliced break at 120 BPM" title="Home · sliced break at 120 BPM"></a><a
@@ -79,7 +79,9 @@
  href="../screens/jam/on-fill.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png" width="25%" align="top" alt="Pulse Tools · On Fill" title="Pulse Tools · On Fill"></a><a
  href="../screens/jam/hits-mirror.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/screens/jam/hits-mirror.png" width="25%" align="top" alt="Hits Mirror · Play RT" title="Hits Mirror · Play RT"></a><a
  href="../screens/jam/palette-red-green.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png" width="25%" align="top" alt="LED palette · red-green" title="LED palette · red-green"></a><a
- href="../screens/jam/palette-blue-yellow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png" width="25%" align="top" alt="LED palette · blue-yellow" title="LED palette · blue-yellow"></a>
+ href="../screens/jam/palette-blue-yellow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png" width="25%" align="top" alt="LED palette · blue-yellow" title="LED palette · blue-yellow"></a><a
+ href="../screens/jam/lfo-bi.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-bi.png" width="25%" align="top" alt="Bipolar LFO · Play+" title="Bipolar LFO · Play+"></a><a
+ href="../screens/jam/lfo-uni.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-uni.png" width="25%" align="top" alt="Unipolar LFO · Play+" title="Unipolar LFO · Play+"></a>
 </p>
 
 [Back to the guide](../README.md) · [Français](screenshots.fr.md)

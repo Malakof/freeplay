@@ -4,6 +4,10 @@
 
 **En développement sur Play+, Play RT et Play K66.** Pour ouvrir un filtre passe-bas à partir de sa position actuelle et y revenir, choisis **Uni**. Avec **Bi**, la modulation passe des deux côtés de la valeur de départ. Le choix s’applique à toutes les affectations du LFO sélectionné.
 
+[![LFO bipolaire · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-bi.png)](../screens/jam/lfo-bi.png)
+
+[![LFO unipolaire · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-uni.png)](../screens/jam/lfo-uni.png)
+
 ## Faire respirer une boucle
 
 1. Sur une piste de samples, choisis un son tenu. Mets le filtre en mode passe-bas à mi-course. Pour cette écoute, laisse le filtre libre de toute autre modulation.
