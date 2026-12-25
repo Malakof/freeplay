@@ -1,12 +1,61 @@
-# FreePlay Jam · Feuille de route après J19
+# FreePlay Jam · Feuille de route vers la bêta 1.0
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Priorité au jeu en direct sur Play+ et au MIDI.** La bêta J19 traite les fins de notes après Stop et réduit le travail de certaines routines audio et MIDI. J20 à J24 sont en développement. Le [tableau de suivi](jam-campagne.fr.md) détaille les essais pour chaque lot. Les prototypes couvrent J25 à J27 et J31 à J33. La validation sur machine reste à faire.
+**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Le candidat local J42a traite [Step ARP nº 2](https://github.com/Malakof/freeplay/issues/2) et explicite les refus du Slicer. Aucun de ces résultats ne qualifie une carte physique. Le [prototype J44a](jam-j44.fr.md) reprend ces changements et traite la lecture des sets en parallèle du rang 1a. Le [premier essai de façade J43](jam-j43.fr.md) rend le nom et le numéro lisibles. Le regroupement des commandes reste à faire.
 
-## Ordre conseillé
+[Priorités par lot](#priorités-par-lot) · [Architecture et parcours](jam-integration.fr.md) · [Mesures et essais](jam-campagne.fr.md)
 
-Commencer par les gestes réversibles de J20 à J25. Passer ensuite au changement de son et à la modulation de J26 à J30. Traiter les limites du sampler avant le moteur granulaire. Mesurer les pics audio et le débit MIDI en parallèle dès J19.
+## Critères de la bêta 1.0
+
+Le socle proposé comprend J19, J20 à J27, J31 à J33 et la vague A. Les tranches musicales suivantes rejoignent la bêta individuellement après revue, essais et écoute. Les propositions restantes gardent leur numéro. Le rang **1a** qualifie l’émulation. Le rang **1b** mesure sur chaque machine démarrage et récupération, projets, LED, latence, pile, charge audio, débit MIDI et comportement des récepteurs. Un échec bloque la diffusion du profil. J29, J41, J51 et J69 exigent ces mesures. Les rangs 2 à 10 peuvent avancer en émulation.
+
+**Anciens sets.** Un réglage absent prend une valeur neutre. Conserver les valeurs reconnues. Sans réglage, garder la polarité bipolaire, Fixed et TRG désactivés, Fill automatique et générateurs coupés, aucun décalage, aucune liaison, aucun CC ni capture. Toute extension doit tester l’ouverture après un autre set, le redémarrage, la première édition et la sauvegarde. La compatibilité va des sets d’usine et des anciens sets vers FreePlay Jam. Les créations qui utilisent les fonctions de Jam peuvent nécessiter ce firmware. Conserver les originaux et enregistrer les essais sous un autre nom. Un fichier inconnu ou illisible doit rester intact. Voir [le protocole de compatibilité](jam-integration.fr.md#compatibilité-des-sets).
+
+## Dix prochaines étapes
+
+L’ordre commence après le correctif local J42a. Un numéro identifie un usage, une lettre une tranche testable. Chaque vague doit laisser un instrument jouable, toutes les nouveautés désactivables. Les mesures sur carte conditionnent la livraison et les extensions de charge. Les travaux indépendants en émulation peuvent avancer pendant leur préparation.
+
+| Rang | Tranche | À essayer avant de passer à la suite |
+|---|---|---|
+| 1a / 1b | J24M avec J42b | Rejouer J20–27 et J31–33 sur le candidat, puis mesurer sur carte. Accords, cinq groupes, Echo seul, saturation et Stop sans perte de fin. |
+| 2 | J43a | Regrouper les réglages existants et montrer la cible, la phase et la sortie. Retrouver la grille en lecture sans perdre de relâchement. |
+| 3 | J44a | Ouvrir les sets d’usine et anciens, isoler les fichiers inconnus. Distinguer réglages de session et rappel futur sans écrire de nouveau champ. |
+| 4 | J57a | Un Fill tous les quatre retours au premier pas, avec priorité manuelle. Premier gain musical commun aux deux banques. |
+| 5 | J58a + J79a | Sur une basse MIDI ou un sample mélodique, comparer deux Vary pondérés, revenir à 0 %, écrire le choix, annuler puis rétablir. |
+| 6 | J52a | Monter d’un degré dans la gamme sur un tour de Cycles sans ajouter de voix. |
+| 7 | J60a | Faire évoluer Vary tous les quatre tours, geler, revenir à la base sans écriture implicite. |
+| 8 | J65a | Dans PLACE, épingler le kick et redistribuer seulement les tranches libres. |
+| 9 | J28a | Tenir un écart de durée MIDI sur une piste. Retrouver la dernière base éditée au relâchement. |
+| 10 | J59a + J72a | Dans Line, verrouiller une suite de hauteurs sur sept frappes et des accents sur cinq, sans saut de phase. |
+
+### Vérification de la RAM avant chaque tranche
+
+Estimations en octets, sans réservation. Mesurer aussi la pile et le placement de chaque région sur les trois profils. Une estimation qui dépasse les 44 octets restants de Jam oblige à simplifier ou à démontrer une autre durée de vie. Aucun relèvement du plafond sans mesure de l’arène M7 et du tas K66.
+
+| Rang | Besoin à vérifier | Cumul dans Jam (octets) |
+|---|---| ---: |
+| 1–3 | J42b mesure le comportement. J43a vise 0 octet permanent de plus. Tester une seule valeur temporaire pour le menu. J44a ajoute du code sans grossir les structures. | 0 |
+| 4 | J57a · un compteur et un état de référence, 2 à 4 octets plus 4 si le menu exige un mot. | 2–8 |
+| 5 | J58a et J79a · réemploi exclusif du double plan Thin à prouver. Sinon deux cartes de 64 octets hors Jam à financer. Une graine de 4 octets plus contexte et invalidation à chiffrer. | 6–12 |
+| 6 | J52a · réemploi des tours existants, 0 à 4 octets de réglage. | 6–16 |
+| 7 | J60a · environ 4 à 8 octets pour période, génération et gel si le second plan est réutilisable. | 10–24 |
+| 8 | J65a · masque de 64 tranches, 8 octets dans le Slicer si sa place est démontrée. | 10–24 |
+| 9 | J28a · 4 à 8 octets pour cible, propriétaire et écart tenu. | 14–32 |
+| 10 | J59a et J72a · 16 valeurs et 4 à 11 octets de commande et phase. Refaire le cumul avant admission. | 34–59 |
+
+Le cumul impute par prudence toute la graine à Jam. Il exclut le contexte J79a, les éventuelles cartes et le masque du Slicer. Au rang 10, la borne haute dépasse déjà la marge de 15 octets. Avant de retenir les deux boucles, mesurer le gain des liaisons de menu ou raccourcir la première boucle. Vérifier de nouveau à chaque compilation.
+
+## Versions intermédiaires
+
+- **A · Fiabilité et repères** (1–3). Fermer les contrôles de façade, mémoire et MIDI avant une nouvelle diffusion. Terminer J24 sur LED physiques en parallèle.
+- **B · Variations jouables** (4–7). Le Fill, le degré par tour et une proposition Randomize suffisent à construire un refrain. Un seul tirage ou une seule évolution sur la cible.
+- **C · Remix et retour immédiat** (8–10). Après ces dix étapes, J62 puis J61 complètent Pulses. J65b ajoute les groupes si les épingles ne suffisent pas. J67 vient avec une commande disponible et un masque distinct des mutes.
+- **D · Retenir une prise**. J39, J28b (copie à l’arrêt), J69a (une mesure mono). En parallèle, J34 étend Beat sur Play+. J29 précède les CC de J55, J41 commence par Echo et Loop. Essayer J66 et J77 sans multiplier les voix.
+- **E · Approfondissements ciblés**. J44b au premier besoin de rappel, J30, J35–37, J40 puis J69b, J45, J47a, J51, J52b, J54, J56, J64, J68, J76, J78 et J80 selon les essais. Comparer J64 et J58 à l’oreille avant de conserver deux choix.
+- **Recherche**. J38, J46, J47b, J48–50, J53, J63, J70, J73–75 demandent un cas d’usage ou un budget démontré. J71 est couvert par l’existant. Aucun emplacement réservé.
+
+## Spécifications des premiers lots
 
 | Lot | Fonction et usage | Difficulté estimée | Essai décisif |
 |---|---|---|---|
@@ -23,6 +72,97 @@ Commencer par les gestes réversibles de J20 à J25. Passer ensuite au changemen
 | J30 | **LFO vers les macros de synthé Play+**. Relier une source globale à une première destination interne. | Élevée | Vérifier les verrous de pas, le retour à la valeur manuelle, le changement de patch et la charge audio. Vérifier que les deux profils de la Play d’origine restent inchangés. |
 
 **Premiers prototypes.** On Fill, Hits Mirror et le verrou de Repeat ont été [compilés ensemble sur J18](jam-refinements.fr.md). Ils ajoutaient 154 octets sur Play+, 144 sur RT et 148 sur K66. Ces chiffres excluent Follow. Pour les nouveaux [scénarios de grille en lecture](../cfw/tests/vdev_fill_live.py), utiliser l’image correspondante et une carte virtuelle neuve par profil et par suite.
+
+## Génération et jeu en direct
+
+### De la sélection à la scène
+
+| Lieu | Premier usage | Règle de sortie |
+|---|---|---|
+| Randomize | Vary pondère les hauteurs d’une piste monodique MIDI ou sample sélectionnée. Previous compare deux graines. Evolve fait varier cette même proposition. | Une seule proposition avec Thin, Swap et Scatter. 0 % revient à la base. Save écrit les hauteurs entendues dans cet aperçu, hors effets temporaires. |
+| Pulses | Une piste et un modèle jouable. Densité par rôle puis Together ou Avoid sur une grille source figée. | Protéger frappes et silences. Une édition directe de la piste annule la préparation et l’indique. Fill manuel prioritaire. |
+| Line et Cycles | Déjà Vu fige une suite de degrés dans Line. Longueurs indépendantes sur Grid ou Hits. Cycles change le degré au retour au pas 1. | Geler les valeurs laisse avancer la phase. Désarmer rend la base. Chance reste sur Grid avant décision. |
+| SLICES → PLACE | Épingler les tranches qui doivent rester fixes avant Shuffle. Fixed Sample reste un changement de son dominant. | Back abandonne, clic applique. Shift + Back dans le Slicer restaure les coupes. À l’accueil, Shift + Back puis Shift + Perform annulent et rétablissent l’édition de séquence. |
+| Jam, Perform et Loop | Les 48 pads MIDI restent affectés. Energy contrôle un seuil dans Jam. Loop rejoue les pistes choisies. J69a vise une mesure monodique complète d’une sortie identifiée. | Relâcher restaure le geste. Après Stop, préécouter et confirmer la copie vers une variation vide. Refuser toute prise incomplète. |
+| Matrix et éditeurs | Une source manuelle pour A/B, deux LFO lus à l’attaque pour J77. Sur Play+, variantes du patch courant dans son éditeur. | La reprise manuelle prime. Retour Home ou abandon du patch sans altérer la base. |
+| Variations | Follow Actions choisit une section à la frontière. J70 pondère les choix. | La sélection manuelle gagne, une destination vide est ignorée. |
+
+Le menu J43a regroupe les réglages existants par usage. Une indication textuelle associe piste, état et sortie, même sans couleur. Les contrôles proposés restent à essayer sur façade. Aucun nouveau raccourci global.
+
+## Priorités par lot
+
+**P0** fiabilité ou prérequis, **P1** gain musical immédiat pour le coût, **P2** extension structurante, **P3** usage ciblé ou coûteux, **P4** recherche ou doublon. Le classement porte sur la première tranche restante, y compris les validations. Les suffixes ultérieurs peuvent descendre de priorité.
+
+**Usage** estimé en concert de 1 (occasionnel) à 3 (fréquent ou permanent). **Coût** S pour une adaptation locale, M pour plusieurs chemins à coordonner, L pour un moteur, pilote ou risque mémoire important. Le chiffre de 1 à 3 indique une incertitude croissante. Ces estimations ne sont ni des durées ni des mesures d’audience. Le bénéfice, la fréquence et le coût ensemble motivent la priorité.
+
+Les modules désignent les fichiers de [cfw/src](../cfw/src) sans extension. **Appui** indique un besoin effectif pour la tranche ou sa qualification. — signifie autonome. + désigne Play+ seule, RT,K les Play originales. MIDI désigne la banque 2, avec sortie externe indispensable sur RT et K66, synthés internes possibles sur Play+. Toutes les autres lignes visent les trois profils, avec contrôle du temps audio sur K66 et du placement sur RT. J44b* s’applique seulement au premier réglage nouveau à enregistrer. L’ordre des vagues comporte aussi des choix d’usage indépendants des dépendances de code.
+
+| Lot | P | Usage | Coût | Bénéfice | Propriétaire | Appui | Première adaptation et réemploi | Essai décisif |
+|---|---|---|---|---|---|---|---|---|
+| J20 | P0 | 2 | S1 | Fill sans perdre le kick | `jam` | J24M | On Fill · carte Pulses unique | 1→5→1 au pas suivant |
+| J21 | P0 | 1 | S1 | Répondre à une basse | `jam` | J24M | Hits Mirror · phase de Line | Accord, silence, bonne fin |
+| J22 | P0 | 2 | S1 | Copie fiable et Fill lié | `jam` | J24M | Repeat · contact unique, modèle Follow | Deux crans, une copie, Undo |
+| J23 | P0 | 3 | S1 | Ouvrir ou fermer le filtre | `mod` | J24M | TRG et Matrix · profondeur signée | Ancien projet bipolaire |
+| J24 | P2 | 2 | S2 | Repérer les protections | `jam+colors` | J24M | Palette · état lisible repris en J43 | Deux palettes, LED réelles |
+| J24M | P0 | 3 | M3 | Éviter décrochages et surcharge | `jam+mod` | — | Banc · pics, pile, événements par sortie | Mesurer les trois cartes sous charge |
+| J25 | P0 | 2 | S2 | Remixer sans déplacer le rythme | `slicer` | J31 | Shuffle · signature et aperçu pour J65 | Undo et Redo identiques, pas tenu |
+| J26 | P0 | 2 | M2 | Changer un kit en gardant les exceptions | `fixed` | J24M | Fixed · marqueur partagé J27 | Anciens projets, Undo, réouverture |
+| J27 | P0 | 2 | M3 | Relance locale du filtre | `mod+lfoui` | J24M | TRG · phase locale pour J54 | Drift long, 32 couples, piste voisine |
+| J28 | P1 | 3 | M2 | Tendre la phrase au toucher | `jam+hooks` | MIDI,J43a | a · écart tenu sur une durée MIDI, même base que J55 | Relâcher, Stop, page, Save sans effet |
+| J29 | P2 | 2 | M3 | Animer un synthé externe | `jam+midifx` | J24M | a · CC connu, cadence sans voix, file Motion | Jack et USB, doublons, Off prioritaires |
+| J30 | P3 | 2 | L3 | Moduler une macro interne | `mod+synthed` | + | a · destination Matrix, verrous du patch | Changer de patch sans valeur résiduelle |
+| J31 | P0 | 3 | M3 | Écouter avant de placer | `slicer` | J24M | Pads · lecteur résident pour J25 et J65 | Avant Play, rechargement, DMA |
+| J32 | P0 | 2 | S2 | Récupérer une coupe perdue | `slicer` | J24M | Undo local · limites et verrous ensemble | APPLY, pas tenu, signature périmée |
+| J33 | P0 | 1 | S2 | Trouver le bon seuil | `beat` | + | Beat · niveaux distincts pour J34 | 16→1, aucune relecture PCM |
+| J34 | P2 | 2 | L2 | Découper une boucle entière | `beat` | + J33 | a · fenêtre progressive annulable hors audio | 2 s stéréo, seuils identiques, annulation |
+| J35 | P3 | 2 | L3 | Beat sur Play originale | `beat` | RT,K J34 | a · adapter fenêtres et placement par carte | Même signal, mêmes coupes que Play+ |
+| J36 | P3 | 1 | L3 | Aigus sans trous | `stream+streamk` | J24M | a · compter les manques avant de tamponner | Au-delà de 105, plusieurs cartes SD |
+| J37 | P3 | 1 | L3 | Soutenir un son sans clic | `mod+stream` | J44b\* | a · bornes résidentes, puis fondu | Raccord et rappel compatibles Slice |
+| J38 | P4 | 1 | S2 | Retrouver d’autres CC | `ccpreset` | — | a · banque de raccourcis, numéro réel conservé | Changer sans émission ni dérive des verrous |
+| J39 | P2 | 2 | S2 | Isoler une phrase dense | `jam_loop` | — | a · masque à la prise, filtre de restitution existant | Piste exclue sans éviction |
+| J40 | P3 | 1 | L3 | Rejouer plus longtemps | `jam_loop` | J24M | a · comparer anneau compact et fenêtre courte | Plus de 32 attaques, aucune fin perdue |
+| J41 | P2 | 2 | L3 | Jouer Echo avec Loop | `jam+jam_loop` | J42b,J24M | a · deux requêtes, budget de voix partagé | Saturation comptée, Stop vide tout |
+| J42 | P0 | 3 | M2 | Préserver les fins de notes | `jam_chord+midifx` | — | a · provenance stock et compteur existant, b · stress | Deux Off au bloc 396, pad immédiat |
+| J43 | P0 | 3 | M2 | Comprendre ce qui joue | `jam+ui` | — | a · grouper les descripteurs et afficher la cible | Back en lecture, aucun contact perdu |
+| J44 | P0 | 3 | M3 | Rouvrir sans perdre le projet | `mod+fixed` | — | a · défauts neutres et protection, b · premier rappel nécessaire | Usine et ancien→Jam, inconnu préservé |
+| J45 | P3 | 1 | L3 | Plus de mouvements indépendants | `mod+lfoui` | J24M,J44b\* | a · mesurer quatre sources saturées puis banques | Anciens routages, pile et CPU |
+| J46 | P4 | 1 | L3 | Textures granulaires | `stream` | J24M | a · une piste résidente, plafond de grains | Pics bornés, aucun accès SD audio |
+| J47 | P3 | 1 | M3 | Creuser le spectre | `svf` | J24M | a · Notch par SVF, autres filtres P4 | Résonance et niveau sur huit pistes |
+| J48 | P4 | 1 | L3 | Séparer le mix USB | `usbaudio` | J24M | a · un routage avant les pilotes multiples | Retours, démarrage, transferts Windows |
+| J49 | P4 | 1 | L3 | Piloter un instrument externe | `hooks+jam` | Norns | a · prise explicite du panneau, sortie commune | Rendre pads et notes après coupure |
+| J50 | P4 | 1 | L3 | Élargir les percussions | `synthed` | + J24M | a · comparer deux timbres à PERC avant tout moteur | Écoute, pics, Undo et rappel |
+| J51 | P3 | 1 | M2 | Échos qui accélèrent | `jam` | J42b,J24M | a · pas de temps variable sur une voix Perform | Six rebonds, fin réservée, traîne coupée |
+| J52 | P1 | 2 | S2 | Faire monter la basse par tour | `jam+jam_chord` | MIDI | a · degré dans Cycles, b · voix ajoutée P3 après J42b | 15 contre 16, hauteur libérée correcte |
+| J53 | P4 | 1 | L3 | Transformer le jeu entrant | `hooks+midifx` | J42b,J24M | a · une route isolée et suivi des fins | Perte d’horloge, déconnexion sans retour |
+| J54 | P3 | 1 | M3 | Accentuer une seule frappe | `mod+jam` | J27 | a · profondeur volatile avant tout verrou écrit | Pas et phases voisins intacts |
+| J55 | P2 | 3 | M3 | Passer entre deux textures | `mod+jam` | J28a | a · une source manuelle, deux bornes Matrix | Extrêmes et retour, CC seulement après J29 |
+| J56 | P3 | 1 | L3 | Enchaîner des sections | `jam+hooks` | — | a · arbitre à la frontière de variation | Deux variations non vides, manuel prioritaire |
+| J57 | P1 | 3 | S2 | Relancer un groove tous les quatre tours | `jam` | J43a | a · compteur de référence indépendant de Cycles | Manuel prioritaire, Stop et redémarrage |
+| J58 | P1 | 3 | M2 | Varier la basse sans perdre son vocabulaire | `rnd+thin` | — | a · comparer `val()` à une carte de hauteurs préparée hors audio, graine Randomize | Hors page, écoute = Save = Redo sur les deux banques |
+| J59 | P1 | 3 | M2 | Retenir une mélodie pendant la session | `jam` | MIDI | a · table de degrés et verrou dans Line avec J72a | Cinq valeurs sur seize, silence puis reprise |
+| J60 | P1 | 2 | M2 | Faire évoluer une phrase dans les deux banques | `rnd+thin` | J58a,J57a | a · prochaine carte depuis la base, même publication | Quatre tours, gel, retour, aucun Undo automatique |
+| J61 | P2 | 2 | M2 | Dégager une place pour la basse | `jam` | — | a · masque source figé dans Pulses, Together et Avoid | Ordre inversé identique, protections intactes |
+| J62 | P2 | 2 | M2 | Densifier la batterie progressivement | `jam` | J22 | a · préfixe classé par rôle dans Pulses, une rangée | Graine fixe, ensemble croissant, Rotate |
+| J63 | P4 | 1 | L3 | Explorer des grooves par déplacement | `jam` | J62 | a · interpoler des poids originaux avant classement | Coins, centre, densités indépendantes |
+| J64 | P3 | 1 | M2 | Retrouver des enchaînements familiers | `rnd` | J58a | a · successeurs observés dans la sélection Vary | Fidélité maximale sans lien inventé |
+| J65 | P1 | 2 | S2 | Changer les caisses claires, garder le kick | `slicer` | J25,J31 | a · épingles temporaires, b · groupes manuels P2 | Multiplicités, aucun échange possible, Undo |
+| J66 | P2 | 2 | M3 | Faire répondre une ligne à une autre | `jam` | MIDI | a · notes source figées et quantification J52a | Unisson et contraire, 15 contre 16 |
+| J67 | P2 | 3 | M2 | Construire une montée par entrées | `jam` | J43a | a · seuils et masque de lecture indépendants | Balayage aller-retour, phase et mutes conservés |
+| J68 | P3 | 1 | M2 | Ramener un mouvement à sa base | `mod` | J55a | a · borner Drift et rappeler Home | Immédiat puis retour en 1, 2 ou 4 mesures |
+| J69 | P2 | 2 | L3 | Sauver la dernière mesure entendue | `jam_loop+jam` | J42b,J24M | a · journal mono complet, b · historique étendu P3 avec J40 | Refuser perte, variation occupée ou note tenue |
+| J70 | P4 | 1 | L3 | Organiser la tension d’un morceau | `jam` | J56 | a · pondération de Follow Actions | Répétition minimale, manuel prioritaire |
+| J71 | P4 | 1 | S1 | Régénérer un paramètre isolé | `rnd` | — | Absorbé par les types existants, glissé différé | Seul le champ choisi change |
+| J72 | P1 | 2 | M2 | Décaler hauteur et accents | `jam` | MIDI | a · longueurs par paramètre avec J59, Chance en Grid plus tard | 7 × 5 sur 16, puis 3, aucun saut au bouclage |
+| J73 | P4 | 1 | L3 | Répondre après une phrase humaine | `midifx+jam` | J53 | a · silence après le dernier Off, Call & Response | Reprise humaine coupe la réponse, sans boucle |
+| J74 | P4 | 1 | M2 | Explorer un contour à deux axes | `jam` | J59 | a · index 4 × 4 dans Line | Deux axes simultanés, une seule lecture |
+| J75 | P4 | 1 | M2 | Faire muter un rythme | `jam` | J62 | a · masque figé et protections Pulses | 15 et 16 pas, retour à la graine |
+| J76 | P3 | 1 | M3 | Répondre à un accent | `jam` | J51,J42b | a · retard positif sur voix Echo, origine bloquée | Une génération, silence à Stop |
+| J77 | P2 | 2 | M2 | Faire chanter deux LFO | `jam+mod` | MIDI | a · lire deux sources à l’attaque, gamme existante | Hauteur tenue et bonne fin malgré modulation |
+| J78 | P3 | 1 | M2 | Explorer le timbre par comparaison | `synthrand+synthed` | + | a · parent et graine par pad, aucun clone de banque | Annuler, changer de patch, retrouver le parent |
+| J79 | P1 | 3 | S2 | Comparer deux idées avant Save | `rnd` | J58a | a · une graine précédente dans Vary, deux banques | A↔B exact, invalider après édition |
+| J80 | P3 | 1 | M2 | Retourner une phrase | `rnd` | — | a · tester Mirror, ajouter seulement l’inversion utile | Double rétrograde identique, gamme et limites |
+
+**Prototype J44a.** Après compilation, le bloc ajouté laisse 2 312, 1 636 et 8 396 octets sur Play+, RT et K66. Jam garde 44 octets de marge. Voir les [mesures et conditions de validation](jam-campagne.fr.md#j44a).
 
 ## Limites de FreePlay à traiter
 

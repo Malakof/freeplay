@@ -107,7 +107,7 @@ struct cfw_mod {
     u8 ondisk;   /* that project is saved on the card (its path is /Projects, not "/"): only then is a settings file kept */
     u8 dirty;
     u8 ws_read;  /* the workspace copy was read this boot */
-    u8 unread;   /* the project's file is there but did not read (a card error): not written over until an edit */
+    u8 unread;   /* rejected project file: 1..254 warning attempts, 255 done. Only update the workspace. */
     u32 dirty_ms;
     char name[PROJ_NAME_LEN];
     /* LFOs */
@@ -162,7 +162,7 @@ void cfw_mod_touch(void)
 {
     struct cfw_mod *m = peek();
     if (m) {
-        m->dirty = 1, m->unread = 0;
+        m->dirty = 1;
         m->dirty_ms = fw_millis;
     }
 }
@@ -830,6 +830,8 @@ static int widen(struct mod_save *r, int n)
 {
     static const u16 size[] = {SAVE_SIZE_4, SAVE_SIZE_6, SAVE_SIZE_7, SAVE_SIZE_8, SAVE_SIZE_9, SAVE_SIZE_10, SAVE_SIZE_11,
                                SAVE_SIZE_12, SAVE_SIZE_13}; /* (their magics are consecutive) */
+    if (n < 4)
+        return n;
     u32 k = r->magic - SAVE_MAGIC_4;
     if (k < sizeof size / sizeof *size && n == size[k]) {
         cfw_zero((u8 *)r + size[k], sizeof *r - size[k]);
@@ -860,10 +862,19 @@ static void settings_set(struct cfw_mod *m, const struct mod_save *src)
     else
         defaults(&m->s);
     cfw_zero(m->local, sizeof m->local);
+    /* A set without Jam settings must sound as authored, even after an
+     * active performance. Keep display preferences and release ownership.
+     * Save As carries the live state and never goes through settings_set. */
+    struct jam *j = &m->jam;
+    j->request = j->line = j->cycle_track = j->latch = j->pulse_on = 0;
+    j->loop_rows = j->fill = j->pulse.state = j->last_line = j->last_target = 0;
+    j->drop_latch = j->cancel = j->reset_history = 1;
     cfw_edit_unlock();
 }
 
-static int load_ws(struct cfw_mod *m, const char *name)
+/* load() now also checks the project after a workspace restore. Keep
+ * these two large temporary buffers in consecutive, disjoint frames. */
+static __attribute__((noinline)) int load_ws(struct cfw_mod *m, const char *name)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
     struct ws_file r;
@@ -878,7 +889,7 @@ static int load_ws(struct cfw_mod *m, const char *name)
 }
 
 /* a settings file (an older one widened; the two-LFO one: LFO 3 and 4 get the defaults); anything out of range = none */
-static void load(struct cfw_mod *m)
+static void load(struct cfw_mod *m, int apply)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
     char path[64];
@@ -900,10 +911,9 @@ static void load(struct cfw_mod *m)
         ok = n == (int)sizeof r && valid(&r);
         fw_file_close(f);
     }
-    if (!ok)
-        defaults(&r);
     m->unread = (u8)(there && !ok);
-    settings_set(m, &r);
+    if (apply)
+        settings_set(m, ok ? &r : 0);
 }
 
 /* a settings file opened to be written over in place when it is there: no truncation and new clusters, so one data
@@ -1078,13 +1088,16 @@ void cfw_mod_tick(void *app)
             m->dirty = m->unread = 0; /* (load() sets it again) */
             if (boot && load_ws(m, m->name)) {
                 m->ws_read = 1;
+                if (ondisk)
+                    load(m, 0); /* a valid workspace cannot vouch for the file on disk */
                 /* the restart reopened the workspace: its copy is the newest (saved project or not) */
             } else if (carry) { /* Save As: the settings go with the project, written under the new name (over a file
-                                 * already there: that project was overwritten) */
+                                 * already there: protect unrecognised settings even on a same-name save) */
+                load(m, 0);
                 m->dirty = 1;
                 m->dirty_ms = now;
             } else if (ondisk) { /* Open: its own file, none = everything off */
-                load(m);
+                load(m, 1);
             } else { /* a new project: everything off */
                 settings_set(m, 0);
             }
@@ -1096,7 +1109,12 @@ void cfw_mod_tick(void *app)
             if (len < PROJ_NAME_LEN - 1)
                 name[PROJ_NAME_LEN - 1] = (char)NAME_MARK;
         } else {
-            m->ondisk = (u8)(ondisk || m->ondisk);
+            if (ondisk && !m->ondisk) {
+                load(m, 0);
+                m->ondisk = 1;
+            }
+            if (m->unread && m->unread < 255)
+                m->unread = cfw_toast("Settings unsaved") ? 255 : (u8)(m->unread + 1);
             /* not while playing: a card write holds the main loop, the playheads stall (written once stopped) */
             if (m->dirty && !m->playing && now - m->dirty_ms >= SAVE_MS) {
                 m->dirty = 0;

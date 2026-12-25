@@ -1,8 +1,12 @@
 # FreePlay Jam · Play and Play+
 
-**[Français](README.fr.md)** · [Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md)
+**[Français](README.fr.md)** · [Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Roadmap to 1.0](docs/jam-roadmap.en.md) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md)
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
+
+**[Identify FreePlay Jam](docs/jam-j43.en.md).** In the J43 prototype, the second row in **Settings → Firmware** shows the name, work item and base version. This panel change includes the J44a project loader, developed first.
+
+**[J44a prototype](docs/jam-j44.en.md)** clears active Jam transformations when you open another project. If you see **Settings unsaved**, stop playback and use **Save Project As** with an unused name. Keep a backup before trying an older firmware. J44a includes [J42a’s Step ARP and Slicer changes](docs/jam-j42.en.md). Hardware checks are pending.
 
 **In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log in French](docs/jam-campagne.fr.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
 
@@ -19,7 +23,7 @@ Turn a single kick into a rotating rhythm, vary a bass line over four passes, or
 
 ## Start a jam
 
-**After J19** · [Early prototypes](docs/jam-refinements.en.md) · [What comes next, including Torso T‑1 and Elektron](docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](docs/jam-roadmap.fr.md)
+**After J19** · [Early prototypes](docs/jam-refinements.en.md) · [Next ten steps](docs/jam-roadmap.en.md#next-ten-slices) · [Feuille de route 1.0 en français](docs/jam-roadmap.fr.md)
 
 [Tests and limits](docs/jam-tests.en.md) · [Essais et limites](docs/jam-tests.fr.md)
 
@@ -37,6 +41,8 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 | Stage | English | Français |
 |---|---|---|
+| J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) | [Anciens projets et message Settings unsaved](docs/jam-j44.fr.md) |
+| J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) | [Chevauchement de Step ARP et messages du Slicer](docs/jam-j42.fr.md) |
 | J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) | [Comparer les découpes de Beat sur Play+](docs/jam-j33.fr.md) |
 | J32 | [Undo the last cut edit](docs/jam-j32.en.md) | [Annuler la dernière modification des coupes](docs/jam-j32.fr.md) |
 | J31 | [Audition a slice before Play](docs/jam-j31.en.md) | [Écouter une tranche avant Play](docs/jam-j31.fr.md) |

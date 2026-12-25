@@ -270,15 +270,29 @@ static void cut_finish(struct slicer *l, void *app, u32 t, const u16 *c)
     cfw_mod_touch();
 }
 
+static int steps_held(void *app)
+{
+    void *one[1];
+    if (!cfw_held_steps(app, one, 0, 1))
+        return 0;
+    cfw_toast("Release steps");
+    return 1;
+}
+
 static void undo_cut(struct slicer *l, void *app, u32 t, u16 *c)
 {
     struct cut_undo *u = &l->undo;
-    void *one[1];
-    if (!u->live || cfw_held_steps(app, one, 0, 1))
+    if (!u->live) {
+        cfw_toast("No cut undo");
+        return;
+    }
+    if (steps_held(app))
         return;
     u->live = 0;
-    if (u->track != t || !u->cuts[0] || u->cuts[0] > MOD_SLICES || u->sig != cut_sig(app, t, c))
+    if (u->track != t || !u->cuts[0] || u->cuts[0] > MOD_SLICES || u->sig != cut_sig(app, t, c)) {
+        cfw_toast("Source changed");
         return;
+    }
     for (u32 k = 1; k < u->cuts[0]; k++)
         if (u->cuts[k] <= lo(u->cuts, k - 1) || u->cuts[k] >= SP_POS_MAX)
             return;
@@ -519,8 +533,7 @@ static void apply_shuffle(struct slicer *l, void *app, u32 t, const u16 *c, s16 
     if (!current_plan(l, app, t, c, sample))
         return;
     u32 len = track_len(app, t), edited = 0;
-    void *one[1];
-    if (cfw_held_steps(app, one, 0, 1))
+    if (steps_held(app))
         return;
     for (u32 i = 0; i < len; i++) {
         if (!l->shuffle[i])

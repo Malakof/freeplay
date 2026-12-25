@@ -4,50 +4,75 @@
 
 La branche de développement part de `ed6a426`, avec les galeries corrigées après la publication de `f2da5de`. La bêta J19 garde le même code que `723df04`. Chaque lot reste expérimental jusqu’aux essais sur la carte correspondante. Le verdict musical se consigne séparément.
 
-États possibles — À étudier · Conception validée · Prototype · Implémenté · Testé sur les trois profils · Validation matérielle requise · Validé sur matériel · Bloqué avec justification.
+La [revue d’intégration](jam-integration.fr.md) précise les gestes à conserver, les dépendances et la première adaptation utile à chaque module. La [priorisation bilingue](jam-roadmap.fr.md#priorités-par-lot) couvre les 62 lignes J20 à J80 avec J24M. Les priorités portent sur la prochaine tranche ou sa validation. Les contrôles plus larges décrivent la cible à terme. J58 à J80 restent des propositions.
 
-| Lot | Fonction | État | Contrôle déterminant |
-|---|---|---|---|
-| J19 | Référence | Testé sur les trois profils | Deux images identiques aux empreintes publiées, 23 contrôles ARM et 31 003 paires MIDI par profil en une heure simulée et 300 gestes de façade par profil (graine 1802) |
-| J24M | Audio CPU, saturation MIDI, RAM et pile | Validation matérielle requise | Chronométrage synthétique sur les trois profils. Mesurer l’interruption complète, la pile et la dérive sur carte |
-| J20 | Pulses On Fill | Implémenté | Une frappe, cinq frappes pendant Fill, retour au prochain pas. Conserver Rotate et les protections |
-| J21 | Hits Mirror | Implémenté | Inversion sans perdre la phase après un accord ou un silence. Vérifier chaque fin de note |
-| J22 | Repeat et Follow | Implémenté | Un contact, une écriture. Source précédente jouable, y compris si sa frappe est déplacée |
-| J23 | LFO unipolaire et profondeur signée | Implémenté | Sinus, Drift, MAP et Retrig. Relire les anciennes affectations |
-| J24 | Palettes accessibles | Prototype | Sélection, mute, moteurs, protections et préécoute. Contrôle physique des intensités |
-| J31 | Préécoute et placement, prérequis de J25 | Prototype | Initialiser les pads avant Play et après rechargement. Annuler PLACE, puis vérifier Undo |
-| J25 | Slice Shuffle | Prototype | Préécoute stable et Undo unique des affectations, sans changer les pas ni les coupes |
-| J26 | [Fixed Sample](jam-j26.fr.md) | Prototype | Pas existants et futurs, exceptions, préécoute, Undo et rappel |
-| J27 | [LFO TRG](jam-j27.fr.md) | Prototype | Deux pistes, une source, une seule phase relancée |
-| J28 | Temporary Control | À étudier | Sortie, Stop, page, motif et sauvegarde. Capture explicite sur variation libre |
-| J29 | LFO vers CC | À étudier | Port, canal, CC, profondeur et polarité. Limiter le débit et les doublons, mesurer la priorité des fins, restaurer les valeurs connues |
-| J30 | LFO vers macros internes Play+ | À étudier | Une destination, puis autres moteurs. Tester verrous, patch, modulation interne et retour manuel |
-| J32 | Undo des coupes et d’APPLY | Prototype | Restaurer ensemble les limites et les pas associés |
-| J33 | Sensibilités Beat distinctes | Prototype | Parcours dans les deux sens sans relire le PCM, conserver les 16 niveaux et la garde de 500 ms |
-| J34 | Beat progressif au-delà de 256 Kio | À étudier | Boucle stéréo de deux secondes, puis longue. Analyse annulable hors audio |
-| J35 | Beat sur Play RT et K66 | À étudier | Comparer les coupes au même signal Play+ et mesurer le budget par carte |
-| J36 | Streaming transposé | À étudier | Comparer les lectures manquantes au-delà de la note 105 sur plusieurs cartes |
-| J37 | Loop Start, Loop End et fondu | À étudier | Raccords sans clic et rappel des points par projet |
-| J38 | Banques de CC supplémentaires | À étudier | Aucun envoi au changement de banque, préserver les numéros verrouillés |
-| J39 | Capture sélective Loop | À étudier | Filtrer les pistes à la prise, préserver les autres sorties |
-| J40 | Historique MIDI étendu | À étudier | Dépasser 32 attaques sans perdre de fin de note. Mesurer la mémoire |
-| J41 | Combinaisons Perform | À étudier | Borner les émissions simultanées et vider les voix à Stop |
-| J42 | Unissons, réattaques et limites J19 | À étudier | [Step ARP](https://github.com/Malakof/freeplay/issues/2), Echo seul, cinq groupes, délai supérieur à huit secondes et vélocité de relâchement |
-| J43 | Onglets et raccourcis | À étudier | Accès moteurs et USB, Back et changement de projet en lecture |
-| J44 | Préférences Jam par projet | À étudier | Rappel explicite et valeurs neutres pour les anciens fichiers |
-| J45 | Huit LFO et Multi LFO | À étudier | Deux banques, mémoriser la source par piste et vérifier les quatre LFO historiques |
-| J46 | Granular | À étudier | Une piste résidente, grains bornés. Densité, position, dispersion, sens, longueur, enveloppe et modulation |
-| J47 | Notch, Ladder, MS-20, Vowel | À étudier | Mesurer séparément la résonance, les niveaux et les pics de chaque filtre sur huit pistes |
-| J48 | Routages USB et Windows | À étudier | Pré/post-fader, effets, périphériques séparés et intégrité des transferts |
-| J49 | Norns Mode | À étudier | Compatibilité play-norns et restitution des pads et notes à la sortie |
-| J50 | DS embarqué | À étudier | Comparer Kick et Snare à PERC avant Kick 2, Snare 2, Hat, Clap, Cowbell et Tom. Mutation, Undo, sauvegarde et bibliothèque |
-| J51 | Time, Pace, Repeats, Ramp | À étudier | Six rebonds accélérés ou ralentis indépendamment de la vélocité. Couper la traîne au prochain pas ou à Stop |
-| J52 | Harmonisation et cycles | À étudier | Déplacer une voix après renversement, hauteur et CC sur deux pistes de 15 et 16 pas |
-| J53 | Transformation MIDI entrante | À étudier | Impulsions sans boucle de retour, arrêt sur perte d’horloge |
-| J54 | LFO par pas | À étudier | Déclenchement et profondeur temporaires sans déplacer les autres phases |
-| J55 | Scènes A/B | À étudier | Interpoler quatre paramètres ou CC, atteindre les deux extrêmes et restaurer au relâchement |
-| J56 | Follow Actions | À étudier | Pondérer après quatre tours, ignorer le vide, priorité aux changements manuels |
-| J57 | Proposition de Fill périodique | À étudier | Réutiliser les cycles pour conditionner un Fill un tour sur quatre. Garder la main sur Chance et tester Stop |
+États possibles — Absorbé · À étudier · Conception validée · Prototype · Implémenté · Testé sur les trois profils · Validation matérielle requise · Validé sur matériel · Bloqué avec justification.
+
+| Lot | Priorité | Fonction | État | Contrôle déterminant |
+|---|---|---|---|---|
+| J19 | — | Référence | Testé sur les trois profils | Deux images identiques aux empreintes publiées, 23 contrôles ARM et 31 003 paires MIDI par profil en une heure simulée et 300 gestes de façade par profil (graine 1802) |
+| J24M | P0 | Audio CPU, saturation MIDI, RAM et pile | Validation matérielle requise | Chronométrage synthétique sur les trois profils. Mesurer l’interruption complète, la pile et la dérive sur carte |
+| J20 | P0 | Pulses On Fill | Implémenté | Une frappe, cinq frappes pendant Fill, retour au prochain pas. Conserver Rotate et les protections |
+| J21 | P0 | Hits Mirror | Implémenté | Inversion sans perdre la phase après un accord ou un silence. Vérifier chaque fin de note |
+| J22 | P0 | Repeat et Follow | Implémenté | Un contact, une écriture. Source précédente jouable, y compris si sa frappe est déplacée |
+| J23 | P0 | LFO unipolaire et profondeur signée | Implémenté | Sinus, Drift, MAP et Retrig. Relire les anciennes affectations |
+| J24 | P2 | Palettes accessibles | Prototype | Sélection, mute, moteurs, protections et préécoute. Contrôle physique des intensités |
+| J31 | P0 | Préécoute et placement, prérequis de J25 | Prototype | Initialiser les pads avant Play et après rechargement. Annuler PLACE, puis vérifier Undo |
+| J25 | P0 | Slice Shuffle | Prototype | Préécoute stable et Undo unique des affectations, sans changer les pas ni les coupes |
+| J26 | P0 | [Fixed Sample](jam-j26.fr.md) | Prototype | Pas existants et futurs, exceptions, préécoute, Undo et rappel |
+| J27 | P0 | [LFO TRG](jam-j27.fr.md) | Prototype | Deux pistes, une source, une seule phase relancée |
+| J28 | P1 | Temporary Control | À étudier | Sortie, Stop, page, motif et sauvegarde. Capture explicite sur variation libre |
+| J29 | P2 | LFO vers CC | À étudier | Port, canal, CC, profondeur et polarité. Limiter le débit et les doublons, mesurer la priorité des fins, restaurer les valeurs connues |
+| J30 | P3 | LFO vers macros internes Play+ | À étudier | Une destination, puis autres moteurs. Tester verrous, patch, modulation interne et retour manuel |
+| J32 | P0 | Undo des coupes et d’APPLY | Prototype | Restaurer ensemble les limites et les pas associés |
+| J33 | P0 | Sensibilités Beat distinctes | Prototype | Parcours dans les deux sens sans relire le PCM, conserver les 16 niveaux et la garde de 500 ms |
+| J34 | P2 | Beat progressif au-delà de 256 Kio | À étudier | Boucle stéréo de deux secondes, puis longue. Analyse annulable hors audio |
+| J35 | P3 | Beat sur Play RT et K66 | À étudier | Comparer les coupes au même signal Play+ et mesurer le budget par carte |
+| J36 | P3 | Streaming transposé | À étudier | Comparer les lectures manquantes au-delà de la note 105 sur plusieurs cartes |
+| J37 | P3 | Loop Start, Loop End et fondu | À étudier | Raccords sans clic et rappel des points par projet |
+| J38 | P4 | Banques de CC supplémentaires | À étudier | Aucun envoi au changement de banque, préserver les numéros verrouillés |
+| J39 | P2 | Sélection à la prise Loop | À étudier | La restitution filtre déjà les pistes. Empêcher une piste exclue d’évincer une attaque choisie |
+| J40 | P3 | Historique MIDI étendu | À étudier | Dépasser 32 attaques sans perdre de fin de note. Mesurer la mémoire |
+| J41 | P2 | Combinaisons Perform | À étudier | Borner les émissions simultanées et vider les voix à Stop |
+| J42 | P0 | Fins de notes et limites J19 | Prototype | [J42a](#j42a) traite Step ARP nº 2. J42b garde Echo seul, cinq groupes, délai supérieur à huit secondes et vélocité de relâchement |
+| J43 | P0 | Ergonomie du menu | Prototype | [Identification](#j43) uniquement. Restent les groupes de réglages, la cible, la phase et la sortie, le retour en lecture et les relâchements |
+| J44 | P0 | Compatibilité puis préférences | Prototype | [J44a](#j44a) ouvre les projets d’usine ou anciens avec défauts neutres et protège les fichiers refusés. J44b attend le premier rappel justifié |
+| J45 | P3 | Huit LFO et Multi LFO | À étudier | Deux banques, mémoriser la source par piste et vérifier les quatre LFO historiques |
+| J46 | P4 | Granular | À étudier | Une piste résidente, grains bornés. Densité, position, dispersion, sens, longueur, enveloppe et modulation |
+| J47 | P3 | Notch, Ladder, MS-20, Vowel | À étudier | Mesurer séparément la résonance, les niveaux et les pics de chaque filtre sur huit pistes |
+| J48 | P4 | Routages USB et Windows | À étudier | Pré/post-fader, effets, périphériques séparés et intégrité des transferts |
+| J49 | P4 | Norns Mode | À étudier | Compatibilité play-norns et restitution des pads et notes à la sortie |
+| J50 | P4 | DS embarqué | À étudier | Comparer Kick et Snare à PERC avant Kick 2, Snare 2, Hat, Clap, Cowbell et Tom. Mutation, Undo, sauvegarde et bibliothèque |
+| J51 | P3 | Time, Pace, Repeats, Ramp | À étudier | Six rebonds accélérés ou ralentis indépendamment de la vélocité. Couper la traîne au prochain pas ou à Stop |
+| J52 | P1 | Degré par tour puis harmonisation | À étudier | J52a sur deux pistes de 15 et 16 pas. J52b après J42b pour toute voix supplémentaire |
+| J53 | P4 | Transformation MIDI entrante | À étudier | Impulsions sans boucle de retour, arrêt sur perte d’horloge |
+| J54 | P3 | LFO par pas | À étudier | Déclenchement et profondeur temporaires sans déplacer les autres phases |
+| J55 | P2 | Scènes A/B | À étudier | Interpoler quatre paramètres ou CC, atteindre les deux extrêmes et restaurer au relâchement |
+| J56 | P3 | Follow Actions | À étudier | Pondérer après quatre tours, ignorer le vide, priorité aux changements manuels |
+| J57 | P1 | Fill périodique | À étudier | Référence indépendante de Cycles, un retour sur quatre. Priorité au Fill manuel |
+| J58 | P1 | Vary · Randomize | À étudier | Réutiliser les hauteurs de la sélection, pondérées par fréquence. Même graine à l’écoute et après Save. Conserver rythme, vélocités et microdécalages |
+| J59 | P1 | Déjà Vu dans Line avec J72 | À étudier | Verrouiller cinq degrés sur seize pas, évoluer, geler et rejouer après un silence |
+| J60 | P1 | Step Evolve dans Vary | À étudier | Prochaine proposition préparée hors audio, quatre tours, gel et retour sans écrire |
+| J61 | P2 | Liens rythmiques dans Pulses | À étudier | Together et Avoid, masque source figé, longueurs égales avant décalages et accents |
+| J62 | P2 | Densité par rôle de batterie | À étudier | Augmenter la densité à graine fixe sans perdre les frappes précédentes ni toucher aux silences protégés. Conserver les exceptions de sample |
+| J63 | P4 | Carte XY de rythmes | À étudier | Vérifier les quatre coins, le centre et les densités indépendantes de kick, caisse claire et charleston. À chaos nul, le trajet inverse retrouve le motif |
+| J64 | P3 | Markov · transitions de notes | À étudier | Apprendre sur une phrase monodique. À fidélité maximale, suivre les transitions observées. Définir la fin de chaîne et le cas d’une seule note |
+| J65 | P1 | Shuffle par rôle de tranche | À étudier | Épingles temporaires puis groupes manuels. Multiplicités, Undo et Redo |
+| J66 | P2 | Réponse mélodique entre pistes | À étudier | Tester basse, accord, mouvement contraire, canon et harmonisation sur 15 et 16 pas. Respecter tessiture, silences et fins de notes |
+| J67 | P2 | Energy · entrée progressive des pistes | À étudier | Balayer les seuils dans les deux sens. Conserver phase et mutes manuels, libérer les notes déjà parties et retrouver le mix initial |
+| J68 | P3 | Wander · mouvement des scènes | À étudier | Déplacer des paramètres bornés puis revenir avec Home immédiatement ou en 1, 2, 4 ou 8 mesures. Reprendre la main en cours de trajet |
+| J69 | P2 | Capture rétrospective MIDI | À étudier | Geler une mesure complète monodique puis écrire sur une variation vide à l’arrêt. J40 pour les fenêtres longues |
+| J70 | P4 | Forme et tension · Follow Actions | À étudier | Respecter répétitions minimales et mémoire des sections. Un choix manuel à la frontière gagne. Ignorer toute destination vide |
+| J71 | P4 | Acid par paramètre | Absorbé | Vérifier les types Randomize existants champ par champ. Aucun menu dédié |
+| J72 | P1 | Cycles de longueurs indépendantes | À étudier | Combiner hauteurs sur 7, vélocités sur 5 et Chance sur 3 avec une grille de 16. Distinguer Grid et Hits, y compris les refus de Chance |
+| J73 | P4 | Réponse à une phrase MIDI entrante | À étudier | Attendre le silence après la fin des notes, interrompre la réponse au retour du jeu humain et exclure tout retour MIDI |
+| J74 | P4 | Parcours cartésien 4 × 4 | À étudier | Croiser deux divisions de la même horloge. Au même instant, changer les deux coordonnées avant une lecture unique. Stop retrouve l’origine |
+| J75 | P4 | Automate cellulaire rythmique | À étudier | Avancer d’une génération à la fois sur 15 et 16 pas, avec protections. Vérifier retour à la graine et absence de modification hors longueur |
+| J76 | P3 | Ripple · réponse à un accent | À étudier | Une attaque forte peut produire une réponse retardée. Interdire tout redéclenchement par cette réponse, tester file pleine et Stop |
+| J77 | P2 | Mélodie issue de LFO | À étudier | Additionner deux sources synchronisées à l’attaque, quantifier dans la gamme et tenir la hauteur jusqu’à sa libération. Préserver les autres affectations |
+| J78 | P3 | Variantes de timbre sur pads | À étudier | Écouter des variantes, choisir un parent et repartir de celui-ci. Annuler sans changer le patch, valider une seule édition |
+| J79 | P1 | Previous dans Vary | À étudier | A puis B puis A à sélection identique, invalidation après édition |
+| J80 | P3 | Transformations de phrase | À étudier | Mirror à 100 % couvre le rétrograde. Éprouver le renversement des intervalles avant les opérations à collisions |
 
 ## Revues et essais
 
@@ -77,6 +102,9 @@ Les compilations release utilisent Clang et les images officielles vérifiées p
 | J27 | `10b0009` | 31,0 / 71,6 | 2264 / 2148 / 8468 | `e07578c6e03a47694a51b44b795f3811b9dd8c1938ed3d0bfe10235c7734fc03`<br>`08bb2acfc3d1ac1af24a2031fdfdd1db730ddc3d9277993430758a51a75b5b51` |
 | J25 | `fe81192` | 35,7 / 79,1 | 3576 / 3036 / 9596 | `dd0cd056f0b54b4bd7e9ca327a42736cf03dcaa5c0cb1923d2dc38bf93c9d6c9`<br>`fb12be335b9c60c7141a4cf4a262d96cb8fc0b89615510f6f6d8a88f9d2d3f8f` |
 | J27 | `b8fa81b` | 35,7 / 90,1 | 2568 / 2196 / 8668 | `c23359ad04cb99ba45dc6e0bf8d13d3695f7c1a8d361444b56e201191d11a024`<br>`b7fb1c4d31ab4ed2aded48b0f37de6769e987a16192f9b39ebdf83983f5d87fe` |
+| J42A | `9abeaf5` | 23,5 / 53,6 | 2456 / 2052 / 8620 | `3913ff3920c28472a6d632ce596f8a5f0b5b186d50d3dfb661c4f20a7c260983`<br>`619f866a902c4f5eed8bd6a82055c4672cd7db68d81f6a865ce3da9bb41d4ee5` |
+| J44 | `55b0a03` | 16,6 / 36,5 | 2312 / 1636 / 8396 | `884cf0c29e72ed120ddef14560ef9e1480420547bc130ffd0e8b55efc95bda97`<br>`d32a60345826ac21318e6aef269e56f9d93d79a6d4dad0911eb466f9fb544421` |
+| J43 | `ca37ea0` | 32,0 / 69,4 | 2312 / 1636 / 8372 | `0f10512fea9f83069fa55a55d644889e4ab92a5db190b9ae5f72f6a5ca109ff7`<br>`4f294654325369dc26f7b0d2dec200038778d7a0a588798b8e433425c5182648` |
 
 Pour chaque paire J20 à J27, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
 
@@ -131,4 +159,105 @@ Le premier candidat J25 réunit les prérequis J31 à J33. Les contrôles suivan
 - **Slicer.** Avec `23f4a24`, les trois façades virtuelles confirment une entrée par placement, une entrée par mélange, Undo depuis l’accueil et Redo du même tirage. Shift + Back dans le Slicer annule une coupe. Les parcours complets passent en 1 155 s sur Play+, 883 s sur RT et 1 029 s sur K66. Le scénario Beat sur Play+ restaure les coupes d’avant APPLY. Une sonde supplémentaire a ensuite reproduit la perte du relâchement de Back lors d’un changement de page. Le correctif `fe81192` conserve le propriétaire de la touche jusqu’au relâchement et passe les 24 contrôles Shuffle ainsi que les 34 contrôles de coupes. Le contrôle de lecture à travers les rappels DMA passe aussi sur les trois profils avec ce correctif. La reprise intégrale de ce parcours a été interrompue pour la pause. Fable high a donné un avis favorable à la fusion du prototype. La réentrance pendant une modification du pool et les interruptions de préécoute restent à éprouver sur machine.
 - **Drift.** Un compteur de 16 bits provoquait un saut sans nouvelle attaque. Sur K66, à la vitesse 79, le filtre passait de 614 à 989 puis 983. Après revue, `b8fa81b` utilise une addition sur 32 bits. Le rejeu continu de 480 910 blocs avec une seule attaque donne 614, 609 puis 612, conformément à la référence. Les 24 franchissements accélérés et les six vérifications de Nouveau et Ouvrir passent. La revue finale Fable high confirme le correctif et demande de surveiller la réserve mémoire.
 - **J27-d intégré.** Les trois profils passent les 23 contrôles de construction au total, les 15 contrôles d’interruption sur l’image Play+, le contrôle des polices et les comparaisons audio. Les bancs directs passent également pour les coupes (34), Shuffle (24), la durée de vie du lecteur et ses appels (18), le compteur audio (10), Fixed Sample et LFO TRG. Après un démarrage virtuel neuf, les trois façades J27-d passent le parcours TRG en 37,5 s, 36,8 s et 42,7 s. Les 149 objets recompilés pour mesurer la pile correspondent aux objets de construction. L’état de modulation occupe 9 844 octets, dont 4 076 pour Jam. La structure sauvegardée reste à 2 376 octets. La pile statique de `cfw_mod_tick` atteint 2 696, 2 704 et 2 704 octets. Ces tailles ne donnent pas la profondeur maximale sous interruptions imbriquées.
-- **À reprendre.** Terminer les parcours de façade, rejouer sur les images finales la campagne d’endurance complète, les 300 gestes, les protections de démarrage et le stress MIDI simultané. Les résultats des candidats antérieurs ne valent pas pour J27-d. Vérifier sur machine la latence, les niveaux, les clics, les délais audio et les fins de notes. Le [chevauchement Step ARP](https://github.com/Malakof/freeplay/issues/2) reste ouvert. Reprendre ensuite la feuille de route à J28.
+- **À reprendre.** Terminer les parcours de façade, rejouer sur les images finales la campagne d’endurance complète, les 300 gestes, les protections de démarrage et le stress MIDI simultané. Les résultats des candidats antérieurs ne valent pas pour J27-d. Vérifier sur machine la latence, les niveaux, les clics, les délais audio et les fins de notes. À ce point de pause le chevauchement Step ARP restait ouvert. Voir [J42a](#j42a) pour la reprise.
+
+## J42a
+
+**Candidat [J42a](jam-j42.fr.md) issu de `de660d9`.** Deux images de travail pour trois profils, sans modification de projet ou de format. Les essais suivants portent sur la compilation release J42A. Aucun essai sur appareil. La [bêta J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) et le statut GitHub de [l’issue nº 2](https://github.com/Malakof/freeplay/issues/2) sont inchangés.
+
+### Step ARP et Slicer
+
+À 120 BPM sur Jack 1, accord 72 de 270 ticks puis 60 en Up 2 Oct de 480 ticks, sans Stop. Les blocs de 128 échantillons sont observés à l’entrée du pilote. Sur J27-d, la note haute de 370 à 396 reçoit une fin étrangère à 389 sur Play+ et 387 sur les deux Play. Sur J42a, les deux fins arrivent à 396. En déplaçant le second accord sur une autre piste du même canal, la première fin sort bien avant la fin générée. Un récepteur externe peut traiter les unissons différemment.
+
+| Profil | Retour de l’expiration stock | Base et pas mesurés | Deux pistes, blocs On haut puis deux Off |
+|---|---|---|---|
+| Play+ | `0x6010d7f2` | `0x20029e68` → `0x2002fd4c` | 829, 849, 855 |
+| RT | `0x60070e56` | `0x2001a5cc` → `0x20020444` | 828, 845, 854 |
+| K66 | `0x4b244` | `0x2000e060` → `0x20013ed8` | 828, 845, 854 |
+
+- **Provenance.** Le répartiteur stock passe un message de huit octets dans un enregistrement de 24 octets. Vérifier le retour exact de l’appel indirect avant de lire l’appareil et le pas. La recherche des appels directs à l’insertion trouve deux sites par profil, un pour les notes avec pointeur de pas et un pour les CC avec origine nulle. L’alignement dans les 64 pas de la même rangée du tampon courant est vérifié sans déréférencer la source. Un retour inconnu conserve le traitement antérieur. Toute nouvelle image stock exige une nouvelle vérification.
+- **Périmètre.** Seulement une hauteur supérieure réellement déplacée et absente des entrées, y compris les arpèges d’une note. Laisser passer si les huit places d’accord sont prises, si la hauteur est repliée, le pas hors rangée ou la provenance inconnue. Conserver les inversions et la priorité de l’ARP de canal. Au plus trois fins différées supplémentaires par voix, vidées à extinction, remplacement ou Stop. Le quatrième surplus passe. L’historique Loop, sa saturation et son gel n’interviennent pas. La vélocité de relâchement des fins différées reste à zéro.
+- **Preuves.** [vdev_step_octave.py](../cfw/tests/vdev_step_octave.py) compare les octets du site et les entrées de table de chaque image, injecte des expirations dans le répartiteur stock puis joue la reproduction sur la façade virtuelle. Couverture de la vélocité nulle, du compteur qui reboucle, de l’unisson, de la neuvième entrée, du Stop et du remplacement. Les entrées directes imitent aussi un pad tenu avant ou pendant la gate, sur Jack, USB et synthés Play+ selon disponibilité. La preuve par transport complet de ce nouveau scénario porte sur Jack. Sur MIDI 2 aux pas 2 et 3, la note haute de 1 332 reçoit les deux fins à 1 358 sur Play+, et celle de 1 329 à 1 355 sur les Play. Sur deux pistes partageant le canal, la fin indépendante peut toujours écourter la note de l’autre piste. Séparer les canaux si nécessaire. Tester encore les substitutions de pas Pulses, l’éviction stock, les changements de motif et le matériel. L’adresse de rangée seule ne donne pas un numéro de génération du motif.
+- **Slicer.** J25 et J32 indiquent « Release steps » tant qu’un pas est tenu. J32 distingue également « No cut undo » et « Source changed ». La préparation reste disponible après relâchement si la source est inchangée. Shuffle savait déjà signaler une signature périmée. L’édition d’un pas pendant Pulses affiche déjà « Pulses off ». Ces deux derniers chemins sont conservés.
+
+### Budget par région
+
+Octets **libres** selon les rapports du compilateur et de l’éditeur de liens. L’ordre est Play+, RT, K66. Le bloc ajouté et les régions récupérées ne sont pas interchangeables. Les polices sont comptées après relogement des données stock.
+
+| Région | Play+ J27-d → J42a | RT J27-d → J42a | K66 J27-d → J42a |
+|---|---:|---:|---:|
+| Bloc ajouté | 2 568 → 2 456 | 2 196 → 2 052 | 8 668 → 8 620 |
+| Zone de code résidente indiquée au rapport | 3 599 → 3 599 | 2 244 → 2 204 | non indiquée |
+| Noms automatiques | 261 → 261 | 3 199 → 3 199 | 1 421 → 1 420 |
+| Logo et ressources associées | 715 → 671 | 5 146 → 5 146 | 8 207 → 8 207 |
+| Polices 1 et 2 | 0 et 1 | 0 et 0 | 0 et 1 |
+| Police 3 | 39 643 → 39 543 | 20 431 → 20 323 | 1 → 1 |
+| Police 4 | 92 232 | 92 232 | 55 976 → 55 712 |
+| Police 5 | 16 612 | 16 612 | 16 612 |
+| Hausse d’occupation sur ces régions | **256** | **292** | **313** |
+
+La police 4 est déjà utilisée sur K66. Garder les entrées et chemins de secours résidents, les gardes K66 et les limites des sauts. À chaque nouveau lot, comparer les sections liées par région avant de déplacer le calcul de premier plan ou l’interface dans une région disponible. Vérifier les polices, les trois profils, les chemins sans bloc ajouté et la latence. Surveiller en priorité le bloc ajouté RT. Aucun budget de fonctions futures n’est acquis.
+
+- **RAM.** Les 149 fichiers objets recompilés pour les mesures sont identiques aux objets release. Sur K66, 901 des 967 sections de code sont appariées à des cadres de pile. Les 66 autres appartiennent aux gardes, 65 dans `k66_g_k66_guard_stubs.o` et une dans `k66_w_guard.o`. Une section non appariée ne prouve pas une pile nulle. État de modulation 9 844 octets, Jam 4 076 sur 4 120, état global 232 sur 256, structure sauvegardée 2 376. Aucun octet permanent ajouté par J42a. La réserve streaming et le tas ne constituent pas une extension gratuite de Jam.
+- **Pile statique.** `cfw_mfx_msg` 128 / 136 / 136, `cfw_art_defer` 32 partout, `cfw_art_tick` 64 partout. `cfw_mod_tick` conserve 2 696 / 2 704 / 2 704 octets. Essai isolé de la recommandation Fable de sortir `load` et `load_ws` du corps de cette fonction. Le cadre ordinaire tombe à 304 / 312 / 312, mais l’appel à `load` ajoute 2 576, soit 2 880 / 2 888 / 2 888 avant ses propres appels. Le bloc ajouté RT perd 328 octets dans cette comparaison à code identique par ailleurs. Essai écarté. La pile maximale avec interruptions reste inconnue.
+- **Audio.** 23 contrôles de construction ARM, 15 contrôles d’interruption sur Play+, polices et, par profil, 1 792 combinaisons LFO et 1 536 blocs USB comparés à J19. Bancs directs de Shuffle (24) et de coupes (34), Fixed Sample, TRG, LFO, palette, audition et compteur. Ces comparaisons vérifient les résultats numériques. Chronométrer sur carte les pics et la section masquée quand huit rangées émettent la même hauteur.
+- **MIDI.** Une heure simulée par profil, 1 938 cycles et 1 240 320 blocs. 15 502 paires Jack et 15 501 USB, 5 814 CC par sortie. Le test spécifique UART4 de K66 observe 144 octets pour 48 fins et 147 avec CC123. Les deux autres cartes ne disposent pas de ce banc UART4. Ces comptages ne mesurent pas la latence ni le débit soutenu sur câble.
+
+### Revue complémentaire et J42b
+
+Les 21 essais ciblés passent, y compris les deux traces J19 après Stop et les contrôles d’unisson et de renversements. `vdev_midifx` passe aussi sur les trois profils, y compris les synthés internes Play+. Le rejeu du scénario combiné Echo et Step ARP après Stop distingue une fin issue de la même rangée (différée jusqu’à l’octave haute) d’un message seul ou d’une autre rangée (fin de l’écho). Les deux images contiennent respectivement Play+ et les deux profils Play. RT et K66 ont donc la même empreinte du conteneur.
+
+Le [banc J42b](../cfw/tests/vdev_j42_limits.py) reproduit les limites de J19. Sur quatre groupes interrompus de huit notes, le cinquième évince le plus ancien. Une fin à 8,36 s passe. En Echo seul, une ancienne fin traverse encore l’écho. Deux échos identiques peuvent perdre les huit derniers blocs du second selon le récepteur, soit environ 23 ms. En renversement (styles 29 à 32), un Off de pad de même hauteur reste différé et perd sa vélocité de relâchement. Les 73 contrôles caractérisent le comportement actuel et ses limites. Ils ne valident pas la résolution de ces trois situations.
+
+Sur 1 536 origines par profil, la section masquée de `cfw_art_defer` sans collision passe de 59 à 69 instructions ARM. Le maximum observé avec huit notes de même hauteur et une origine mal alignée est de 185 / 193 / 193. Une expiration complète avec collision sur la dernière piste passe de 1 200 / 1 224 / 1 209 à 1 346 / 1 386 / 1 371 instructions, hors pilotes. La fenêtre distincte de `cfw_art_msg` monte à 1 389 / 1 391 / 1 391 avec sept entrées et huit fins antérieures par piste, inchangée. Ce sont des instructions émulées, sans conversion en charge CPU.
+
+**Décision J42b.** Corriger la confusion de fin dans Echo seul et de propriété des inversions avant d’ajouter des émetteurs. Pour deux échos de même hauteur sur la même route, aucun identifiant de voix ne voyage sur le fil. Comparer fusion et relâchement indépendant sur des récepteurs à compteurs et à coupure immédiate. En attendant, conserver le comportement documenté et ne pas augmenter la polyphonie. Cette limite concerne en particulier J41, J51, J52b et J69.
+
+**Revue du plan.** Après la seconde lecture contradictoire et les corrections, la troisième passe de Claude Fable high lève les quatre objections au plan et retient J42a en émulation. La campagne plus large a révélé une troncature du dernier caractère de J42A dans le libellé de version, sur les trois profils. Le numéro suivant tient dans le tampon avec trois caractères, J44. La largeur visible de l’écran est une contrainte distincte.
+
+## J44a
+
+**[Lecture des projets](jam-j44.fr.md).** Le prototype `55b0a03` incorpore J42a. Le [banc ARM](../cfw/tests/test_j44_sets.py) compare les réglages absents à J19. Les onze formats de projet et les dix de reprise passent sur les trois profils. Les options Fixed et TRG reconnues survivent au changement de projet. Une boucle gelée cesse de masquer sa rangée dès le chargement. Les deux notes actives de Loop et Step ARP reçoivent chacune une seule fin au bloc audio suivant. Les préférences du menu restent en mémoire, les transformations actives reviennent au repos. Aucun champ ajouté.
+
+### Projets d’usine et transitions
+
+Le [banc de façade](../cfw/tests/vdev_factory_projects.py) charge chaque démo par **File → Open Project**, sur une copie de carte virtuelle vierge sans fichier auxiliaire homonyme. Chaque profil utilise son propre démarrage, lié à l’empreinte de l’image J44. Les démos, les cartes et leurs données restent privées.
+
+| Profil | Ouvertures réussies | `settings` modifié dans la copie de travail | Durées cumulées des cas |
+|---|---:|---:|---:|
+| Play+ 1.3.0 | 27/27 | 20 | 849,1 s |
+| Play RT 1.6.0 | 18/18 | 18 | 527,5 s |
+| Play K66 1.6.0 | 18/18 | 18 | 711,3 s |
+
+Les 18 démos communes figurent aussi dans les 27 de la Play+. Les neuf exclusives Play+ restent sur leur modèle. Les contrôles portent sur 352 motifs, 402 variantes et 3 313 WAV des dossiers `samples/` distincts. Les huit WAV annexes de House sont contrôlés dans l’arborescence d’origine et exclus du décompte de son pool. Les empreintes des fichiers sources, des dossiers copiés, des motifs, des variantes et des WAV de travail concordent. Les 2 376 octets de réglages Jam restent identiques aux défauts du démarrage propre. La copie de travail de `settings` change dans 56 cas. Son équivalence fonctionnelle et sonore reste à vérifier. Le test ouvre les projets sans lancer la lecture.
+
+**Façade et MIDI.** Sur les trois profils, le [test de transition](../cfw/tests/vdev_j44_transition.py) affiche le menu pendant un accord maintenu. La fin de la note 38 arrive au pilote au bloc 319 pour une attaque à 318. Les huit attaques ont chacune une fin. Après **New Project** et séparément **Open Project**, Latch est désactivé et aucune reprise ne survient pendant les 620 ms observées. Le test prépare le réglage ARP en mémoire puis joue les touches par la façade. Sur Play+, la route indiquée vaut 0 mais le clavier joue sur le synthé interne, route 32. Le banc suit le pilote effectif. La libération vient de Menu. Le chemin de secours `drop_latch` reste à exercer sans cet appui.
+
+**Loop.** Les trois rejeux `--loop` maintiennent la boucle gelée jusqu’à la sélection du projet. Les quatre émissions de la note 60 ont leur fin. La même rangée rejoue uniquement la note 69 sauvegardée. Au total, les trois variantes du banc de transition passent sur les trois profils.
+
+**Régressions.** Le rejeu des 24 scénarios ciblés de notes et de relâchement passe sur J44, tout comme les 31 003 paires Jack et USB par profil en une heure simulée. La ligne de version en mémoire contient le suffixe complet mais le dessin le coupe, y compris après sélection. L’avertissement de fichier refusé a été [capturé sur Play+ virtuelle](../screens/jam/j44-settings-unsaved.png).
+
+### Sauvegarde et ressources
+
+**Protection.** J19 et J42a remplaçaient un fichier de signature inconnue à la première édition. J44a garde le fichier ouvert puis refusé après deux éditions, un redémarrage avec copie de travail valide et un enregistrement sous le même nom. Même règle si une autre destination contient des réglages non reconnus. Une destination neuve récupère les valeurs courantes. `Settings unsaved` est proposé jusqu’à ce que l’interface soit prête, dans la limite de 254 tentatives. Un fichier valide plus long conserve sa fin lors d’une écriture en place. [Cas non garantis](jam-integration.fr.md#compatibilité-des-sets) dont échec d’ouverture, collision de noms et changement de génération.
+
+**Coût mesuré par rapport à J42a.** Dans l’ordre Play+, Play RT, Play K66, le bloc ajouté consomme 144 / 416 / 224 octets de plus. K66 récupère aussi un octet dans les noms automatiques. Les marges des autres régions du tableau J42a sont inchangées. Les 149 objets de mesure sont identiques aux objets de production locale. `struct jam` reste à 4 076 octets, `cfw_mod` à 9 844 et le fichier à 2 376. Aucun stockage permanent supplémentaire.
+
+**Pile.** Une première compilation imbriquait les deux zones de lecture avec 5 208 / 5 216 / 5 216 octets pour le chemin `cfw_mod_tick → load`. En isolant `load_ws`, la boucle principale requiert 304 / 312 / 312 octets. Les deux lectures successives utilisent respectivement 2 536 / 2 544 / 2 544 et 2 576 octets. Le plus grand sous-total est donc de 2 880 / 2 888 / 2 888 octets. Comparer ces cadres compilés à chaque modification des options d’optimisation. Restent les appels du système de fichiers, l’interruption audio et le pic réel sur appareil. Aucune lecture de carte ajoutée en interruption.
+
+**Revue du code.** Après lecture des résultats, Fable high lève les réserves sur le chargement des démos et la libération par Menu. Le verdict est favorable en émulation. Les rejeux de Loop et d’Open avec Latch ont été vérifiés séparément après cet avis. Le code confirme que `mute` reflète les mutes et solos de la grille pour Loop, `write` désigne la prochaine entrée de son historique vidé et `classic` rend les pads Perform à leur comportement d’origine. Aucun de ces champs n’active un effet sur un projet neuf. Avant diffusion, traiter l’erreur d’ouverture, mesurer le délai réel de l’avertissement et revérifier la pile. L’édition d’un nouveau format attend une protection contre les copies de reprise d’ancienne génération.
+
+## J43
+
+**[Nom et version sur la façade](jam-j43.fr.md).** Le prototype `ca37ea0` part de J44a. Les lots suivent les priorités musicales et techniques, indépendamment de leur numéro. Le code assemble la base 1.3.0 ou 1.6.0 et le suffixe FreePlay 1.0.2 depuis une révision commune. Le menu utilise un libellé séparé. Aucun changement de geste, de lecteur de projets ou de format.
+
+Sur J44, les six observations par profil après sélection montrent le texte coupé alors que la chaîne en mémoire est complète. Sur J43, les trois profils présentent le nom, le numéro du lot et la base en entier, y compris après sélection. Le [banc de façade](../cfw/tests/vdev_fwpage.py) contrôle la chaîne système, les commandes de dessin, l’animation, le retour à la liste et l’économiseur d’écran. Les 14 contrôles passent sur chacun des trois profils. Les six captures, avant et après sélection, ont également été vérifiées visuellement. Le contrôle automatique de la page animée commence 100 ms après le clic. Le témoin antérieur et le contrôle de la ligne sélectionnée ont levé les objections de Fable high sur la lisibilité.
+
+Les 23 contrôles de construction, le banc des onze formats et des dix reprises ainsi que les comparaisons LFO et USB passent. Les 149 objets de mesure concordent. Les structures gardent leur taille. Sur Play+, la marge de code résident passe de 3 599 à 3 571 octets. Sur RT, elle reste à 2 204. Sur K66, le bloc ajouté laisse 8 372 octets, soit 24 de moins. Les 63 ouvertures des démos et l’endurance MIDI de la section J44a restent attribuées à leur image. La qualification générale, le regroupement des réglages et la visibilité des paramètres actifs restent ouverts.
+
+### Sortie de la vague A
+
+**1a en émulation.** J24M et J42b couvrent les autres cas J19, la pression cumulée des émetteurs, les commandes pendant lecture, les 300 gestes, les protections de démarrage et le rejeu intégral des parcours sur les images finales. Distinguer les rapports antérieurs, le test ciblé local et la qualification sur carte. Ne pas étendre le nombre de voix tant que la tenue des fins, le budget de sortie et la pile en charge restent inconnus. Le jugement musical exige une écoute séparée.
+
+
+**1b sur cartes.** La bêta 1.0 exige la lecture des sets d’usine et des anciens projets avec les réglages absents neutralisés, puis les contrôles matériels et musicaux. Les créations Jam peuvent lui être spécifiques. Les mesures sur carte conditionnent la diffusion et J29, J41, J51 et J69. Les tranches 2 à 10 restent accessibles en émulation. La compatibilité des projets a avancé en parallèle du rang 1a. Le retour à J19 sert uniquement de diagnostic sur une copie. Voir le [protocole des sets](jam-integration.fr.md#compatibilité-des-sets).

@@ -117,7 +117,8 @@ void cfw_rand_undo(void *ctx);
 void cfw_rand_init(void *ctx);
 void cfw_mfx_main(void *app);
 void cfw_mfx_tick(void);
-int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int synth); /* send: that output's stock handler; synth: the Play+'s synths' input */
+enum { MFX_SYNTH = 1, MFX_EXPIRY = 2 };
+int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), u32 flags); /* send: that output's stock handler; MFX_SYNTH: the Play+'s synths' input */
 u32 *cfw_pages_tc(void);                          /* pages.c: the picker's state (track, colours on entry) */
 void cfw_dialog_tick(void *ui);
 int cfw_dialog_render(void *w);

@@ -166,7 +166,7 @@ static u32 voiced(const struct jam_chord *a, u32 k)
 /* Stock may release an earlier, longer trig on the newly voiced pitch.
  * Only defer after channel ARP has had its Off. Retain up to three extra
  * releases for receivers that count Note Ons. Bound the burst on Stop. */
-int cfw_art_defer(u32 ch, u32 note)
+int cfw_art_defer(u32 ch, u32 note, u32 step)
 {
     struct jam *j = cfw_jam_state();
     if (!j)
@@ -177,6 +177,15 @@ int cfw_art_defer(u32 ch, u32 note)
     for (u32 t = 0; t < 8; t++) {
         struct jam_chord *a = &j->chord[t];
         if (a->moved == note + 1 && a->ch == ch && a->deferred < 3) {
+            /* sound identifies a running Step ARP. Its displaced pitch is
+             * absent from the current chord. Only another scheduled gate
+             * on this same row can therefore belong to an earlier step.
+             * Never dereference the (possibly stale) source pointer. */
+            if (a->sound) {
+                u32 offset = step - (u32)j->buf - BUF_STEP0 - (8 + t) * BUF_TRACK_STRIDE;
+                if (!j->buf || offset >= NUM_STEPS * BUF_STEP_SIZE || offset % BUF_STEP_SIZE)
+                    continue;
+            }
             a->deferred++;
             taken = 1;
             break;
@@ -209,7 +218,7 @@ int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now)
     if (!j)
         return 0;
     if (!vel) {
-        /* Stock and live offs have no track ID. Observe, never absorb.
+        /* Input gate accounting is pitch-based. Observe, never absorb.
          * Account for the previous input gate before the replacement.
          * A main-loop Off can race the sequencer. No driver under PRIMASK. */
         u32 mask;
@@ -285,6 +294,14 @@ int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now)
     return 1;
 }
 
+static void mark_displaced(struct jam_chord *a, u32 pitch)
+{
+    for (u32 i = 0; i < a->n; i++)
+        if (a->notes[i] == pitch)
+            return;
+    a->moved = (u8)(pitch + 1);
+}
+
 static void advance(struct jam_chord *a, u32 now, u32 beat)
 {
     u32 style = a->style, k = a->pos++;
@@ -294,13 +311,8 @@ static void advance(struct jam_chord *a, u32 now, u32 beat)
         for (; k < a->pos; k++) {
             a->strum |= (u8)(1u << k);
             u32 pitch = voiced(a, k);
-            if (style >= INV_UP) {
-                u32 i = 0;
-                while (i < a->n && a->notes[i] != pitch)
-                    i++;
-                if (i == a->n)
-                    a->moved = (u8)(pitch + 1);
-            }
+            if (style >= INV_UP)
+                mark_displaced(a, pitch);
             cfw_jam_send(a->ch, 4, pitch, a->vel);
         }
         a->due = now + beat / 32;
@@ -316,6 +328,8 @@ static void advance(struct jam_chord *a, u32 now, u32 beat)
         note -= 12;
     silence(a);
     a->sound = (u8)(note + 1);
+    if (idx >= n && n < 8) /* a full chord may also have an untracked ninth input */
+        mark_displaced(a, note);
     cfw_jam_send(a->ch, 4, note, a->vel);
     u32 gap = beat * rate / 96;
     a->due = now + gap;

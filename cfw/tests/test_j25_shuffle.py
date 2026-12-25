@@ -221,8 +221,14 @@ def check_stale(d):
         d.before = d.image()
         if reason != 'held':  # held_steps here only answers the click's yes/no question
             d.tick()
+        d.toasts.clear()
         d.click()
         d.untouched()
+        if reason == 'held':
+            assert d.toasts == ['Release steps'], d.toasts
+            d.held = 0
+            d.click()
+            assert d.undos() == ['Shuffle']
 
 
 def check_reroll(d):
