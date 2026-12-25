@@ -37,7 +37,7 @@ En **Fill Follow**, maintiens **Shift**, touche **Chance** sans tourner ni tenir
 1. Arrête la lecture et tourne **Shift + Move à droite**. Le message **Pick empty var** invite à choisir une destination. La préécoute s’arrête.
 2. Sur la même ligne, ouvre les variations avec le troisième pad latéral. Choisis une variation vide de même longueur, referme la vue et resélectionne la piste entière au besoin. Un seul pas actif parmi les 64, même hors de la longueur jouée, suffit pour refuser la copie.
 3. Tourne **Shift + Move à droite** pour armer cette destination, puis **Shift + Repeat à droite** pour confirmer. Après **Pulses saved**, les crans suivants du même contact sont ignorés. Relâche Repeat avant Shift et reprends le potentiomètre pour un nouveau geste.
-4. **Shift + Back** annule la copie en une fois. La piste d’origine reste disponible. Pour conserver la copie sur carte, sauvegarde le projet.
+4. Utilise **Shift + Back** pour annuler et vérifie que la variation est vide. En émulation RT, après une nouvelle prise de Repeat et une annulation de préécoute, le premier geste a laissé les notes en place. Ne répète pas la commande à l’aveugle. La piste d’origine reste disponible. Pour conserver la copie sur carte, sauvegarde le projet.
 
 Cette protection concerne la confirmation Pulses. Dans la bêta J19, tourne encore Repeat [d’un seul cran](jam-j18.fr.md#conserver-une-variation).
 

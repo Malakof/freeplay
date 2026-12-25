@@ -37,7 +37,7 @@ In **Fill Follow**, hold **Shift**, touch **Chance** without turning it or holdi
 1. Stop playback and turn **Shift + Move right**. **Pick empty var** prompts you to choose a destination. Preview ends.
 2. On the same row, open variations with the third side pad. Choose an empty variation of the same length, close the view and reselect the whole track if needed. A single active step anywhere in the 64 slots, even beyond the playing length, prevents the copy.
 3. Turn **Shift + Move right** to arm that destination, then **Shift + Repeat right** to confirm. After **Pulses saved**, further turns during the same touch are ignored. Release Repeat before Shift and touch the knob again for a new gesture.
-4. **Shift + Back** undoes the copy in one action. The original track remains available. Save the project to keep the copy on the card.
+4. Use **Shift + Back** to undo and check that the variation is empty. On the virtual RT, the notes remained after the first Undo when we touched Repeat again and cancelled a new preview. Check before repeating Undo. The original track remains available. Save the project to keep the copy on the card.
 
 This guard applies to Pulses confirmation. In the J19 beta, turn Repeat [just one click](jam-j18.en.md#keeping-a-variation).
 
