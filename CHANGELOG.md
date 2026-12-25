@@ -2,7 +2,14 @@
 
 ## FreePlay Jam · Unreleased
 
-In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [progress log in French](docs/jam-campagne.fr.md) for test status. For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
+In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md), [feuille de route 1.0](docs/jam-roadmap.fr.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
+
+### J42a · Local candidate
+
+- [Step ARP overlap](docs/jam-j42.en.md) addresses [issue #2](https://github.com/Malakof/freeplay/issues/2) during uninterrupted playback. A scheduled release from the same track can wait for the generated upper note to end. The Jack test passed in emulation on all three profiles. Hardware checks are pending. [Guide français](docs/jam-j42.fr.md)
+- The Slicer shows **Release steps** when a held step blocks Shuffle or cut undo. Cut undo distinguishes **No cut undo** from **Source changed**.
+
+### Live performance and modulation
 
 - [J20 · Pulses On Fill](docs/jam-j20.en.md) keeps the prepared rhythm on the pads and plays it only while Chance is held with the momentary Fill gesture. Rotate and pinned steps remain available. [Guide français](docs/jam-j20.fr.md)
 - [J21 · Hits Mirror](docs/jam-j21.en.md) reverses Groove accents and Phrase pitch offsets during Fill while keeping the attack count. [Guide français](docs/jam-j21.fr.md)

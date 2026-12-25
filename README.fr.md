@@ -1,6 +1,8 @@
 # FreePlay Jam · Play et Play+
 
-[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
+[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
+
+**Candidat local [J42a](docs/jam-j42.fr.md).** Dans l’essai sur Jack virtuel, la note aiguë de Step ARP sur deux octaves garde sa durée lorsque l’accord précédent se termine sur la même piste. Le Slicer explique les refus de mélange ou d’annulation de coupe. Les essais sur machine restent à faire.
 
 **En développement.** Prépare une transition avec [Pulses On Fill](docs/jam-j20.fr.md), inverse les accents et le mouvement mélodique avec [Hits Mirror](docs/jam-j21.fr.md) ou ajoute des frappes qui [suivent la mélodie d’origine](docs/jam-j22.fr.md). Essaie le [LFO unipolaire](docs/jam-j23.fr.md) sur le filtre ou change la [palette des LED Jam](docs/jam-j24.fr.md). Le [tableau de suivi](docs/jam-campagne.fr.md) distingue les essais effectués et les contrôles à faire sur machine. Avec [Fixed Sample](docs/jam-j26.fr.md), remplace la caisse claire en gardant les coups de clap. [LFO TRG](docs/jam-j27.fr.md) relance le filtre du kick sans décaler la basse.
 
@@ -34,6 +36,7 @@ Consulte le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des
 
 | Lot | English | Français |
 |---|---|---|
+| J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) | [Chevauchement de Step ARP et messages du Slicer](docs/jam-j42.fr.md) |
 | J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) | [Comparer les découpes de Beat sur Play+](docs/jam-j33.fr.md) |
 | J32 | [Undo the last cut edit](docs/jam-j32.en.md) | [Annuler la dernière modification des coupes](docs/jam-j32.fr.md) |
 | J31 | [Audition a slice before Play](docs/jam-j31.en.md) | [Écouter une tranche avant Play](docs/jam-j31.fr.md) |
@@ -75,6 +78,6 @@ Consulte le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des
 
 ## Pour aller plus loin
 
-[Guide FreePlay d’origine en anglais](README.md#upstream-freeplay-guide) · [Historique des essais](docs/jam-tests.fr.md) · [Idées Torso T‑1 et Elektron](docs/jam-roadmap.fr.md) · [Premiers prototypes](docs/jam-refinements.fr.md) · [Signaler un problème](https://github.com/Malakof/freeplay/issues)
+[Guide FreePlay d’origine en anglais](README.md#upstream-freeplay-guide) · [Historique des essais](docs/jam-tests.fr.md) · [Dix prochaines étapes](docs/jam-roadmap.fr.md#dix-prochaines-étapes) · [Premiers prototypes](docs/jam-refinements.fr.md) · [Signaler un problème](https://github.com/Malakof/freeplay/issues)
 
 Ce projet indépendant prolonge [FreePlay de sloppyjoo](https://github.com/sloppyjoo/freeplay) et adapte plusieurs idées et fonctions de [play-envyu](https://github.com/envyuu/play-envyu). Le code FreePlay est sous [licence MIT](LICENSE). Les données de préréglages MIDI Guide restent sous CC BY-SA 4.0. Consulte les [crédits et licences par composant](NOTICE.md). Polyend, Play et Play+ sont des marques de Polyend.
