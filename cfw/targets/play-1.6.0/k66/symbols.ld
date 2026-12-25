@@ -85,6 +85,10 @@ fw_reverb_presets        = 0x0009d628; /* = RT 0x600c2d18 */
 fw_limiter_presets       = 0x0009d680; /* = RT 0x600c2d70 */
 fw_sat_names             = 0x0009fb4c; /* = RT 0x600c5238 */
 fw_scale_names           = 0x0009f704; /* = RT 0x600c4df0 */
+fw_reader_sample       = 0x00018fa9; /* (reader, descriptor): copy the planar pointers, channel count and frame count */
+fw_pitch_rate          = 0x00019591; /* (pitch, float Hz): sample rate */
+fw_pitch_note          = 0x0001956d; /* (pitch, note): set the base pitch */
+fw_pitch_apply         = 0x00019599; /* (pitch): update the reader step using the live pitch offsets */
 fw_reader_gain           = 0x00019029; /* = RT 0x6007612d */
 fw_tgt_get               = 0x00014659; /* = RT 0x6007143d */
 fw_tgt_set               = 0x00014601; /* = RT 0x600713e5 */
