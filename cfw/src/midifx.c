@@ -40,6 +40,7 @@ enum { ARPM_UP, ARPM_DOWN, ARPM_UPDOWN, ARPM_RANDOM }; /* ARP_MODE's values */
 #define ED_ECHO 2
 #define MSG_ON 4  /* stock's MIDI message types */
 #define MSG_OFF 5
+#define MSG_CC 6
 static const u8 f_sh[8] = {2, 4, 7, 9, 13, 16, 20, 24}, f_n[8] = {4, 6, 4, 10, 8, 16, 10, 25};
 #define MFX_DEF (1u << 31 | 2u << 4 | 5u << 9 | 3u << 13 | 2u << 16 | 3u << 20 | 12u << 24) /* 1/16, 60 %, 4 x 3/16, 30 % */
 struct arp {
@@ -53,7 +54,7 @@ struct mfx {
     void *dev[3];         /* the MIDI outputs, in the order their first notes came; [2] the Play+'s synths' input */
     u8 ed, sel, edit;     /* the Repeat page's editor: 0 / 1 ARP / 2 ECHO, its row (0 ON, 1..4 the settings), editing */
     struct arp a[SLOTS];
-    struct { u32 due; u8 ch, note, vel, on; } ev[EVENTS];
+    struct { u32 due; u8 ch, note, vel, off; } ev[EVENTS]; /* off: paired slot + 1 for an On, 0 for an Off */
     u32 (*send[3])(void *, const u32 *); /* each output's stock handler */
     u32 rnd;
 };
@@ -111,7 +112,7 @@ static const struct arp *arp_of(const struct mfx *x, u32 ch)
 #if MFX_CORE
 static const u8 rate_t[6] = {3, 4, 6, 8, 12, 24}; /* in 24ths of a beat */
 
-/* ---- the audio interrupt (and stock's MIDI calls, made with interrupts off) ----------------------------------- */
+/* ---- the audio interrupt (and stock's MIDI calls, including transport with IRQs enabled) ----------------------------------- */
 
 /* ch: the channel | output << 4 */
 static void out(struct mfx *x, u32 ch, u32 note, u32 vel, int on)
@@ -129,7 +130,7 @@ static void later(struct mfx *x, u32 due, u32 len, u32 ch, u32 note, u32 vel)
             f[n++] = i;
     for (u32 k = 0; n == 2 && k < 2; k++)
         x->ev[f[k]].due = due + k * len, x->ev[f[k]].ch = (u8)(ch + 1), x->ev[f[k]].note = (u8)note,
-        x->ev[f[k]].vel = (u8)(k ? 0 : vel), x->ev[f[k]].on = (u8)!k;
+        x->ev[f[k]].vel = (u8)(k ? 0 : vel), x->ev[f[k]].off = (u8)(k ? 0 : f[1] + 1);
 }
 
 /* a note on: played, and its repeats queued when the channel echoes */
@@ -172,12 +173,51 @@ static void step(struct mfx *x, struct arp *a)
     a->off_at = x->now + (fld(c, ARP_GATE) + 1) * (x->beat * rate_t[fld(c, ARP_RATE)] / 24) / 10;
 }
 
+/* CC123 on one output/channel. later() always places an On before its Off in slot order.
+ * Drop both if the On has not fired. A remaining Off belongs to a sounding repeat:
+ * release it now, so it cannot cut a new note of the same pitch after a quick restart. */
+static void all_notes_off(struct mfx *x, u32 ch)
+{
+    /* Transport Stop also comes from the main loop, with audio interrupts enabled.
+     * Only detach events under PRIMASK. Never call a MIDI driver inside this section. */
+    u8 notes[EVENTS + SLOTS];
+    u32 count = 0, mask;
+    __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
+    for (u32 i = 0; i < EVENTS; i++)
+        if (x->ev[i].ch == ch + 1) {
+            u32 off = x->ev[i].off;
+            x->ev[i].ch = 0;
+            if (off)
+                x->ev[off - 1].ch = 0;
+            else
+                notes[count++] = x->ev[i].note;
+        }
+    for (u32 i = 0; i < SLOTS; i++)
+        if (x->a[i].n && x->a[i].ch == ch) {
+            if (x->a[i].sound >= 0)
+                notes[count++] = (u8)x->a[i].sound;
+            x->a[i].sound = -1;
+            x->a[i].n = 0;
+        }
+    __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
+    for (u32 i = 0; i < count; i++)
+        out(x, ch, notes[i], 0, 0);
+}
+
 /* a MIDI output (dev, its stock handler send) got a message: 1 = taken (the effect plays it) */
 int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int synth)
 {
     struct mfx *x = mx();
     u32 type = m[0];
-    if (!x || (type != MSG_ON && type != MSG_OFF))
+    if (!x)
+        return 0;
+    if (type == MSG_CC && ((m[1] >> 16) & 255) == 123) {
+        u32 port = synth ? 2u : x->dev[0] != dev;
+        if (x->dev[port] == dev)
+            all_notes_off(x, (m[1] & 15) | port << 4);
+        return 0; /* pass the original CC through, without registering a new output */
+    }
+    if (type != MSG_ON && type != MSG_OFF)
         return 0;
     u32 p = synth ? 2u : x->dev[0] && x->dev[0] != dev, ch = (m[1] & 15) | p << 4, note = m[1] >> 16 & 0x7f,
         vel = m[1] >> 24 & 0x7f, c = cfg(ch); /* (ch: the channel | its output << 4; the synths: 0x20 | synth) */
@@ -232,7 +272,7 @@ void cfw_mfx_tick(void)
     u32 now = x->now += AUDIO_BLOCK;
     for (u32 i = 0; i < EVENTS; i++)
         if (x->ev[i].ch && (s32)(now - x->ev[i].due) >= 0) {
-            out(x, x->ev[i].ch - 1u, x->ev[i].note, x->ev[i].vel, x->ev[i].on);
+            out(x, x->ev[i].ch - 1u, x->ev[i].note, x->ev[i].vel, x->ev[i].off != 0);
             x->ev[i].ch = 0;
         }
     for (u32 s = 0; s < SLOTS; s++) {
@@ -369,7 +409,8 @@ static void roll(const struct mfx *x, u32 ch, u32 c, u32 fx, int x0, int y0, int
     u32 on = c >> fx & 1, n = a ? a->n : 3, lo = a && !fx ? a->note[0] : 60, cw = (u32)(x1 - x0 - 4) / 16;
     int sc = fx ? 1 : (int)fld(c, ARP_OCT) + 1; /* (the held notes on the steps' scale, both kept in the box) */
 #define ROLL_Y(nt) ({ int y_ = y1 - 8 - (int)((nt) - lo) * 3 / sc; y_ < y0 + 4 ? y0 + 4 : y_ > y1 - 4 ? y1 - 4 : y_; })
-    __builtin_assume(n > 0); /* (arp_of: an arp with notes; else the three demo notes) */
+    if (!n || n > HELD) /* the last note can disappear between arp_of() and the read above */
+        return;
     for (u32 i = 0; i < n && !fx; i++) {
         int y = ROLL_Y(a ? a->note[i] : 60 + demo[i]);
         ui_rect(UI_GRID, x0 + 2, y, x1 - 2, y + 2, 1);
