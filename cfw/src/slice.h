@@ -88,6 +88,7 @@ int cfw_patch_input(u32 kind, u32 id, u32 val);
 void cfw_patch_screen_update(void *scr); /* sliceview.c */
 void cfw_patch_screen_hide(void *scr);
 void cfw_rand_do(void *ctx); /* synthrand.c, for Edit patch */
+#define ST_MIN (256u * 1024)  /* 16-bit data bytes from which a sample streams (Tracker CE's threshold) */
 void cfw_st_tick(void); /* stream.c: main loop */
 #define RES_MAGIC 0x53524553u /* streaming's reservation at the pool's top: its header word (streamk.c) */
 int cfw_st_minmax(const s16 *x, u32 a, u32 b, s8 *o); /* stream.c: waveform column of a streamed sample, 0 = pool */
@@ -247,6 +248,14 @@ struct sample {
     float rate;
     const char *name;
 };
+#ifdef BEAT_SLICER
+/* Limit both detection and the stereo view to small, resident samples. A missing stream entry
+ * alone is insufficient proof that both PCM planes are fully allocated. */
+static inline int cfw_beat_resident(const struct sample *sm)
+{
+    return sm->frames < ST_MIN / (2 * sm->channels) && ST_IN_RAM(sm->ch[0], sm->frames) == sm->frames;
+}
+#endif
 int cfw_pool_sample(void *pool, u32 idx, struct sample *out);
 u32 cfw_pool_stats(void *pool, u32 *bytes); /* sliceview.c: the samples in the pool and their bytes */
 u32 cfw_sample_bytes(const struct sample *sm); /* sliceview.c: a sample's bytes in the pool (a streamed one's start) */

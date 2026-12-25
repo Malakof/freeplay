@@ -18,7 +18,8 @@
         "-target",
         "thumbv7em-none-eabihf",
         "-mcpu=cortex-m7",
-        "-mfloat-abi=hard"
+        "-mfloat-abi=hard",
+        "-fomit-frame-pointer"
       ],
       "include": [
         "."
@@ -536,6 +537,7 @@
           "../../src/tcol.c",
           "../../src/ccpreset.c",
           "../../src/slicer.c",
+          "../../src/beat.c",
           "../../src/ui.c",
           "../../src/chrome.c",
           "../../src/menu.c",

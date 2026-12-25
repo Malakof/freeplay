@@ -30,7 +30,6 @@ extern char fw_app_obj[];
 extern u8 fw_fatfs[];  /* FatFs FATFS of the card: +0 fs_type (0 = not mounted), +6 mount id */
 extern int fw_disk_read(u32 pdrv, void *buf, u32 sector, u32 count);
 
-#define ST_MIN (256u * 1024)  /* 16-bit data bytes from which a sample streams (Tracker CE's threshold) */
 #define ST_RES 32768u         /* frames per channel kept in the pool (~0.74 s at 44.1 kHz, as Tracker CE) */
 #define ST_RUNS 8192u         /* cluster runs of all the streamed samples, one table (a copy in more pieces than the room
                                * left: its start only plays, as a copy that is missing) */
