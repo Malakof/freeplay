@@ -1,6 +1,6 @@
 # FreePlay Jam · credits and licences
 
-This fork of [sloppyjoo/freeplay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds Beat and J1–J19. The FreePlay authors' [MIT notice](LICENSE) is preserved. Original additions in this fork use the same licence. The exceptions below apply to the materials they identify. Polyend does not endorse this project.
+This fork of [sloppyjoo/freeplay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds Beat and the FreePlay Jam performance tools. The FreePlay authors' [MIT notice](LICENSE) is preserved. Original additions in this fork use the same licence. The exceptions below apply to the materials they identify. Polyend does not endorse this project.
 
 ## Original data exception and trademarks
 
