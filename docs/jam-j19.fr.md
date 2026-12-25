@@ -2,13 +2,13 @@
 
 [English](jam-j19.en.md) · [Guide](../README.fr.md) · [Préparer la Play+](jam-j19-install.fr.md) · [Mesures J18](jam-qualification.fr.md)
 
-**Version expérimentale.** J19 garde les gestes, les 17 lignes du menu Jam et le format des projets de J18. Les essais portent sur trois machines virtuelles. Le chargeur, la récupération, la carte physique, les délais audio et le résultat audible restent à vérifier sur l’instrument.
+**[Bêta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) · Sources uniquement.** J19 garde les gestes, les 17 lignes du menu Jam et le format des projets de J18. Les essais portent sur trois machines virtuelles. Le chargeur, la récupération, la carte physique, les délais audio et le résultat audible restent à vérifier sur l’instrument.
 
 ## MIDI
 
 Quand Stop interrompt un pas long, le séquenceur peut encore envoyer sa fin de note à l’échéance initiale. Si tu joues une octave plus bas entre-temps, cette fin peut couper une répétition ou une note transposée de l’arpégiateur. [Signalement et trace J18](https://github.com/Malakof/freeplay/issues/1).
 
-Pour reproduire, règle le tempo à 120 BPM et le pas 48 à 480 ticks. Active ARP Up à la double croche, durée 60 %. Appuie sur Stop à 165 ms. Sans relancer la lecture, maintiens le pad 36 pendant 1 050 ms, en commençant à 355 ms depuis Play sur Play+ et à 330 ms sur Play. Essaie une répétition à +12 après une double croche, puis ARP sur deux octaves sans écho.
+Pour reproduire, règle le tempo à 120 BPM. Au premier pas de la première piste MIDI, place la note 48 à vélocité 95 pour 480 ticks. Active ARP Up à la double croche, durée 60 %. Appuie sur Stop à 165 ms. Sans relancer la lecture, maintiens la note 36 sur le clavier isométrique pendant 1 050 ms, en commençant à 355 ms depuis Play sur Play+ et à 330 ms sur Play. Essaie une répétition à +12 après une double croche, puis ARP sur deux octaves sans écho.
 
 | Destination | Écho, début → fin | ARP transposé, début → fin | Ancienne fin en entrée | Sortie J19 |
 |---|---:|---:|---:|---|

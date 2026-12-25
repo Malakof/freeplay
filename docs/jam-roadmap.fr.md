@@ -2,7 +2,7 @@
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Priorité au jeu en direct sur Play+ et au MIDI.** La candidate J19 traite les fins de notes après Stop et réduit le travail de certaines routines audio et MIDI. Les lots J20 à J30 sont des propositions. Les gestes décrits servent de scénarios d’essai. La validation sur machine reste à faire.
+**Priorité au jeu en direct sur Play+ et au MIDI.** La bêta J19 traite les fins de notes après Stop et réduit le travail de certaines routines audio et MIDI. Les lots J20 à J30 sont des propositions. Les gestes décrits servent de scénarios d’essai. La validation sur machine reste à faire.
 
 ## Ordre conseillé
 
@@ -31,7 +31,7 @@ Commencer par les gestes réversibles de J20 à J25. Passer ensuite au changemen
 - **Quatre LFO globaux.** La [matrice de FreePlay](../README.md#lfos-and-matrix) cible les samples. Drift, le geste MAP et le redémarrage avec Play existent déjà. Sustain et Release concernent aussi les samples. Les [synthés de la Play+](jam-j11.fr.md) ont leurs propres modulations selon le moteur. J23, J27, J29 et J30 ajoutent des usages distincts.
 - **Huit emplacements CC par canal.** Essayer des banques supplémentaires. En changeant de banque, conserver les numéros de contrôleur associés aux verrous CC existants et éviter tout envoi involontaire. [CC Motion](jam-j8.fr.md) pilote déjà jusqu’à quatre canaux par port. La machine connaît les valeurs qu’elle envoie, pas la position des commandes du synthé externe.
 - **[Loop MIDI](jam-j10.fr.md).** Les 32 dernières attaques du séquenceur sur le dernier temps sont partagées entre les pistes audibles. Les notes du clavier, CC et arpèges générés restent hors capture. Évaluer une capture par sélection, puis un historique plus long. Mesurer la RAM et le débit avant d’empiler les effets Perform actuellement exclusifs.
-- **Après Stop.** Dans la [candidate J19](https://github.com/Malakof/freeplay/blob/696d8cd23979957e7d3e17d7a6e7082b322306eb/cfw/src/midifx.c), la protection contre une fin de note tardive couvre un écho ou une octave d’arpège déjà sonore après interruption d’un arpège. Elle garde quatre groupes de huit notes au plus pendant environ huit secondes. Une nouvelle attaque à la même hauteur sur la même destination annule la protection. Tester séparément la réattaque, Echo seul, les notes très longues et la vélocité de relâchement ramenée à zéro sur les fins différées.
+- **Après Stop.** Dans la [bêta J19](https://github.com/Malakof/freeplay/blob/696d8cd23979957e7d3e17d7a6e7082b322306eb/cfw/src/midifx.c), la protection contre une fin de note tardive couvre un écho ou une octave d’arpège déjà sonore après interruption d’un arpège. Elle garde quatre groupes de huit notes au plus pendant environ huit secondes. Une nouvelle attaque à la même hauteur sur la même destination annule la protection. Tester séparément la réattaque, Echo seul, les notes très longues et la vélocité de relâchement ramenée à zéro sur les fins différées.
 
 ### Sampler et découpage
 
@@ -72,7 +72,7 @@ Les treize entrées de la [première sélection](jam-playplus.fr.md) ont une ada
 
 **Mesurer sur la Play+.** [Audio CPU](jam-j11.fr.md) indique une moyenne sur environ une seconde. Avant de valider J27, J29 et J30 sur machine, relever le temps maximal de traitement d’un bloc et compter les dépassements. Avant J29, mesurer aussi le débit sur câble et la latence des Note Off sous charge. Répéter ces mesures avant de généraliser huit LFO, de nouveaux filtres ou Granular. Les comptages d’instructions en émulation ne mesurent pas la marge CPU réelle. Sur une copie de projet, contrôler redémarrage, rappel SD, Stop et reprise, changement de motif, CC, Jack et USB simultanés. La sonde K66 avec interruptions UART a transmis 831 octets en émulation. Le débit réel reste à mesurer.
 
-| Profil | Bloc ajouté libre sur [J18](jam-size.fr.md) | Bloc ajouté libre sur la candidate J19 |
+| Profil | Bloc ajouté libre sur [J18](jam-size.fr.md) | Bloc ajouté libre sur la bêta J19 |
 |---|---:|---:|
 | Play+ | 7 756 octets | 6 836 octets |
 | Play RT | 6 200 octets | 5 864 octets |
@@ -104,6 +104,7 @@ Voir le [manuel Play+ OS 1.3.0 a][manual13] et les [notes officielles de la 1.3]
 | [J16](jam-j16.fr.md) | Conditions de piste voisine et Fill momentané | Testé en émulation |
 | [J17](jam-j17.fr.md) | Groove et Phrase sur la grille ou par attaque | Testé en émulation |
 | [J18](jam-j18.fr.md) | Pulses et Rotate, frappes et silences protégés, confirmation sur une variation vide | Testé en émulation |
+| [J19](jam-j19.fr.md) | Stop MIDI, charge audio et place disponible | Bêta 1 testée en émulation |
 
 Les adaptations du Torso T‑1 couvrent déjà [Random et Rate][random] en J12, [Cycles][cycles] pour la durée et la vélocité en J14, [Voicing][voicing] en J15, [Groove][groove] et [Phrase][phrase] en J17, [Pulses et Rotate][pulses] avec [protections][manual] en J18. Les contours de trois et cinq attaques se rejoignent toutes les 15 attaques, puis avec une grille pleine de 16 pas après 240 pas. J13 s’inspire du [Latch du SL MkIII][latch] et J16 des [conditions NEI et FILL du Digitakt II][nei].
 

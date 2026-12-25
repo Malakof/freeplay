@@ -2,13 +2,13 @@
 
 [Français](jam-j19.fr.md) · [Guide](../README.md) · [Play+ preparation](jam-j19-install.en.md) · [J18 measurements](jam-qualification.en.md)
 
-**Experimental build.** J19 keeps the same controls, 17 Jam menu rows and project format as J18. These checks cover three virtual devices. The physical updater, recovery, SD access, audio deadlines and audible result still need hardware testing.
+**[Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) · Source only.** J19 keeps the same controls, 17 Jam menu rows and project format as J18. These checks cover three virtual devices. The physical updater, recovery, SD access, audio deadlines and audible result still need hardware testing.
 
 ## MIDI
 
 A long step can send its original release well after Stop. Playing an octave lower in that interval can cause the old release to cut a repeat or a transposed arpeggio note short. See the [J18 report and trace](https://github.com/Malakof/freeplay/issues/1).
 
-At 120 BPM set step 48 to 480 ticks, ARP Up to sixteenths and gate to 60%. Stop after 165 ms. Without restarting the transport, hold pad 36 for 1,050 ms starting 355 ms from Play on Play+ or 330 ms on Play. Try a single +12 echo after one sixteenth, then a two-octave arpeggio without Echo.
+At 120 BPM, enter note 48 on the first step of MIDI track 1 with velocity 95 and length 480 ticks. Set ARP Up to sixteenths and gate to 60%. Stop after 165 ms. Without restarting the transport, hold note 36 on the isometric keyboard for 1,050 ms starting 355 ms from Play on Play+ or 330 ms on Play. Try a single +12 echo after one sixteenth, then a two-octave arpeggio without Echo.
 
 | Destination | Echo start → end | Transposed ARP start → end | Old release at input | J19 output |
 |---|---:|---:|---:|---|

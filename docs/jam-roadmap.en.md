@@ -2,7 +2,7 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Live performance on Play+ and MIDI come first.** The J19 candidate addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20 through J30 are proposals. The gestures below describe test scenarios. Hardware validation is still pending.
+**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20 through J30 are proposals. The gestures below describe test scenarios. Hardware validation is still pending.
 
 ## Suggested order
 
@@ -31,7 +31,7 @@ Start with reversible performance gestures in J20–J25. Follow with sound chang
 - **Four global LFOs.** The [FreePlay matrix](../README.md#lfos-and-matrix) targets samples. Drift, quick mapping with MAP and restart on Play already exist. Sustain and Release also target samples. [Play+ synth patches](jam-j11.en.md) have engine-specific modulation. J23, J27, J29 and J30 extend different parts of this setup.
 - **Eight CC slots per channel.** Try additional banks. Switching banks should preserve the controller numbers of existing CC locks and avoid unintended messages. [CC Motion](jam-j8.en.md) already targets up to four channels per port. The device knows the values it sent, not the physical positions of the external synth’s controls.
 - **[MIDI Loop](jam-j10.en.md).** Audible tracks share the last 32 sequencer attacks from the most recent beat. Keyboard notes, CCs and generated arpeggios stay outside the capture. Try capturing selected tracks, then a longer history. Measure RAM and throughput before stacking mutually exclusive Perform effects.
-- **After Stop.** The [J19 candidate](https://github.com/Malakof/freeplay/blob/696d8cd23979957e7d3e17d7a6e7082b322306eb/cfw/src/midifx.c) protects a sounding echo or transposed arp note from a late release after an interrupted arpeggio. It keeps up to four groups of eight notes for about eight seconds. A new attack at the same pitch on the same destination cancels protection. Test same-pitch retriggers, Echo alone, very long gates and the zero release velocity used for deferred events separately.
+- **After Stop.** The [J19 beta](https://github.com/Malakof/freeplay/blob/696d8cd23979957e7d3e17d7a6e7082b322306eb/cfw/src/midifx.c) protects a sounding echo or transposed arp note from a late release after an interrupted arpeggio. It keeps up to four groups of eight notes for about eight seconds. A new attack at the same pitch on the same destination cancels protection. Test same-pitch retriggers, Echo alone, very long gates and the zero release velocity used for deferred events separately.
 
 ### Sampler and slicing
 
@@ -72,7 +72,7 @@ The fork adapts all thirteen entries on the [original shortlist](jam-playplus.en
 
 **Measure on Play+.** [Audio CPU](jam-j11.en.md) shows a roughly one-second average. Before signing off J27, J29 and J30 on hardware, measure the longest block processing time and count overruns. Before J29, also measure cable throughput and Note Off latency under load. Repeat these checks before rolling out eight LFOs, new filters or Granular. Emulator instruction counts cannot establish hardware CPU headroom. On a project copy, check restarts, SD recall, Stop and restart, pattern changes, CCs, Jack and USB together. The K66 probe with UART interrupts transmitted 831 bytes in emulation. Cable throughput remains unmeasured.
 
-| Profile | Appended block free on [J18](jam-size.en.md) | Appended block free on the J19 candidate |
+| Profile | Appended block free on [J18](jam-size.en.md) | Appended block free on the J19 beta |
 |---|---:|---:|
 | Play+ | 7,756 bytes | 6,836 bytes |
 | Play RT | 6,200 bytes | 5,864 bytes |
@@ -104,6 +104,7 @@ See the [Play+ OS 1.3.0 a manual][manual13] and [official 1.3 release notes][pol
 | [J16](jam-j16.en.md) | Neighbour conditions and momentary Fill | Emulator tested |
 | [J17](jam-j17.en.md) | Groove and Phrase on the grid or by attack | Emulator tested |
 | [J18](jam-j18.en.md) | Live Pulses and Rotate, pinned hits and rests, confirmation on an empty variation | Emulator tested |
+| [J19](jam-j19.en.md) | MIDI Stop, audio workload and available space | Beta 1 tested in emulation |
 
 Torso T‑1 adaptations already include [Random and Rate][random] in J12, [Cycles][cycles] for gate and velocity in J14, [Voicing][voicing] in J15, [Groove][groove] and [Phrase][phrase] in J17, and [Pulses and Rotate][pulses] with [pinned steps][manual] in J18. Contours of three and five attacks realign every 15 attacks and match a full 16-step grid after 240 steps. J13 draws on [SL MkIII Latch][latch] and J16 on [Digitakt II NEI and FILL conditions][nei].
 
