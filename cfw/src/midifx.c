@@ -170,6 +170,17 @@ static void out(struct mfx *x, u32 ch, u32 note, u32 vel, int on)
     x->send[p](x->dev[p], m);
 }
 
+/* The scene engine bypasses permanent channel effects on its own sends. */
+void cfw_jam_send(u32 ch, u32 type, u32 note, u32 vel)
+{
+    struct mfx *x = mx();
+    u32 p = ch >> 4;
+    if (x && p < 3 && x->dev[p] && x->send[p]) {
+        u32 m[2] = {type, (ch & 15) | note << 16 | vel << 24};
+        x->send[p](x->dev[p], m);
+    }
+}
+
 /* a repeat: its note on at due, its off len later; both queued or neither (full: that repeat is dropped) */
 static void later(struct mfx *x, u32 due, u32 len, u32 ch, u32 note, u32 vel)
 {
@@ -262,6 +273,7 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
     if (!x)
         return 0;
     if (type == MSG_CC && ((m[1] >> 16) & 255) == 123) {
+        cfw_jam_stop();
         u32 port = synth ? 2u : x->dev[0] != dev;
         if (x->dev[port] == dev)
             all_notes_off(x, (m[1] & 15) | port << 4);
@@ -275,7 +287,7 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
     if (type == MSG_ON && !vel)
         type = MSG_OFF;
     if (type == MSG_ON)
-        cfw_jam_route(ch);
+        cfw_jam_route(ch, note, c & F_ARP ? 0 : vel, x->now, x->beat);
     struct arp *a = 0, *f = 0;
     for (u32 s = 0; s < SLOTS; s++) {
         if (x->a[s].n && x->a[s].ch == ch)
@@ -319,9 +331,12 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
 void cfw_mfx_tick(void)
 {
     struct mfx *x = mx();
-    if (!x || !(x->dev[0] || x->dev[2]))
+    if (!x)
         return;
     u32 now = x->now += AUDIO_BLOCK;
+    cfw_jam_audio(now, x->beat);
+    if (!(x->dev[0] || x->dev[2]))
+        return;
     for (u32 i = 0; i < EVENTS; i++)
         if (x->ev[i].ch && (s32)(now - x->ev[i].due) >= 0) {
             out(x, x->ev[i].ch - 1u, x->ev[i].note, x->ev[i].vel, x->ev[i].off != 0);

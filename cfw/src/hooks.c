@@ -636,7 +636,7 @@ void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
     if (activity(IN_PAD, a, b))
         return;
     int ok = cfw_ext_ok();
-    if ((ok && cfw_jam_select(l, a, b)) || taken(ok, IN_PAD, a, b))
+    if ((ok && (cfw_jam_select(l, a, b) || cfw_jam_pad(l, a, b))) || taken(ok, IN_PAD, a, b))
         return;
     fw_in_pad(l, a, b, c);
 }

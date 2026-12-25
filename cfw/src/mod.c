@@ -892,6 +892,8 @@ void cfw_mod_tick(void *app)
                     m->phase[l] = 0;
                     m->cyc[l] = 0;
                 }
+        if (!pl && m->playing)
+            cfw_jam_stop();
         m->playing = pl;
     }
     /* the track of the last step pad touched */
