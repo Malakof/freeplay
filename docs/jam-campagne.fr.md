@@ -12,9 +12,9 @@ La branche de développement part de `ed6a426`, avec les galeries corrigées apr
 | Mesures | Audio CPU, saturation MIDI, RAM et pile | Prototype | Le compteur de durée J19 est inexploitable sur les deux M7. Vérifier la durée d’un bloc depuis les rappels, puis mesurer l’interruption entière sur carte |
 | J20 | Pulses On Fill | Implémenté | Une frappe, cinq frappes pendant Fill, retour au prochain pas. Conserver Rotate et les protections |
 | J21 | Hits Mirror | Implémenté | Inversion sans perdre la phase après un accord ou un silence. Vérifier chaque fin de note |
-| J22 | Repeat et Follow | Conception validée | Un contact, une écriture. Source précédente jouable, y compris si sa frappe est déplacée |
-| J23 | LFO unipolaire et profondeur signée | Conception validée | Sinus, Drift, MAP et Retrig. Relire les anciennes affectations |
-| J24 | Palettes accessibles | Conception validée | Sélection, mute, moteurs, protections et préécoute. Contrôle physique des intensités |
+| J22 | Repeat et Follow | Implémenté | Un contact, une écriture. Source précédente jouable, y compris si sa frappe est déplacée |
+| J23 | LFO unipolaire et profondeur signée | Implémenté | Sinus, Drift, MAP et Retrig. Relire les anciennes affectations |
+| J24 | Palettes accessibles | Prototype | Sélection, mute, moteurs, protections et préécoute. Contrôle physique des intensités |
 | J31 | Préécoute et placement, prérequis de J25 | Conception validée | Initialiser les pads avant Play et après rechargement. Annuler PLACE, puis vérifier Undo |
 | J25 | Slice Shuffle | Conception validée | Préécoute stable et Undo unique des affectations, sans changer les pas ni les coupes |
 | J26 | Fixed Sample | À étudier | Pas existants et futurs, exceptions, préécoute, Undo et rappel |
@@ -55,3 +55,24 @@ La branche de développement part de `ed6a426`, avec les galeries corrigées apr
 - **J21.** Avis favorable sous réserve des essais dans les deux modes. Le sens tient dans un octet, la phase est commune aux deux variantes Hits. Le menu temporaire fournit trois valeurs. Un changement de mode pendant une note, les limites de tessiture et les gammes non chromatiques restent à éprouver sur machine.
 - **J23 et J24.** Fable high préconise de conserver le format des projets et les profondeurs signées par affectation. Pour les palettes, réserver les couleurs alternatives aux indications de Jam, garder les intensités d’origine par défaut et vérifier le contraste sur de vraies LED.
 - **Slicer.** Revue préalable Fable high. Avant Shuffle, vérifier le lecteur complet, les tranches hors mémoire, l’annulation de PLACE et la cohérence entre Undo et les coupes. Une analyse sur émulateur ne permet pas de conclure sur les délais de la carte.
+
+## Images de travail
+
+Les compilations release utilisent Clang et les images officielles vérifiées par le constructeur local. Chaque paire couvre Play+ 1.3.0 et les deux cartes de Play 1.6.0. Les colonnes de temps donnent les durées murales sous charge, en secondes. Les octets libres concernent uniquement le bloc ajouté de chaque cible, dans l’ordre Play+, RT1062, K66. Une fonction placée à une adresse fixe peut manquer de place bien avant l’épuisement de ce bloc.
+
+| Lot | Code | Construction Play+ / Play (s) | Octets libres | SHA-256 Play+ puis Play universelle |
+|---|---|---|---|---|
+| J19 | `723df04` | — / — | 6836 / 5864 / 10476 | `63a9a0e1d68320b3488eb12a612572053cb7fb921e184b5e15bf7f0db9ed5f94`<br>`ca34784b56cf98a1836ea4555f5f3c35d02bc5742dce4da324245fba01c1fa03` |
+| J20 | `422d1b8` | 32,8 / 74,0 | 6836 / 5864 / 10452 | `52d3c740bcc5bdf03c8aa890c8f7e5f33142d1ea7557a4b14ae6b00138a4d158`<br>`d96589b8c9ab77306c9a8f15fe8c5d84521a85e9aa2fa0719032e992756c333a` |
+| J21 | `902bb8b` | 33,0 / 72,1 | 6836 / 5864 / 10452 | `a6d03cace47ff898b17ccaca75c0b922d21b754776cba97204a57600de6f3ded`<br>`ea90d231ff7f235c7600cb1434dd267f22cfb635981ec4d079cdbe919ff7d648` |
+| J22 | `e643c5a` | 31,5 / 71,6 | 6836 / 5864 / 10396 | `24b2c4d83b5e89f138c36f5764a5f7f5b8daffcc55ab3c9742bd3389b93f1d41`<br>`20b32e76889763fcd7233891f11ad7e8bcb1d20b42de5341442fdec5d458d285` |
+| J23 | `9f0f404` | 30,8 / 72,8 | 6700 / 5728 / 10332 | `633c1ae1d054b0fd78448b767463849f961d2a0a11bc1f3435ac2f2d82105e16`<br>`4be5cedc6cd34b9840f16f5ec180d69929be2ab2d6974fa89bd7b8bd58b228d3` |
+| J24 | `d17e16f` | 40,5 / 93,0 | 6708 / 5744 / 10332 | `424bd27d288b2e28f571f5ab6b000376af1c1a93003379d8b671ddcfe6504120`<br>`7ac8eeb0beb51d0d71aa5affa8cbe40aea5c58cf4470dde005f6826ed339089c` |
+
+Pour chaque paire J20 à J24, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
+
+- **J20.** Le test `--stale` échoue sur la première image Play+ et passe sur la seconde pour le verrou et la note invalide. Après relecture, Fable high a levé sa réserve principale. Un changement de protection pendant un Fill déjà tenu reste pris en compte au prochain geste. La vérification se fait hors interruption.
+- **J21.** La seconde revue Fable high confirme la phase commune aux deux variantes Hits. Le test de façade associe chaque note émise à sa fin, y compris si le Fill est relâché entre les deux.
+- **J22.** Le test `--repeat` reproduit sur J19 la réouverture de la préécoute au deuxième cran. Revue Fable high favorable après contrôle du domaine 10 à 14 des identifiants, du routage commun des deux modes Fill et de la gestion des contacts au premier plan. Si toutes les sources sont protégées, le nombre de frappes revient au nombre de positions actives protégées. Le désépinglage ne restaure pas automatiquement l’ancienne densité.
+- **J23.** [Banc ARM](../cfw/tests/test_j23_lfo.py) sur les trois profils, 13 440 comparaisons par profil, 11 formats de projet et 10 formats de session. MAP, retrait, retrigger, profondeur du filtre à ±50 et aller-retour J23 → J19 → J23 vérifiés. Les fichiers, la voix et le transport sont simulés. Fable high a signalé le risque de saut à la commutation en cours de jeu. Le format reste à 2 376 octets et les LFO commencent à l’octet 20.
+- **J24.** Les trois profils passent le [contrôle RVB](../cfw/tests/test_j24_palette.py). Fable high recommande de comparer la sélection bleue et les teintes des frappes sur LED, en particulier le vert de Blue-Yellow. Le rapport 5 à 1 est celui des commandes numériques. Le réglage temporaire et les couleurs propres aux synthés demandent encore du travail.

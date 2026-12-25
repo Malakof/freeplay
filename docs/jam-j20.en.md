@@ -4,6 +4,8 @@
 
 **In development for Play+, Play RT and Play K66.** The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) offers continuous preview. J20 lets you prepare a transition on the pads while the original pattern plays.
 
+[![Pulse Tools · On Fill](https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png)](../screens/jam/on-fill.png)
+
 ## One kick, five hits
 
 1. On a 16-step track, enter a kick on step 1. Choose **Menu → Jam → Pulse Tools → On Fill**. Return to the grid, select the whole track with its rightmost pad and start playback.

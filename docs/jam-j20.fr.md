@@ -4,6 +4,8 @@
 
 **En développement sur Play+, Play RT et Play K66.** La [bêta publique J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) propose la préécoute continue. J20 permet de préparer une transition sur les pads pendant que le motif d’origine joue.
 
+[![Pulse Tools · On Fill](https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png)](../screens/jam/on-fill.png)
+
 ## Une grosse caisse, cinq frappes
 
 1. Sur une piste de 16 pas, saisis une grosse caisse au premier pas. Choisis **Menu → Jam → Pulse Tools → On Fill**. Reviens à la grille, sélectionne la piste entière avec son pad tout à droite et lance la lecture.

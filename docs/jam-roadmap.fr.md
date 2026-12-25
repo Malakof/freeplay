@@ -2,7 +2,7 @@
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Priorité au jeu en direct sur Play+ et au MIDI.** La bêta J19 traite les fins de notes après Stop et réduit le travail de certaines routines audio et MIDI. J20 à J22 sont en développement. Le [tableau de suivi](jam-campagne.fr.md) détaille les essais pour chaque lot. Les lots suivants sont prévus. La validation sur machine reste à faire.
+**Priorité au jeu en direct sur Play+ et au MIDI.** La bêta J19 traite les fins de notes après Stop et réduit le travail de certaines routines audio et MIDI. J20 à J24 sont en développement. Le [tableau de suivi](jam-campagne.fr.md) détaille les essais pour chaque lot. Les lots suivants sont prévus. La validation sur machine reste à faire.
 
 ## Ordre conseillé
 
@@ -13,8 +13,8 @@ Commencer par les gestes réversibles de J20 à J25. Passer ensuite au changemen
 | [J20](jam-j20.fr.md) | **Pulses On Fill**. Préparer cinq frappes sur 16 pas pendant que le kick d’origine joue. Maintenir Shift et toucher Chance pour entendre la variation. | Faible | Au relâchement, retrouver le rythme au pas suivant sans redémarrage. Vérifier les conditions No Fill, les notes longues, Echo et Strum. |
 | [J21](jam-j21.fr.md) | **Hits Mirror**. Pendant Fill, inverser les écarts de hauteur et les accents de la basse. | Faible | Conserver la phase sur un silence et un accord. Libérer la hauteur réellement jouée. Essayer aussi avec J20 actif. |
 | [J22](jam-j22.fr.md) | **Repeat et Pulses Follow**. Confirmer une seule copie par contact. Avec Follow et Fill Follow, les nouvelles frappes reprennent le dernier pas jouable non protégé. | Faible à moyenne | Deux crans rapides donnent une seule copie. Une nouvelle prise réarme Repeat. Vérifier les silences protégés, les verrous et Undo. |
-| J23 | **LFO unipolaire** inspiré d’[envyu][lfo]. Ouvrir un filtre à partir de sa valeur de base, ou le fermer avec une profondeur négative. | Faible | Tester les deux sens avec Drift et une sinusoïde. Un ancien projet garde sa modulation bipolaire. |
-| J24 | **Palettes accessibles** inspirées d’[envyu][settings]. Distinguer sélection, mute, moteur, frappe et silence protégés par teinte et luminosité. | Faible à moyenne | Tester les variantes rouge/vert et bleu/jaune sur les LED physiques, y compris les indications de Groove et Pulses. |
+| [J23](jam-j23.fr.md) | **LFO unipolaire** inspiré d’[envyu][lfo]. Ouvrir un filtre à partir de sa valeur de base, ou le fermer avec une profondeur négative. | Faible | Tester les deux sens avec Drift et une sinusoïde. Un ancien projet garde sa modulation bipolaire. |
+| [J24](jam-j24.fr.md) | **Palettes des LED Jam** inspirées d’[envyu][settings]. Distinguer les frappes et silences protégés, les préécoutes et les témoins Perform. La sélection et les couleurs des moteurs restent à traiter. | Faible à moyenne | Tester les variantes rouge/vert et bleu/jaune sur les LED physiques, y compris les indications de Groove et Pulses. |
 | J25 | **Slice Shuffle** inspiré de [Circuit Rhythm][mutate]. Dans PLACE, redistribuer les numéros de tranche entre les pas joués. | Faible à moyenne | Avant J25, vérifier la préécoute et Undo sur le placement existant. Préserver placement, silences, accents et coupes. Annuler le mélange en un geste. |
 | J26 | **[Fixed Sample][fixed]**. Changer la caisse claire sur les pas existants et futurs d’une piste. | Moyenne | Prévisualiser les changements, signaler les exceptions de sample et préserver les vélocités et microdécalages. Tester Undo et le rechargement. |
 | J27 | **[LFO TRG][trg]** inspiré du Digitakt. Relancer le mouvement du filtre à chaque frappe de kick. | Moyenne à élevée | Isoler la phase de cette piste pour ne pas déplacer la modulation d’une basse qui partage le LFO. Garder les modes Off et Play. |
@@ -70,7 +70,7 @@ Les treize entrées de la [première sélection](jam-playplus.fr.md) ont une ada
 
 ## Avant d’installer ou d’élargir le périmètre
 
-**Mesurer sur la Play+.** [Audio CPU sur J19](jam-j19.fr.md#cpu) est à corriger sur les deux M7. Avant de valider J27, J29 et J30 sur machine, relever le temps maximal de traitement d’un bloc et compter les dépassements. Avant J29, mesurer aussi le débit sur câble et la latence des Note Off sous charge. Répéter ces mesures avant de généraliser huit LFO, de nouveaux filtres ou Granular. Les comptages d’instructions en émulation ne mesurent pas la marge CPU réelle. Sur une copie de projet, contrôler redémarrage, rappel SD, Stop et reprise, changement de motif, CC, Jack et USB simultanés. La sonde K66 avec interruptions UART a transmis 831 octets en émulation. Le débit réel reste à mesurer.
+**Mesurer sur la Play+.** [Audio CPU sur J19](jam-j19.fr.md#cpu) peut donner une valeur erronée sur les deux M7. Le [compteur en développement](jam-audio-cpu.fr.md) distingue moyenne, pic, dépassements et répétitions d’écho refusées. Avant de valider J27, J29 et J30 sur machine, relever le temps maximal de traitement d’un bloc et compter les dépassements. Avant J29, mesurer aussi le débit sur câble et la latence des Note Off sous charge. Répéter ces mesures avant de généraliser huit LFO, de nouveaux filtres ou Granular. Les comptages d’instructions en émulation ne mesurent pas la marge CPU réelle. Sur une copie de projet, contrôler redémarrage, rappel SD, Stop et reprise, changement de motif, CC, Jack et USB simultanés. La sonde K66 avec interruptions UART a transmis 831 octets en émulation. Le débit réel reste à mesurer.
 
 | Profil | Bloc ajouté libre sur [J18](jam-size.fr.md) | Bloc ajouté libre sur la bêta J19 |
 |---|---:|---:|

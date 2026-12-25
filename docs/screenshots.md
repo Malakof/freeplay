@@ -75,7 +75,8 @@
  href="../screens/cc_presets.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/cc_presets.png" width="25%" align="top" alt="MIDI CC presets" title="MIDI CC presets"></a><a
  href="../site/screens/cc_names.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/site/screens/cc_names.png" width="25%" align="top" alt="Jack · MIDI CC assignments" title="Jack · MIDI CC assignments"></a><a
  href="../screens/jam/cpu-sim.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/cpu-sim.png" width="25%" align="top" alt="Audio CPU · simulated 50% reading" title="Audio CPU · simulated 50% reading"></a><a
- href="../screens/jam/firmware-j18.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/firmware-j18.png" width="25%" align="top" alt="J18 · truncated firmware version" title="J18 · truncated firmware version"></a>
+ href="../screens/jam/firmware-j18.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/firmware-j18.png" width="25%" align="top" alt="J18 · truncated firmware version" title="J18 · truncated firmware version"></a><a
+ href="../screens/jam/on-fill.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png" width="25%" align="top" alt="Pulse Tools · On Fill" title="Pulse Tools · On Fill"></a>
 </p>
 
 [Back to the guide](../README.md) · [Français](screenshots.fr.md)

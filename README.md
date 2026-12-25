@@ -4,7 +4,7 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). The [progress log in French](docs/jam-campagne.fr.md) tracks tests and outstanding hardware checks.
+**In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log in French](docs/jam-campagne.fr.md) tracks tests and outstanding hardware checks.
 
 **[J19 beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) ships as source only.** For the public beta, use the `jam-j19-beta.1` tag and [its build instructions](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) with the official firmware for your model. The Git clone keeps the original FreePlay 1.0.2 packages in `patches/` for the legacy installer. The beta source archives exclude those packages. No firmware image is distributed.
 
@@ -35,6 +35,9 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 | Stage | English | Français |
 |---|---|---|
+| J24 | [Jam LED palettes](docs/jam-j24.en.md) | [Palettes des LED Jam](docs/jam-j24.fr.md) |
+| J23 | [Unipolar LFO and signed routes](docs/jam-j23.en.md) | [LFO unipolaire et profondeurs signées](docs/jam-j23.fr.md) |
+| Audio CPU | [Peak, overruns and lost echoes](docs/jam-audio-cpu.en.md) | [Pic, dépassements et pertes d’écho](docs/jam-audio-cpu.fr.md) |
 | J22 | [Pulses Follow and Repeat confirmation](docs/jam-j22.en.md) | [Pulses Follow et confirmation avec Repeat](docs/jam-j22.fr.md) |
 | J21 | [Hits Mirror during Fill](docs/jam-j21.en.md) | [Hits Mirror pendant le Fill](docs/jam-j21.fr.md) |
 | J20 | [Pulses On Fill](docs/jam-j20.en.md) | [Pulses On Fill](docs/jam-j20.fr.md) |
@@ -212,6 +215,7 @@ Turn the encoder to move between the settings, click to take one, turn to change
 | **Depth** | A master amount for this LFO. At 100 %, an amount of 100 swings the whole range each way from the knob's value. Turning it down shrinks everything it's mapped to. |
 | **Sync** | Free runs at its own speed. Tempo follows your project. |
 | **Retrig** | Off lets it run on. Play restarts it each time you press Play. |
+| **POL** · [J23](docs/jam-j23.en.md) | Bi moves on both sides of the base. Uni moves in the direction set by each route’s sign. |
 
 ### Mapping it: pick a track, then turn knobs
 
@@ -424,7 +428,7 @@ The figures below come from the upstream guide. They do not measure J19 audio he
 - Slicer: a slice's pad only plays once its track has played (press Play once), and undo doesn't bring back a moved cut (the trigs' undo works).
 - Long samples are experimental. On the Play+, a long stereo sample pitched up a lot (above about note 105) can have short gaps: the card can't keep up.
 - Long samples have no adjustable sample loop points.
-- **Menu → Jam → Audio CPU** can display invalid load on Play+ and RT in J19. The K66 average can hide spikes. See the [CPU notes](docs/jam-j19.en.md#cpu).
+- **Menu → Jam → Audio CPU** can display invalid load on Play+ and RT in J19. The K66 average can hide spikes. See the [J19 CPU notes](docs/jam-j19.en.md#cpu) and [new meter in development](docs/jam-audio-cpu.en.md).
 
 ## Make your own version
 
