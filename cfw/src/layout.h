@@ -93,6 +93,7 @@
 #define MODE_PRESSED 0x88         /* step mode: u32[4], the pads held right now (bit = col + row * 16; FUN_600eed34 sets it on
                                    * press, clears it on release; the selection list stays filled after release) */
 #define MODE_BANK 0x112           /* step mode: u8, tracks 9..16 on the grid */
+#define MODE_VARIATION_ROWS 0x118 /* step mode: one bit per row in variation view */
 #define MODE_LIVE_REC 0x113       /* step mode: u8, Live Rec on */
 #define MODE_MUTE 0x11c           /* step mode: the mute mask, bit = track (side column 16) */
 #define PAD_ROWS 8

@@ -209,6 +209,13 @@ const u8 *cfw_track_pad(u32 idx, const u8 *rgb)
     if (!cfw_is_step_grid(mode))
         return 0; /* Perform, pattern mode: stock */
     u32 bank = U8(mode, MODE_BANK) ? 1u : 0u, k = row;
+    if (col < PAD_COLS && !U8(mode, 0x18) && !(U32(mode, MODE_VARIATION_ROWS) & (1u << (row + bank * 8))) &&
+        (rgb == fw_led_trig_color || rgb == fw_led_sel_trig || rgb == fw_led_sel_empty || !(rgb[0] | rgb[1] | rgb[2]))) {
+        u32 t = bank * 8 + row;
+        const u8 *led = cfw_pulse_led(t, U32(ctrl, CTRL_TRACK_PAGE + t * 4) * PAD_COLS + col);
+        if (led)
+            return led;
+    }
     if (col < PAD_COLS && cfw_ram.rnd_x >= RND_THIN && cfw_ram.rnd_x <= RND_SCAT) {
         static const u8 empty[3] = {0, 0, 0}, moved[3] = {0, 0xcb, 0xad}, lock[3] = {0, 0x29, 0x23};
         if (rgb == fw_led_trig_color || rgb == fw_led_sel_trig || rgb == fw_led_sel_empty || !(rgb[0] | rgb[1] | rgb[2])) {
@@ -267,6 +274,15 @@ const u8 *cfw_colors_pad(u32 idx)
         return 0; /* the tick sets app and loads the file; nothing coloured yet = stock */
     if (!cfw_is_step_grid(PTR((char *)c->app + APP_CTRL, CTRL_MODE)))
         return 0;
+    /* The folder tint runs before the standard pad hook. Leave its stock
+     * trigger colour intact so the live distribution can also hide a hit. */
+    u8 *ctrl = (u8 *)c->app + APP_CTRL, *mode = PTR(ctrl, CTRL_MODE);
+    if (idx < LED_COLS * PAD_ROWS && idx % LED_COLS < PAD_COLS && !U8(mode, 0x18)) {
+        u32 t = idx / LED_COLS + (U8(mode, MODE_BANK) ? 8u : 0u);
+        if (!(U32(mode, MODE_VARIATION_ROWS) & (1u << t)) &&
+            cfw_pulse_led(t, U32(ctrl, CTRL_TRACK_PAGE + t * 4) * PAD_COLS + idx % LED_COLS))
+            return 0;
+    }
     void *st = cfw_pad_step(c->app, idx);
     if (cfw_ram.rnd_x >= RND_THIN && cfw_ram.rnd_x <= RND_SCAT && cfw_step_source(st) != st)
         return 0;

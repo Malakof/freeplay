@@ -63,7 +63,7 @@ static void prepare(struct thin_plan *p, void *rnd, u32 amount)
                 continue;
             }
             if ((st[STEP_MASK + 3] & (MASK_CXTL >> 24)) ||
-                (t >= MOD_TRACKS && (!(cfw_param(st, SP_NOTE, &note) || cfw_param(trk, SP_NOTE, &note)) || note < 12)))
+                (t >= MOD_TRACKS && (!cfw_param(st, SP_NOTE, &note) || note < 12)))
                 continue; /* automation and MIDI No Note stay put */
             n++;
             if (p->mode != RND_THIN || (s & 3) || amount >= 75)
@@ -164,12 +164,17 @@ int cfw_thin_muted(void *step) { return step && !cfw_step_source(step); }
  * a moved note sound on an originally empty step. No edits in the interrupt. */
 void cfw_trigger_step(void *step, void *ctx, void *event)
 {
-    if (cfw_live())
+    void *grid_step = step;
+    if (cfw_live()) {
         cfw_cycle_step(step, ctx);
+        step = cfw_pulse_source(step);
+        if (!step)
+            return;
+    }
     if ((cfw_ram.rnd_x == RND_SWAP || cfw_ram.rnd_x == RND_SCAT) && cfw_live())
         step = cfw_step_source(step);
     if (cfw_live())
-        cfw_jam_trigger(step, ctx, event);
+        cfw_jam_trigger(step, ctx, event, grid_step);
     else
         fw_trigger_step(step, ctx, event);
 }

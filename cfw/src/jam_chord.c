@@ -67,6 +67,9 @@ static int gate_edit(u8 *st, u32 t, s32 delta)
 int cfw_art_input(u32 slot, u32 id, u32 val)
 {
     u8 *ctrl = (u8 *)fw_app_obj + APP_CTRL, *mode = PTR(ctrl, CTRL_MODE);
+    if (id >= 10 && id <= 14 && (slot == IN_KNOB || slot == IN_TOUCH) &&
+        cfw_pulse_input(slot, id, val))
+        return 1;
     if (slot == IN_TOUCH && id == 4) {
         struct jam *j = cfw_jam_state();
         if (j && (j->fill_key || (val == IN_PRESS && (cfw_ram.view.shift & 1) && cfw_is_step_grid(mode) &&

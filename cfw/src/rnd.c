@@ -104,10 +104,8 @@ static void *trig(const struct sel1 *q, u32 s) /* step s, 0 if it is no selected
     void *p = q->st0 + s * BUF_STEP_SIZE;
     return (q->m[s >> 5] >> (s & 31) & 1) && cfw_step_on(p) ? p : 0;
 }
-static int get(void *trk, void *st, u32 id, s16 *v) /* the trig's, else its track's */
-{
-    return cfw_param(st, id, v) || cfw_param(trk, id, v);
-}
+/* Read only from a step. At the same vtable offset a track returns
+ * the speed numerator and never writes an output parameter. */
 static void draws(void *rnd, u32 t, u32 s, u32 *d)
 {
     u32 x = U32(rnd, RND_SEED) ^ (t * NUM_STEPS + s + 1) * 2654435761u;
@@ -149,7 +147,7 @@ static void respond(void *rnd, const struct sel1 *q, u32 amount, u32 only, s32 *
         u8 *p = trig(q, j);
         if (!p || (p[STEP_MASK + 3] & (MASK_CXTL >> 24)))
             continue;
-        if (q->t >= MOD_TRACKS && (!get(q->trk, p, SP_NOTE, &note) || note < 12)) /* MIDI No Note */
+        if (q->t >= MOD_TRACKS && (!cfw_param(p, SP_NOTE, &note) || note < 12)) /* MIDI No Note */
             continue;
         steps[n++] = (u8)j;
     }
@@ -162,7 +160,7 @@ static void respond(void *rnd, const struct sel1 *q, u32 amount, u32 only, s32 *
             continue;
         void *src = q->st0 + steps[i] * BUF_STEP_SIZE, *dst = q->st0 + s * BUF_STEP_SIZE;
         s16 lo = 0, hi = 0, old;
-        if (!get(q->trk, src, SP_NOTE, &note) || !get(q->trk, dst, SP_NOTE, &old))
+        if (!cfw_param(src, SP_NOTE, &note) || !cfw_param(dst, SP_NOTE, &old))
             continue;
         VFN(dst, STEP_VT_RANGE, void, int, s16 *, s16 *)(dst, SP_NOTE, &lo, &hi);
         if (q->t >= MOD_TRACKS && lo < 12)
@@ -207,7 +205,7 @@ static s32 in_scale(u32 t, s32 v, s32 lo, s32 hi, u32 draw, int outside)
  * and replay only the requested prefix on preview. No mutable audio state. */
 static int sounding(const struct sel1 *q, void *p, s16 *note)
 {
-    return p && !(U8(p, STEP_MASK + 3) & (MASK_CXTL >> 24)) && get(q->trk, p, SP_NOTE, note) &&
+    return p && !(U8(p, STEP_MASK + 3) & (MASK_CXTL >> 24)) && cfw_param(p, SP_NOTE, note) &&
            (q->t < MOD_TRACKS || *note >= 12);
 }
 
@@ -265,7 +263,7 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
         return v;
     if (x == T_WALK) { /* each note a small step from the last (up to 1 + amount / 25 semitones) */
         for (j = 0; j <= s; j++)
-            if ((p = trig(q, j)) && get(q->trk, p, id, &w)) {
+            if ((p = trig(q, j)) && cfw_param(p, id, &w)) {
                 draws(rnd, q->t, j, d);
                 VFN(p, STEP_VT_RANGE, void, int, s16 *, s16 *)(p, (int)id, &lo, &hi);
                 n = n < 0 ? w : n + (s32)below(d[1], (u32)(2 * r + 1)) - r;
@@ -283,7 +281,7 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
         /* Bound the second pass even if the partner disappears between reads. */
         for (k = 0; k < NUM_STEPS; k++)
             if ((p = trig(q, k)) && !j--)
-                return get(q->trk, p, id, &w) ? w : v;
+                return cfw_param(p, id, &w) ? w : v;
         return v;
     }
     draws(rnd, q->t, s, d);
@@ -335,7 +333,7 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
         }
         /* Note Length: a quarter note = 240 ticks. Scale the signed delta, not the
          * probability. Leave controller-only steps and the other bank alone. */
-        if (q->t < MOD_TRACKS || !get(q->trk, st, SP_NOTE, &w) || w < 12)
+        if (q->t < MOD_TRACKS || !cfw_param(st, SP_NOTE, &w) || w < 12)
             return v;
         if (lo < 1)
             lo = 1;
@@ -431,7 +429,7 @@ void cfw_rnd_apply(void *rnd, void *pattern)
             u32 s = i / 2, id = ids[x][i & 1];
             void *p = trig(&q, s);
             v = 0;
-            if (!p || (!get(q.trk, p, id, &v) && (id == SP_NOTE || id == SP_VOLUME || x == T_LENGTH || x == T_GATE_LOOP)))
+            if (!p || (!cfw_param(p, id, &v) && (id == SP_NOTE || id == SP_VOLUME || x == T_LENGTH || x == T_GATE_LOOP)))
                 continue;
             nv[s][i & 1] = (s16)val(rnd, &q, x, a, s, id, v);
             if (nv[s][i & 1] != v)
