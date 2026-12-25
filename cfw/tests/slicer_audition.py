@@ -50,6 +50,8 @@ class Audition(World):
         self.set_trig(0, 3)
         self.vcall(self.step(0, 3), 0x10, 9, 2)
         assert self.get_param(0, 3, 9) == 2
+        self.messages = []
+        e.stub(self.cfw['cfw_toast'], lambda emu, msg, *_: self.messages.append(bytes(emu.mu.mem_read(msg, 22)).split(b'\0')[0]) or 1)
         self.resident = None
         self.reader = self.rd
         self.race = None
@@ -233,6 +235,8 @@ class Audition(World):
             self.vcall(self.inst, 0x10, note)
             assert e.r32(self.rd + 0x1c) == y and e.r32(self.pitch) == 1200
             assert e.r32(self.rate) == 0x3f800000
+            # Stock Y is mono even immediately after stereo X on Play+. The Play stores the channel count here.
+            assert e.r32(self.rd + 0x20) == (0 if self.plus else 1)
 
         for stop in (False, True):
             results = []
@@ -256,19 +260,59 @@ class Audition(World):
                 play_y()
                 results.append(render()[0])
             assert results[0] == results[1] and rms(results[0]) > 1000
+
         # Check actual reads at the final slice. The end position can overshoot when playing fast.
-        def past(mu, access, addr, size, value, user):
-            raise AssertionError((self.name, 'PCM past end', hex(addr)))
+        def last_frames(mu, access, addr, size, value, ch):
+            assert ch != y, (self.name, 'stale PCM after rebinding X', hex(addr))
+            assert addr + size <= ch + 0x8000, (self.name, 'PCM past end', hex(addr))
+            last[ch] += 1
 
         for ch in (self.left, self.right):
-            e.mu.hook_add(UC_HOOK_MEM_READ, past, begin=ch + 0x8000, end=ch + 0x9fff)
+            e.mu.hook_add(UC_HOOK_MEM_READ, last_frames, ch, begin=ch + 0x7c00, end=ch + 0x9fff)
+        e.mu.hook_add(UC_HOOK_MEM_READ, last_frames, y, begin=y, end=y + 0x7fff)
+        e.mu.ctl_flush_tb()  # force read hooks into previously translated renderer blocks
+
+        def final_slice(step):
+            assert e.r32(self.start + 4) == 16384
+            actual, = struct.unpack('<f', e.mu.mem_read(self.rate, 4))
+            assert math.isclose(actual, step, rel_tol=1e-5), (actual, step)
+            last[self.left] = last[self.right] = 0
+            assert render()[0] and not e.r8(self.rd + 0x18)
+            # Even at the fastest step each live channel must reach the monitored final 512 frames.
+            assert last[self.left] >= int(512 / actual), (last, actual)
+            assert last[self.right] == (last[self.left] if count == 2 else 0)
+
+        last = {self.left: 0, self.right: 0}
         for interpolate in (0, 1):
             e.w8(self.start + 16, interpolate)
             for hz in (44100, 48000, 192000):
                 self.load(channels=count, rate=hz)
                 self.pad(3)
                 self.check_voice(3, count, rate=hz)
-                assert render()[0] and not e.r8(self.rd + 0x18)
+                final_slice(hz / 44100)
+            # Highest live pitch offset, then the fastest accepted warm step (the float just below 256).
+            e.w32(self.rd + 0x1c, 0)
+            e.w32(self.pitch + 4, 5900)
+            self.pad(3)
+            assert tuple(self.helpers) == self.expected
+            final_slice(2 ** (5900 / 1200) * 192000 / 44100)
+            e.w32(self.pitch + 4, 0)
+            e.w32(self.rate, 0x437fffff)
+            self.pad(3)
+            assert not self.helpers and e.r32(self.rate) == 0x437fffff
+            final_slice(256 - 1 / 65536)
+            e.w32(self.rate, 0x43800000)
+            self.reject(3)
+        # Negative control. Deliberately move the first read to the first byte past this simulated plane.
+        e.w32(self.rate, 0x3f800000)
+        self.pad(3)
+        e.w32(self.rd + 0x1c, self.left + 0x8000 - 2 * e.r32(self.pos))
+        try:
+            e.call(self.fw['fw_reader_render'], self.rd)
+        except AssertionError as exc:
+            assert exc.args[0] == (self.name, 'PCM past end', hex(self.left + 0x8000)), exc
+        else:
+            raise AssertionError((self.name, 'missing PCM read guard'))
         print('PASS', self.name, 'cold/warm %.3f dB, identical next note after natural end and Stop' % db)
 
     def test(self):
@@ -358,10 +402,25 @@ class Audition(World):
         e.w32(self.pitch + 4, 0)
         # Regression budgets in emulated instructions between IRQ switches, not hardware timings.
         assert cold < 200 and warm < 100 and max(self.masked_counts) < 420, self.masked_counts
+        # The pool metadata is synthetic here. Exercise the exact 256 KiB boundary without rendering.
+        for channels in (1, 2):
+            limit = 262144 // (2 * channels)
+            e.w8(self.rd + 0x18, 0)
+            self.load(channels=channels, frames=limit - 1)
+            if channels == 1 or self.plus:
+                self.pad(0)
+                self.check_voice(0, channels, limit - 1)
+            else:
+                self.reject(0)  # both Play profiles are mono only
+            e.w8(self.rd + 0x18, 0)
+            self.load(channels=channels, frames=limit)
+            self.reject(0)
         # The stream registry may be missing. A large sample never binds a cold voice.
         e.w8(self.rd + 0x18, 0)
         self.load(frames=131072)
+        self.messages.clear()
         self.reject(0)
+        assert self.messages == [b'Short samples only'], self.messages
         self.resident = 32768
         self.reject(0)
         # Even a previously bound stream must not play until streaming audition is validated.
@@ -384,7 +443,8 @@ class Audition(World):
         self.resident = None
         e.stub(self.cfw['cfw_pool_sample'], malformed, 'bad sample')
         e.mu.ctl_flush_tb()
-        for channels, left, right in [(0, self.left, self.right), (1, 0, 0), (2, self.left, 0)]:
+        for channels, left, right in [(0, self.left, self.right), (1, 0, 0), (2, self.left, 0),
+                                      (2, self.left, self.left)]:
             self.reject()
             names = [name for name, _ in e.trace]
             assert 'bad sample' in names and 'resident' not in names
