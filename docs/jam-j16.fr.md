@@ -19,3 +19,9 @@ Les silences conservent la dernière décision. Au démarrage, après Stop ou ch
 La condition filtre la Chance principale. Un pas refusé ne fait pas avancer son compteur de Chance. Les actions de variation aléatoire peuvent conserver la frappe. La condition occupe l’emplacement des paires 2 et 3. L’éditeur refuse de les écraser. Retire la condition avant d’ajouter ces paires ou de convertir le pas en verrou seul. **Shift + Back** annule la dernière édition.
 
 **À savoir.** Pour modifier une condition après avoir transformé un pas en verrou seul, remets d’abord le pas en mode normal. La condition est conservée pendant la bascule. L’édition d’une paire supplémentaire ignore les pas qui portent déjà une condition J16. Pour changer le réglage secondaire de Chance sans lancer Fill, touche le potentiomètre avant d’appuyer sur Shift.
+
+## Captures de la Play+ virtuelle
+
+| NEI | Fill momentané |
+|---|---|
+| [![NEI](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png) | [![Fill momentané](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/fill-held.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/fill-held.png) |

@@ -26,3 +26,9 @@ Pinned steps stay put. Other hits are evenly distributed among the remaining pos
 Preview and pins are temporary. Editing a step on the row or opening its variations during preview ends it. A pattern buffer change, Live Rec or switching Pulse Tools off also discards a pending copy. Disable Pulse Tools to restore the usual Shift gestures. Avoid combining this preview with a Randomize step move on the same row.
 
 **Playing tip.** Cancel with Move anticlockwise before touching the row. Pressing a pad during preview can edit the underlying pattern. To confirm, turn Repeat a single click and release it. A second click can reopen preview. If that happens, turn Move anticlockwise. Rotate shifts the hit distribution and does not preserve the order of a melody.
+
+## Virtual Play+ screens
+
+| Pulses | Rotate | Confirmation | Variation |
+|---|---|---|---|
+| [![Pulses](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png) | [![Rotate](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/rotate.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/rotate.png) | [![Confirmation](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulse-confirm.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulse-confirm.png) | [![Variation](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulse-saved.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulse-saved.png) |

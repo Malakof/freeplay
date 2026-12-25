@@ -1,4 +1,4 @@
-# J5 through J15 checks
+# J5 through J18 checks
 
 [Français](jam-tests.fr.md)
 
@@ -17,6 +17,9 @@ Each row represents a separate build and Fable high design and code review. Coun
 | [J13](jam-j13.en.md) | 24 | 24 | 24 | Keyboard latch, re-strikes, two-pad unison, chord replacement and stop |
 | [J14](jam-j14.en.md) | 39 | 38 | 38 | Simulated 15/16 tracks, five sequencer passes, Play+ synth and allocation with menu open |
 | [J15](jam-j15.en.md) | 116 | 102 | 105 | Inversions, overlapping notes, MIDI boundaries, project reload, memory and Perform, menu and VAP LFO checks |
+| [J16](jam-j16.en.md) | 74 | 70 | 70 | NEI, Not NEI, Fill, No Fill, touch without deletion, lock-only steps, Chance, chords and cycles |
+| [J17](jam-j17.en.md) | 70 | 67 | 67 | Grid and Hits, velocity and pitch, matched Note On and Off, restart, Play+ internal synth and loops |
+| [J18](jam-j18.en.md) | 199 | 192 | 195 | Distribution, rotation, pins, rejection while playing or on occupied targets, write, undo and boot without the extension |
 
 Every stage also includes build verification, 7 integrated checks for Play+, 7 for RT, 9 for K66 and 12 Play+ MIDI interrupt checks. RT and K66 share a universal image containing two executables.
 
@@ -37,6 +40,9 @@ Free bytes in the appended firmware block. Other code regions and RAM have indep
 | J13 | 8100 | 6560 | 9556 | `be2cbaa12372` | `8bde451156ae` |
 | J14 | 8100 | 6560 | 9548 | `94ee2149505f` | `d760ddd78a77` |
 | J15 | 8076 | 6528 | 9548 | `1a189810e7c0` | `f7ab3fe86b9d` |
+| J16 | 8020 | 6488 | 9548 | `30212cf17740` | `cec4029afcc4` |
+| J17 | 7940 | 6392 | 9532 | `fd0b31769c67` | `fd0d5d598bf5` |
+| J18 | 7756 | 6200 | 9588 | `8d56ae667477` | `06f4bb0e796d` |
 
 After the J10 boot the FreePlay state arena has 51,392 bytes left on Play+ and 51,480 on RT. On K66 the allocator accepts an extra 4,096-byte request. This last measurement is a lower bound.
 
@@ -84,3 +90,31 @@ The [upstream unison issue](https://github.com/sloppyjoo/freeplay/issues/11) was
 | J15 | `voicing`, `chord`, `latch`, `cycles`, `jam_project`, `steps_memory`, `options`, `jam`, `arp_unison` |
 
 To reproduce a stage, use its revision and replace the list after `for test in` in the J10 script with the names from that row. For J15 add `jam_uart` on K66 and `synth_lfo` on Play+.
+
+## J16–J18
+
+Each version received a Fable high review and a second pass over the fixes. The J16 lock-only test calls the ARM Chance read and write functions. J17 intercepts MIDI messages before Jack output and at the Play+ synth driver. J18 checks four hits and releases, pinning the first hit and following rest, copying to an empty variation and returning to the original. The boot test omits the extension in the emulator and checks for a single warning. It simulates neither the physical updater nor Reset.
+
+| Stage | Additional scenarios on each profile |
+|---|---|
+| J16 | `gates`, `gate_lock`, `chance`, `chord`, `cycles` |
+| J17 | `line`, `gates`, `cycles`, `loop` |
+| J18 | `pulses`, `gates`, `gate_lock`, `line`, `cycles`, `loop`, `steps_memory`, `jam_project`, `safestart`, `steps`, `thin`, `grooves` |
+
+Use the stage revision and names above in the J10 script. For J18 add `jam_uart` on K66 and `synth_lfo` on Play+. Synth pad colours, timing offsets, audio peaks, physical connections and recovery still require hardware checks.
+
+## Checks after J18
+
+Both firmware files rebuilt from a [J18](https://github.com/Malakof/freeplay/commit/d112a3b91a256642e048c37dd7d39f4eb8893437) source archive matched the tested files byte for byte. All changes to existing firmware bytes were confined to the intended regions. The following checks are **additional** to the table.
+
+- **89 checks per profile.** Arpeggiator unison (2), echo with voice exhaustion and Stop (21), CC motion (56) and dense sequences (10). The 12 Play+ MIDI interrupt tests also passed on the kit copy. After rotation the masked first step was silent and four attacks had four matching releases.
+- **Stability.** One sequence of 64 actions per profile (about 15 seconds of simulated time) with two samples loaded. No detected hang, fault, reboot or display list overflow. To reproduce, run `vdev_stress.py` with `--seed 18 --steps 64` on each target in separate directories. Place the matching symbol map beside the firmware as `link.map`. A single sequence cannot cover a long studio session.
+- **Tools.** Ten passes, including a byte comparison of the two linkers’ output for `slice.o` on each target. The [isolated test fix](https://github.com/sloppyjoo/freeplay/issues/14) uses a second object so that both linkers resolve external references. Native transient detector tests passed under AddressSanitizer and UndefinedBehaviorSanitizer. See also the [Randomize report](https://github.com/sloppyjoo/freeplay/issues/12).
+
+## Play+ factory packs
+
+Each pack was loaded separately on a clean virtual card. **33 of 33 packs and 4,504 of 4,504 WAV files** loaded after moving one file. In **Stereo 90s Mom Pack**, move `Kick_14.wav` from the pack root into its `Kick` subfolder if still at the root and the destination is free. The preview counted 91 files but stock 1.3.0 and the fork loaded 90. After the move J18 loaded 91. [Report and proposed fix](https://github.com/sloppyjoo/freeplay/issues/13).
+
+The [test](../cfw/tests/vdev_factory_pack.py) compares frame and channel counts for all WAV files against pool entries and project copies, including duplicates. It does not check individual PCM values or sound quality. With more than 255 folders the emulated browser stops at 255 on both firmware versions. The names shown can depend on directory order on the card.
+
+[![Jungle Kit preview before loading](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/jungle-pack.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/jungle-pack.png)

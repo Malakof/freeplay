@@ -1,6 +1,6 @@
 # Which envyu features would help you jam on Play and Play+?
 
-**[After J15 · envyu, Torso T‑1 and Elektron](jam-roadmap.en.md)**
+**[After J18 · envyu, Torso T‑1 and Elektron](jam-roadmap.en.md)**
 
 [Français](jam-playplus.fr.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
 

@@ -1,10 +1,10 @@
-# After J15 · What would make the Play+ better for live performance?
+# After J18 · What would make the Play+ better for live performance?
 
-[Français](jam-roadmap.fr.md) · [J5–J15 tests](jam-tests.en.md) · [Original ranking](jam-playplus.en.md) · [Fork guide](../README.md)
+[Français](jam-roadmap.fr.md) · [J5–J18 tests](jam-tests.en.md) · [Original ranking](jam-playplus.en.md) · [Fork guide](../README.md)
 
-**Next proposal for J16.** Let the snare answer the kick or play only when the kick is silent. A momentary Fill would let the performer take over during a transition.
+**J16 to J18** let a snare answer a kick, layer two cycles on a bass line and distribute hits live. See [envyu gaps for Play+](jam-j18-envyu.en.md) and [installation preparation](jam-j18-install.en.md).
 
-Numbers after J15 are proposals. The fork adapts all thirteen entries in the original envyu shortlist. Other features and settings remain open. The reference is [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f) for the Play K66. This comparison uses published guides and code. Hardware remains untested. Difficulty estimates cover engineering work and risk across three profiles, with no schedule implied.
+Numbers after J18 are proposals. The fork adapts all thirteen entries in the original envyu shortlist. Other features and settings remain open. The reference is [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f) for the Play K66. This comparison uses published guides and code. Hardware remains untested. Difficulty estimates cover engineering work and risk across three profiles, with no schedule implied.
 
 ## What is already available
 
@@ -25,9 +25,9 @@ The comparison uses the [Play+ OS 1.3.0 a manual][manual13] and [official 1.3 re
 | [J13](jam-j13.en.md) | Isometric keyboard ARP Latch | Emulator tested |
 | [J14](jam-j14.en.md) | Four gate and velocity cycles per MIDI track | Emulator tested |
 | [J15](jam-j15.en.md) | Per-step inversions, played together or strummed | Emulator tested |
-| J16 | Neighbour track conditions and momentary Fill in Chance. Two ways to make drum parts interact. | High |
-| J17 | Groove and Phrase with independent lengths. Grid preview first, then continuous playback. | Medium for preview, very high for continuous playback |
-| J18 | Live Pulses and Rotate with protected steps. Commit to an empty variation after confirmation. | High |
+| [J16](jam-j16.en.md) | Neighbour conditions and momentary Fill | Emulator tested |
+| [J17](jam-j17.en.md) | Groove and Phrase on the grid or by attack | Emulator tested |
+| [J18](jam-j18.en.md) | Live Pulses and Rotate, pinned hits and rests, confirmation on an empty variation | Emulator tested |
 
 ### Play+ synth LFOs
 
@@ -80,7 +80,7 @@ Startup, integrity checks and transfers specific to envyu require separate board
 ## Before installing or expanding
 
 - **Hardware measurements.** On a project copy, prioritise Stop and restart, power cycling, SD recall, simultaneous Jack and USB, active CCs and pattern changes. The K66 test bench stalled because accelerated calls omitted UART interrupts. With interrupts, all 831 expected bytes went through in emulation. Cable saturation remains unmeasured.
-- **Space.** The [report](jam-tests.en.md) distinguishes RAM from the appended code block. This block has 8,076 bytes left on Play+, 6,528 on RT and 9,548 on K66. Check each region’s limit and the actual change per build. Keep shared features where possible and reduce voices or grain count on the constrained board before making a feature Play+ exclusive.
+- **Space.** The [report](jam-tests.en.md) distinguishes RAM from the appended code block. This block has 7,756 bytes left on Play+, 6,200 on RT and 9,588 on K66. Check each region’s limit and the actual change per build. Keep shared features where possible and reduce voices or grain count on the constrained board before making a feature Play+ exclusive.
 - **Each stage.** Check gestures against current controls, review design and code, test all three profiles and update both guides. For every generator, check repeatability, undo, legacy projects and note releases. None of the post-J10 proposals are in the tested firmware.
 
 [manual13]: https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf

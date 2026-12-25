@@ -19,3 +19,9 @@ Rests retain the last decision. On startup, Stop or pattern change, neither neig
 This condition gates the primary Chance. A rejected step skips its normal Chance counter. Random actions may keep the hit. The gate uses the storage for pairs 2 and 3. The editor refuses to overwrite those pairs. Remove the gate before adding those pairs or making a lock-only step. **Shift + Back** undoes the last edit.
 
 **Tip.** To edit a condition after making a step lock-only, first toggle the step back to normal. The condition survives the toggle. Editing an extra pair skips steps that already have a J16 condition. To adjust the secondary Chance setting without starting Fill, touch the knob before pressing Shift.
+
+## Virtual Play+ screens
+
+| NEI | Momentary Fill |
+|---|---|
+| [![NEI](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png) | [![Momentary Fill](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/fill-held.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/fill-held.png) |

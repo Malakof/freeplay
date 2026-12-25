@@ -1,4 +1,4 @@
-# Essais de J5 à J15
+# Essais de J5 à J18
 
 [English](jam-tests.en.md)
 
@@ -17,6 +17,9 @@ Chaque ligne correspond à une compilation distincte et à une revue de concepti
 | [J13](jam-j13.fr.md) | 24 | 24 | 24 | Maintien au clavier, réattaque, unisson sur deux pads, changement d’accord et arrêt |
 | [J14](jam-j14.fr.md) | 39 | 38 | 38 | Cycles sur 15 et 16 pas simulés, cinq tours sur le séquenceur, synthé Play+ et allocation avec le menu ouvert |
 | [J15](jam-j15.fr.md) | 116 | 102 | 105 | Renversements, notes communes, limites MIDI, réouverture de projet, mémoire et tests de Perform, du menu et des LFO du VAP |
+| [J16](jam-j16.fr.md) | 74 | 70 | 70 | NEI, Not NEI, Fill, No Fill, lecture sans effacement, verrou seul, Chance, accords et cycles |
+| [J17](jam-j17.fr.md) | 70 | 67 | 67 | Grid et Hits, vélocités et hauteurs, Note On et Note Off appariés, redémarrage, synthé interne Play+, boucles |
+| [J18](jam-j18.fr.md) | 199 | 192 | 195 | Répartition, rotation, protections, refus en lecture et sur cible occupée, écriture, annulation et démarrage sans extension |
 
 À chaque étape s’ajoutent les vérifications de construction, 7 essais intégrés sur Play+, 7 sur RT, 9 sur K66 et 12 essais d’interruptions MIDI sur Play+. La Play RT et la K66 partagent une image universelle qui contient deux exécutables.
 
@@ -37,6 +40,9 @@ Octets libres dans le bloc ajouté au firmware. Les autres zones de code et la R
 | J13 | 8100 | 6560 | 9556 | `be2cbaa12372` | `8bde451156ae` |
 | J14 | 8100 | 6560 | 9548 | `94ee2149505f` | `d760ddd78a77` |
 | J15 | 8076 | 6528 | 9548 | `1a189810e7c0` | `f7ab3fe86b9d` |
+| J16 | 8020 | 6488 | 9548 | `30212cf17740` | `cec4029afcc4` |
+| J17 | 7940 | 6392 | 9532 | `fd0b31769c67` | `fd0d5d598bf5` |
+| J18 | 7756 | 6200 | 9588 | `8d56ae667477` | `06f4bb0e796d` |
 
 Après le démarrage de J10, l’espace mémoire réservé aux états FreePlay dispose encore de 51 392 octets sur Play+ et de 51 480 sur RT. Sur K66, l’allocateur accepte une demande supplémentaire de 4 096 octets. Cette dernière mesure donne une borne basse.
 
@@ -84,3 +90,31 @@ Le [défaut d’unisson signalé en amont](https://github.com/sloppyjoo/freeplay
 | J15 | `voicing`, `chord`, `latch`, `cycles`, `jam_project`, `steps_memory`, `options`, `jam`, `arp_unison` |
 
 Pour rejouer les essais, utilise la révision du lot et remplace la liste après `for test in` dans le script J10 par les noms de la ligne correspondante. En J15, ajouter `jam_uart` sur K66 et `synth_lfo` sur Play+.
+
+## J16–J18
+
+Chaque version a fait l’objet d’une revue Fable high puis d’une seconde lecture des corrections. Le test J16 de verrou seul utilise les fonctions ARM de lecture et d’écriture de Chance. J17 intercepte les messages MIDI avant la sortie Jack et à l’entrée du pilote synthé Play+. J18 vérifie les quatre frappes et leurs fins, la protection du premier pas et du silence suivant, la copie dans une variation vide et le retour à l’original. Le test de démarrage retire le bloc ajouté dans l’émulateur et contrôle l’avertissement unique. Il ne simule ni la mise à jour physique ni le bouton Reset.
+
+| Lot | Scénarios supplémentaires sur chaque profil |
+|---|---|
+| J16 | `gates`, `gate_lock`, `chance`, `chord`, `cycles` |
+| J17 | `line`, `gates`, `cycles`, `loop` |
+| J18 | `pulses`, `gates`, `gate_lock`, `line`, `cycles`, `loop`, `steps_memory`, `jam_project`, `safestart`, `steps`, `thin`, `grooves` |
+
+Utilise la révision du lot avec les noms ci-dessus dans le script J10. En J18 ajoute `jam_uart` sur K66 et `synth_lfo` sur Play+. Restent à vérifier sur la machine les couleurs des pistes synthé, les décalages de jeu, les pics audio, les connexions réelles et la récupération.
+
+## Vérifications après J18
+
+Les deux firmwares reconstruits depuis une archive des sources de [J18](https://github.com/Malakof/freeplay/commit/d112a3b91a256642e048c37dd7d39f4eb8893437) sont identiques octet par octet aux fichiers testés. Aucun octet du firmware existant n’a changé hors des zones prévues. Les chiffres suivants sont **en plus** de ceux du tableau.
+
+- **89 contrôles par profil.** Unisson de l’arpégiateur (2), écho avec saturation des voix et arrêt (21), mouvements de CC (56), séquences denses (10). Les 12 tests d’interruptions MIDI sur Play+ passent également sur la copie du kit. Après rotation, le premier pas masqué reste silencieux et les quatre attaques sont suivies de quatre fins de note.
+- **Stabilité.** Une séquence de 64 gestes par profil (environ 15 secondes simulées), avec deux samples chargés, sans blocage détecté, faute, redémarrage ni dépassement de la liste d’affichage. Pour la reproduire, lance `vdev_stress.py` avec `--seed 18 --steps 64` sur chaque cible, dans des dossiers séparés. Place le fichier de symboles de la cible à côté du firmware sous le nom `link.map`. Une seule séquence ne couvre pas une longue session en studio.
+- **Outils.** Dix tests réussis, dont la comparaison des octets de `slice.o` produits par les deux éditeurs de liens sur chaque profil. Le [correctif du test isolé](https://github.com/sloppyjoo/freeplay/issues/14) utilise un second fichier objet pour tester les références entre modules. Les tests natifs du détecteur de transitoires passent avec AddressSanitizer et UndefinedBehaviorSanitizer. Voir aussi le [signalement Randomize](https://github.com/sloppyjoo/freeplay/issues/12).
+
+## Packs d’usine sur Play+
+
+Chaque pack a été chargé séparément sur une carte virtuelle propre. **33 packs sur 33 et 4 504 WAV sur 4 504** après un seul déplacement de fichier. Dans **Stereo 90s Mom Pack**, déplace `Kick_14.wav` de la racine du pack vers son sous-dossier `Kick` s’il est encore à la racine et si la destination est libre. L’aperçu comptait 91 fichiers, mais la version officielle 1.3.0 et le fork en chargeaient 90. Après déplacement, J18 en charge 91. [Signalement et correctif proposé](https://github.com/sloppyjoo/freeplay/issues/13).
+
+Le [test](../cfw/tests/vdev_factory_pack.py) compare le nombre de trames et de canaux de chaque WAV avec les entrées en mémoire et les copies du projet, en tenant compte des doublons. Il ne vérifie ni chaque valeur PCM ni le rendu sonore. Avec plus de 255 dossiers, le navigateur simulé s’arrête à 255 sur les deux firmwares. Les noms visibles peuvent dépendre de l’ordre des dossiers sur la carte.
+
+[![Aperçu de Jungle Kit avant chargement](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/jungle-pack.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/jungle-pack.png)

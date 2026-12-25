@@ -15,3 +15,9 @@ Dans **Menu → Jam**, choisis **Line → MIDI 1**, **Advance → Hits**, **Groo
 Les contours sont prédéfinis. Ils se superposent à Cycles pendant la lecture. Les pas restent intacts. Pour retrouver la ligne d’origine, remets Line sur Off. Ces réglages de session ne sont pas enregistrés dans le projet.
 
 Sur Play+, les lignes MIDI incluent les synthés internes. Les couleurs spécifiques du moteur peuvent rester visibles sur les pas de synthé non sélectionnés. En Grid, les motifs repartent au début de la piste à chaque tour. En Hits, la phase continue entre les tours. Une vélocité de départ de 80 laisse de la place aux accents. En gamme chromatique, chaque degré vaut un demi-ton.
+
+## Captures de la Play+ virtuelle
+
+| Groove et Phrase |
+|---|
+| [![Groove et Phrase](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png) |

@@ -26,3 +26,9 @@ Les pas protégés restent fixes. Les autres frappes sont réparties régulière
 La préécoute et les protections sont temporaires. Modifier un pas de la ligne ou ouvrir ses variations pendant la préécoute interrompt celle-ci. Le changement de tampon de motif, Live Rec ou la désactivation de Pulse Tools abandonnent aussi la copie. Pour récupérer les gestes Shift habituels, désactive Pulse Tools. Évite de combiner cette préécoute et un déplacement Randomize sur la même ligne.
 
 **Conseil de jeu.** Annule avec Move à gauche avant de toucher la rangée. Un appui sur un pad pendant la préécoute peut modifier le motif d’origine. Pour confirmer, tourne Repeat d’un seul cran puis relâche-le. Un deuxième cran peut rouvrir la préécoute. Dans ce cas, tourne Move à gauche. Rotate déplace la répartition des frappes et ne conserve pas l’ordre d’une mélodie.
+
+## Captures de la Play+ virtuelle
+
+| Pulses | Rotate | Confirmation | Variation |
+|---|---|---|---|
+| [![Pulses](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png) | [![Rotate](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/rotate.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/rotate.png) | [![Confirmation](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulse-confirm.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulse-confirm.png) | [![Variation](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulse-saved.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulse-saved.png) |

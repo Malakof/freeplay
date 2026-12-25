@@ -15,3 +15,9 @@ In **Menu → Jam**, choose **Line → MIDI 1**, **Advance → Hits**, **Groove 
 These preset contours run alongside Cycles during playback. Stored steps stay intact. Set Line to Off to hear the original line. Session settings are not saved with the project.
 
 Play+ MIDI rows include the internal synths. Unselected synth steps may retain their engine colours. Grid starts over on each track pass. Hits continues across passes. A starting velocity of 80 leaves room for accents. Each degree in a chromatic scale is a semitone.
+
+## Virtual Play+ screens
+
+| Groove and Phrase |
+|---|
+| [![Groove and Phrase](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png) |

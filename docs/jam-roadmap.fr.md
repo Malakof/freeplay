@@ -1,10 +1,10 @@
-# Après J15 · Qu’ajouter à la Play+ pour le jeu en direct ?
+# Après J18 · Qu’ajouter à la Play+ pour le jeu en direct ?
 
-[English](jam-roadmap.en.md) · [Essais J5 à J15](jam-tests.fr.md) · [Classement initial](jam-playplus.fr.md) · [Guide du fork](../README.md)
+[English](jam-roadmap.en.md) · [Essais J5 à J18](jam-tests.fr.md) · [Classement initial](jam-playplus.fr.md) · [Guide du fork](../README.md)
 
-**Faire dialoguer deux pistes de batterie.** Avec J16, la caisse claire pourrait répondre au kick ou ne jouer que quand il est absent. Un Fill momentané donnerait la main au musicien le temps d’une transition.
+**J16 à J18** permettent de faire répondre une caisse claire à la grosse caisse, de superposer deux cycles à une basse et de répartir les frappes en direct. Voir le [bilan envyu pour la Play+](jam-j18-envyu.fr.md) et la [préparation de l’installation](jam-j18-install.fr.md).
 
-Les numéros après J15 sont des propositions. Les treize lignes du classement initial d’envyu ont une adaptation dans le fork. Cela ne couvre ni tout envyu ni tous ses réglages. Le code de référence est [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f), destiné à la Play K66. Les comportements ont été comparés aux guides et au code, sans essai physique. La difficulté estime le travail et le risque sur les trois profils, sans engagement de calendrier.
+Les numéros après J18 sont des propositions. Les treize lignes du classement initial d’envyu ont une adaptation dans le fork. Cela ne couvre ni tout envyu ni tous ses réglages. Le code de référence est [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f), destiné à la Play K66. Les comportements ont été comparés aux guides et au code, sans essai physique. La difficulté estime le travail et le risque sur les trois profils, sans engagement de calendrier.
 
 ## Ce qui existe déjà
 
@@ -25,9 +25,9 @@ La comparaison utilise le [manuel Play+ OS 1.3.0 a][manual13] et les [notes offi
 | [J13](jam-j13.fr.md) | Maintien d’arpège au clavier isométrique | Testé en émulation |
 | [J14](jam-j14.fr.md) | Quatre cycles de durée et vélocité par piste MIDI | Testé en émulation |
 | [J15](jam-j15.fr.md) | Renversements par pas, plaqués ou égrenés | Testé en émulation |
-| J16 | Piste voisine et Fill momentané dans Chance. Deux gestes pour faire interagir les pistes de batterie. | Élevée |
-| J17 | Groove et Phrase de longueurs différentes. D’abord en préécoute sur la grille, puis en lecture continue. | Moyenne en préécoute, très élevée en continu |
-| J18 | Pulses et Rotate en direct, avec des pas protégés. Appliquer le résultat dans une variation libre, après confirmation. | Élevée |
+| [J16](jam-j16.fr.md) | Conditions de piste voisine et Fill momentané | Testé en émulation |
+| [J17](jam-j17.fr.md) | Groove et Phrase sur la grille ou par attaque | Testé en émulation |
+| [J18](jam-j18.fr.md) | Pulses et Rotate, frappes et silences protégés, confirmation sur une variation vide | Testé en émulation |
 
 ### LFO des synthés sur Play+
 
@@ -80,7 +80,7 @@ Les fonctions de démarrage, de contrôle d’intégrité et de transfert propre
 ## Avant d’installer ou d’élargir le périmètre
 
 - **Mesures physiques.** Sur projet copié, tester en priorité Stop et reprise, alimentation et redémarrage, rappel SD, Jack et USB simultanés, CC en cours et changement de motif. Un blocage du banc de test K66 venait des interruptions UART absentes pendant l’accélération. La sonde avec interruptions transmet les 831 octets attendus en émulation. La saturation sur câble reste à mesurer.
-- **Place.** Le [rapport](jam-tests.fr.md) distingue la RAM du bloc de code ajouté. Les marges de ce bloc sont de 8 076 octets sur Play+, 6 528 sur RT et 9 548 sur K66. Chaque zone a sa propre limite. Chiffrer le delta réel à chaque compilation. Conserver un tronc commun, puis réduire le nombre de voix ou de grains sur la carte qui le nécessite avant de réserver une fonction à la Play+.
+- **Place.** Le [rapport](jam-tests.fr.md) distingue la RAM du bloc de code ajouté. Les marges de ce bloc sont de 7 756 octets sur Play+, 6 200 sur RT et 9 588 sur K66. Chaque zone a sa propre limite. Chiffrer le delta réel à chaque compilation. Conserver un tronc commun, puis réduire le nombre de voix ou de grains sur la carte qui le nécessite avant de réserver une fonction à la Play+.
 - **Pour chaque lot.** Comparer le geste avec les commandes existantes, faire relire conception et code, lancer les trois profils, mettre à jour les deux guides. Pour tout générateur, vérifier la reproductibilité, l’annulation, les projets antérieurs et la libération des notes. Aucune des idées après J10 n’est incluse dans le firmware testé.
 
 [manual13]: https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf
