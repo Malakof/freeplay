@@ -81,7 +81,9 @@
  href="../screens/jam/palette-red-green.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png" width="25%" align="top" alt="Palette de LED · red-green" title="Palette de LED · red-green"></a><a
  href="../screens/jam/palette-blue-yellow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-blue-yellow.png" width="25%" align="top" alt="Palette de LED · blue-yellow" title="Palette de LED · blue-yellow"></a><a
  href="../screens/jam/lfo-bi.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-bi.png" width="25%" align="top" alt="LFO bipolaire · Play+" title="LFO bipolaire · Play+"></a><a
- href="../screens/jam/lfo-uni.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-uni.png" width="25%" align="top" alt="LFO unipolaire · Play+" title="LFO unipolaire · Play+"></a>
+ href="../screens/jam/lfo-uni.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a34c0c56d72849772dd8f9d793ea8967705fd07/screens/jam/lfo-uni.png" width="25%" align="top" alt="LFO unipolaire · Play+" title="LFO unipolaire · Play+"></a><a
+ href="../screens/jam/follow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@7edda2dfa1323d4a7f65aa49e83dd03f80b7b2fa/screens/jam/follow.png" width="25%" align="top" alt="Pulses Follow · Play RT" title="Pulses Follow · Play RT"></a><a
+ href="../screens/jam/fill-follow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@56b942db834fce034d3815600cfa919c51fdcd33/screens/jam/fill-follow.png" width="25%" align="top" alt="Fill Follow · Play RT" title="Fill Follow · Play RT"></a>
 </p>
 
 [Retour au guide](../README.fr.md) · [English](screenshots.md)

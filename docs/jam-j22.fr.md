@@ -4,6 +4,10 @@
 
 **En développement sur Play+, Play RT et Play K66.** Pour densifier une basse sans répéter la même note partout, choisis **Menu → Jam → Pulse Tools → Follow**.
 
+[![Pulses Follow · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@7edda2dfa1323d4a7f65aa49e83dd03f80b7b2fa/screens/jam/follow.png)](../screens/jam/follow.png)
+
+[![Fill Follow · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56b942db834fce034d3815600cfa919c51fdcd33/screens/jam/fill-follow.png)](../screens/jam/fill-follow.png)
+
 ## Trois notes, six frappes
 
 Programme **do, mi, sol** aux pas **1, 5, 9** sur une ligne MIDI de 16 pas. Choisis par exemple les vélocités 80, 75 et 94. Laisse Line et Cycles sur Off. Sélectionne la piste entière avec le pad tout à droite. Sans tenir de pas, maintiens **Shift** et tourne **Track Length** de trois crans à droite.

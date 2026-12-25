@@ -4,6 +4,10 @@
 
 **In development for Play+, Play RT and Play K66.** To add hits to a bass line while keeping its melodic shape, choose **Menu → Jam → Pulse Tools → Follow**.
 
+[![Pulses Follow · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@7edda2dfa1323d4a7f65aa49e83dd03f80b7b2fa/screens/jam/follow.png)](../screens/jam/follow.png)
+
+[![Fill Follow · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56b942db834fce034d3815600cfa919c51fdcd33/screens/jam/fill-follow.png)](../screens/jam/fill-follow.png)
+
 ## Three notes, six hits
 
 Enter **C, E, G** on steps **1, 5, 9** of a 16-step MIDI track. Try velocities of 80, 75 and 94. Leave Line and Cycles off. Select the whole track with its rightmost pad. With no step held, hold **Shift** and turn **Track Length** three clicks right.
