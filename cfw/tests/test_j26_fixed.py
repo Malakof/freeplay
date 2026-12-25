@@ -13,6 +13,10 @@ def check(root, profile):
     for k in (1, 2):
         e.write(d.entries + k * b.POOL_ENTRY_SIZE, e.mu.mem_read(d.entries, b.POOL_ENTRY_SIZE))
     d.set_param(32, b.SP_SAMPLE, 1)
+    # Legacy ERODE values and chance count must not turn on the extension.
+    e.write(d.save + 580, bytes([0, 100, 79, 12, 45, 98, 1, 0]))
+    e.w32(d.save + 1324, 128)
+    assert not e.call(d.cfw['cfw_fixed_mask'], d.save)
     original = d.image()
 
     def event(key, turn=0):
@@ -47,7 +51,9 @@ def check(root, profile):
     mods, steps = d.image()
     diff = [i for i, (x, y) in enumerate(zip(original[1], steps)) if x != y]
     assert len(diff) == 3, diff
-    assert mods != original[0]
+    assert mods[:580] == original[0][:580] and mods[588:] == original[0][588:]
+    assert mods[580:588] == bytes([254, 147, 229, 1, 0, 0, 0, 0])
+    assert e.call(d.cfw['cfw_fixed_mask'], d.save) == 1
     d.set_trig(0, 4)
     d.set_param(4, b.SP_SAMPLE, 1)
     e.call(d.cfw['cfw_fixed_after'], d.app, 4, d.step(0, 4))

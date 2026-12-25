@@ -113,8 +113,8 @@ struct pg {
     char fx_txt[8];
     s32 rhi[2];           /* a row whose trigs differ (rng bit k): their highest, raw[k] their lowest (mixed_rows) */
     u8 rng;
-    struct fixed_view fixed;
     char rtx[2][16];      /* its range text */
+    struct fixed_view fixed;
 };
 _Static_assert(__builtin_offsetof(struct pg, page) == 4 && __builtin_offsetof(struct pg, lvl) == 8 &&
                    __builtin_offsetof(struct pg, raw) == 40 && PG_PERF == 14 && PG_PAT == 15,
@@ -1859,6 +1859,15 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
         g->cxc = 0;
     else if (g->cxc && kind == IN_KEY && id == BTN_CLICK) /* (else stock's Menu on the release) */
         return g->cxc = val != IN_RELEASE, 1;
+    if (g->page == PG_SMPK && v->wmode == WMODE_PAGE && cfw_view_alive(v) &&
+        cfw_fixed_input(g->app, &g->fixed, cfw_home_track(g->home), kind, id, val)) {
+        if (kind == IN_KEY && val == IN_PRESS) {
+            g->eat_back |= id == BTN_BACK;
+            g->cxc |= id == BTN_CLICK;
+        }
+        redraw(v);
+        return 1;
+    }
     if ((kind == IN_PAD ? !(val == IN_PRESS && slicer_view(g->app, g->home, g->page)) : kind == IN_KEY && id == BTN_CLICK) &&
         (!v->shift || (kind == IN_PAD && val == IN_RELEASE)) && cfw_chance_input(g->app, &g->cxh, 0, kind | 0x80, id, val)) {
         g->cxc = kind == IN_KEY && val == IN_PRESS;
@@ -2008,15 +2017,6 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
         g->in_view = 1;
         g->smpview = 0;
         g->sed = 0;
-    }
-    if (g->page == PG_SMPK && v->wmode == WMODE_PAGE && cfw_view_alive(v) &&
-        cfw_fixed_input(g->app, &g->fixed, cfw_home_track(g->home), kind, id, val)) {
-        if (kind == IN_KEY && val == IN_PRESS) {
-            g->eat_back |= id == BTN_BACK;
-            g->cxc |= id == BTN_CLICK;
-        }
-        redraw(v);
-        return 1;
     }
     /* an open FX / MIDI FX editor, the Slicer's PLACE take Back first (close it); a latched extra value or ENGINE (the
      * control rules): Back lets go of it, the view stays */
@@ -2402,7 +2402,8 @@ static void smpk_v3(const struct pg *g)
     if (cfw_ram.view.shift) /* the Shift layer: the Sample Pool browser */
         ui_leftkeys("FIXED", "BROWSER", 2, acc);
     else
-        ui_leftkeys("SAMPLE", "FOLDER", g->active, acc);
+        ui_leftkeys(cfw_fixed_mask(cfw_mod_save_data()) & (1u << (cfw_home_track(g->home) & 7)) ?
+                    "FIXED" : "SAMPLE", "FOLDER", g->active, acc);
 }
 
 /* ---- the Volume / Pan full view, v3 ("mix"): the level as a wide bar with the 0 dB mark, the pan as a dot on a
@@ -2767,7 +2768,7 @@ static void heads(struct pg *g)
         cfw_home_heads(g->home);
     else if (g->page == PG_SMPV && cfw_home_cur_sample(g->app, &sm))
         cfw_home_wave_heads(&sm, SV_X0, SV_Y0 + 4, SV_X1, SV_Y1 - 4);
-    else if (g->page == PG_SMPK && cfw_home_cur_sample(g->app, &sm))
+    else if (g->page == PG_SMPK && !g->fixed.open && cfw_home_cur_sample(g->app, &sm))
         cfw_home_wave_heads(&sm, SK_X0, SK_Y0, SK_X1, SK_Y1);
     else if (g->slv)
         cfw_slicer_heads(g->app, cfw_home_track(g->home), 1);

@@ -187,7 +187,7 @@ struct cfw_state {
     struct cfw_rand rand;    /* Play+ synth randomizer (synthrand.c) */
     struct cfw_screen screen; /* the settings and the backlight (settings.c), input activity (hooks.c) */
     struct cfw_tap tap;       /* Tap Tempo (tap.c) */
-    u32 spare;                /* (free: keeps the offsets below) */
+    u32 clip_serial;          /* stock clipboard writes during a pad gesture */
     void *delproj;            /* File > Delete Project's state (delproj.c), heap, allocated once per boot */
     void *pages;              /* knob-page visuals' state (pages.c), heap, allocated once per boot */
     u32 rnd_act;              /* Randomize: the preview's action of the trig being read (rnd.c cfw_rnd_act) */
@@ -400,7 +400,7 @@ struct mod_save { /* the file, one per project */
      * (%) kept while Off */
     u8 ftype[MOD_TRACKS], famt[MOD_TRACKS];
     /* the decimator (svf.c, 2026-11-24; the Bit Depth knob sets its rate): per track the bits it crushes (0 none .. 12);
-     * spare: was ERODE (dropped 2026-12-05, user), kept so the layout stays */
+     * spare_er: former ERODE values. Extension tag, Fixed mask, then four TRG masks (fixed.c) */
     u8 crush[MOD_TRACKS], spare_er[MOD_TRACKS];
     u32 mfx[16]; /* MIDI FX per MIDI channel (midifx.c, 2026-11-25): bit-fields; bit 31 clear = the defaults */
     u8 pcol[128]; /* pattern colours (pages.c, 2026-12-01): palette index + 1 (ui.c TRACK_PAL), 0 none */
@@ -558,6 +558,13 @@ int cfw_icon(const char *name, int x, int y, int sc, u32 c); /* icon.c: a 24 x 2
 void cfw_dbg_led(u32 led, const u8 *in, const u8 *out); /* debug.c (CFW_SELFTEST): the pad trace */
 const char *cfw_se_dur(char *p, u32 pos, const struct sample *smp); /* pages.c: a time to show, ms or s (1 s up): its unit */
 int cfw_slicer_on(u32 track);                    /* slicer.c: the track is a Slice track */
+/* Never repurpose the old chance-pair count. Unmarked projects have no overrides. */
+static inline int cfw_extra(const struct mod_save *s)
+{
+    return s && s->spare_er[0] == 0xfe && s->spare_er[1] == 0x93 && s->spare_er[2] == 0xe5;
+}
+void cfw_extra_init(struct mod_save *s);
+u32 cfw_fixed_mask(const struct mod_save *m);
 struct fixed_view {
     u32 signature, frames;
     const s16 *pcm;

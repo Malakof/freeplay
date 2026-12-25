@@ -277,6 +277,7 @@ void cfw_clip_store(void *a, void *step, u8 *entry, void *d)
 }
 void cfw_clip_load(void *sel, u8 *entry, void *step)
 {
+    cfw_ram.clip_serial++;
     fw_clip_load(sel, entry, step);
     if (cfw_ext_ok() && cfw_step_ok(step)) {
         u8 *b = step;
@@ -660,8 +661,9 @@ void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
         return;
     void *app = (char *)l - APP_LISTENER;
     void *empty = ok && (b == IN_PRESS || b == IN_RELEASE) ? cfw_fixed_before(app, a) : 0;
+    u32 serial = cfw_ram.clip_serial;
     fw_in_pad(l, a, b, c);
-    if (empty)
+    if (empty && serial == cfw_ram.clip_serial)
         cfw_fixed_after(app, a, empty);
 }
 void cfw_in_button(void *l, u32 a, u32 b, u32 c)
