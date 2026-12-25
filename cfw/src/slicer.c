@@ -28,14 +28,14 @@
 
 extern u32 fw_step_toggle(void *sel, int track, int step);
 
-#define SL_MAGIC 0x534c4334u /* "SLC4" */
+#define SL_MAGIC 0x534c4335u /* "SLC5" */
 #define ENGINE_SLICE 2       /* mod_save lpon[t] (the parked loop byte; 0 / 1 there mean One Shot) */
 #define SNAP 2048            /* frames a cut looks for a zero crossing, each way */
-enum { PL_TRIGS, PL_TIME, PL_STEPS, PLACES };
+enum { PL_TRIGS, PL_TIME, PL_STEPS, PL_SHUFFLE, PLACES };
 
 static const u8 counts[] = {2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64};
 #define COUNTS (sizeof counts / sizeof counts[0])
-static const char *const way_name[PLACES] = {"On my trigs", "Like the sample", "One per step"}; /* (user, 2026-12-06) */
+static const char *const way_name[PLACES] = {"On my trigs", "Like the sample", "One per step", "Shuffle"}; /* (user, 2026-12-06) */
 
 #ifdef BEAT_SLICER
 struct beat_preview {
@@ -79,6 +79,10 @@ struct slicer {
     struct beat_preview beat;
 #endif
     struct cut_undo undo;
+    /* A PLACE preview only. One-based assignments, zero excludes this step. */
+    u8 shuffle[NUM_STEPS];
+    u32 seed, source_sig;
+    s16 source_sample;
 };
 
 static struct slicer *state(int alloc)
@@ -434,6 +438,111 @@ static void count(struct slicer *l, void *app, u32 t, u16 *c, s32 d)
     cut_finish(l, app, t, c);
 }
 
+/* Shuffle reads the slice assignments once per draw of lots, never on a display tick.
+ * No global RNG state, PCM or sequencer state is consumed. */
+static void shuffle(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
+{
+    u8 slots[NUM_STEPS], before[NUM_STEPS];
+    u32 n = 0, len = track_len(app, t);
+    l->source_sig = cut_sig(app, t, c);
+    l->source_sample = sample;
+    for (u32 i = 0; i < len; i++) {
+        void *st = step(app, t, i);
+        s16 id = -1;
+        s32 k = slice_of(c, st);
+        if (k >= 0 && cfw_param(st, SP_SAMPLE, &id) && id == sample) {
+            slots[n] = (u8)i;
+            before[n++] = (u8)(k + 1);
+        }
+    }
+    u32 seed = l->seed ? l->seed : fw_millis | 1u;
+    u8 next[NUM_STEPS];
+    cfw_zero(next, sizeof next);
+    for (u32 i = 0; i < n; i++) {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        u32 j = seed % (i + 1);
+        next[slots[i]] = next[slots[j]];
+        next[slots[j]] = before[i];
+    }
+    l->seed = seed;
+    /* Avoid an identity even with repeated slice numbers. A second draw may
+     * only have one possible outcome, e.g. two different trigs. */
+    u32 changed = 0, fresh = 0;
+    for (u32 i = 0; i < n; i++) {
+        changed += next[slots[i]] != before[i];
+        fresh += next[slots[i]] != l->shuffle[slots[i]];
+    }
+    if (!changed || !fresh) {
+        u32 a = 0, b = 1;
+        while (b < n && before[b] == before[a])
+            b++;
+        if (b < n) {
+            /* Start again from the saved assignments. If swapping the first
+             * different pair would repeat the last draw, change a third slot
+             * instead. At n=2 there is only one possible exchange. */
+            u32 different = 0;
+            for (u32 i = 0; i < n; i++) {
+                next[slots[i]] = before[i];
+                u32 j = i == a ? b : i == b ? a : i;
+                different |= before[j] ^ l->shuffle[slots[i]];
+            }
+            if (!different && n >= 3) {
+                u32 k = b == 1 ? 2 : 1;
+                if (before[k] == before[a])
+                    a = k;
+                else
+                    b = k;
+            }
+            next[slots[a]] = before[b];
+            next[slots[b]] = before[a];
+            changed = 1;
+        }
+    }
+    if (!changed)
+        cfw_zero(next, sizeof next);
+    cfw_copy(l->shuffle, next, sizeof next);
+}
+
+static int current_plan(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
+{
+    if (l->source_sig && l->source_sample == sample && l->source_sig == cut_sig(app, t, c))
+        return 1;
+    l->place = 0;
+    cfw_toast("Source changed");
+    return 0;
+}
+
+static void apply_shuffle(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
+{
+    if (!current_plan(l, app, t, c, sample))
+        return;
+    u32 len = track_len(app, t), edited = 0;
+    void *one[1];
+    if (cfw_held_steps(app, one, 0, 1))
+        return;
+    for (u32 i = 0; i < len; i++) {
+        if (!l->shuffle[i])
+            continue;
+        u32 k = l->shuffle[i] - 1u;
+        void *st = step(app, t, i);
+        if (k == (u32)slice_of(c, st))
+            continue;
+        if (!edited) {
+            cfw_edit_begin(ctrl_of(app), "Shuffle");
+            edited = 1;
+        }
+        set_trig(st, lo(c, k), hi(c, k));
+    }
+    if (!edited) {
+        cfw_toast("Need two slices");
+        return;
+    }
+    l->editing = l->undo.live = l->place = 0;
+    cfw_refresh_pads(ctrl_of(app));
+}
+
 /* ---- PLACE: where the slices land. steps[i] gets slice i mod n; returns how many steps ---- */
 static u32 plan(void *app, u32 t, const u16 *c, u32 way, u8 *steps)
 {
@@ -736,7 +845,10 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
             return ours != 0;
         }
         l->down[k >> 5] |= bit;
-        if (!l->place && k < c[0]) {
+        if (l->place == PL_SHUFFLE + 1 && have && k < NUM_STEPS && l->shuffle[k]) {
+            if (current_plan(l, app, t, c, sample))
+                audition(t, c, l->shuffle[k] - 1u, &smp);
+        } else if (!l->place && k < c[0]) {
             l->sel = (u8)k;
             if (have)
                 audition(t, c, k, &smp);
@@ -806,16 +918,26 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         return 1;
     }
 #endif
-    if (l->place) { /* the PLACE layer: the way, click writes; the left keys do nothing */
+    if (l->place) { /* PLACE: click commits, top redraws only in Shuffle. */
         if (kind == IN_ENC || knob) {
+            u32 old = l->place;
             s32 w = (s32)l->place - 1 + step;
             l->place = (u8)((w < 0 ? 0 : w >= PLACES ? PLACES - 1 : w) + 1);
+            if (old != l->place && l->place == PL_SHUFFLE + 1)
+                shuffle(l, app, t, c, sample);
             return 1;
         }
         if (kind != IN_KEY || (id != BTN_TOP && id != BTN_BOT && id != BTN_CLICK))
             return 0;
-        if (id == BTN_CLICK && val == IN_PRESS && have)
-            place(l, app, t, c, sample);
+        if (val == IN_PRESS && have) {
+            if (l->place == PL_SHUFFLE + 1) {
+                if (id == BTN_TOP && current_plan(l, app, t, c, sample))
+                    shuffle(l, app, t, c, sample);
+                else if (id == BTN_CLICK)
+                    apply_shuffle(l, app, t, c, sample);
+            } else if (id == BTN_CLICK)
+                place(l, app, t, c, sample);
+        }
         return 1;
     }
     if (kind == IN_ENC || knob) {
@@ -890,16 +1012,26 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
 static u32 view(struct slicer *l, void *app, u32 t, const u16 *c, u8 *at)
 {
     u8 steps[NUM_STEPS];
-    u32 len = track_len(app, t), m = l->place ? plan(app, t, c, l->place - 1u, steps) : 0, placed = 0;
+    u32 len = track_len(app, t), placed = 0;
+    int mixing = l->place == PL_SHUFFLE + 1;
+    u32 m = l->place && !mixing ? plan(app, t, c, l->place - 1u, steps) : 0;
     cfw_zero(l->lv, sizeof l->lv);
     cfw_zero(at, NUM_STEPS);
     for (u32 s = 0; s < len; s++) {
         s32 k = slice_of(c, step(app, t, s));
         at[s] = (u8)(k >= 0 && !l->place ? k + 1 : k == -2 ? 0 : 0xff);
-        l->lv[s] = l->place && at[s];
+        if (mixing) {
+            if (l->shuffle[s]) {
+                at[s] = l->shuffle[s];
+                l->lv[s] = 2;
+                m++;
+            } else if (at[s])
+                l->lv[s] = 3; /* excluded, preserved */
+        } else
+            l->lv[s] = l->place && at[s];
         placed += k >= 0;
     }
-    for (u32 k = 0; k < m; k++)
+    for (u32 k = 0; !mixing && k < m; k++)
         at[steps[k]] = (u8)(k % c[0] + 1), l->lv[steps[k]] = 2;
     for (u32 k = 0; k < c[0] && !l->place; k++)
         l->lv[k] = k == l->sel ? 3 : 2;
@@ -1081,7 +1213,7 @@ void cfw_slicer_draw(void *app, u32 t)
     } else
 #endif
     if (l->place)
-        ui_leftkeys(0, "PLACE", 1, acc);
+        ui_leftkeys(l->place == PL_SHUFFLE + 1 ? "REROLL" : 0, "PLACE", 1, acc);
     else if (shift || l->eng) /* the Shift layer: ENGINE (latched: lit) / PLACE */
         ui_leftkeys("ENGINE", "PLACE", l->eng ? 0u : 2u, acc);
     else
@@ -1149,6 +1281,12 @@ void cfw_slicer_draw(void *app, u32 t)
     ui_put_u(cfw_put_str(cfw_put_uint(b[2], m), l->place ? " of " : "/"), n); /* ("16 / 16": a font size smaller in a quarter box) */
     if (l->place) { /* (four boxes are too narrow for the way's name) */
         const char *pl[2] = {"PLACE", "LANDING"}, *pv[2] = {way_name[l->place - 1u], b[2]};
+        if (l->place == PL_SHUFFLE + 1) {
+            pl[1] = "TRIGS";
+            ui_put_u(b[2], m);
+            if (!m)
+                pv[1] = "Need two slices";
+        }
         cfw_v3_boxes(pl, pv, 0, 0 | V3_EDIT, acc, 2);
         return;
     }
