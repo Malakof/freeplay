@@ -45,19 +45,30 @@ enum { ARPM_UP, ARPM_DOWN, ARPM_UPDOWN, ARPM_RANDOM, ARPM_CONVERGE, ARPM_DIVERGE
 static const u8 f_sh[8] = {2, 4, 7, 9, 13, 16, 20, 24}, f_n[8] = {7, 7, 4, 10, 8, 16, 11, 26};
 #define MFX_DEF (1u << 31 | 2u << 4 | 5u << 9 | 3u << 13 | 2u << 16 | 3u << 20 | 12u << 24) /* 1/16, 60 %, 4 x 3/16, 30 % */
 struct arp {
-    u8 ch, n, pad[2];     /* ch: its channel | output << 4 */
+    u8 ch, n, deferred, pad;     /* ch: its channel | output << 4 */
     s16 sound;            /* the note playing, -1 none */
     u8 note[HELD], v[HELD];
     u32 pos, phase, off_at;
 };
+/* Stock may release a sequencer gate long after Stop. Keep at most one
+ * interrupted chord per arp slot, never persisted to the project. */
+struct stopped_arp {
+    u16 left;
+    u8 ch, n, note[HELD];
+};
+#define STOP_BLOCKS 2757u  /* just over eight seconds at 44100 / 128 */
 struct mfx {
     u32 magic, now, beat; /* samples: the clock, one beat at the tempo (main loop) */
     void *dev[3];         /* the MIDI outputs, in the order their first notes came; [2] the Play+'s synths' input */
     u8 ed, sel, edit, pending; /* Repeat editor, row (0 ON, 1..4 settings, 5 Echo preset), editing, staged preset */
     struct arp a[SLOTS];
-    struct { u32 due; u8 ch, note, vel, off; } ev[EVENTS]; /* off: paired slot + 1 for an On, 0 for an Off */
+    /* On: off is paired slot + 1 and vel is attack velocity.
+     * Off: off is zero and vel counts releases, zero until the On fires. */
+    struct { u32 due; u8 ch, note, vel, off; } ev[EVENTS];
     u32 (*send[3])(void *, const u32 *); /* each output's stock handler */
     u32 rnd;
+    u32 interrupted; /* one bit per occupied stopped_arp */
+    struct stopped_arp stopped[SLOTS];
 };
 
 /* its fixed spot's room (target.h; the Play+: the state arena): the RT's up to usbdev.c's stems, the K66's up to cfw_ram
@@ -202,9 +213,21 @@ static void later(struct mfx *x, u32 due, u32 len, u32 ch, u32 note, u32 vel)
     for (u32 i = 0; i < EVENTS && n < 2; i++)
         if (!x->ev[i].ch)
             f[n++] = i;
-    for (u32 k = 0; n == 2 && k < 2; k++)
-        x->ev[f[k]].due = due + k * len, x->ev[f[k]].ch = (u8)(ch + 1), x->ev[f[k]].note = (u8)note,
-        x->ev[f[k]].vel = (u8)(k ? 0 : vel), x->ev[f[k]].off = (u8)(k ? 0 : f[1] + 1);
+    if (n != 2)
+        return;
+    /* A main-loop caller can be preempted by audio during the search.
+     * Publish the pair together, or drop it if either slot was claimed. */
+    u32 mask;
+    __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
+    if (!x->ev[f[0]].ch && !x->ev[f[1]].ch)
+        for (u32 k = 0; k < 2; k++) {
+            x->ev[f[k]].due = due + k * len;
+            x->ev[f[k]].note = (u8)note;
+            x->ev[f[k]].vel = (u8)(k ? 0 : vel);
+            x->ev[f[k]].off = (u8)(k ? 0 : f[1] + 1);
+            x->ev[f[k]].ch = (u8)(ch + 1);
+        }
+    __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
 }
 
 /* a note on: played, and its repeats queued when the channel echoes */
@@ -227,9 +250,13 @@ static void play(struct mfx *x, u32 ch, u32 note, u32 vel, u32 c)
 
 static void stop_note(struct mfx *x, struct arp *a)
 {
-    if (a->sound >= 0)
-        out(x, a->ch, (u32)a->sound, 0, 0);
-    a->sound = -1;
+    if (a->sound >= 0) {
+        u32 note = (u32)a->sound, ch = a->ch, count = 1u + a->deferred;
+        a->sound = -1;
+        a->deferred = 0;
+        while (count--)
+            out(x, ch, note, 0, 0);
+    }
 }
 
 static void step(struct mfx *x, struct arp *a)
@@ -248,6 +275,61 @@ static void step(struct mfx *x, struct arp *a)
     a->off_at = x->now + (fld(c, ARP_GATE) + 1) * (x->beat * rate_t[fld(c, ARP_RATE)] / 24) / 10;
 }
 
+/* An incoming On always cancels the previous claim on this key, even if a
+ * later stage consumes the attack. For an unmatched Off, consume one claim
+ * only. A queued On does not qualify: the corresponding Off becomes active
+ * only when that On has actually fired. Keep the queue capacity unchanged.
+ * We never delay an ordinary release without this evidence from Stop. */
+enum key_action { RETRIGGER, RELEASE, ALREADY_DEFERRED };
+static int interrupted_key(struct mfx *x, u32 ch, u32 note, enum key_action action)
+{
+    u32 mask;
+    int taken = 0;
+    __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
+    for (u32 i = 0; i < SLOTS; i++) {
+        struct stopped_arp *a = &x->stopped[i];
+        if (!a->n || a->ch != ch)
+            continue;
+        for (u32 k = a->n; k; ) {
+            if (a->note[--k] != note)
+                continue;
+            a->note[k] = a->note[--a->n];
+            if (!a->n)
+                x->interrupted &= ~(1u << i);
+            if (action == RETRIGGER)
+                continue;
+            if (action == ALREADY_DEFERRED)
+                goto done;
+            /* Only one sounding repeat owns these releases. Choose the
+             * earliest matching end even with fragmented queue slots. */
+            u32 best = EVENTS;
+            for (u32 j = 0; j < EVENTS; j++)
+                if (x->ev[j].ch == ch + 1 && x->ev[j].note == note && !x->ev[j].off && x->ev[j].vel &&
+                    (best == EVENTS || (s32)(x->ev[j].due - x->ev[best].due) < 0))
+                    best = j;
+            if (best < EVENTS && x->ev[best].vel <= HELD) {
+                x->ev[best].vel++;
+                taken = 1;
+            } else if (best == EVENTS) {
+                /* No echo, but a different held key may be playing this
+                 * octave. Attach releases to this gate, never a future one. */
+                for (u32 j = 0; j < SLOTS; j++) {
+                    struct arp *arp = &x->a[j];
+                    if (arp->n && arp->ch == ch && arp->sound == (s16)note && arp->deferred < HELD) {
+                        arp->deferred++;
+                        taken = 1;
+                        break;
+                    }
+                }
+            }
+            goto done;
+        }
+    }
+done:
+    __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
+    return taken;
+}
+
 /* CC123 on one output/channel. later() always places an On before its Off in slot order.
  * Drop both if the On has not fired. A remaining Off belongs to a sounding repeat:
  * release it now, so it cannot cut a new note of the same pitch after a quick restart. */
@@ -255,7 +337,7 @@ static void all_notes_off(struct mfx *x, u32 ch)
 {
     /* Transport Stop also comes from the main loop, with audio interrupts enabled.
      * Only detach events under PRIMASK. Never call a MIDI driver inside this section. */
-    u8 notes[EVENTS + SLOTS];
+    struct { u8 pitch, count; } notes[EVENTS + SLOTS];
     u32 count = 0, mask;
     __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
     for (u32 i = 0; i < EVENTS; i++)
@@ -264,19 +346,43 @@ static void all_notes_off(struct mfx *x, u32 ch)
             x->ev[i].ch = 0;
             if (off)
                 x->ev[off - 1].ch = 0;
-            else
-                notes[count++] = x->ev[i].note;
+            else if (x->ev[i].vel) {
+                notes[count].pitch = x->ev[i].note;
+                notes[count++].count = x->ev[i].vel;
+            }
         }
     for (u32 i = 0; i < SLOTS; i++)
         if (x->a[i].n && x->a[i].ch == ch) {
-            if (x->a[i].sound >= 0)
-                notes[count++] = (u8)x->a[i].sound;
+            /* Arp slots are reused across outputs. Prefer free storage,
+             * then evict the oldest group, never an already scheduled Off. */
+            u32 slot = 0;
+            for (u32 j = 0; j < SLOTS; j++) {
+                if (!x->stopped[j].n) {
+                    slot = j;
+                    break;
+                }
+                if (x->stopped[j].left < x->stopped[slot].left)
+                    slot = j;
+            }
+            struct stopped_arp *a = &x->stopped[slot];
+            a->left = STOP_BLOCKS;
+            a->ch = (u8)ch;
+            a->n = x->a[i].n;
+            for (u32 j = 0; j < a->n; j++)
+                a->note[j] = x->a[i].note[j];
+            x->interrupted |= 1u << slot;
+            if (x->a[i].sound >= 0) {
+                notes[count].pitch = (u8)x->a[i].sound;
+                notes[count++].count = (u8)(1 + x->a[i].deferred);
+                x->a[i].deferred = 0;
+            }
             x->a[i].sound = -1;
             x->a[i].n = 0;
         }
     __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
     for (u32 i = 0; i < count; i++)
-        out(x, ch, notes[i], 0, 0);
+        for (u32 n = notes[i].count; n; n--)
+            out(x, ch, notes[i].pitch, 0, 0);
 }
 
 /* a MIDI output (dev, its stock handler send) got a message: 1 = taken (the effect plays it) */
@@ -310,6 +416,8 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
     if (type == MSG_OFF)
         cfw_loop_off(cfw_jam_state(), ch, note, x->now);
     if (type == MSG_ON) {
+        if (x->interrupted)
+            interrupted_key(x, ch, note, RETRIGGER);
         struct jam *j = cfw_jam_state();
         if (j && j->source >= 9 && j->source <= NUM_TRACKS)
             j->attacked = 1;
@@ -331,8 +439,12 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
         for (u32 i = 0; i < n; i++)
             if (i != j || a->note[i] != note) /* one Off per On, including unisons */
                 a->note[j] = a->note[i], a->v[j] = a->v[i], j++;
-        if (j == n)
-            return cfw_art_defer(ch, note);
+        if (j == n) {
+            int deferred = cfw_art_defer(ch, note);
+            if (x->interrupted && interrupted_key(x, ch, note, deferred ? ALREADY_DEFERRED : RELEASE))
+                return 1;
+            return deferred;
+        }
         if (!(a->n = (u8)j))
             stop_note(x, a);
         return 1;
@@ -346,7 +458,7 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
     if (!a) { /* a new arp: its first note on the next tick (a chord's notes all arrive in the same block) */
         if (!(a = f))
             return 0; /* every slot busy: the note as it is */
-        a->ch = (u8)ch, a->n = 0, a->pos = 0, a->phase = 0, a->sound = -1;
+        a->ch = (u8)ch, a->n = 0, a->deferred = 0, a->pos = 0, a->phase = 0, a->sound = -1;
     }
     u32 i = a->n;
     if (i == HELD)
@@ -358,6 +470,22 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
     return 1;
 }
 
+/* Keep dispatch out of the four-way unrolled queue scan. */
+static __attribute__((noinline)) void fire(struct mfx *x, u32 i)
+{
+    u32 off = x->ev[i].off, ch = x->ev[i].ch - 1u, note = x->ev[i].note;
+    if (off) {
+        x->ev[off - 1].vel = 1;
+        out(x, ch, note, x->ev[i].vel, 1);
+    } else {
+        /* Preserve one Off per interrupted unison as well as the
+         * echo's own Off. Generated releases use velocity zero. */
+        for (u32 n = x->ev[i].vel; n; n--)
+            out(x, ch, note, 0, 0);
+    }
+    x->ev[i].ch = 0;
+}
+
 void cfw_mfx_tick(void)
 {
     struct mfx *x = mx();
@@ -367,11 +495,16 @@ void cfw_mfx_tick(void)
     cfw_jam_audio(now, x->beat);
     if (!(x->dev[0] || x->dev[2]))
         return;
+    if (x->interrupted)
+        for (u32 i = 0; i < SLOTS; i++)
+            if (x->stopped[i].n && !--x->stopped[i].left) {
+                x->stopped[i].n = 0;
+                x->interrupted &= ~(1u << i);
+            }
+#pragma clang loop unroll_count(4)
     for (u32 i = 0; i < EVENTS; i++)
-        if (x->ev[i].ch && (s32)(now - x->ev[i].due) >= 0) {
-            out(x, x->ev[i].ch - 1u, x->ev[i].note, x->ev[i].vel, x->ev[i].off != 0);
-            x->ev[i].ch = 0;
-        }
+        if (x->ev[i].ch && (s32)(now - x->ev[i].due) >= 0)
+            fire(x, i);
     for (u32 s = 0; s < SLOTS; s++) {
         struct arp *a = &x->a[s];
         if (!a->n)

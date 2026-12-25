@@ -54,12 +54,45 @@ def h(x):
 
 
 def deflate(b):
-    """raw deflate with a 512-byte window: back-references reach at most 250 bytes, inflate.c's 1 KB ring holds them"""
-    c = zlib.compressobj(9, zlib.DEFLATED, -9, 9)
+    """Raw DEFLATE, 1 KiB window. check_fonts also checks the firmware's stricter 768-byte distance limit."""
+    c = zlib.compressobj(9, zlib.DEFLATED, -10, 9)
     z = c.compress(b) + c.flush()
-    if zlib.decompress(z, -9) != b:
+    if zlib.decompress(z, -10) != b:
         raise SystemExit('deflate: the stream does not give the bytes back')
     return z
+
+
+def check_fonts(stock, out, img, syms):
+    """Run the linked ARM decoder on every actual stream before writing the image, even with --no-verify."""
+    from emu import Emu, A
+    base = h(img['base'])
+    cpu = A.UC_CPU_ARM_CORTEX_M4 if img['name'] == 'k66' else A.UC_CPU_ARM_CORTEX_M7
+    emu = Emu(out.image(base), base, ram=[(0x20000000, 0x10000)], cpu=cpu, stack_top=0x20010000,
+              count_instructions=False)
+    decoded = bytearray()
+
+    def put(e, ptr, size, ctx, unused):
+        if not 0 < size <= 256:
+            raise SystemExit(f'{img["name"]}: invalid inflate chunk size {size}')
+        decoded.extend(e.mu.mem_read(ptr, size))
+
+    callback = emu.fake_fn(put, 'put')
+
+    def check(label, addr, size, expected):
+        decoded.clear()
+        ok = emu.call(syms['cfw_inflate'], addr, size, len(expected), callback, 0, max_insns=20_000_000)
+        if ok != 1 or decoded != expected:
+            raise SystemExit(f'{img["name"]}: firmware decoder failed to reproduce {label}')
+
+    fonts = img['fonts']
+    for i in range(fonts.get('n', 5)):
+        src, length = struct.unpack('<2I', stock.read(h(fonts['table']) + 0x1c * i, 8))
+        lo, hi = struct.unpack('<2I', out.read(syms['cfw_font_zoff'] + 4 * i, 8))
+        check(f'stock font {i + 1}', syms['cfw_font_z'] + lo, hi - lo, stock.read(src + FONT_HEAD, length - FONT_HEAD))
+    with open(INTER, 'rb') as f:
+        data = f.read()
+    count = struct.unpack_from('<I', data, 12)[0]
+    check('Inter', syms['cfw_inter_z'], emu.r32(syms['cfw_inter_zlen']), data[16 + 16 * count:])
 
 
 def c_bytes(name, b):
@@ -145,8 +178,9 @@ def compile_image(tdir, img, bdir, key='sources'):
         op = os.path.join(bdir, f'{img["name"]}_{os.path.splitext(os.path.basename(sp))[0]}.o')
         base = os.path.splitext(os.path.basename(sp))[0]
         # Apple Clang 17 exceeds the fixed RT reverb and K66 SVF slots by 6 and 8 bytes.
-        # Leave the rest of the original Play's code generation alone.
-        flags = ['-fomit-frame-pointer'] if base in ('reverb', 'svf') and '-fomit-frame-pointer' not in img['cpu'] else []
+        # Also omit it in the Play display files. Play+ already sets this for every source.
+        omit = base in ('reverb', 'svf') or base in DRAW_FILES
+        flags = ['-fomit-frame-pointer'] if omit and '-fomit-frame-pointer' not in img['cpu'] else []
         cmd = ([cc] + img['cpu'] + CFLAGS + flags + (DRAW_FLAGS if base in DRAW_FILES else []) + img.get('defines', []) + inc +
                ['-c', sp, '-o', op])
         subprocess.run(cmd, check=True)
@@ -159,6 +193,7 @@ def build_id(tdir, inc=()):
     the build's name in crash.txt / status.txt (debug.c)"""
     import hashlib
     hs = hashlib.sha256(' '.join(CFLAGS).encode())  # (the flags too: a test / measure image has its own)
+    hs.update(repr((sorted(DRAW_FILES), DRAW_FLAGS, 'omit-draw-frame-pointer')).encode())
     t = os.path.realpath(tdir)
     for root in [os.path.join(CFW, 'src'), t] + [d for d in (os.path.realpath(os.path.join(tdir, i)) for i in inc)
                                                  if d != t and not d.startswith(t + os.sep)]:
@@ -587,6 +622,9 @@ def build(target_json, out_dir=None, verify=True):
     out = stock.patched(patches)
     for after, blobs in appends:
         out = out.appended(after, blobs)
+    for r in report_imgs:
+        if r['img'].get('fonts'):
+            check_fonts(stock, out, r['img'], r['lk'].symbols)
     out_path = os.path.join(out_dir, t['output'])
     out.save(out_path)
     # the patch package for the public patcher: only CFW bytes (hook words, our code, new records),
@@ -715,7 +753,7 @@ RECOVERY = """\
 - With working menus use Settings > Firmware > Update Firmware and pick that file.
 - If the device does not boot, follow the emergency procedure for your exact model.
   On Play+, Reset can select a file at random. Never use Reset with a test image on the card.
-  Physical recovery has not been verified for J18.
+  Physical recovery has not been verified for this build.
 """
 
 

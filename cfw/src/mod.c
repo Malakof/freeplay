@@ -243,6 +243,8 @@ static void lfo_advance(struct cfw_mod *m, u32 dt)
 
 static int any_amt(const struct cfw_mod *m, u32 t, u32 i)
 {
+    /* Most targets check all four LFOs. Keep the early return for mapped ones. */
+#pragma clang loop unroll(full)
     for (u32 l = 0; l < MOD_LFOS; l++)
         if (m->s.amt[l][t][i])
             return 1;

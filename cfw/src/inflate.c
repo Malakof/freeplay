@@ -1,6 +1,6 @@
 /* Raw deflate (RFC 1951) for the data FreePlay keeps compressed in flash: stock's display fonts (bmp.c, at the display
- * start-up) and Inter (ui.c). build.py compresses with a 512-byte window (zlib wbits 9: back-references reach at most
- * 250 bytes), so a 1 KB ring is the whole window; the output goes to put() in 256-byte pieces, each once complete. */
+ * start-up) and Inter (ui.c). build.py verifies that each stream made with a 1024-byte window
+ * decodes with the 768-byte distance limit of this 1 KB ring, flushed in 256-byte pieces. */
 #include "inflate.h"
 
 #define RING 1024u
