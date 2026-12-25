@@ -75,3 +75,16 @@ Start with a project you don't mind losing, and load a loop or break into it.
 ## Going back
 
 - [ ] Flash the official firmware. Does it all work as before?
+
+## Screenshot delivery
+
+Keep the English and French galleries in the same order. Check that the README and site point to the dedicated gallery. Capture each new panel on the matching virtual firmware and inspect it before publishing. Only include the original PNGs from `screens/` and the stills directly under `site/screens/`. The recordings and LED textures serve the interactive model separately.
+
+From the matching release checkout, with both galleries up to date, build the offline archive in an empty local output folder.
+
+```sh
+mkdir -p cfw/build/gallery-j19
+python3 site/tools/screenshots.py jam-j19-beta.1 cfw/build/gallery-j19
+```
+
+Substitute the new tag and output directory for each release. The tool checks the PNGs against the tag and writes an archive with a local English and French gallery, revision, notices and checksums. Extract it locally. Open `index.html` and `fr.html` at narrow and wide widths and verify every thumbnail, tooltip and full-size link. Check `SHA256SUMS`. Attach the screenshot ZIP to the matching GitHub release and compare the downloaded bytes. Update both gallery download links, the release notes and the site. Recheck all images in both rendered GitHub galleries. Keep firmware, factory content and private files out of the archive.
