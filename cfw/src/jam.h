@@ -65,6 +65,7 @@ struct jam *cfw_jam_state(void);
 void cfw_meter_start(void);
 void cfw_meter_end(void);
 void cfw_iso_watch(struct jam *j);
+const char *cfw_jam_port(u32 port);
 int cfw_latch_route(void);
 int cfw_arp_enabled(u32 ch);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
@@ -100,4 +101,7 @@ const char *cfw_loop_name(u32 k);
 void cfw_loop_record(struct jam *j, u32 ch, u32 note, u32 vel, u32 now);
 void cfw_loop_off(struct jam *j, u32 ch, u32 note, u32 now);
 void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat);
+/* Virtual MIDI fixtures inject only the transient source and articulation. */
+_Static_assert(__builtin_offsetof(struct jam, source) == 71 && __builtin_offsetof(struct jam, art) == 465 &&
+               __builtin_offsetof(struct jam, first) == 466, "Update the Step ARP and inversion probes");
 _Static_assert(sizeof(struct jam) <= 4120, "Perform state budget");

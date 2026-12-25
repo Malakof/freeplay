@@ -551,12 +551,59 @@ static void meter_mode(struct jam *j)
 #define PULSE_REMAP 15u
 static void distribute(struct jam *j, u32 id, s32 delta);
 
+extern char fw_app_obj[];
+/* A snapshot on edit, never polled by the audio callback. A new target or
+ * clock resets its counters at the next step, so don't show the old phase. */
+static void option_context(struct jam *j, u32 offset)
+{
+#define MEMBER(name) __builtin_offsetof(struct jam, name)
+    int cycles = offset >= MEMBER(cycle_track) && offset <= MEMBER(cycle_style[3]);
+    if (!cycles && (offset < MEMBER(line) || offset > MEMBER(phrase)))
+        return;
+#undef MEMBER
+    u32 track = cycles ? j->cycle_track : j->line;
+    if (!track) {
+        cfw_toast(cycles ? "Cycles Off" : "Line Off");
+        return;
+    }
+    char msg[28], *p = msg;
+    if (track == 9) {
+        u32 rows = U32(fw_app_obj + APP_CTRL + CTRL_SEL, SEL_TRACKS) >> 8 & 255;
+        if (!rows || (rows & (rows - 1))) {
+            cfw_toast("All MIDI / per track");
+            return;
+        }
+        track = 1 + __builtin_ctz(rows);
+        p = cfw_put_str(p, "All ");
+    }
+    u32 r = track - 1, dest = j->dest[r];
+    *p++ = 'M';
+    *p++ = '0' + track;
+    int inactive = cycles ? !(j->cycle_style[0] | j->cycle_style[1] | j->cycle_style[2] | j->cycle_style[3])
+                          : !(j->groove | j->phrase);
+    if (inactive)
+        p = cfw_put_str(p, " No effect");
+    else if (j->cancel || (cycles ? j->last_target != j->cycle_track : j->last_line != j->line + 16 * !!j->advance))
+        p = cfw_put_str(p, " Restart");
+    else if (cycles) {
+        u32 turn = j->turn[r];
+        p = turn ? cfw_put_uint(cfw_put_str(p, " Turn "), turn) : cfw_put_str(p, " Wait");
+    } else
+        p = j->advance ? cfw_put_uint(cfw_put_str(p, " Hit "), 1 + j->phase_line[r]) : cfw_put_str(p, " Grid");
+    /* Longest: "All M8 No effect Synth 16". Only display a witnessed route. */
+    const char *port = dest ? cfw_jam_port((dest - 1) >> 4) : 0;
+    p = port ? cfw_put_uint(cfw_put_str(p, port), 1 + ((dest - 1) & 15)) : cfw_put_str(p, " --");
+    *p = 0;
+    cfw_toast(msg);
+}
+
 static void option_changed(void *const *f)
 {
-    (void)f;
     struct jam *j = cfw_jam_state();
-    if (j)
+    if (j) {
         meter_mode(j);
+        option_context(j, (u32)*f);
+    }
     if (j && !j->pulse_on)
         j->pulse.state = 0;
     else if (j && j->pulse.state == 1) {
@@ -567,12 +614,6 @@ static void option_changed(void *const *f)
     if (j && j->classic)
         j->request = 0;
     cfw_colors_refresh_pads();
-}
-
-static void option(void *ctx, void *menu, const char *label, u32 *val, u32 max, const char *const *names)
-{
-    std_function fn = {ctx, 0, fw_fn_manager_word, option_changed};
-    fw_menu_option_init(fw_operator_new(OPTION_SIZE), menu, label, val, max, names, &fn);
 }
 
 void cfw_jam_menu(void *ctx, void *menu)
@@ -603,11 +644,10 @@ void cfw_jam_menu(void *ctx, void *menu)
     {label, list, _Generic(&j->member, u32 *: __builtin_offsetof(struct jam, member)), sizeof(list) / sizeof(*list) - 1}
         ROW("Perform FX", classic, fx),
         ROW("Keep Selection", clear_selection, keep),
-        ROW("Audio CPU", meter, meters),
+        ROW("ARP Latch", latch, toggle),
         ROW("Random Steps", span, lengths),
         ROW("Gate Pattern", gates, seeds),
         ROW("Vel Pattern", accents, seeds),
-        ROW("ARP Latch", latch, toggle),
         ROW("Cycles", cycle_track, rows),
         ROW("Cycle 1", cycle_style[0], styles),
         ROW("Cycle 2", cycle_style[1], styles),
@@ -618,11 +658,17 @@ void cfw_jam_menu(void *ctx, void *menu)
         ROW("Groove", groove, grooves),
         ROW("Phrase", phrase, phrases),
         ROW("Pulse Tools", pulse_on, pulse_modes),
+        ROW("Audio CPU", meter, meters),
         ROW("LED palette", palette, palettes),
 #undef ROW
     };
-    for (u32 i = 0; i < sizeof settings / sizeof *settings; i++)
-        option(ctx, menu, settings[i].label, (u32 *)((u8 *)j + settings[i].offset), settings[i].max, settings[i].names);
+    (void)ctx;
+    for (u32 i = 0; i < sizeof settings / sizeof *settings; i++) {
+        u32 offset = settings[i].offset;
+        std_function fn = {(void *)offset, 0, fw_fn_manager_word, option_changed};
+        fw_menu_option_init(fw_operator_new(OPTION_SIZE), menu, settings[i].label, (u32 *)((u8 *)j + offset),
+                            settings[i].max, settings[i].names, &fn);
+    }
 }
 
 static u32 percent(u32 us)
@@ -788,7 +834,6 @@ s32 cfw_line_param(void *step, u32 id, s32 value)
 
 /* Live Euclidean distribution. The foreground publishes one bounded lookup
  * table. The sequencer never writes a step, allocates memory or runs a search. */
-extern char fw_app_obj[];
 
 static int on_fill(const struct jam *j) { return j->pulse_on == 2 || j->pulse_on == 4; }
 
