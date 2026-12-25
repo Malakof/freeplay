@@ -4,16 +4,24 @@
 
 A01 groups the Jam controls, corrects note releases during chord inversions and protects project settings. Look for **FreePlay Jam A01** in **Settings → Firmware**. This [wave A](jam-roadmap.en.md) development build still needs hardware and listening tests.
 
+<p>
+<a href="../screens/jam/a01-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@0b3c17d9c236933cfe3773254414ec0cbbf84251/screens/jam/a01-version.png" width="49%" align="top" alt="Play+ · FreePlay Jam A01 in Settings" title="Play+ · FreePlay Jam A01 in Settings"></a><a href="../screens/jam/a01-jam.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@0b3c17d9c236933cfe3773254414ec0cbbf84251/screens/jam/a01-jam.png" width="49%" align="top" alt="A01 · Jam menu on Play+" title="A01 · Jam menu on Play+"></a>
+</p>
+
 ## Find the playing track
 
 1. In a copy of a project, place a short note on the first step of MIDI track 1. Choose Jack channel 1.
 2. In **Jam**, set **Cycles** to **MIDI 1** and **Cycle 2** to **Soft**. Start playback. The note plays more softly the second time the playhead reaches step one.
-3. Open **Jam** during playback and change **Cycle 3**. A short message shows the track, current pass and last observed output. For example, `M1 Turn 2 Jack 1` means MIDI track 1 is on its second pass. This can differ from the setting you just changed.
+3. Open **Jam** during playback and change **Cycle 2**. A short message shows the track, current pass and last observed output. For example, `M1 Turn 3 Jack 1` means MIDI track 1 is on its third pass. This can differ from the setting you just changed.
 4. Press **Back** to return to the grid. Set **Cycles** to **Off** to hear the original. Set the edited passes back to **Base** to clear your choices.
 
 The message is a snapshot taken when you turn the encoder. `--` means no output has been observed for this track. After changing the routing, wait for a new attack. **All MIDI** shows one track’s phase when exactly one MIDI track is selected. Otherwise each track keeps its own phase.
 
 In **Line**, **Grid** follows the physical steps. In **Hits** or **Hits Mirror**, `Hit` shows the next attack in a counter of 210 positions. A chord counts as one attack. **Restart** indicates a pending reset, **Wait** means the first step has yet to play and **No effect** means all styles are **Base** or both **Groove** and **Phrase** are off. Set **Line** to **Off** to cancel. None of these settings rewrite steps.
+
+<p>
+<a href="../screens/jam/a01-turn.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@0b3c17d9c236933cfe3773254414ec0cbbf84251/screens/jam/a01-turn.png" width="49%" align="top" alt="Cycles · MIDI 1 on turn 3, Jack channel 1" title="Cycles · MIDI 1 on turn 3, Jack channel 1"></a><a href="../screens/jam/a01-hit.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@0b3c17d9c236933cfe3773254414ec0cbbf84251/screens/jam/a01-hit.png" width="49%" align="top" alt="Line · next hit 4 on MIDI 1, Jack channel 1" title="Line · next hit 4 on MIDI 1, Jack channel 1"></a>
+</p>
 
 ## Release a pad during an inversion
 
@@ -31,6 +39,8 @@ When the firmware cannot read a settings file, A01 avoids replacing an existing 
 - **To recover saved settings**, explicitly reopen the original project. This can discard edits that exist only in the working copy.
 
 **Settings unsaved** warns that the project settings file is protected. Saving to the same name does not unlock a rejected file. Power loss during a write can leave an incomplete file. Keep a separate backup of your originals. The working copy is replaceable and Undo cannot restore files on the card.
+
+If the card fills up, an incomplete file can remain protected. Free some space and save under another name.
 
 If **Save failed** appears, three consecutive writes have failed. Leave playback stopped. Jam retries every 1.5 seconds and issues the message once per series of failures. Reopen the copy to verify changes before relying on them.
 
