@@ -1,8 +1,8 @@
 /* MIDI FX (canvas 51; since 2026-12-01 the Shift layer of a MIDI track's Repeat page, pages.c): an arpeggiator and an echo on MIDI notes, per MIDI channel (ideas from play-envyu by
  * envyuu, MIT, used with the author's permission; FreePlay's own code).
  *
- *   ARP   plays the held notes (pads, or the trigs while they last) one by one: Mode Up / Down / Up-Down / Random,
- *         Rate 1/32 .. 1/4, Octaves 1..4, Gate 10..100 %
+ *   ARP   plays the held notes (pads, or the trigs while they last) one by one: Up / Down / Up-Down / Random / Converge / Diverge / Pinky,
+ *         Rate 1/32 .. 1/2, Octaves 1..4, Gate 10..100 %
  *   ECHO  repeats each note: Repeats 1..8, Time 1/16 .. 16/16, Fade 0..90 % softer each time, Pitch -12..+12 per repeat
  *   (both on: the arp's notes are echoed)
  *
@@ -35,13 +35,13 @@
 #define RY1 142
 /* the eight settings: bit position, count; arp's four, then echo's */
 enum { ARP_MODE, ARP_RATE, ARP_OCT, ARP_GATE, ECHO_COUNT, ECHO_TIME, ECHO_FADE, ECHO_PITCH };
-enum { ARPM_UP, ARPM_DOWN, ARPM_UPDOWN, ARPM_RANDOM }; /* ARP_MODE's values */
+enum { ARPM_UP, ARPM_DOWN, ARPM_UPDOWN, ARPM_RANDOM, ARPM_CONVERGE, ARPM_DIVERGE, ARPM_PINKY }; /* ARP_MODE's values */
 #define ED_ARP 1  /* the editor up: x->ed */
 #define ED_ECHO 2
 #define MSG_ON 4  /* stock's MIDI message types */
 #define MSG_OFF 5
 #define MSG_CC 6
-static const u8 f_sh[8] = {2, 4, 7, 9, 13, 16, 20, 24}, f_n[8] = {4, 6, 4, 10, 8, 16, 10, 25};
+static const u8 f_sh[8] = {2, 4, 7, 9, 13, 16, 20, 24}, f_n[8] = {7, 7, 4, 10, 8, 16, 10, 25};
 #define MFX_DEF (1u << 31 | 2u << 4 | 5u << 9 | 3u << 13 | 2u << 16 | 3u << 20 | 12u << 24) /* 1/16, 60 %, 4 x 3/16, 30 % */
 struct arp {
     u8 ch, n, pad[2];     /* ch: its channel | output << 4 */
@@ -84,19 +84,35 @@ static u32 cfg(u32 ch)
     u32 *p = slot_of(ch), c = p ? *p : 0;
     return c >> 31 ? c : MFX_DEF;
 }
-static u32 fmask(u32 i) { return (2u << (31 - __builtin_clz(f_n[i] - 1u))) - 1; } /* field i's bits (f_n[i] values) */
+/* Mode bits 2..3 are followed immediately by Rate. Keep all old settings in
+ * place and take the high mode bit from unused bit 29 (Pitch ends at 28). */
+#define MODE_HIGH (1u << 29)
+static u32 fmask(u32 i) { return i == ARP_MODE ? 3u : (2u << (31 - __builtin_clz(f_n[i] - 1u))) - 1; }
 static u32 fld(u32 c, u32 i) /* field i's value (one from the file past the field's count: its last) */
 {
     u32 v = c >> f_sh[i] & fmask(i);
+    if (i == ARP_MODE && v != ARPM_RANDOM && (c & MODE_HIGH))
+        v |= 4;
     return v < f_n[i] ? v : f_n[i] - 1u;
 }
 
-/* which of the arp's tot notes (held notes x octaves) its k-th step plays: Up / Down / Up-Down by k, Random r % tot */
+/* Index for step k, over the whole held chord and its octave copies. */
 static u32 arp_at(u32 mode, u32 k, u32 tot, u32 r)
 {
-    __builtin_assume(tot > 0); /* (an arp with notes, or the roll's three demo notes: tot >= 1) */
-    u32 len = tot > 1 ? 2 * tot - 2 : 1, i = k % len;
-    return mode == ARPM_RANDOM ? r % tot : mode == ARPM_UPDOWN ? (i < tot ? i : len - i) : mode ? tot - 1 - k % tot : k % tot;
+    if (tot <= 1)
+        return 0;
+    /* envyu arp.c pick(), over the held chord and its octave copies. */
+    u32 q = k % tot;
+    if (mode == ARPM_CONVERGE)
+        return q & 1 ? tot - 1 - q / 2 : q / 2;
+    if (mode == ARPM_DIVERGE) {
+        u32 mid = (tot - 1) / 2;
+        return q & 1 ? mid + (q + 1) / 2 : mid - q / 2;
+    }
+    if (mode == ARPM_PINKY)
+        return k & 1 ? tot - 1 : k / 2 % (tot - 1);
+    u32 len = 2 * tot - 2, i = k % len;
+    return mode == ARPM_RANDOM ? r % tot : mode == ARPM_UPDOWN ? (i < tot ? i : len - i) : mode ? tot - 1 - q : q;
 }
 
 /* the channel's arp (its held notes), 0 none */
@@ -110,7 +126,7 @@ static const struct arp *arp_of(const struct mfx *x, u32 ch)
 }
 
 #if MFX_CORE
-static const u8 rate_t[6] = {3, 4, 6, 8, 12, 24}; /* in 24ths of a beat */
+static const u8 rate_t[7] = {3, 4, 6, 8, 12, 24, 48}; /* in 24ths of a beat */
 
 /* ---- the audio interrupt (and stock's MIDI calls, including transport with IRQs enabled) ----------------------------------- */
 
@@ -337,7 +353,9 @@ int cfw_mfx_input(u32 ch, u32 kind, u32 id, u32 val)
             s32 n = (s32)f_n[b], v = (s32)fld(c, b) + d;
             v = v < 0 ? 0 : v >= n ? n - 1 : v;
             u32 m = fmask(b) << f_sh[b];
-            set(ch, (c & ~m) | (u32)v << f_sh[b]);
+            if (b == ARP_MODE)
+                c = (c & ~MODE_HIGH) | (v >= 4 ? MODE_HIGH : 0);
+            set(ch, (c & ~m) | (((u32)v << f_sh[b]) & m));
         }
         return 1;
     }
@@ -434,15 +452,15 @@ static void roll(const struct mfx *x, u32 ch, u32 c, u32 fx, int x0, int y0, int
 }
 
 static const char *const lab[8] = {"MODE", "RATE", "OCT", "GATE", "COUNT", "TIME", "FADE", "PITCH"};
-static const char *const mode[4] = {"Up", "Down", "Up/Dn", "Rnd"};
-static const char *const rate[6] = {"1/32", "1/16T", "1/16", "1/8T", "1/8", "1/4"};
+static const char *const mode[7] = {"Up", "Down", "Up/Dn", "Rnd", "Conv", "Div", "Pinky"};
+static const char *const rate[7] = {"1/32", "1/16T", "1/16", "1/8T", "1/8", "1/4", "1/2"};
 
 /* setting f's value text (its unit apart) */
 static const char *val_of(u32 c, u32 f, char *q)
 {
     u32 v = fld(c, f);
     if (f == 0)
-        return mode[v];
+        return v == ARPM_CONVERGE ? "Converge" : v == ARPM_DIVERGE ? "Diverge" : mode[v];
     if (f == 1)
         return rate[v];
     char *p = q;
@@ -459,7 +477,7 @@ int cfw_mfx_draw(u32 ch)
     if (!x)
         return 0;
     u32 c = cfg(ch);
-    char b[4][17]; /* (the longest: the ARP card's "Up-Down 1/16T x4") */
+    char b[4][17]; /* use the short mode names in the summary beside the roll */
     if (!x->ed) { /* the Shift layer: a card per effect */
         for (u32 k = 0; k < 2; k++) {
             const int x0 = UI_LKEY_W + 3, x1 = 316, y = k ? 122 : 28, h = 90;

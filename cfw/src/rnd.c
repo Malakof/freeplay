@@ -16,25 +16,34 @@ extern u32 fw_rnd_samples[], fw_rnd_synths[]; /* stock type records: 0x64 B, +0 
 #define RND_SEL 0x04    /* the selection (layout.h SEL_*) */
 #define RND_TYPE 0x0c
 #define RND_SEED 0x10   /* u32: its first entry's */
-enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_REPLY, T_START, T_N };
+enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
 static const char names[] = "Melodic Walk\0Octave Jump\0Mirror\0Humanize\0Accent\0Ratchet\0Chance Dice\0Action Dice\0"
-                            "Call & Response\0Start Scatter";
+                            "In Scale\0Note Length\0Call & Response\0Start Scatter";
 
 static int bank(void *rnd) { return U8(PTR(rnd, RND_SEL), SEL_SYNTH_BANK) != 0; }
 static int smax(void *rnd) { return bank(rnd) ? 3 : 9; }
-static int count(void *rnd) { return bank(rnd) ? T_START : T_N; } /* Start Scatter: sample tracks only */
+/* Samples skip Note Length. MIDI skips Start Scatter. Keep the knob position
+ * separate from the table index, including when turning back to stock. */
+#define VISIBLE_TYPES (T_N - 1)
+#define SP_NOTE_LENGTH 1 /* MIDI only: the sample bank uses this slot for Pan */
 /* ours, 1-based; 0 = a stock type */
 static int ours(void *rnd)
 {
     struct cfw_state *r = &cfw_ram;
-    return r->rnd_x && r->rnd_bank == bank(rnd) + 1 && (int)U32(rnd, RND_TYPE) == smax(rnd) && r->rnd_x <= count(rnd)
+    return r->rnd_x && r->rnd_bank == bank(rnd) + 1 && (int)U32(rnd, RND_TYPE) == smax(rnd) && r->rnd_x <= VISIBLE_TYPES
                ? r->rnd_x : 0;
+}
+
+static u32 kind(void *rnd)
+{
+    int pos = ours(rnd) - 1;
+    return (u32)(pos >= T_LENGTH && !bank(rnd) ? pos + 1 : pos);
 }
 
 void cfw_rnd_step(void *rnd, int d)
 {
     int m = smax(rnd), x = ours(rnd), cur = x ? m + x : (int)U32(rnd, RND_TYPE), nw = cur + d;
-    nw = nw < 0 ? 0 : nw > m + count(rnd) ? m + count(rnd) : nw;
+    nw = nw < 0 ? 0 : nw > m + VISIBLE_TYPES ? m + VISIBLE_TYPES : nw;
     cfw_ram.rnd_x = (u8)(nw > m ? nw - m : 0);
     cfw_ram.rnd_bank = (u8)(bank(rnd) + 1);
     nw = nw > m ? m : nw;
@@ -47,10 +56,10 @@ void cfw_rnd_step(void *rnd, int d)
 /* stock's text with our name in its record for the call (stock copies the name out) */
 void cfw_rnd_text(void *rnd, void *w)
 {
-    int x = ours(rnd);
+    u32 x = kind(rnd);
     u32 *rec = (bank(rnd) ? fw_rnd_synths : fw_rnd_samples) + smax(rnd) * 25, keep = rec[0];
-    if (x)
-        rec[0] = (u32)cfw_nth(names, (u32)x - 1);
+    if (x < T_N)
+        rec[0] = (u32)cfw_nth(names, x);
     fw_rnd_text(rnd, w);
     rec[0] = keep;
 }
@@ -58,7 +67,8 @@ void cfw_rnd_text(void *rnd, void *w)
 /* the parameters each type sets */
 static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},
                                {SP_MICROMOVE, SP_VOLUME}, {SP_VOLUME, SP_VOLUME}, {SP_REPEAT_TYPE, SP_REPEAT_TYPE},
-                               {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}};
+                               {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {SP_NOTE, SP_NOTE},
+                               {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}};
 
 struct sel1 { /* a track of the selection */
     void *trk;
@@ -158,6 +168,22 @@ static void respond(void *rnd, const struct sel1 *q, u32 amount, u32 only, s32 *
     }
 }
 
+/* In Scale (play-envyu, fw/nis.c). Draw uniformly among the other playable
+ * scale notes up to an octave either way. Never resample in an unbounded loop. */
+static s32 in_scale(u32 t, s32 v, s32 lo, s32 hi, u32 draw)
+{
+    if (!CFW_EXT_CHECKED)
+        return v;
+    u32 sc[2], n = 0;
+    u8 notes[24];
+    cfw_scale_of(t, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    for (s32 p = v - 12; p <= v + 12; p++)
+        if (p != v && p >= lo && p <= hi && (mask & 1u << (((u32)p + 12 - sc[1] % 12) % 12)))
+            notes[n++] = (u8)p;
+    return n ? notes[below(draw, n)] : v;
+}
+
 /* trig s's new value of parameter id (v: now) at a %: its own three draws, so the others don't move it */
 static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32 v)
 {
@@ -184,16 +210,40 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
         j = k - 1 - i; /* (the partner) */
         if ((i < j ? i : j) >= (k / 2 * a + 99) / 100)
             return v;
-        for (k = 0; !(p = trig(q, k)) || j--; k++)
-            ;
-        return get(q->trk, p, id, &w) ? w : v;
+        /* Bound the second pass even if the partner disappears between reads. */
+        for (k = 0; k < NUM_STEPS; k++)
+            if ((p = trig(q, k)) && !j--)
+                return get(q->trk, p, id, &w) ? w : v;
+        return v;
     }
     draws(rnd, q->t, s, d);
     VFN(st, STEP_VT_RANGE, void, int, s16 *, s16 *)(st, (int)id, &lo, &hi);
     int hit = below(d[0], 100) < a;
-    if (x == T_OCT) /* an octave up or down */
-        v += !hit ? 0 : below(d[1], 2) ? 12 : -12;
-    else if (x == T_HUMAN) /* a little late, a little softer */
+    if (x == T_SCALE || x == T_LENGTH || x == T_OCT) {
+        if (!a || (U8(st, STEP_MASK + 3) & (MASK_CXTL >> 24)))
+            return v;
+        if (x != T_LENGTH) {
+            if (q->t >= MOD_TRACKS && lo < 12)
+                lo = 12;
+            if (!hit || v < lo || v > hi)
+                return v;
+            if (x == T_SCALE)
+                return in_scale(q->t, v, lo, hi, d[1]);
+            /* Keep the octave exact. A clamped jump can change pitch class
+             * or turn the lowest MIDI note into No Note. */
+            s32 delta = below(d[1], 2) ? 12 : -12;
+            if (v + delta < lo || v + delta > hi)
+                delta = -delta;
+            return v + delta < lo || v + delta > hi ? v : v + delta;
+        }
+        /* Note Length: a step = 240 ticks. Scale the signed delta, not the
+         * probability. Leave controller-only steps and the other bank alone. */
+        if (q->t < MOD_TRACKS || !get(q->trk, st, SP_NOTE, &w) || w < 12)
+            return v;
+        if (lo < 1)
+            lo = 1;
+        v += ((s32)below(d[1], 541) - 60) * (s32)a / 100;
+    } else if (x == T_HUMAN) /* a little late, a little softer */
         v = id == SP_MICROMOVE ? (s32)below(d[1], (u32)(hi * (s32)a / 200 + 1)) : v - (s32)below(d[2], (u32)(v * (s32)a / 400 + 1));
     else if (x == T_ACCENT) /* about one in three loud, the rest down by up to 60 % */
         v = below(d[1], 3) ? v - v * (s32)a * 6 / 1000 : hi;
@@ -215,7 +265,7 @@ int cfw_rnd_own(void *rnd) { return U32(rnd, RND_AMOUNT) && ours(rnd); }
 /* ... it sets parameter id of this playing step: 1, *v the new value (v 0: only asked) */
 int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
 {
-    u32 x = (u32)ours(rnd) - 1, off, t;
+    u32 x = kind(rnd), off, t;
     u8 *pv = PTR(PTR(rnd, RND_SEL), SEL_PVIEW);
     struct sel1 q;
     if (x >= T_N || (ids[x][0] != id && ids[x][1] != id) || !cfw_ptr_ok(pv))
@@ -245,7 +295,7 @@ int cfw_rnd_act(void *rnd, void *st)
 
 void cfw_rnd_apply(void *rnd, void *pattern)
 {
-    u32 x = (u32)ours(rnd) - 1, a = percent(rnd);
+    u32 x = kind(rnd), a = percent(rnd);
     if (x >= T_N) {
         fw_rnd_apply(rnd, pattern);
         return;
@@ -265,7 +315,7 @@ void cfw_rnd_apply(void *rnd, void *pattern)
             u32 s = i / 2, id = ids[x][i & 1];
             void *p = trig(&q, s);
             v = 0;
-            if (!p || (!get(q.trk, p, id, &v) && (id == SP_NOTE || id == SP_VOLUME)))
+            if (!p || (!get(q.trk, p, id, &v) && (id == SP_NOTE || id == SP_VOLUME || x == T_LENGTH)))
                 continue;
             nv[s][i & 1] = (s16)val(rnd, &q, x, a, s, id, v);
             if (nv[s][i & 1] != v)

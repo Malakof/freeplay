@@ -100,6 +100,76 @@ class MidiInterrupt(unittest.TestCase):
         self.assertGreater(divisions, 0, 'division monitor never exercised')
         e.mu.hook_del(hook)
 
+    def test_mode_edit_preserves_every_other_field(self):
+        # Exercise the actual editor encoding as well as reading a saved word.
+        e = self.e
+        e.stub(self.sym['cfw_mod_touch'], lambda *_: 0)
+        edit = self.sym['cfw_mfx_input']
+        e.call(edit, 0, 1, 0, 0)  # top key, ARP
+        e.call(edit, 0, 4, 0, 1)  # select Mode
+        e.call(edit, 0, 1, 6, 0)  # click to edit
+        for rate in range(7):
+            fields = ARP | 2 | rate << 4 | 3 << 7 | 9 << 9 | 7 << 13 | 15 << 16 | 9 << 20 | 24 << 24
+            for old in range(7):
+                for new in range(7):
+                    word = fields | (old & 3) << 2 | (old >> 2) << 29
+                    e.w32(self.save + MFX, word)
+                    e.call(edit, 0, 4, 0, (new - old) & 0xffffffff)
+                    saved = e.r32(self.save + MFX)
+                    self.assertEqual(saved, fields | (new & 3) << 2 | (new >> 2) << 29)
+                    self.assertEqual(e.call(self.sym['fld'], saved, 0), new)
+                    self.assertEqual(e.call(self.sym['fld'], saved, 1), rate)
+        # Legacy firmware might choose Random without clearing the high bit.
+        self.assertEqual(e.call(self.sym['fld'], ARP | 1 << 29 | 3 << 2, 0), 3)
+
+    def test_mode_orders(self):
+        for size in (1, 2, 3, 4, 5, 7, 8, 16, 32):
+            up = list(range(size))
+            lo, hi = 0, size - 1
+            conv = []
+            while lo <= hi:
+                conv.append(lo)
+                if lo != hi:
+                    conv.append(hi)
+                lo, hi = lo + 1, hi - 1
+            div = sorted(up, key=lambda x: abs(x - (size - 1) / 2))
+            if size % 2:
+                div = sorted(up, key=lambda x: (abs(x - size // 2), -x))
+            pinky = [note for i in range(size - 1) for note in (i, size - 1)] or [0]
+            for mode, cycle in enumerate((up, up[::-1], up + up[-2:0:-1], None, conv, div, pinky)):
+                for pos in (*range(size * 2 + 1), 255, 0xffffffff):
+                    got = self.e.call(self.sym['arp_at'], mode, pos, size, 13)
+                    want = cycle[pos % len(cycle)] if cycle else 13 % size
+                    self.assertEqual(got, want, (mode, size, pos))
+
+    def test_new_modes_gate_and_stop(self):
+        for count, notes in ((4, (60, 64, 67, 71)), (1, (60,))):
+            for mode, seq in [(4, [60, 71, 64, 67]), (5, [64, 67, 60, 71]), (6, [60, 71, 64, 71, 67, 71])]:
+                self.sent.clear()
+                self.e.w32(self.save + MFX, ARP | 1 << 29 | (mode & 3) << 2 | 5 << 9)
+                for n in reversed(notes):
+                    self.event(ON, n, 90)
+                self.tick(8 * len(seq))  # 1/32
+                self.event(CC, 123)
+                self.tick(32)
+                self.assertEqual([pitch for kind, pitch, _ in self.sent if kind == ON], seq if count > 1 else [60] * len(seq))
+                self.assertEqual([(k, n) for k, n, _ in self.sent],
+                                 [(k, n) for n in (seq if count > 1 else [60] * len(seq)) for k in (ON, OFF)])
+
+    def test_rates_and_legacy_settings(self):
+        for rate, ticks in enumerate((3, 4, 6, 8, 12, 24, 48)):
+            self.sent.clear()
+            self.e.w32(self.save + MFX, ARP | rate << 4 | 5 << 9)
+            self.event(ON, 60, 100)
+            self.event(ON, 64, 100)
+            blocks = (64 * ticks + 23) // 24  # 8192 frames per beat
+            self.tick(blocks)
+            self.assertEqual(self.sent, [(ON, 60, 100), (OFF, 60, 0)], rate)
+            self.tick(1)
+            self.assertEqual(self.sent[-1], (ON, 64, 100))
+            self.event(CC, 123)
+            self.assertEqual(self.sent[-1], (OFF, 64, 0))
+
     def test_wrap_and_immediate_restart(self):
         self.e.w32(self.save + MFX, ECHO)
         self.e.w32(self.mx + 4, 0xfffffc00)  # now wraps before the first repeat
