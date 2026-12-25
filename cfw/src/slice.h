@@ -558,6 +558,15 @@ int cfw_icon(const char *name, int x, int y, int sc, u32 c); /* icon.c: a 24 x 2
 void cfw_dbg_led(u32 led, const u8 *in, const u8 *out); /* debug.c (CFW_SELFTEST): the pad trace */
 const char *cfw_se_dur(char *p, u32 pos, const struct sample *smp); /* pages.c: a time to show, ms or s (1 s up): its unit */
 int cfw_slicer_on(u32 track);                    /* slicer.c: the track is a Slice track */
+struct fixed_view {
+    u32 signature, frames;
+    const s16 *pcm;
+    u8 open, track, pick, base, hits, other, merge;
+};
+int cfw_fixed_input(void *app, struct fixed_view *v, u32 t, u32 kind, u32 id, u32 val);
+void cfw_fixed_draw(void *app, const struct fixed_view *v, u32 t, u32 acc);
+void *cfw_fixed_before(void *app, u32 pad);
+void cfw_fixed_after(void *app, u32 pad, void *st);
 int cfw_slicer_engine(void *app, u32 track, u32 kind, u32 id, u32 val); /* Start / End page: Shift + top = ENGINE */
 void cfw_slicer_unlatch(void); /* ENGINE let go (a page change) */
 u32 cfw_slicer_state(void); /* bit 0: Back is the Slicer's (PLACE); bit 1: ENGINE picked; bit 2: a pad pressed in it */

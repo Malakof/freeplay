@@ -658,7 +658,11 @@ void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
     int ok = cfw_ext_ok();
     if ((ok && (cfw_jam_select(l, a, b) || cfw_jam_pad(l, a, b))) || taken(ok, IN_PAD, a, b))
         return;
+    void *app = (char *)l - APP_LISTENER;
+    void *empty = ok && (b == IN_PRESS || b == IN_RELEASE) ? cfw_fixed_before(app, a) : 0;
     fw_in_pad(l, a, b, c);
+    if (empty)
+        cfw_fixed_after(app, a, empty);
 }
 void cfw_in_button(void *l, u32 a, u32 b, u32 c)
 {

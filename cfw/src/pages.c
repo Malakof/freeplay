@@ -41,7 +41,7 @@ static void press(void *l, u32 id) /* a stock key pressed and let go */
 
 extern const volatile s16 fw_audio_out[]; /* audio DMA buffer (symbols.ld) */
 
-#define PG_MAGIC 0x50414731u /* "PAG1" */
+#define PG_MAGIC 0x50414732u /* "PAG2" */
 enum { OPEN_NONE, OPEN_LFO, OPEN_BROWSER };
 enum { PG_NONE, PG_MASTER, PG_NOTE, PG_VOLUME, PG_FILTER, PG_TEMPO, PG_FX, PG_DRIVE, PG_ENV, PG_ROWS, PG_HOME, PG_SE, PG_SMPV, PG_SMPK, PG_PERF, PG_PAT, PG_SYNTH };
 
@@ -113,6 +113,7 @@ struct pg {
     char fx_txt[8];
     s32 rhi[2];           /* a row whose trigs differ (rng bit k): their highest, raw[k] their lowest (mixed_rows) */
     u8 rng;
+    struct fixed_view fixed;
     char rtx[2][16];      /* its range text */
 };
 _Static_assert(__builtin_offsetof(struct pg, page) == 4 && __builtin_offsetof(struct pg, lvl) == 8 &&
@@ -565,7 +566,7 @@ void cfw_pages_tick(void *app)
             page = PG_PAT, g->page = PG_PAT;
     }
     if (g->page != prev) /* another page shown: a latched extra value is its page's */
-        g->xsel = 0, cfw_slicer_unlatch();
+        g->xsel = g->fixed.open = 0, cfw_slicer_unlatch();
     /* the Chance page (knob 4): conditions 2 and 3 on the Shift layer */
     g->cxp = page == PG_ROWS && U32((char *)app + APP_CTRL, CTRL_KNOB) == 4 && !fs;
     if (!g->cxp)
@@ -725,6 +726,12 @@ void cfw_pages_tick(void *app)
             g->trail = 1;
             g->trail_seen = 0;
         }
+    }
+    if (page == PG_SMPK && g->fixed.open) {
+        if (cfw_home_track(g->home) != g->fixed.track)
+            g->fixed.open = 0;
+        else
+            key ^= 0x46495800u | g->fixed.pick;
     }
     int sv = slicer_view(app, g->home, (u32)page);
     if (sv)
@@ -2002,6 +2009,15 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
         g->smpview = 0;
         g->sed = 0;
     }
+    if (g->page == PG_SMPK && v->wmode == WMODE_PAGE && cfw_view_alive(v) &&
+        cfw_fixed_input(g->app, &g->fixed, cfw_home_track(g->home), kind, id, val)) {
+        if (kind == IN_KEY && val == IN_PRESS) {
+            g->eat_back |= id == BTN_BACK;
+            g->cxc |= id == BTN_CLICK;
+        }
+        redraw(v);
+        return 1;
+    }
     /* an open FX / MIDI FX editor, the Slicer's PLACE take Back first (close it); a latched extra value or ENGINE (the
      * control rules): Back lets go of it, the view stays */
     if (kind == IN_KEY && id == BTN_BACK && val == IN_PRESS && knob_page && g->in_view && !g->fxe && !cfw_mfx_open() &&
@@ -2018,7 +2034,7 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
     if (g->page == PG_SMPV && kind == IN_KEY && (id == BTN_TOP || id == BTN_BOT))
         return 1;
     /* Shift layers: Start / End page, top key = ENGINE (One Shot / Slice on the encoder, slicer.c); Sample page, bottom
-     * key = the Sample Pool (its top key: nothing) */
+     * key = the Sample Pool (top key: Fixed Sample) */
     if (g->page == PG_SE && cfw_slicer_engine(g->app, cfw_home_track(g->home), kind, id, val)) {
         g->eat_back |= kind == IN_KEY && id == BTN_BACK && val == IN_PRESS; /* (ENGINE let go: Back's release too) */
         return 1;
@@ -2373,6 +2389,10 @@ static void smpk_v3(const struct pg *g)
     u32 acc = ui_track_color(cfw_home_track(g->home));
     struct sample sm;
     ui_rect(UI_BG, V3_X0, V3_Y0, V3_X1, V3_Y1, 6);
+    if (g->fixed.open) {
+        cfw_fixed_draw(g->app, &g->fixed, cfw_home_track(g->home), acc);
+        return;
+    }
     if (cfw_home_cur_sample(g->app, &sm))
         cfw_home_wave(&sm, SK_X0, SK_Y0, SK_X1, SK_Y1, acc);
     else
@@ -2380,7 +2400,7 @@ static void smpk_v3(const struct pg *g)
     const char *lab[2] = {"SAMPLE", "FOLDER"}, *val[2] = {g->val[0], g->val[1]};
     cfw_v3_boxes(lab, val, 0, g->active, acc, 2);
     if (cfw_ram.view.shift) /* the Shift layer: the Sample Pool browser */
-        ui_leftkeys(0, "BROWSER", 2, acc);
+        ui_leftkeys("FIXED", "BROWSER", 2, acc);
     else
         ui_leftkeys("SAMPLE", "FOLDER", g->active, acc);
 }
