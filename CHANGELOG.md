@@ -11,7 +11,7 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [progress lo
 - [J24 · Jam LED palettes](docs/jam-j24.en.md) adds two session options for Pulses, Groove, Phrase, Perform flashes and Randomize previews. Physical LED contrast remains unverified. [Guide français](docs/jam-j24.fr.md)
 - [Audio CPU in development](docs/jam-audio-cpu.en.md) adds average and peak block load, overruns and rejected MIDI channel echo pairs. Hardware timing remains unverified. [Guide français](docs/jam-audio-cpu.fr.md)
 
-### Slicer prototypes
+### Sample, LFO and Slicer prototypes
 
 - [J25 · Slice Shuffle](docs/jam-j25.en.md) previews a new order for slices already assigned to steps. **REROLL** changes the proposal. Confirm once to update assignments while keeping timing, accents and cuts intact. [Guide français](docs/jam-j25.fr.md)
 - [J26 · Fixed Sample](docs/jam-j26.en.md) previews replacements and keeps hits with other samples. Enable follow for new pads on this track. [Guide français](docs/jam-j26.fr.md)

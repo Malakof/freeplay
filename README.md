@@ -4,7 +4,7 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log in French](docs/jam-campagne.fr.md) tracks tests and outstanding hardware checks.
+**In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log in French](docs/jam-campagne.fr.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
 
 **Slicer prototypes.** On Play and Play+, [shuffle slices across existing hits](docs/jam-j25.en.md), [audition slices before Play](docs/jam-j31.en.md) with a sample fully in RAM, or [undo a cut edit](docs/jam-j32.en.md). On Play+, [skip identical Beat results](docs/jam-j33.en.md). These features are outside the J19 beta and J24M kit.
 

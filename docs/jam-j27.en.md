@@ -38,15 +38,17 @@ A regular click opens the shared **Off / Play** setting. Click again to close th
 
 On J27-c, the [ARM test](../cfw/tests/test_j27_trg.py) compared two voices over 490 blocks per profile with seven shapes and both polarities. The [virtual panel](../cfw/tests/vdev_trg.py) covered enabling and disabling TRG on Play+ and RT. On all three profiles, a separate J27-b test found that **Drift** could retain the previous project’s cycle count when creating a fresh project. J27-c starts at cycle 1 after New and Open, with independent seeds per track and LFO. The test also covers Play during a local cycle and gaps of at least 100 ms.
 
-The table counts ARM instructions observed by Unicorn for four target reads per hit for eight simultaneous hits followed by gain and modulation for all eight sample readers. This excludes the rest of the audio processing and DMA. Each of four unipolar **Drift** LFOs modulates the eight filters at +10. Only the number of LFO/track pairs with TRG enabled changes between J27-c columns.
+On J27-c, **Drift** could jump after 65,535 cycles without a new hit, about 23 minutes at rate 79. J27-d uses a 32-bit counter. The test crosses the 16-bit and 32-bit boundaries. Tracks use different starting points in the same pseudo-random sequence.
 
-| Profile | J26-c | J27-c without TRG | J27-c with 1 TRG | J27-c with 32 TRG |
+The table counts ARM instructions observed by Unicorn for four target reads per hit for eight simultaneous hits followed by gain and modulation for all eight sample readers. This excludes the rest of the audio processing and DMA. Each of four unipolar **Drift** LFOs modulates the eight filters at +10. Only the number of LFO/track pairs with TRG enabled changes between J27-d columns.
+
+| Profile | J26-c | J27-d without TRG | J27-d with 1 TRG | J27-d with 32 TRG |
 |---|---:|---:|---:|---:|
-| Play+ | 14,708 | 16,595 | 16,860 | 21,571 |
-| Play RT | 15,231 | 17,082 | 17,362 | 22,346 |
-| Play K66 | 15,239 | 17,090 | 17,370 | 22,354 |
+| Play+ | 14,708 | 16,600 | 16,862 | 21,480 |
+| Play RT | 15,231 | 17,097 | 17,374 | 22,265 |
+| Play K66 | 15,239 | 17,105 | 17,382 | 22,273 |
 
-The modulation structure grows from 9,508 to 9,780 bytes, an increase of 272 bytes. The harness covers isolated routines. Actual CPU load, stack headroom and audio deadlines still need measuring.
+The modulation structure grows from 9,508 to 9,844 bytes, an increase of 336 bytes. The harness covers isolated routines. Actual CPU load, stack headroom and audio deadlines still need measuring.
 
 ## Hardware test plan
 

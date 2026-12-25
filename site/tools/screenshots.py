@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check both GitHub galleries against a release tag, then package the original screens for offline use."""
+"""Check both GitHub galleries against a release tag or the current commit, then package the original screens for offline use."""
 import argparse
 import hashlib
 import html
@@ -71,7 +71,11 @@ main{{display:grid;grid-template-columns:repeat(4,1fr)}}img{{display:block;width
 def package(tag, destination):
     if not re.fullmatch(r'[a-zA-Z0-9_.-]+', tag):
         raise ValueError('Use a release tag')
-    rev = git('rev-parse', '--verify', f'refs/tags/{tag}^{{commit}}').decode().strip()
+    if tag == 'HEAD':
+        rev = git('rev-parse', '--verify', 'HEAD^{commit}').decode().strip()
+        tag = f'dev-{rev[:12]}'
+    else:
+        rev = git('rev-parse', '--verify', f'refs/tags/{tag}^{{commit}}').decode().strip()
     en, fr = read_gallery(''), read_gallery('.fr')
     tracked = git('ls-tree', '-r', '--name-only', rev, 'screens', 'site/screens').decode().splitlines()
     expected = {p for p in tracked if p.endswith('.png') and not p.startswith('site/screens/rec/')}
@@ -101,7 +105,7 @@ def package(tag, destination):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('tag')
+    parser.add_argument('tag', help='release tag or HEAD for a local development snapshot')
     parser.add_argument('destination', type=Path)
     args = parser.parse_args()
     package(args.tag, args.destination)

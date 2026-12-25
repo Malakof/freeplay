@@ -22,4 +22,4 @@ The reader accepts less than 256 KiB of 16-bit PCM at 8 to 192 kHz. The original
 
 The reader test `cfw/tests/slicer_audition.py` calls ARM firmware methods with a simulated gain table and test signals. It checks playback progress and compares the next note’s output. Listen on hardware to assess clicks, level and latency.
 
-**Virtual testing only.** The reader can remain active after sample deletion. Wait for the audition to finish before changing the pool. See the [validation notes in French](jam-campagne.fr.md#intégration-du-slicer).
+**Virtual testing only.** Early builds could leave the reader active after sample deletion. The prototype now stops pad audition before moving its sample data. Oversized files show **Short samples only**. Wait for the audition to finish before changing the pool. See the [validation notes in French](jam-campagne.fr.md#intégration-du-slicer).

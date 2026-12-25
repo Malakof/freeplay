@@ -38,15 +38,17 @@ Un clic simple ouvre le réglage commun **Off / Play**. Un autre clic referme la
 
 Sur J27-c, le [test ARM](../cfw/tests/test_j27_trg.py) a comparé deux voix sur 490 blocs par profil, avec sept formes et les deux polarités. La [façade virtuelle](../cfw/tests/vdev_trg.py) a vérifié l’activation et le retrait sur Play+ et RT. Sur les trois profils, un essai distinct a montré que **Drift** pouvait reprendre le compteur du projet précédent lors de la création d’un projet neuf avec J27-b. La correction J27-c ramène la première frappe au cycle 1 après Nouveau et Ouvrir. Chaque LFO a sa propre graine par piste. Le test vérifie aussi le redémarrage avec Play en cours de cycle et les pauses de 100 ms ou plus.
 
-Le tableau compte les instructions ARM observées par Unicorn pour les quatre lectures de cible de chacune des huit attaques simultanées, puis le passage des huit lecteurs dans le calcul de gain et de modulation. Le reste du traitement audio et le DMA sont exclus. Les quatre LFO **Drift** unipolaires modulent chacun les huit filtres à +10. Seul le nombre de couples LFO/piste avec TRG actif change entre les colonnes J27-c.
+Sur J27-c, **Drift** pouvait sauter après 65 535 cycles sans nouvelle attaque, soit environ 23 minutes au réglage de vitesse 79. J27-d utilise un compteur de 32 bits. Le test vérifie les passages aux limites de 16 et 32 bits. Les pistes utilisent des points de départ différents dans la même suite pseudo-aléatoire.
 
-| Profil | J26-c | J27-c sans TRG | J27-c avec 1 TRG | J27-c avec 32 TRG |
+Le tableau compte les instructions ARM observées par Unicorn pour les quatre lectures de cible de chacune des huit attaques simultanées, puis le passage des huit lecteurs dans le calcul de gain et de modulation. Le reste du traitement audio et le DMA sont exclus. Les quatre LFO **Drift** unipolaires modulent chacun les huit filtres à +10. Seul le nombre de couples LFO/piste avec TRG actif change entre les colonnes J27-d.
+
+| Profil | J26-c | J27-d sans TRG | J27-d avec 1 TRG | J27-d avec 32 TRG |
 |---|---:|---:|---:|---:|
-| Play+ | 14 708 | 16 595 | 16 860 | 21 571 |
-| Play RT | 15 231 | 17 082 | 17 362 | 22 346 |
-| Play K66 | 15 239 | 17 090 | 17 370 | 22 354 |
+| Play+ | 14 708 | 16 600 | 16 862 | 21 480 |
+| Play RT | 15 231 | 17 097 | 17 374 | 22 265 |
+| Play K66 | 15 239 | 17 105 | 17 382 | 22 273 |
 
-La structure de modulation passe de 9 508 à 9 780 octets, soit 272 octets supplémentaires. Le banc couvre des routines isolées. La charge CPU réelle, la marge de pile et le respect des échéances restent à mesurer.
+La structure de modulation passe de 9 508 à 9 844 octets, soit 336 octets supplémentaires. Le banc couvre des routines isolées. La charge CPU réelle, la marge de pile et le respect des échéances restent à mesurer.
 
 ## Protocole sur machine à réaliser
 
