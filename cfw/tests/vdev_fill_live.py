@@ -17,7 +17,7 @@ import flows
 import hle
 
 
-def run(ppf, work, mirror, follow):
+def run(ppf, work, mirror, follow, stale):
     d = jack_track(ppf, work)
     s, v = d.s, d.vp
     first, resume = d.step(8, 0), d.step(8, 11)
@@ -110,6 +110,37 @@ def run(ppf, work, mirror, follow):
             assert abs(blocks[i] - blocks[i - 1] - gap) <= (4 if i == 1 else 2), blocks
 
     v.hook_addr(JACK, listen)
+    if stale:
+        open_jam(d)
+        set_row(s, 16, 2)
+        flows.close_menu(s)
+        select()
+        for case in ('lock', 'no note'):
+            turn(10, 3)
+            assert v.call_fn(led, 8, 4)
+            held_source = pattern()[:42]
+            # Model an Undo changing the source behind a prepared rhythm.
+            # No pad event to tell the preview its source has changed.
+            if case == 'lock':
+                v.mu.mem_write(first + 41, bytes([held_source[41] | 0x10]))  # MASK_CXTL
+            else:
+                step(first, 6, 0)
+                assert d.param(8, 0, 6) < 12
+            assert d.is_on(8, 0)
+            before = pattern()
+            hold()
+            dest = d.step(8, 4)
+            mapped = v.call_fn(source, dest)
+            active = bool(v.call_fn(led, 8, 4))
+            print(case, 'source', hex(first), 'destination', hex(dest),
+                  'mapped', hex(mapped), 'preview', active, flush=True)
+            assert mapped == dest and not active, 'protected source was reused or preview remained active'
+            release()
+            assert pattern() == before and not faults and not v.stopped
+            v.mu.mem_write(first, held_source)
+        print('PASS stale lock and invalid MIDI sources cancel preview without writing')
+        return True
+
     if follow:
         for index, pitch, velocity in ((0, 60, 80), (4, 64, 75), (8, 67, 94)):
             addr = d.step(8, index)
@@ -302,7 +333,8 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--mirror', action='store_true')
     mode.add_argument('--follow', action='store_true')
+    mode.add_argument('--stale', action='store_true')
     args = parser.parse_args()
     if not __debug__:
         parser.error('assertions require Python without -O')
-    main(lambda _, work: run(args.ppf, work, args.mirror, args.follow))
+    main(lambda _, work: run(args.ppf, work, args.mirror, args.follow, args.stale))
