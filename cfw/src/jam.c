@@ -465,6 +465,7 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const fx[] = {"Creative", "Classic"};
     static const char *const keep[] = {"On", "Off"};
     static const char *const toggle[] = {"Off", "On"};
+    static const char *const pulse_modes[] = {"Off", "On", "On Fill"};
     static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
     static const char *const rows[] = {"Off","MIDI 1","MIDI 2","MIDI 3","MIDI 4","MIDI 5","MIDI 6","MIDI 7","MIDI 8","All MIDI"};
@@ -499,7 +500,7 @@ void cfw_jam_menu(void *ctx, void *menu)
         ROW("Advance", advance, clocks),
         ROW("Groove", groove, grooves),
         ROW("Phrase", phrase, phrases),
-        ROW("Pulse Tools", pulse_on, toggle),
+        ROW("Pulse Tools", pulse_on, pulse_modes),
 #undef ROW
     };
     for (u32 i = 0; i < sizeof settings / sizeof *settings; i++)
@@ -636,6 +637,8 @@ s32 cfw_line_param(void *step, u32 id, s32 value)
  * table. The sequencer never writes a step, allocates memory or runs a search. */
 extern char fw_app_obj[];
 
+static int on_fill(const struct jam *j) { return j->pulse_on == 2; }
+
 static u8 *pulse_step(struct jam *j, u32 i)
 {
     return (u8 *)j->buf + BUF_STEP0 + j->pulse.track * BUF_TRACK_STRIDE + i * BUF_STEP_SIZE;
@@ -644,14 +647,17 @@ static u8 *pulse_step(struct jam *j, u32 i)
 void *cfw_pulse_source(void *step)
 {
     struct jam *j = cfw_jam_state();
-    if (!j || j->pulse.state != 1)
+    if (!j || j->pulse.state != 1 || (on_fill(j) && !j->fill))
         return step;
     u32 off = (u32)step - (u32)pulse_step(j, 0);
     if (off >= j->pulse.length * BUF_STEP_SIZE || off % BUF_STEP_SIZE)
         return step;
     u32 from = j->pulse.map[off / BUF_STEP_SIZE];
-    if (from)
-        return pulse_step(j, from - 1);
+    if (from) {
+        u8 *source = pulse_step(j, from - 1);
+        /* Undo can remove a source while its pattern is waiting for Fill. */
+        return source == step || cfw_step_on(source) ? source : step;
+    }
     /* Preserve stock processing of an originally empty slot. */
     return cfw_step_on(step) ? 0 : step;
 }
@@ -730,6 +736,8 @@ static void distribute(struct jam *j, u32 id, s32 delta)
         pulse_number("Step ", p->cursor + 1);
     else if (id == 11)
         pulse_number("Rotate ", p->rotate);
+    else if (on_fill(j) && cfw_gate_of(pulse_step(j, seed - 1)) == 4)
+        pulse_number("No Fill source ", seed);
     else
         pulse_number("Pulses ", p->count);
 }
@@ -747,8 +755,15 @@ static void pulse_store(struct jam *j, u8 *ctrl, u32 id, s32 delta)
             return;
         }
         for (u32 i = 0; i < p->length; i++)
-            if (p->map[i])
-                cfw_copy(p->body[i], pulse_step(j, p->map[i] - 1) + 4, BUF_STEP_SIZE - 4);
+            if (p->map[i]) {
+                u8 *src = pulse_step(j, p->map[i] - 1);
+                if (!cfw_step_on(src)) {
+                    p->state = 0;
+                    cfw_toast("Source changed");
+                    return;
+                }
+                cfw_copy(p->body[i], src + 4, BUF_STEP_SIZE - 4);
+            }
         p->state = 2;
         cfw_toast("Pick empty var");
         return;

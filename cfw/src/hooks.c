@@ -703,6 +703,10 @@ void cfw_in_track(void *l, u32 a, u32 b, u32 c)
     if (activity(IN_TOUCH, a, b))
         return;
     int ok = cfw_ext_ok();
+    /* Matrix normally consumes all touches. A Fill begun on the grid must
+     * still end when Chance is released over another page. */
+    if (ok && a == 4 && b == IN_RELEASE && cfw_art_input(IN_TOUCH, a, b))
+        return;
     if (ok && (cfw_lfo_input(IN_TOUCH, a, b) || cfw_art_input(IN_TOUCH, a, b) || cfw_pages_input(IN_TOUCH, a, b))) /* Map held + touch a knob; the synth editor */
         return;
     struct cfw_screen *sc = cfw_settings();
