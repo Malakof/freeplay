@@ -15,6 +15,16 @@ import hle
 import viewer
 
 
+def select_step_mode(d, name):
+    """From the first MIDI type, independent of later additions to the list."""
+    d.s.knob(9, -40, after_ms=250)
+    d.s.knob(9, 3 + {'Swap Steps': 10, 'Scatter Steps': 11}[name], after_ms=320)
+    widget = {'playplus-1.3.0': 0x2001dc78, 'play-1.6.0-rt': 0x2000e49c, 'play-1.6.0-k66': 0x20001f30}
+    title = bytes(d.vp.mu.mem_read(widget[d.vp.profile['name']] + 33, 33)).split(b'\0')[0]
+    assert title == name.encode(), (name, title)
+    print('PASS panel selects', name)
+
+
 def run(ppf, work):
     d = jack_track(ppf, work)
     s, vp, t = d.s, d.vp, 8
@@ -24,7 +34,6 @@ def run(ppf, work):
     choose = link_symbol(ppf, 'cfw_rnd_step')
     state = vp.call_fn(link_symbol(ppf, 'cfw_thin_state'))
     tick = link_symbol(ppf, 'cfw_thin_tick')
-    widget = {'playplus-1.3.0': 0x2001dc78, 'play-1.6.0-rt': 0x2000e49c, 'play-1.6.0-k66': 0x20001f30}
     row = [d.step(t, c) for c in range(16)]
     cols = list(range(16))
     hits = [0, 2, 4, 6]
@@ -82,8 +91,7 @@ def run(ppf, work):
     s.touch(9)
     s.run_ms(320)
     s.tap(3, after_ms=200)
-    s.knob(9, 40, after_ms=250)
-    s.knob(9, -10, after_ms=300)
+    select_step_mode(d, 'Swap Steps')
     vp.hook_addr(STOCK_HANDLER, jack)
     hle.enable_audio(vp)
     for name in ('Swap Steps', 'Scatter Steps'):
@@ -91,10 +99,7 @@ def run(ppf, work):
             s.touch(9)
             s.run_ms(320)
             s.tap(3, after_ms=200)
-            s.knob(9, 40, after_ms=250)
-            s.knob(9, -9, after_ms=300)
-        title = bytes(vp.mu.mem_read(widget[vp.profile['name']] + 0x21, 33)).split(b'\0')[0]
-        check('panel selects ' + name, title == name.encode(), title)
+            select_step_mode(d, name)
         slug = name.lower().replace(' ', '-')
         s.shot(str(work / (slug + '.png')))
         s.tap(0, after_ms=220)
