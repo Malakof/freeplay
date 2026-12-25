@@ -94,8 +94,14 @@ def main():
             print('Refusing to overwrite an existing image. Choose a new output directory.')
             return 1
     else:
-        with open(path, 'xb') as f:
-            f.write(out.text)
+        # Remove only a file we created, including when close() reports a full disk.
+        f = open(path, 'xb')
+        try:
+            with f:
+                f.write(out.text)
+        except BaseException:
+            os.unlink(path)
+            raise
     print(f"Wrote {path}")
     print(f"  {pkg['device']}, SHA-256 {pkg['output_sha256']} (identical to the tested build)")
     if pkg['sd']:   # (a version with SD card files; 1.0 needs none)
