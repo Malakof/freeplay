@@ -16,7 +16,7 @@ Both lines should show `OK`. To compare the digests directly, open `SHA256SUMS` 
 
 | Purpose | Path in the kit | SHA-256 |
 |---|---|---|
-| A01 development | `Installation/Firmware/PlayPlus_FreePlay.ppf` | `55f9026e04680958362ce405c707ee0ec1d72590835fcd8d714e29e251fb6e0e` |
+| A01 development | `Installation/Firmware/PlayPlus_FreePlay.ppf` | `c1e0cedfe35bfeb2bd986bb6e39d0f9a0fbe3bcf0658b68e47dd739445193582` |
 | Official 1.3.0 recovery | `Retour/Firmware/PlayPlus_v1.3.0.ppf` | `535a903dffea93b9e624c7d0f613823812f7f7b1df74c91e93e3e93e8de94876` |
 
 Keep the images in separate folders. The official file is the 1.3.0 base. It contains neither your projects nor a backup of your installed version. Keep the official file for your current version as well if it differs. Do not publish the PPF files or the archive.

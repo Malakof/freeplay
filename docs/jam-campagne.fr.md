@@ -105,7 +105,7 @@ Les compilations release utilisent Clang et les images officielles vérifiées p
 | J42A | `9abeaf5` | 23,5 / 53,6 | 2456 / 2052 / 8620 | `3913ff3920c28472a6d632ce596f8a5f0b5b186d50d3dfb661c4f20a7c260983`<br>`619f866a902c4f5eed8bd6a82055c4672cd7db68d81f6a865ce3da9bb41d4ee5` |
 | J44 | `55b0a03` | 16,6 / 36,5 | 2312 / 1636 / 8396 | `884cf0c29e72ed120ddef14560ef9e1480420547bc130ffd0e8b55efc95bda97`<br>`d32a60345826ac21318e6aef269e56f9d93d79a6d4dad0911eb466f9fb544421` |
 | J43 | `ca37ea0` | 32,0 / 69,4 | 2312 / 1636 / 8372 | `0f10512fea9f83069fa55a55d644889e4ab92a5db190b9ae5f72f6a5ca109ff7`<br>`4f294654325369dc26f7b0d2dec200038778d7a0a588798b8e433425c5182648` |
-| A01 | `94fe9c6` | 29,1 / 83,3 | 1928 / 1404 / 8148 | `55f9026e04680958362ce405c707ee0ec1d72590835fcd8d714e29e251fb6e0e`<br>`9af3c96dd76a84d32b36da421f8a3a68bab96da7387c3b8d18d087e33da8410a` |
+| A01 | `9ae180b` | 24,4 / 83,1 | 1904 / 1404 / 8092 | `c1e0cedfe35bfeb2bd986bb6e39d0f9a0fbe3bcf0658b68e47dd739445193582`<br>`87b35c47667bcebe219a5e96eb3c6876d3953bdaa09fae52d56ce9ed7d027fd4` |
 
 Pour chaque paire J20 à J27, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
 
@@ -258,14 +258,14 @@ Les 23 contrôles de construction, le banc des onze formats et des dix reprises 
 
 ## A01
 
-**[Guide de la vague A](jam-a01.fr.md).** Le code `94fe9c6` succède à la fusion de J43 dans J44a ([PR nº 9](https://github.com/Malakof/freeplay/pull/9)), puis de l’ensemble sur `main` ([PR nº 8](https://github.com/Malakof/freeplay/pull/8), `ee5604a`). Aucun changement de format, de voix disponibles ni de préférence enregistrée. Les rapports ci-dessous concernent des machines virtuelles.
+**[Guide de la vague A](jam-a01.fr.md).** Le code `9ae180b` succède à la fusion de J43 dans J44a ([PR nº 9](https://github.com/Malakof/freeplay/pull/9)), puis de l’ensemble sur `main` ([PR nº 8](https://github.com/Malakof/freeplay/pull/8), `ee5604a`). Aucun changement de format, de voix disponibles ni de préférence enregistrée. Les rapports ci-dessous concernent des machines virtuelles.
 
 ### Protection des réglages
 
 - Après une seule erreur d’ouverture en lecture, la version précédente traitait le fichier comme absent et le réécrivait à l’arrêt. Sur la carte FAT émulée, A01 passe de la lecture à la création exclusive. Une création refusée donne **Settings unsaved**. Une cible reconnue ou que Jam vient de créer peut être réécrite en place. Aucun repli par troncature.
-- Le premier correctif laissait **Save As** de `Probe` vers `probe` modifier le même fichier. L’essai a échoué avant et après le délai d’enregistrement sur les trois profils. La correction s’appuie sur le résultat du système de fichiers. Tant que la source reste incertaine, seul un fichier neuf peut recevoir ses réglages. Le logiciel d’origine peut remplacer le contenu d’un projet existant, ce qui laisserait d’anciens réglages sur ce contenu. Toujours choisir un nom inédit.
+- Un enregistrement explicite sous un autre nom résout d’abord le cas d’un projet sans fichier de réglages au démarrage. Le premier correctif laissait **Save As** de `Probe` vers `probe` modifier le même fichier. L’essai a échoué avant et après le délai d’enregistrement sur les trois profils. La correction s’appuie sur le résultat du système de fichiers. Tant que la source reste incertaine, seul un fichier neuf peut recevoir ses réglages. Le logiciel d’origine peut remplacer le contenu d’un projet existant, ce qui laisserait d’anciens réglages sur ce contenu. Toujours choisir un nom inédit.
 - **New Project** à la racine reprenait les réglages d’un projet déjà nommé `Project`. La première édition faisait passer le réglage de Sustain de 33 à 28 dans l’original. Les trois redémarrages de projets enregistrés ont montré le chemin `/Projects` et la même opération 2 que New. La restauration tient désormais compte de la première session nommée, du chemin et de la copie de travail. Un ancien projet rouvert à la racine sous le nom ambigu `Project` reste dans la copie de travail jusqu’à un enregistrement explicite.
-- Après trois échecs d’écriture consécutifs, Jam tente d’afficher **Save failed** une fois. Le banc simule 20 écritures partielles, le retour à une écriture complète puis un nouvel échec. La reprise reste espacée de 1,5 seconde à l’arrêt. Une coupure en cours d’écriture peut laisser un fichier incomplet. Un fichier vide est protégé. La copie de travail reste remplaçable.
+- Après trois échecs d’écriture consécutifs, Jam propose **Save failed** jusqu’à ce que l’écran accepte le message. Une nouvelle édition ne masque pas une panne persistante. Le banc simule 20 écritures partielles, le retour à une écriture complète puis un nouvel échec. La reprise reste espacée de 1,5 seconde à l’arrêt. Une coupure en cours d’écriture peut laisser un fichier incomplet. Un fichier vide est protégé. La copie de travail reste remplaçable.
 
 Les tests [anciens formats](../cfw/tests/test_j44_sets.py), [erreurs sur FAT](../cfw/tests/vdev_j44_file.py) et [New par la façade](../cfw/tests/vdev_j44_new.py) séparent l’injection d’erreurs, les fichiers de carte virtuelle et le geste de l’utilisateur. Le firmware d’origine n’a pas à lire les créations spécifiques à Jam.
 
@@ -281,13 +281,13 @@ La revue Fable a conduit à conserver trois fins supplémentaires au maximum, à
 
 | Mesure A01 | Play+ | Play RT | Play K66 |
 |---|---:|---:|---:|
-| Bloc ajouté libre (octets) | 1 928 | 1 404 | 8 148 |
-| Code et constantes supplémentaires face à J43, régions modifiées (octets) | 824 | 752 | 756 |
+| Bloc ajouté libre (octets) | 1 904 | 1 404 | 8 092 |
+| Code et constantes supplémentaires face à J43, régions modifiées (octets) | 848 | 804 | 812 |
 | Pile statique de `cfw_mod_tick → load → valid` (octets) | 2 948 | 2 960 | 2 960 |
 | Pile statique de `option_changed` (octets) | 56 | 64 | 64 |
 | Contrôles de construction ARM | 7/7 | 7/7 | 9/9 |
 
-Les 149 objets de mesure sont identiques aux objets des images. Sur RT, la fonction en place `cfw_mod_tick` laisse 376 octets sur 2 040. Jam reste à 4 076 sur 4 120 octets, `cfw_mod` à 9 844 et les réglages à 2 376. La somme des cadres ne mesure pas la pile maximale avec interruptions. Les 15 tests d’interruption sont passés. La comparaison avec J19 sur chaque profil couvre 1 792 combinaisons de LFO et 1 536 blocs USB.
+Les 149 objets de mesure sont identiques aux objets des images. Sur RT, la fonction en place `cfw_mod_tick` laisse 324 octets sur 2 040. Jam reste à 4 076 sur 4 120 octets, `cfw_mod` à 9 844 et les réglages à 2 376. La somme des cadres ne mesure pas la pile maximale avec interruptions. Les 15 tests d’interruption sont passés. La comparaison avec J19 sur chaque profil couvre 1 792 combinaisons de LFO et 1 536 blocs USB.
 
 ### Sortie de la vague A
 

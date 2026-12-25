@@ -16,7 +16,7 @@ Les deux lignes doivent afficher `OK`. Pour comparer directement les empreintes,
 
 | Usage | Chemin dans le kit | SHA-256 |
 |---|---|---|
-| Développement A01 | `Installation/Firmware/PlayPlus_FreePlay.ppf` | `55f9026e04680958362ce405c707ee0ec1d72590835fcd8d714e29e251fb6e0e` |
+| Développement A01 | `Installation/Firmware/PlayPlus_FreePlay.ppf` | `c1e0cedfe35bfeb2bd986bb6e39d0f9a0fbe3bcf0658b68e47dd739445193582` |
 | Retour officiel 1.3.0 | `Retour/Firmware/PlayPlus_v1.3.0.ppf` | `535a903dffea93b9e624c7d0f613823812f7f7b1df74c91e93e3e93e8de94876` |
 
 Conserve les images dans leurs dossiers séparés. Le fichier officiel correspond à la base 1.3.0. Il ne contient ni tes projets ni une sauvegarde de la version déjà installée. Garde aussi le firmware officiel de ta version actuelle si elle diffère. Ne publie ni les PPF ni l’archive.
