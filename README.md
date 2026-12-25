@@ -1,12 +1,35 @@
 # FreePlay
 
+## Play and Play+ · J4 generative variations
+
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [English guide and tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.en.md) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.fr.md)
+
+On a 16-step track, enter a note on every odd step. Tap the rightmost pad to reselect the track, including its rests. In **Randomize**, choose **Type** and turn past **Thin Out**. Return to the top row and raise the amount while the pattern plays.
+
+| Swap Steps | Scatter Steps | In Scale+ |
+|---|---|---|
+| [![Swap Steps on MIDI 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@58298924104859b9a7534e4875ab1c13613d8435/screens/jam/swap-steps.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@58298924104859b9a7534e4875ab1c13613d8435/screens/jam/swap-steps.png) | [![Scatter Steps on MIDI 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@58298924104859b9a7534e4875ab1c13613d8435/screens/jam/scatter-steps.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@58298924104859b9a7534e4875ab1c13613d8435/screens/jam/scatter-steps.png) | [![In Scale+ on sample track 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@58298924104859b9a7534e4875ab1c13613d8435/screens/jam/in-scale-plus.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@58298924104859b9a7534e4875ab1c13613d8435/screens/jam/in-scale-plus.png) |
+| Trade notes while keeping the rhythm. | At 100% in this example, the notes move to the eight even steps. | Above 50%, some notes can fall outside the scale if Scale Filter is off. |
+
+Turn back to **0%** to discard the preview. Press the physical **Save** key to apply it. To undo, press **Back**, then **Shift + Back**.
+
+**Tested in emulation only.** The Play+ 1.3.0 and both Play 1.6.0 profiles run J4. No experimental firmware or installer is published. The upstream downloads below do not include these changes.
+
+| Jam guides | English | Français |
+|---|---|---|
+| J4 | [Swap Steps, Scatter Steps and In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.en.md) | [Swap Steps, Scatter Steps et In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.fr.md) |
+| J3 | [Echo and Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.en.md) | [Echo et Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md) |
+| J2 | [Scale, note length and arpeggios](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.en.md) | [Gamme, durée et arpèges](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) |
+| J1 | [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.en.md) | [Call & Response et correctifs MIDI](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) |
+| MIDI | [Roadmap and trade-offs](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.en.md) | [Priorités pour le jam](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md) |
+
 ## Play and Play+ · J3 Echo and Thin Out
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md)
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [English guide and tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.en.md) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md)
 
 On a MIDI track, open **Repeat**, hold **Shift** and press the lower left screen key. Turn **Echo** on. From ON, turn the encoder five steps to the preset name. Click, turn to browse, then click to load or press **Back** to cancel. **Oct PingPong** alternates between the octave above and the original note. **Swell** makes each repeat louder.
 
-For a sparser groove, reselect the track and choose **Thin Out** in **Randomize** on a sample or MIDI track. The pads dim as you turn the knob. Below 75%, the first step of every group of four is protected. Press **Apply** to keep the result or turn the amount back to zero to restore the full phrase.
+For a sparser groove, reselect the track and choose **Thin Out** in **Randomize** on a sample or MIDI track. The pads dim as you turn the knob. Below 75%, the first step of every group of four is protected. Press **Save** to keep the result or turn the amount back to zero to restore the full phrase.
 
 | Oct PingPong | Swell | Thin Out |
 |---|---|---|
@@ -16,9 +39,9 @@ For a sparser groove, reselect the track and choose **Thin Out** in **Randomize*
 
 ## Play and Play+ · J2 generative jam
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) · [Roadmap](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [English guide and tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.en.md) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.en.md) · [Roadmap](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.en.md)
 
-Reselect the track after entering your notes. In **Randomize**, use **In Scale** to vary the melody within each track’s scale, **Note Length** to change how long MIDI notes play, or **Call & Response** to give the phrase a new ending. Listen as you turn the knob, then press **Apply** to keep the result. To undo, leave the page with **Back** and press **Shift + Back**.
+Reselect the track after entering your notes. In **Randomize**, use **In Scale** to vary the melody within each track’s scale, **Note Length** to change how long MIDI notes play, or **Call & Response** to give the phrase a new ending. Listen as you turn the knob, then press **Save** to keep the result. To undo, leave the page with **Back** and press **Shift + Back**.
 
 | In Scale | MIDI Note Length | Call & Response |
 |---|---|---|
