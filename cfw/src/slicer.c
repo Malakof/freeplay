@@ -635,7 +635,7 @@ static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
         sample.ch[1] = sm->ch[1];
 #endif
     cfw_edit_lock();
-    if (PTR(pitch, PITCH_READER) != rd)
+    if (cfw_ram.view.pool_busy || PTR(pitch, PITCH_READER) != rd)
         goto done;
     if (PTR(rd, RD_DATA) != (const void *)sample.ch[0] ||
 #if ST_MAXCH > 1
@@ -661,6 +661,7 @@ static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
     U32(rd, RD_ATTACK_END) = (a >> 7) + 1, U32(rd, RD_DECAY_START) = b >> 7 ? (b >> 7) - 1 : 0; /* (no
         * attack / decay: stock's one block against a click; a slice ending in block 0 must not wrap to 0xffffffff) */
     U8(rd, RD_REVERSE) = 0;
+    cfw_ram.view.audition |= (u8)(1u << t);
     __asm__ volatile("dmb" ::: "memory"); /* Clang can move the ACTIVE store ahead of the envelope fields. */
     U8(rd, RD_ACTIVE) = 1;
 done:
@@ -796,8 +797,9 @@ int cfw_slicer_engine(void *app, u32 t, u32 kind, u32 id, u32 val)
 void cfw_slicer_unlatch(void) /* (pages.c: the page changed) */
 {
     struct slicer *l = state(0);
+    cfw_stop_auditions(0);
     if (l) {
-        l->eng = l->editing = l->undo.live = 0;
+        l->eng = l->editing = l->undo.live = l->place = 0;
 #ifdef BEAT_SLICER
         beat_cancel(l);
 #endif
@@ -811,15 +813,42 @@ u32 cfw_slicer_state(void)
                    (u32)(l->up && (l->down[0] | l->down[1] | l->down[2] | l->down[3])) << 2 : 0;
 }
 
-/* the Slicer view's input (pages.c: a Slice track's Start / End page). 1 = taken */
+/* A click can close PLACE or APPLY on press. Its release must never go to
+ * the stock Menu, including when a page switch intervenes. */
+int cfw_slicer_tail(u32 id, u32 val)
+{
+    if (id != BTN_CLICK && id != BTN_TOP && id != BTN_BOT)
+        return 0;
+    u32 bit = 1u << id;
+    u32 held = cfw_ram.view.slicer_keys & bit;
+    if (val == IN_PRESS || val == IN_RELEASE)
+        cfw_ram.view.slicer_keys &= (u8)~bit;
+    return val != IN_PRESS && held;
+}
+
+static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val);
 int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
 {
+    if (kind == IN_KEY && cfw_slicer_tail(id, val))
+        return 1;
+    int taken = handle_input(app, t, kind, id, val);
+    if (taken && kind == IN_KEY && val == IN_PRESS && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT))
+        cfw_ram.view.slicer_keys |= (u8)(1u << id);
+    return taken;
+}
+
+/* the Slicer view's input (pages.c: a Slice track's Start / End page). 1 = taken */
+static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
+{
+    if (kind == IN_PAD && cfw_ram.view.pool_busy)
+        return 1; /* the channel vector may itself be moving */
     struct slicer *l = state(1);
     struct cfw_pts *pt = cfw_pts();
     u16 *c = list(app, t);
     u32 shift = cfw_ram.view.shift & 1;
     if (!l || !pt || !c)
         return 0;
+    int place_key = kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT);
 #ifndef BEAT_SLICER
     follow(l, pt, t, c);
 #endif
@@ -926,7 +955,7 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         if (!have) {
             l->place = 0;
             cfw_toast("Sample missing");
-            return kind == IN_ENC || knob || (kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT));
+            return kind == IN_ENC || knob || place_key;
         }
         if (kind == IN_ENC || knob) {
             u32 old = l->place;
@@ -936,7 +965,7 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
                 shuffle(l, app, t, c, sample);
             return 1;
         }
-        if (kind != IN_KEY || (id != BTN_TOP && id != BTN_BOT && id != BTN_CLICK))
+        if (!place_key)
             return 0;
         if (val == IN_PRESS) {
             if (l->place == PL_SHUFFLE + 1) {
@@ -1110,6 +1139,7 @@ void cfw_slicer_tick(void *app)
     struct slicer *l = state(0);
     if (!l || !l->up || --l->up)
         return;
+    cfw_stop_auditions(0);
 #ifdef BEAT_SLICER
     beat_cancel(l);
 #endif
