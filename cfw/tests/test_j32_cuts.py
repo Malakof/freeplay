@@ -335,7 +335,10 @@ def check_stale(d):
         before = d.image()
         for addr in d.dirty:
             e.w8(addr, 0)
+        d.toasts.clear()
         d.back()
+        expected = 'No cut undo' if reason in ('track', 'page') else 'Source changed'
+        assert d.toasts == [expected], (reason, d.toasts)
         assert d.image() == before and not any(e.r8(a) for a in d.dirty), reason
         assert d.undos() == ['Slice'], reason
 
@@ -351,11 +354,16 @@ def check_gestures(d):
     second = d.image()
     assert first != second and d.undos() == ['Slice', 'Slice']
     d.held = 1
+    d.toasts.clear()
     d.back()
+    assert d.toasts == ['Release steps'], d.toasts
     assert d.image() == second
     d.held = 0
     d.back()
     assert d.image() == first
+    d.toasts.clear()
+    d.back()
+    assert d.toasts == ['No cut undo'] and d.image() == first
     d.turn(1)
     assert d.undos() == ['Slice'] * 3  # a fresh gesture even with the same timestamp
     d.back()
