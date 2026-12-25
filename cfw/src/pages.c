@@ -2004,7 +2004,7 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
     /* an open FX / MIDI FX editor, the Slicer's PLACE take Back first (close it); a latched extra value or ENGINE (the
      * control rules): Back lets go of it, the view stays */
     if (kind == IN_KEY && id == BTN_BACK && val == IN_PRESS && knob_page && g->in_view && !g->fxe && !cfw_mfx_open() &&
-        !(cfw_slicer_state() & 3) && !g->xsel) {
+        !(cfw_slicer_state() & 3) && !g->xsel && !((v->shift & 1) && slicer_view(g->app, g->home, g->page))) {
         g->in_view = 0;
         g->smpview = 0;
         g->sed = 0;

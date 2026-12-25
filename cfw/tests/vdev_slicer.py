@@ -58,6 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ppf')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--cut-undo', action='store_true', help='check the local Undo of the last cut gesture')
     a = ap.parse_args()
     work = os.path.join(os.environ.setdefault('VPLAY_DIR', os.path.join('/tmp', 'vplay-' + str(os.getuid()))), 'slicer')
     os.makedirs(work, exist_ok=True)
@@ -325,6 +326,30 @@ def main():
     got = se(d, TRIGS)
     check('slice 3\'s start moved: trig 5 (slice 2) ends there, trig 9 (slice 3) starts there, trigs 1 / 13 untouched',
           q != want[2][0] and got == [want[0], (want[1][0], q), (q, want[2][1]), (100, want[3][1])], f'{got} q {q}')
+
+    if a.cut_undo:
+        ref = want[:3] + [(100, want[3][1])]
+        shift_tap(d, BTN_BACK)
+        check('one Shift + Back restores cut and both associated steps',
+              d.tiles() == ['SLICES', 'CUT'] and cutlist(d) == equal(8) and se(d, TRIGS) == ref,
+              str((d.tiles(), cutlist(d), se(d, TRIGS))))
+        if not results[-1]:
+            raise SystemExit(1)
+        shift_tap(d, BTN_CLICK)
+        check('merge changes the list and both edges', len(cutlist(d)) == 6 and se(d, TRIGS) != ref)
+        shift_tap(d, BTN_BACK)
+        check('Undo merge restores each half', cutlist(d) == equal(8) and se(d, TRIGS) == ref)
+        s.tap(BTN_CLICK, after_ms=400)
+        check('split changes list', len(cutlist(d)) == 8)
+        shift_tap(d, BTN_BACK)
+        check('Undo split', cutlist(d) == equal(8) and se(d, TRIGS) == ref)
+        s.tap(BTN_TOP, after_ms=300)
+        s.turn(1, after_ms=300)
+        check('new equal count', cutlist(d) == equal(12))
+        shift_tap(d, BTN_BACK)
+        check('Undo number', cutlist(d) == equal(8) and se(d, TRIGS) == ref)
+        s.shot(os.path.join(out, 'slicer-undo.png'))
+        raise SystemExit(0 if all(results) and not vp.stopped else 1)
 
     # --- 8. held trigs: the next slice -----------------------------------------------------------------
     s.tap(BTN_BACK, after_ms=400)                    # (the view closed: the pads are the steps again)
