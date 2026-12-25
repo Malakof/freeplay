@@ -66,7 +66,7 @@ FreePlay doesn't replace the firmware. It adds code and redirects a few things t
 - **Hooks.** A hook swaps one pointer in a table in the official firmware, or retargets one function call, so the firmware calls FreePlay's code. That code usually calls the original function too. They're all listed in `target.json`.
 - **The cave.** A run of unused space inside the official image. All hook targets live here, so a hook always lands on code that exists.
 - **The ext region.** New HEX records after the end of the image. Most features live here. The cave checks a header and a checksum (`cfw_ext_ok()`) before calling anything in it, so if an updater ever dropped those records, the device would fall back to stock behaviour and wouldn't crash.
-- **Scratch RAM.** `cfw_ram` is a small unused RAM window of 256 bytes, and it's full. Larger state is allocated from the heap once per boot and hangs off the knob pages' state in `pages.c`. The RT Play's heap is small, so keep state small.
+- **Scratch RAM.** `cfw_ram` is a small unused RAM window of 256 bytes, with a 168-byte `cfw_state` in the J19 release. Keep the final four bytes free for the K66 guard and check layout offsets before changing it. Larger state has separate allocations and board-specific limits. See the [J19 memory measurements](jam-j19.en.md#memory).
 
 There are no writable sections and no libc. Avoid struct assignment, because the compiler turns it into a `memcpy` call that doesn't exist. `switch` statements can generate jump tables the verifier can't size. If the build complains, write it as `if` chains or a lookup table.
 

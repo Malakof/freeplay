@@ -57,6 +57,21 @@ Le menu Jam utilise une table constante. Les fichiers d’affichage de la Play u
 
 Le gain net inclut l’alignement dans les zones de flash. Une section doit tenir d’un seul tenant. Les espaces ne sont donc pas interchangeables. Sur Play+, la version complète occupe 306 octets de plus. Le budget de l’état MIDI en RAM est distinct.
 
+## Mémoire
+
+Les deux compilations de la bêta reproduisent les empreintes ci-dessous. Avec Apple Clang 17 en configuration release, les 146 fichiers objets recompilés avec `-fstack-usage` restent identiques. Les valeurs de pile concernent une fonction à la fois. Les appels imbriqués et interruptions s’y ajoutent.
+
+| Octets | Play+ | Play RT | Play K66 |
+|---|---:|---:|---:|
+| État Jam dans sa réserve | 4 072 / 4 120 | 4 072 / 4 120 | 4 072 / 4 120 |
+| Plus grand espace continu des polices | 92 232 | 92 232 | 68 740 |
+| Pile de `cfw_mod_tick` | 2 696 | 2 704 | 2 704 |
+| Pile de `cfw_mfx_msg` | 120 | 128 | 128 |
+| Pile de `cfw_mod_block` | 88 | 96 | 96 |
+| Pile de `cfw_jam_audio` | 56 | 56 | 56 |
+
+La structure de modulation de 9 504 octets inclut la réserve Jam. Sur K66, il reste 16 octets dans la zone MIDI FX et 28 dans la zone USB. Les trois profils ne gardent que deux octets dans la zone de code réservée à la réverbération. Ces marges sont indépendantes. La profondeur maximale de pile et les pics de charge audio restent à mesurer sur les cartes.
+
 ## Essais
 
 | | Play+ | Play RT | Play K66 |

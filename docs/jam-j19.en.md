@@ -57,6 +57,21 @@ The Jam menu uses a constant table. Play display files use the same frame-pointe
 
 Net savings include alignment in flash. Each section must fit in a single gap. Free areas cannot be exchanged freely. The complete Play+ build uses 306 more bytes. The MIDI state budget in RAM is separate.
 
+## Memory
+
+Both beta builds reproduce the hashes below. Recompiling the 146 object files with Apple Clang 17 in release mode and `-fstack-usage` left them byte-identical. Stack figures cover one frame at a time. Nested calls and interrupts add to them.
+
+| Bytes | Play+ | Play RT | Play K66 |
+|---|---:|---:|---:|
+| Jam state within its reservation | 4,072 / 4,120 | 4,072 / 4,120 | 4,072 / 4,120 |
+| Largest contiguous font gap | 92,232 | 92,232 | 68,740 |
+| `cfw_mod_tick` stack | 2,696 | 2,704 | 2,704 |
+| `cfw_mfx_msg` stack | 120 | 128 | 128 |
+| `cfw_mod_block` stack | 88 | 96 | 96 |
+| `cfw_jam_audio` stack | 56 | 56 | 56 |
+
+The 9,504-byte modulation structure includes the Jam reservation. K66 has 16 bytes left in the MIDI FX region and 28 in the USB region. All three profiles have just two bytes left in the dedicated reverb code region. These limits are independent. Peak stack use and audio load still need measuring on hardware.
+
 ## Tests
 
 | | Play+ | Play RT | Play K66 |

@@ -1,8 +1,8 @@
 # Beat Slicer sur Play+
 
-[English](beat-slicer.md) · [Construction et résultats J18](jam-qualification.fr.md)
+[English](beat-slicer.md) · [Construction et résultats J19](jam-j19.fr.md)
 
-**Réservé à la Play+.** J18 intègre Beat, la détection automatique des attaques. Les captures viennent du prototype B1 en émulation. L’installateur 1.0.2 d’origine ne contient pas cette fonction.
+**Réservé à la Play+.** J19 intègre Beat, la détection automatique des attaques. Les captures viennent du prototype B1 en émulation. L’installateur 1.0.2 d’origine ne contient pas cette fonction.
 
 ## Découper une boucle
 
@@ -55,4 +55,4 @@ do
 done
 ```
 
-Les [résultats historiques B1](beat-slicer.md#historical-checks-for-b1) concernent le prototype. Avant tout essai de J18, consulte les [limites des tests](jam-qualification.fr.md) et la [procédure de retour](jam-j18-install.fr.md).
+Les [résultats historiques B1](beat-slicer.md#historical-checks-for-b1) concernent le prototype. Avant tout essai de J19, consulte les [limites des tests](jam-j19.fr.md) et la [procédure de retour](jam-j19-install.fr.md).
