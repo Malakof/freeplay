@@ -6,6 +6,8 @@
 
 In a copy of a project, choose a two-second mono loop at 44.1 kHz. Make one step play it. Open **Sample Start / End**, hold **Shift** and press the upper left key. Select **Slice** with the encoder, release **Shift** and press **Back**.
 
+[![Slice 4 before the first Play · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d98a8414434f47ad3aa8808454d25f8486fa5458/screens/jam/slicer-cold.png)](../screens/jam/slicer-cold.png)
+
 ## Compare two attacks
 
 Before starting the song, choose eight slices in **SLICES**. Alternate between two pads containing different attacks. The pads leave the pattern untouched. A cold voice starts from note 60 with the current voice settings. A voice that has already played that sample keeps its last pitch and level. An active voice playing another sample takes priority.

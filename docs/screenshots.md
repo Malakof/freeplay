@@ -85,7 +85,8 @@
  href="../screens/jam/follow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@7edda2dfa1323d4a7f65aa49e83dd03f80b7b2fa/screens/jam/follow.png" width="25%" align="top" alt="Pulses Follow · Play RT" title="Pulses Follow · Play RT"></a><a
  href="../screens/jam/fill-follow.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@56b942db834fce034d3815600cfa919c51fdcd33/screens/jam/fill-follow.png" width="25%" align="top" alt="Fill Follow · Play RT" title="Fill Follow · Play RT"></a><a
  href="../screens/jam/cpu-idle.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/cpu-idle.png" width="25%" align="top" alt="Audio CPU without audio callbacks · Play RT" title="Audio CPU without audio callbacks · Play RT"></a><a
- href="../screens/jam/beat-distinct.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/beat-distinct.png" width="25%" align="top" alt="Beat preview · three slices · Play+" title="Beat preview · three slices · Play+"></a>
+ href="../screens/jam/beat-distinct.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/beat-distinct.png" width="25%" align="top" alt="Beat preview · three slices · Play+" title="Beat preview · three slices · Play+"></a><a
+ href="../screens/jam/slicer-cold.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d98a8414434f47ad3aa8808454d25f8486fa5458/screens/jam/slicer-cold.png" width="25%" align="top" alt="Slice 4 before the first Play · Play+" title="Slice 4 before the first Play · Play+"></a>
 </p>
 
 [Back to the guide](../README.md) · [Français](screenshots.fr.md)

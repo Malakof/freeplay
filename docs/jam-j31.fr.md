@@ -6,6 +6,8 @@
 
 Sur une copie de projet, choisis une boucle mono de deux secondes à 44,1 kHz. Pose un pas qui utilise cette boucle. Dans **Sample Start / End**, maintiens **Shift** et appuie en haut à gauche. Sélectionne **Slice** à l’encodeur, relâche **Shift** et appuie sur **Back**.
 
+[![Tranche 4 avant la première lecture · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d98a8414434f47ad3aa8808454d25f8486fa5458/screens/jam/slicer-cold.png)](../screens/jam/slicer-cold.png)
+
 ## Comparer deux attaques
 
 Avant de lancer le morceau, règle huit tranches dans **SLICES**. Appuie alternativement sur deux pads qui contiennent des attaques différentes. Ces appuis n’écrivent rien dans le motif. Sur une voix vierge, le lecteur part de la note 60, avec les réglages de la voix. Si le bon sample a déjà joué, il conserve la dernière hauteur et le dernier niveau. Une voix active qui joue un autre sample garde la priorité.
