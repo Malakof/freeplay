@@ -293,6 +293,8 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
     x->dev[p] = dev, x->send[p] = send;
     if (type == MSG_ON && !vel)
         type = MSG_OFF;
+    if (type == MSG_OFF)
+        cfw_loop_off(cfw_jam_state(), ch, note, x->now);
     if (cfw_art_msg(ch, note, type == MSG_ON ? vel : 0, x->now))
         return 1;
     if (type == MSG_ON)

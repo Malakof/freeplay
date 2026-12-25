@@ -17,6 +17,8 @@ Le pas prend la main sur les effets MIDI permanents pendant son accord. Strum ga
 
 Le mode utilise le paramètre MIDI 11 avec une marque propre à cette branche. Les pas sans marque gardent leur fonctionnement initial. Un verrou étranger non nul reste intact. Utilise une copie du projet. La relecture depuis la carte sur matériel et les échanges avec un autre firmware restent à vérifier.
 
+**À partir de J10**, le chargement du projet accepte cette marque dans la banque MIDI. Dans J9 seul, une réouverture efface l’articulation. Le réglage End de la banque de samples garde sa plage habituelle. Le test `vdev_jam_project.py` enregistre Strum, change la valeur en mémoire puis retrouve Strum et l’accord majeur à la réouverture sur SD virtuelle.
+
 ## Tests
 
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_chord.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.

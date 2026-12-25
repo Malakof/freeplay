@@ -183,16 +183,19 @@ static void move_cc(struct jam *j, u32 k, u32 now, u32 beat)
 int cfw_jam_pad(void *l, u32 pad, u32 action)
 {
     u32 col = pad % LED_COLS;
-    if (pad >= LED_COLS * PAD_ROWS || col < 10 || col > 13)
+    if (pad >= LED_COLS * PAD_ROWS || col < 10 || col > 15)
         return 0;
     struct jam *j = cfw_jam_state();
     if (!j)
         return 0;
     u32 k = (col - 10) * 8 + pad / LED_COLS;
-    u32 bit = 1u << k;
-    if (action != IN_PRESS && (j->held & bit)) {
+    u32 bit = 1u << (k & 31);
+    if (action != IN_PRESS && ((k < 32 ? j->held : j->loop_down) & bit)) {
         if (action == IN_RELEASE) {
-            j->held &= ~bit;
+            if (k < 32)
+                j->held &= ~bit;
+            else
+                j->loop_down &= (u16)~bit;
             if ((j->request & 255) == k + 1)
                 j->request = 0;
         }
@@ -202,9 +205,13 @@ int cfw_jam_pad(void *l, u32 pad, u32 action)
     u32 rows = U32(sel, SEL_TRACKS) >> 8 & 255;
     if (action != IN_PRESS || !rows || !performing(ctrl) || keyboard(ctrl) || !U8(sel, SEL_SYNTH_BANK) || U8(l, LISTENER_SHIFT))
         return 0;
-    j->held |= bit;
+    if (k < 32)
+        j->held |= bit;
+    else
+        j->loop_down |= (u16)bit;
     j->request = (++j->serial << 16) | (rows << 8) | (k + 1);
-    cfw_toast(k < 16 ? echo[k].label : routes(j, rows << 8) ? motion[k - 16].label : "No MIDI route");
+    cfw_toast(k >= 32 ? cfw_loop_name(k - 32) : k < 16 ? echo[k].label :
+              routes(j, rows << 8) ? motion[k - 16].label : "No MIDI route");
     return 1;
 }
 
@@ -213,7 +220,7 @@ void cfw_jam_stop(void)
     struct jam *j = cfw_jam_state();
     if (j) {
         j->request = 0;
-        j->cancel = 1;
+        j->cancel = j->reset_history = 1;
     }
 }
 
@@ -231,6 +238,7 @@ void cfw_jam_audio(u32 now, u32 beat)
         return;
     cfw_art_tick(j, now, beat);
     u32 req = j->request;
+    cfw_loop_tick(j, req, now, beat);
     if (req != j->active) {
         for (u32 i = 0; i < JAM_VOICES; i++)
             release(j->voice + i);
@@ -241,6 +249,8 @@ void cfw_jam_audio(u32 now, u32 beat)
     if (!req)
         return;
     u32 k = (req & 255) - 1;
+    if (k >= 32)
+        return;
     if (k >= 16) {
         move_cc(j, k - 16, now, beat);
         return;
@@ -280,6 +290,8 @@ void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
         j->dest[j->source - 9] = (u8)(ch + 1);
     else
         return;
+    if (vel)
+        cfw_loop_record(j, ch, note, vel, now);
     u32 req = j->active;
     if (!vel || (req & 255u) - 1u >= 16u || req != j->request || !(req & (1u << (j->source - 1))))
         return;
@@ -306,6 +318,8 @@ void cfw_jam_trigger(void *step, void *ctx, void *event)
         return;
     }
     u32 t = off / BUF_TRACK_STRIDE;
+    if (t >= 8 && (j->loop_rows >> (t - 8) & 1))
+        return; /* only replace rows that have notes in this exact cut */
     j->art = t >= 8 ? (u8)cfw_art_of(step) : 0;
     j->first = 1;
     j->source = (u8)(t + 1);
@@ -329,12 +343,17 @@ const u8 *cfw_jam_led(void *ctrl, u32 row)
 void cfw_jam_main(struct jam *j, void *app, void *buf)
 {
     u8 *ctrl = (u8 *)app + APP_CTRL;
+    void *grid = PTR(ctrl, CTRL_STEP_MODE);
+    if (cfw_ptr_ok(grid)) {
+        u32 solo = U32(grid, MODE_MUTE + 4);
+        j->mute = (u8)((U32(grid, MODE_MUTE) | (solo ? ~solo : 0)) >> 8);
+    }
     if (j->request && (buf != j->buf || !performing(ctrl) || keyboard(ctrl) || !U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) ||
                        ((j->request ^ U32(ctrl + CTRL_SEL, SEL_TRACKS)) & 0xff00)))
         j->request = 0;
     if (buf != j->buf) {
         cfw_edit_lock();
-        j->cancel = 1;
+        j->cancel = j->reset_history = 1;
         cfw_zero(j->dest, sizeof j->dest);
         j->buf = buf;
         cfw_edit_unlock();

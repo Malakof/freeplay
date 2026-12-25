@@ -17,6 +17,8 @@ The step takes priority over permanent MIDI effects for that chord. Strum sustai
 
 This branch marks the articulation in MIDI parameter 11. Untagged steps keep their original behaviour. Nonzero foreign locks are preserved. Work on a project copy. Hardware SD reload and round trips through another firmware still need testing.
 
+**Starting with J10**, project loading accepts this tag in the MIDI bank. In J9 alone, reopening a project clears the articulation. Sample End retains its original range. The `vdev_jam_project.py` test saves Strum, changes the value in memory and recovers Strum and the major chord when reopening the project from a virtual SD card.
+
 ## Tests
 
 Run `cfw/tests/vdev_chord.py` with the profile’s PPF and virtual SD on Play+ 1.3.0 and Play 1.6.0 RT and K66. These checks cover emulated firmware. Controls, latency and musical results still need testing on hardware.

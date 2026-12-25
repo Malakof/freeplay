@@ -1,5 +1,5 @@
 /* Per-step articulation. The MIDI bank's unused parameter 11 is a 16-bit
- * field with a stock range of 0..0. Leave the global table alone. The high
+ * field. Only its load range changes (target.json), not its default. The high
  * byte distinguishes our locks from old data. Never touch sample End. */
 #include "jam.h"
 extern char fw_app_obj[];
@@ -98,7 +98,7 @@ int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now)
         for (u32 pass = 0; pass < 2; pass++)
             for (u32 t = 0; t < 8; t++) {
                 struct jam_chord *a = &j->chord[t];
-                if (!a->n || (pass ? a->ch : a->previous) != ch)
+                if ((pass ? !a->n : !a->pending) || (pass ? a->ch : a->previous) != ch)
                     continue;
                 u8 *bits = pass ? &a->held : &a->pending;
                 u8 *notes = pass ? a->notes : a->stale;
@@ -122,13 +122,9 @@ int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now)
     if (j->first) {
         j->first = 0;
         silence(a);
-        if (!j->art) {
-            a->n = 0;
-            return 0;
-        }
         /* Multiple overlapping copies of the same chord can have more
          * than one pending gate per pitch. Keep eight distinct keys. */
-        if (!a->n || a->previous != a->ch)
+        if (a->previous != a->ch)
             a->pending = 0;
         a->previous = a->ch;
         for (u32 m = a->n ? a->held : 0; m; m &= m - 1) {
@@ -146,6 +142,10 @@ int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now)
             }
             if (a->count[i] < 255)
                 a->count[i]++;
+        }
+        if (!j->art) {
+            a->n = 0;
+            return 0;
         }
         a->ch = (u8)ch;
         a->started = a->due = now;
@@ -199,6 +199,8 @@ void cfw_art_tick(struct jam *j, u32 now, u32 beat)
     j->cancel = 0;
     for (u32 t = 0; t < 8; t++) {
         struct jam_chord *a = &j->chord[t];
+        if (stop)
+            a->pending = 0;
         if (!a->n)
             continue;
         if (stop || !a->held || now - a->started >= 32 * beat) {

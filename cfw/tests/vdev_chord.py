@@ -87,6 +87,38 @@ def run(ppf, work):
     offs = [n for dev, k, n, _ in events if k == 5 and dev == 'Jack']
     check('overlapping chords release all notes', len(ons) >= 4 and not (Counter(ons) - Counter(offs))
           and all(n in offs for n in (60, 64, 67)), (ons, offs))
+    # Plain, different note between two identical long arpeggios. The old
+    # chord's offs must not terminate the third step one half-beat early.
+    vp.mu.mem_write(second + 20, bytes(2))
+    vp.call_fn(d.vfn(second, 0x10), second, 10, 0)
+    vp.call_fn(d.vfn(second, 0x10), second, 6, 62)
+    events.clear()
+    s.tap(BTN_PLAY, hold_ms=40, after_ms=830)
+    s.tap(BTN_PLAY, hold_ms=40, after_ms=180)
+    pitches = [n for dev, k, n, _ in events if k == 4 and dev == 'Jack']
+    check('old offs survive the intervening plain step', 62 in pitches and
+          len(pitches[pitches.index(62)+1:]) >= 4, events[:30])
+    # Stock cuts a matching plain chord before triggering its replacement.
+    # Replay both transitions through the real sequencer, including its Offs.
+    tag = bytes(vp.mu.mem_read(st, 42))
+    plain = bytearray(tag)
+    plain[20:22] = b'\0\0'
+    plain[39] &= ~8
+    for label, sequence in [('plain, Up', [plain, tag]), ('Up, plain, Up', [tag, plain, tag])]:
+        for c in range(3):
+            dst = d.step(8, c)
+            if c < len(sequence):
+                vp.mu.mem_write(dst, bytes(sequence[c]))
+            else:
+                vp.call_fn(d.vfn(dst, 8), dst, 0)
+        events.clear()
+        s.tap(BTN_PLAY, hold_ms=40, after_ms=830)
+        s.tap(BTN_PLAY, hold_ms=40, after_ms=180)
+        notes = [n for dev, k, n, _ in events if k == 4 and dev == 'Jack']
+        offs = [n for dev, k, n, _ in events if k == 5 and dev == 'Jack']
+        check(label + ' on identical pitches preserves all four arp attacks',
+              notes[-4:] == [60, 64, 67, 60] and len(notes) >= 7 and
+              not (Counter(notes) - Counter(offs)), events[:30])
     for c in (1, 2):
         step = d.step(8, c)
         vp.call_fn(d.vfn(step, 8), step, 0)

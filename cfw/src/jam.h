@@ -12,6 +12,12 @@ struct jam_chord {
     u8 notes[8], n, held, strum, sound, vel, style, pos, ch;
     u8 stale[8], count[8], pending, previous;
 };
+#define JAM_HISTORY 32
+struct loop_note {
+    u32 at;
+    union { u32 duration, off; }; /* freeze converts duration to ticks before playback */
+    u8 ch, note, vel, row, gate, age, pos, on; /* on: 0 idle, 1 playing, 2 deferred */
+};
 struct jam {
     void *buf;
     volatile u32 hit[NUM_TRACKS];
@@ -27,6 +33,11 @@ struct jam {
     u8 value, art, first;
     volatile u8 cancel;
     struct jam_chord chord[8];
+    u32 phase;
+    u16 loop_down;
+    u8 write, frozen, loop_len, loop_rows;
+    volatile u8 reset_history, mute;
+    struct loop_note hist[JAM_HISTORY];
 };
 struct jam *cfw_jam_state(void);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
@@ -45,3 +56,8 @@ int cfw_art_input(u32 slot, u32 id, u32 val);
 int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now);
 void cfw_art_tick(struct jam *j, u32 now, u32 beat);
 u32 cfw_arp_at(u32 mode, u32 k, u32 tot, u32 r);
+const char *cfw_loop_name(u32 k);
+void cfw_loop_record(struct jam *j, u32 ch, u32 note, u32 vel, u32 now);
+void cfw_loop_off(struct jam *j, u32 ch, u32 note, u32 now);
+void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat);
+_Static_assert(sizeof(struct jam) <= 1408, "Perform state budget");
