@@ -8,7 +8,7 @@ from vdev_jam import main, link_symbol
 import hle
 
 
-def run(ppf, work):
+def setup(ppf, work):
     d = jack_track(ppf, work)
     s, vp, results = d.s, d.vp, []
     st = d.step(8, 0)
@@ -40,6 +40,21 @@ def run(ppf, work):
         if m[0] in (4, 5):
             events.append((dest, 4 if m[0] == 4 and m[7] else 5, m[6], cpu.audio_blocks))
 
+    put(6, 60)
+    put(1, 240)
+    put(10, 3)
+    check('old step is untouched', vp.call_fn(art, st) == 0)
+    vp.hook_addr(STOCK_HANDLER, lambda cpu: listen(cpu, 'Jack'))
+    if not PLAY:
+        vp.hook_addr(0x600ddf44, lambda cpu: listen(cpu, 'Synth'))
+    hle.enable_audio(vp)
+    return d, st, art, results, events, check, put, edit
+
+
+def run(ppf, work):
+    d, st, art, results, events, check, put, edit = setup(ppf, work)
+    s, vp = d.s, d.vp
+
     def play(label, dest, style):
         events.clear()
         s.tap(BTN_PLAY, hold_ms=40, after_ms=640)
@@ -52,14 +67,6 @@ def run(ppf, work):
               (on[0][1] == on[2][1] if style == 0 else on[0][1] < on[1][1] < on[2][1]), on)
         check(label + ' releases', bool(on) and not (Counter(pitches) - Counter(off)), (on, off))
 
-    put(6, 60)
-    put(1, 240)
-    put(10, 3)
-    check('old step is untouched', vp.call_fn(art, st) == 0)
-    vp.hook_addr(STOCK_HANDLER, lambda cpu: listen(cpu, 'Jack'))
-    if not PLAY:
-        vp.hook_addr(0x600ddf44, lambda cpu: listen(cpu, 'Synth'))
-    hle.enable_audio(vp)
     play('plain', 'Jack', 0)
     edit(20, 'step-strum.png')
     check('Shift + Chord to Strum', vp.call_fn(art, st) == 20 and d.is_on(8, 0)

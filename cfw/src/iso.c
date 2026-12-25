@@ -131,7 +131,7 @@ static void all_off(struct iso *s)
     void *sm = PTR(ctrl(), CTRL_STEP_MODE);
     for (u32 i = 0; i < 128; i++)
         if (s->held[i]) {
-            if (cfw_ptr_ok(sm))
+            if (cfw_ptr_ok(sm) && !other_pad(s, i))
                 fw_kb_note((char *)sm + SM_KB, s->held[i] - 1, 0, 0);
             s->held[i] = 0;
         }

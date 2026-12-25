@@ -327,7 +327,7 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
             if (i != j || a->note[i] != note) /* one Off per On, including unisons */
                 a->note[j] = a->note[i], a->v[j] = a->v[i], j++;
         if (j == n)
-            return 0;
+            return cfw_art_defer(ch, note);
         if (!(a->n = (u8)j))
             stop_note(x, a);
         return 1;

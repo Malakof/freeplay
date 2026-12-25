@@ -11,6 +11,7 @@ struct jam_chord {
     u32 started, due, off;
     u8 notes[8], n, held, strum, sound, vel, style, pos, ch;
     u8 stale[8], count[8], pending, previous;
+    u8 moved, deferred; /* one new pitch at most per inversion */
 };
 #define JAM_HISTORY 32
 struct loop_note {
@@ -65,6 +66,7 @@ int cfw_jam_select(void *l, u32 pad, u32 action);
 void cfw_jam_cc(u32 ch, u32 cc, u32 value);
 u32 cfw_art_of(const u8 *st);
 int cfw_art_input(u32 slot, u32 id, u32 val);
+int cfw_art_defer(u32 ch, u32 note);
 int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now);
 void cfw_art_tick(struct jam *j, u32 now, u32 beat);
 u32 cfw_arp_at(u32 mode, u32 k, u32 tot, u32 r);

@@ -3,8 +3,8 @@
 from vdev_jam import main, link_symbol
 from vdev_length import jack_track
 from vdev_options import open_jam, set_row
-from vdev_midifx import PLAY, STOCK_HANDLER, BTN_PLAY
-from unicorn.arm_const import UC_ARM_REG_R1
+from vdev_midifx import PLAY, STOCK_HANDLER, BTN_PLAY, K66
+from unicorn.arm_const import UC_ARM_REG_R1, UC_ARM_REG_R3
 from collections import Counter
 import flows
 import hle
@@ -106,7 +106,19 @@ def run(ppf, work):
     v.inputs.pad(7, 1, 1)
     assert not listen_after()
     print('PASS unison, Play and Stop with a held key')
-    print('13/13 passed')
+    assert not (Counter(n for k,n in events if k==4)-Counter(n for k,n in events if k==5))
+    # Leaving View while both fingers are still down must send exactly one Off.
+    keys = []
+    addr = 0x23334 if K66 else 0x60049018 if PLAY else 0x600d2394
+    v.hook_addr(addr, lambda cpu: keys.append((cpu.mu.reg_read(UC_ARM_REG_R1),
+                                              cpu.mu.reg_read(UC_ARM_REG_R3))))
+    for r, c in ((7, 3), (6, 0)):
+        v.inputs.pad(r, c, 0)
+        s.run_ms(65)
+    s.tap(11, after_ms=190)
+    print('keyboard', keys)
+    assert len(keys) == 2 and keys[0][1] == 1 and keys[1] == (keys[0][0], 0)
+    print('15/15 passed')
     return True
 
 

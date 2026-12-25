@@ -17,13 +17,13 @@ def run(ppf, work):
     s.run_ms(100)
     vp.inputs.button(BTN_SHIFT, 0)
     s.run_ms(70)
-    s.knob(7, 20, after_ms=120)
+    s.knob(7, 32, after_ms=120)
     vp.inputs.button(BTN_SHIFT, 1)
     s.run_ms(100)
     vp.inputs.pad(0, 0, 1)
     s.run_ms(350)
-    assert d.param(8, 0, 11) == 0x4a14
-    print('PASS tagged Strum on the old MIDI step')
+    assert d.param(8, 0, 11) == 0x4a20
+    print('PASS tagged Inv Down Strum on the old MIDI step')
 
     def file_menu(index):
         flows.close_menu(s)
@@ -45,8 +45,8 @@ def run(ppf, work):
     assert project, names
     s.run_ms(1100)
     pattern = sdcard.read_file(vp.card.path, f'/Projects/{project}/PATTERNS/0.pattern')
-    assert pattern and b'\x14\x4a' in pattern
-    print('PASS Strum field in saved pattern')
+    assert pattern and b'\x20\x4a' in pattern
+    print('PASS Inv Down Strum field in saved pattern')
 
     def rows():
         q = vp.r32(vp.profile['cfw_ram'] + 0x18)
@@ -67,10 +67,10 @@ def run(ppf, work):
     s.tap(9, after_ms=1500)
     for _ in range(12):
         s.run_ms(650)
-        if d.param(8, 0, 11) == 0x4a14:
+        if d.param(8, 0, 11) == 0x4a20:
             break
-    assert not vp.stopped and d.is_on(8, 0) and d.param(8, 0, 11) == 0x4a14 and d.param(8, 0, 10) == 3
-    print('PASS Open Project restores Strum and the major chord')
+    assert not vp.stopped and d.is_on(8, 0) and d.param(8, 0, 11) == 0x4a20 and d.param(8, 0, 10) == 3
+    print('PASS Open Project restores Inv Down Strum and the major chord')
     print('3/3 passed')
     return True
 

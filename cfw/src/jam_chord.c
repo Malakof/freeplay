@@ -7,13 +7,16 @@ extern char fw_app_obj[];
 #define ART_LOCK 8u /* bit 11, in STEP_MASK + 1 */
 #define ART_TAG 0x4a
 #define STRUM 20
+#define INV_UP 29
+#define INV_DOWN 30
 static const char *const labels[] = {
     "ARP Off", "Up 1/16", "Down 1/16", "UpDown 1/16", "Random 1/16",
     "Up 1/32", "Down 1/32", "UpDown 1/32", "Random 1/32",
     "Up 1/8", "Down 1/8", "UpDown 1/8", "Random 1/8", "Up 1/16T", "Down 1/16T",
     "Up 2 Oct", "UpDown 2 Oct", "Converge", "Diverge", "Pinky", "Strum",
     "Up 1/4", "Down 1/4", "UpDown 1/4", "Random 1/4",
-    "Up 1/2", "Down 1/2", "UpDown 1/2", "Random 1/2"
+    "Up 1/2", "Down 1/2", "UpDown 1/2", "Random 1/2",
+    "Invert Up", "Invert Down", "Inv Up Strum", "Inv Down Strum"
 };
 #define NART (sizeof labels / sizeof labels[0])
 
@@ -72,11 +75,67 @@ int cfw_art_input(u32 slot, u32 id, u32 val)
     return 1;
 }
 
+/* Translate only the output. The stock scheduler releases the original
+ * pitches, so held and stale must keep indexing the sorted input. */
+static u32 voiced(const struct jam_chord *a, u32 k)
+{
+    const u8 *p = a->notes;
+    if (a->style < INV_UP || a->n < 2)
+        return p[k];
+    int up = (a->style & 1);
+    u32 from = up ? 0 : a->n - 1;
+    s32 moved = p[from] + (up ? 12 : -12);
+    if (moved < 0 || moved > 127)
+        return p[k];
+    u32 rank = 0;
+    for (u32 i = 0; i < a->n; i++) {
+        if (p[i] == moved)
+            return p[k];
+        if (i != from && p[i] < moved)
+            rank++;
+    }
+    if (k == rank)
+        return (u32)moved;
+    if (up && k < rank)
+        return p[k + 1];
+    if (!up && k > rank)
+        return p[k - 1];
+    return p[k];
+}
+
+/* Stock may release an earlier, longer trig on the newly voiced pitch.
+ * Only defer after channel ARP has had its Off. Retain up to three extra
+ * releases for receivers that count Note Ons. Bound the burst on Stop. */
+int cfw_art_defer(u32 ch, u32 note)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return 0;
+    u32 mask;
+    int taken = 0;
+    __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
+    for (u32 t = 0; t < 8; t++) {
+        struct jam_chord *a = &j->chord[t];
+        if (a->moved == note + 1 && a->ch == ch && a->deferred < 3) {
+            a->deferred++;
+            taken = 1;
+            break;
+        }
+    }
+    __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
+    return taken;
+}
+
 static void silence(struct jam_chord *a)
 {
+    u32 moved = a->moved;
+    a->moved = 0;
+    for (u32 i = 0; moved && i < a->deferred; i++)
+        cfw_jam_send(a->ch, 5, moved - 1, 0);
+    a->deferred = 0;
     for (u32 i = 0; i < a->n; i++)
         if (a->strum >> i & 1)
-            cfw_jam_send(a->ch, 5, a->notes[i], 0);
+            cfw_jam_send(a->ch, 5, voiced(a, i), 0);
     if (a->sound)
         cfw_jam_send(a->ch, 5, a->sound - 1u, 0);
     a->sound = a->strum = 0;
@@ -169,12 +228,22 @@ int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now)
 static void advance(struct jam_chord *a, u32 now, u32 beat)
 {
     u32 style = a->style, k = a->pos++;
-    if (style == STRUM) {
-        if (k < a->n) {
+    if (style == STRUM || style >= INV_UP) {
+        if (style == INV_UP || style == INV_DOWN)
+            a->pos = a->n;
+        for (; k < a->pos; k++) {
             a->strum |= (u8)(1u << k);
-            cfw_jam_send(a->ch, 4, a->notes[k], a->vel);
-            a->due = now + beat / 32;
+            u32 pitch = voiced(a, k);
+            if (style >= INV_UP) {
+                u32 i = 0;
+                while (i < a->n && a->notes[i] != pitch)
+                    i++;
+                if (i == a->n)
+                    a->moved = (u8)(pitch + 1);
+            }
+            cfw_jam_send(a->ch, 4, pitch, a->vel);
         }
+        a->due = now + beat / 32;
         return;
     }
     static const u8 rates[] = {24, 12, 48, 16};
@@ -210,7 +279,7 @@ void cfw_art_tick(struct jam *j, u32 now, u32 beat)
         }
         if (a->sound && (s32)(now - a->off) >= 0)
             silence(a);
-        if ((s32)(now - a->due) >= 0 && (a->style != STRUM || a->pos < a->n))
+        if ((s32)(now - a->due) >= 0 && ((a->style != STRUM && a->style < INV_UP) || a->pos < a->n))
             advance(a, now, beat);
     }
 }
