@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Unicorn instruction callbacks in isolated J18 audio and MIDI paths, never CPU time.
+"""Compare Unicorn instruction callbacks in isolated Jam audio and MIDI paths, never CPU time.
 Run with a matching link map, VPLAY_PROFILE and a fresh VPLAY_DIR per image/board.
 """
 from itertools import groupby

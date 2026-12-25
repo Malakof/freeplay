@@ -1,5 +1,7 @@
 # J18 · Firmware headroom
 
+> These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
+
 [Français](jam-size.fr.md) · [Audio workload](jam-performance.en.md) · [Functional tests](jam-tests.en.md)
 
 **Start with the Jam menu on all three profiles, then the display code on Play.** Combined with font compression, these three experiments free 614 bytes on Play+ and 2,515 on each Play board. All Play+ savings are in the font area. Auto Name still has 261 bytes free.

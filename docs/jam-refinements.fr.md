@@ -1,5 +1,7 @@
 # Après J18 · Trois raffinements pour le jeu en direct
 
+> Ces résultats et propositions concernent J18. [Correction MIDI, mesures et essais de J19](jam-j19.fr.md).
+
 [English](jam-refinements.en.md) · [Guide J18](jam-j18.fr.md) · [Feuille de route](jam-roadmap.fr.md) · [Essais](jam-tests.fr.md)
 
 **Propositions pour Play+ et les deux Play, absentes de J18.** Après une revue indépendante de Fable et une vérification du code, **On Fill** arrive en tête. Prépare une transition pendant que le rythme d’origine joue, puis lance-la du bout du doigt.

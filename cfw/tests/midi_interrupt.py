@@ -50,10 +50,10 @@ class MidiInterrupt(unittest.TestCase):
         e.call(self.sym['cfw_mfx_main'], e.alloc(0x5000))  # initialises struct mfx
         e.w32(self.mx + 8, 8192)  # beat in frames, so each 1/16 is exactly 16 audio blocks
 
-    def event(self, kind, pitch, velocity=0):
+    def event(self, kind, pitch, velocity=0, *, taken=None):
         self.e.write(self.msg, struct.pack('<IBBBB', kind, 0, 0, pitch, velocity))
-        taken = self.e.call(self.sym['cfw_mfx_msg'], self.dev, self.msg, self.sink, 0)
-        self.assertEqual(taken, int(kind == ON))  # CC123 still goes to stock
+        result = self.e.call(self.sym['cfw_mfx_msg'], self.dev, self.msg, self.sink, 0)
+        self.assertEqual(result, int(kind == ON) if taken is None else taken)  # CC123 still goes to stock
 
     def tick(self, blocks):
         for _ in range(blocks):
@@ -207,7 +207,8 @@ class MidiInterrupt(unittest.TestCase):
         seen, masks = set(), set()
 
         def watch(mu, access, addr, size, value, _):
-            seen.add((access, 'arp' if addr < queue else 'echo'))
+            part = 'arp' if addr < queue else 'echo' if addr < self.mx + 428 else 'interrupted'
+            seen.add((access, part))
             masks.add(mu.reg_read(arm.UC_ARM_REG_PRIMASK))
 
         mu = self.e.mu
@@ -221,15 +222,125 @@ class MidiInterrupt(unittest.TestCase):
                 masks.clear()
                 mu.reg_write(arm.UC_ARM_REG_PRIMASK, mask)
                 hook = mu.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, watch, begin=first, end=queue + 32 * 8 - 1)
+                claims = mu.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, watch,
+                                     begin=self.mx + 444, end=self.mx + 495)
                 try:
                     self.event(CC, 123)
                     self.assertEqual(masks, {1}, 'unprotected Stop access')
                     self.assertEqual(mu.reg_read(arm.UC_ARM_REG_PRIMASK), mask)
                     self.assertEqual(self.send_masks, [mask, mask], 'restore PRIMASK before the stock sends')
-                    self.assertEqual(seen, {(op, part) for op in (UC_MEM_READ, UC_MEM_WRITE) for part in ('arp', 'echo')})
+                    self.assertEqual(seen, {(op, part) for op in (UC_MEM_READ, UC_MEM_WRITE) for part in ('arp', 'echo', 'interrupted')})
                 finally:
+                    mu.hook_del(claims)
                     mu.hook_del(hook)
                     mu.reg_write(arm.UC_ARM_REG_PRIMASK, 0)
+
+    def test_echo_pair_publication(self):
+        # The free-slot search may be interrupted. Both slots must be
+        # rechecked with interrupts masked before either one is written.
+        mu = self.e.mu
+        queue = self.mx + 28 + 4 * 36
+        reads, writes = set(), set()
+
+        def watch(mu, access, addr, size, value, _):
+            slot = (addr - queue) // 8
+            mask = mu.reg_read(arm.UC_ARM_REG_PRIMASK)
+            if access == UC_MEM_READ and mask:
+                reads.add(slot)
+            elif access == UC_MEM_WRITE:
+                self.assertEqual(mask, 1)
+                self.assertTrue({slot & ~1, slot | 1} <= reads)
+                writes.add(slot)
+
+        self.e.w32(self.save + MFX, ECHO)
+        hook = mu.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, watch, begin=queue, end=queue + 255)
+        try:
+            self.event(ON, 60, 110)
+        finally:
+            mu.hook_del(hook)
+        self.assertEqual(writes, set(range(16)))
+        self.assertEqual(self.send_masks, [0])
+        self.assertEqual(mu.reg_read(arm.UC_ARM_REG_PRIMASK), 0)
+
+    def test_echo_slot_claimed_before_publish(self):
+        # Mimic an audio producer taking slot 1 after the foreground search
+        # picked slots 0 and 1. Neither a partial pair nor an overwrite is OK.
+        e = self.e
+        queue = self.mx + 28 + 4 * 36
+        e.w32(self.save + MFX, 0x98000a22)  # echo only, one pair
+        claim = struct.pack('<IBBBBIBBBB', 128, 1, 67, 87, 3, 256, 1, 67, 0, 0)
+        reads = set()
+        injected = False
+
+        def search(mu, access, addr, size, value, _):
+            if not mu.reg_read(arm.UC_ARM_REG_PRIMASK):
+                reads.add((addr - queue) // 8)
+
+        def preempt(mu, pc, size, _):
+            nonlocal injected
+            # Thumb CPSID i. Both free-slot reads must have happened.
+            if not injected and {0, 1} <= reads and mu.mem_read(pc, 2) == b'\x72\xb6':
+                self.assertEqual(mu.reg_read(arm.UC_ARM_REG_PRIMASK), 0)
+                e.write(queue + 8, claim)
+                injected = True
+
+        reader = e.mu.hook_add(UC_HOOK_MEM_READ, search, begin=queue, end=queue + 255)
+        writer = e.mu.hook_add(UC_HOOK_CODE, preempt)
+        try:
+            self.event(ON, 60, 110)
+        finally:
+            e.mu.hook_del(writer)
+            e.mu.hook_del(reader)
+        self.assertTrue(injected)
+        self.assertEqual(e.mu.mem_read(queue, 24), bytes(8) + claim)
+        self.tick(32)
+        self.assertEqual(self.sent, [(ON, 60, 110), (ON, 67, 87), (OFF, 67, 0)])
+        self.assertEqual(self.send_masks, [0] * 3)
+
+    def test_late_off_during_echo(self):
+        self.e.w32(self.save + MFX, 0x98000a23)
+        for flush in (False, True):
+            with self.subTest(second_stop=flush):
+                self.event(ON, 48, 95)
+                self.event(ON, 48, 95)
+                self.tick(1)
+                self.event(CC, 123)
+                self.event(ON, 36, 100)
+                self.tick(1)
+                self.event(OFF, 36, taken=1)
+                self.tick(16)
+                self.assertEqual(self.sent[-1], (ON, 48, 100))
+                self.sent.clear()
+                self.send_masks.clear()
+                masks, writes = set(), []
+                queue = self.mx + 28 + 4 * 36
+
+                def watch(mu, access, addr, size, value, _):
+                    masks.add(mu.reg_read(arm.UC_ARM_REG_PRIMASK))
+                    if access == UC_MEM_WRITE:
+                        writes.append(addr)
+
+                mu = self.e.mu
+                hook = mu.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, watch, begin=queue, end=queue + 255)
+                try:
+                    self.event(OFF, 48, 95, taken=1)
+                    self.event(ON, 48, 0, taken=1)
+                finally:
+                    mu.hook_del(hook)
+                self.assertEqual(masks, {1})
+                self.assertEqual(len(writes), 2)
+                self.assertEqual(len(set(writes)), 1)
+                self.assertEqual(mu.reg_read(arm.UC_ARM_REG_PRIMASK), 0)
+                self.tick(7)
+                self.assertEqual(self.sent, [])
+                if flush:
+                    self.event(CC, 123)
+                else:
+                    self.tick(1)
+                self.assertEqual(self.sent, [(OFF, 48, 0)] * 3)
+                self.assertEqual(self.send_masks, [0] * 3)
+                self.tick(32)
+                self.assertEqual(len(self.sent), 3)
 
     def test_echo_bounds_and_legacy_words(self):
         # The first out-of-range repeat ends the chain, never wrapping a MIDI pitch.

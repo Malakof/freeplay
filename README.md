@@ -1,19 +1,19 @@
-# FreePlay Jam · J18
+# FreePlay Jam · J19
 
-**[Français](README.fr.md)** · [Build from source](docs/DEVELOPING.md) · [Test results](docs/jam-qualification.en.md) · [CPU measurements](docs/jam-performance.en.md) · [Play+ recovery](docs/jam-j18-install.en.md) · [Licences](NOTICE.md)
+**[Français](README.fr.md)** · [Build from source](docs/DEVELOPING.md) · [Test results](docs/jam-j19.en.md) · [CPU measurements](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md)
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds 18 sets of jam tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**Experimental source build.** J18 has run on three virtual devices. No hardware flash or audio deadline has been verified. Back up your card and projects before any hardware test. The browser installer and bundled patches still build **original FreePlay 1.0.2**. This fork distributes no J18 firmware image. See the [known short echo after Stop](https://github.com/Malakof/freeplay/issues/1) before trying the MIDI tools.
+**Experimental source build.** J19 has run on three virtual devices. No hardware flash or audio deadline has been verified. Back up your card and projects before any hardware test. The browser installer and bundled patches still build **original FreePlay 1.0.2**. This fork distributes no J19 firmware image. J19 protects octave echoes and transposed arpeggio notes after Stop. See [when the protection applies](docs/jam-j19.en.md#midi).
 
-| Instrument | Official input | J18 output built locally |
+| Instrument | Official input | J19 output built locally |
 |---|---|---|
 | Play+ | 1.3.0 | `PlayPlus_FreePlay.ppf` |
 | Play, RT or K66 | 1.6.0 | `PolyendPlay_FreePlay.ppf` containing both Play images |
 
 ## Start a jam
 
-**After J18** · [Small refinements](docs/jam-refinements.en.md) · [What comes next, including Torso T‑1 and Elektron](docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](docs/jam-roadmap.fr.md)
+**After J19** · [Small refinements](docs/jam-refinements.en.md) · [What comes next, including Torso T‑1 and Elektron](docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](docs/jam-roadmap.fr.md)
 
 [Tests and limits](docs/jam-tests.en.md) · [Essais et limites](docs/jam-tests.fr.md)
 
@@ -40,12 +40,13 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 | Jam guides | English | Français |
 |---|---|---|
+| J19 | [Stop, CPU, space and stress tests](docs/jam-j19.en.md) | [Stop, CPU, place et tests de charge](docs/jam-j19.fr.md) |
 | J18 | [Long MIDI tests and limits](docs/jam-qualification.en.md) | [Endurance MIDI et limites](docs/jam-qualification.fr.md) |
 | Flash | [Space by board](docs/jam-size.en.md) | [Place par carte](docs/jam-size.fr.md) |
 | CPU | [Performance and options](docs/jam-performance.en.md) | [Mesures et optimisations](docs/jam-performance.fr.md) |
 | Beat | [Automatic slicing on Play+](docs/beat-slicer.md) | [Découpe automatique sur Play+](docs/beat-slicer.fr.md) |
 | Play+ | [Remaining envyu features and their value](docs/jam-j18-envyu.en.md) | [Intérêt des fonctions manquantes d’envyu](docs/jam-j18-envyu.fr.md) |
-| Play+ | [Test image and recovery](docs/jam-j18-install.en.md) | [Essai et retour au firmware officiel](docs/jam-j18-install.fr.md) |
+| Play+ | [Test image and recovery](docs/jam-j19-install.en.md) | [Essai et retour au firmware officiel](docs/jam-j19-install.fr.md) |
 | J18 | [Live Pulses and Rotate](docs/jam-j18.en.md) | [Pulses et Rotate en direct](docs/jam-j18.fr.md) |
 | J17 | [Groove and Phrase](docs/jam-j17.en.md) | [Groove et Phrase](docs/jam-j17.fr.md) |
 | J16 | [Neighbour conditions and Fill](docs/jam-j16.en.md) | [Piste voisine et Fill](docs/jam-j16.fr.md) |
@@ -128,7 +129,7 @@ These captures are from the virtual Play+ Beat prototype. Select any picture to 
 
 ## Upstream FreePlay guide
 
-The following control reference is adapted from [the upstream guide](https://github.com/sloppyjoo/freeplay/blob/217be18/README.md). See the [Jam guides](#start-a-jam) above for J18 changes. All illustrations are virtual screenshots.
+The following control reference is adapted from [the upstream guide](https://github.com/sloppyjoo/freeplay/blob/217be18/README.md). See the [Jam guides](#start-a-jam) above for changes through J19. All illustrations are virtual screenshots.
 
 ![Redrawn Home Screen, track 1 selected, track 1 contains a sliced drum break. sequence playing at 120 bpm](https://cdn.jsdelivr.net/gh/Malakof/freeplay@cb3d84d9c3236f8b2a71c6a1c63338a8969e393b/screens/home.png)
 
@@ -183,11 +184,11 @@ FreePlay follows the same controls throughout
 
 ## How to install
 
-For J18, [build locally](docs/DEVELOPING.md) from the exact official image for your instrument. Compare your build report and [test results](docs/jam-qualification.en.md), then read the [Play+ test procedure](docs/jam-j18-install.en.md). The Play+ procedure and firmware do not apply to an original Play. Refer to the manual for your model. Firmware updates can make the device unusable. Save all projects and back up your entire SD card first.
+For J19, [build locally](docs/DEVELOPING.md) from the exact official image for your instrument. Compare your build report and [test results](docs/jam-j19.en.md), then read the [Play+ test procedure](docs/jam-j19-install.en.md). The Play+ procedure and firmware do not apply to an original Play. Refer to the manual for your model. Firmware updates can make the device unusable. Save all projects and back up your entire SD card first.
 
 ## Going back to the official firmware
 
-Prepare a separate recovery card with the official file as the only image in `/Firmware`. On Play+, Reset can select a file at random. If the menus work, use **Settings → Firmware → Update Firmware** with the correct official file. Otherwise follow your model's emergency procedure. Recovery is unverified with J18 and does not undo project edits.
+Prepare a separate recovery card with the official file as the only image in `/Firmware`. On Play+, Reset can select a file at random. If the menus work, use **Settings → Firmware → Update Firmware** with the correct official file. Otherwise follow your model's emergency procedure. Recovery is unverified with J19 and does not undo project edits.
 
 ## Slicer
 
@@ -468,7 +469,7 @@ Pick Life, Cascade, Pipes or Off in *Settings → Screensaver*, and how long it 
 
 ## Faster screen and pads
 
-The figures below come from the upstream guide. They do not measure J18 audio headroom.
+The figures below come from the upstream guide. They do not measure J19 audio headroom.
 
 - **Screen updates take about half the work.** The official firmware sends every byte to the display through a general-purpose driver. FreePlay sends the same bytes with much less work in between, so the screen keeps up better while you turn knobs during playback, and more of the processor is left for sound. The picture is exactly the same.
 - **Knobs and pads are read more often.** Two checks the official firmware repeats thousands of times a second now skip empty data, so the device gets round to your knobs and pads about 70 % more often than the official firmware (Play+ and RT Play; partly on the K66).
@@ -481,7 +482,7 @@ The figures below come from the upstream guide. They do not measure J18 audio he
 - Slicer: a slice's pad only plays once its track has played (press Play once), and undo doesn't bring back a moved cut (the trigs' undo works).
 - Long samples are experimental. On the Play+, a long stereo sample pitched up a lot (above about note 105) can have short gaps: the card can't keep up.
 - Long samples have no adjustable sample loop points.
-- **Menu → Jam → Audio CPU** shows the average audio load. It can miss short spikes. See the [CPU notes](docs/jam-performance.en.md).
+- **Menu → Jam → Audio CPU** shows the average audio load. It can miss short spikes. See the [CPU notes](docs/jam-j19.en.md#cpu).
 
 ## Make your own version
 

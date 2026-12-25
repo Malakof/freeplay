@@ -1,6 +1,6 @@
-# FreePlay Jam · J18
+# FreePlay Jam · J19
 
-[English](README.md) · [Essais et limites](docs/jam-qualification.fr.md) · [Charge du processeur](docs/jam-performance.fr.md) · [Préparer la Play+](docs/jam-j18-install.fr.md) · [Licences](NOTICE.md)
+[English](README.md) · [Essais et limites](docs/jam-j19.fr.md) · [Charge du processeur](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
 
 Une seule frappe de grosse caisse suffit pour essayer **Pulses**. Sur une piste de 16 pas, saisis la frappe au premier pas. Active **Menu → Jam → Pulse Tools**, reviens à la grille et sélectionne la piste avec le pad tout à droite. Maintiens **Shift** et tourne **Track Length** de trois crans à droite. Les frappes tombent sur 1, 5, 9 et 13. Un cran de **Filter** à droite les déplace sur 2, 6, 10 et 14. Tourne **Move** à gauche pour annuler.
 
@@ -10,14 +10,14 @@ Une seule frappe de grosse caisse suffit pour essayer **Pulses**. Sur une piste 
 
 ## Avant un essai
 
-**J18 est un firmware expérimental testé en émulation.** La mise à jour, la récupération et les délais audio sur la machine restent à vérifier. Sauvegarde la carte complète et tes projets. Garde une carte de secours séparée avec le seul fichier officiel dans `/Firmware`. Une perte de données ou une machine inutilisable restent possibles. Consulte aussi le [cas de l’écho écourté après Stop](docs/jam-qualification.fr.md#une-note-peut-raccourcir-un-écho).
+**J19 est un firmware expérimental testé en émulation.** La mise à jour, la récupération et les délais audio sur la machine restent à vérifier. Sauvegarde la carte complète et tes projets. Garde une carte de secours séparée avec le seul fichier officiel dans `/Firmware`. Une perte de données ou une machine inutilisable restent possibles. J19 protège les échos et les notes transposées de l’arpégiateur après Stop. Consulte les [limites de la correction MIDI](docs/jam-j19.fr.md#midi).
 
 | Machine | Version officielle nécessaire | Fichier produit sur ton ordinateur |
 |---|---|---|
 | Play+ | 1.3.0 | `PlayPlus_FreePlay.ppf` |
 | Play RT et Play K66 | 1.6.0 | `PolyendPlay_FreePlay.ppf` commun aux deux Play |
 
-Le dépôt contient les sources de J18. L’installateur web et les correctifs du dossier `patches/` produisent encore FreePlay 1.0.2 d’origine. Pour J18, consulte les [commandes de construction](docs/jam-qualification.fr.md), le [protocole Play+](docs/jam-j18-install.fr.md) et les [résultats des packs d’usine](docs/jam-tests.fr.md#packs-dusine-sur-play).
+Le dépôt contient les sources de J19. L’installateur web et les correctifs du dossier `patches/` produisent encore FreePlay 1.0.2 d’origine. Pour J19, consulte les [commandes de construction](docs/jam-j19.fr.md#reproduire-les-essais), le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des packs d’usine](docs/jam-tests.fr.md#packs-dusine-sur-play).
 
 ## Choisir un geste
 
@@ -30,12 +30,13 @@ Le dépôt contient les sources de J18. L’installateur web et les correctifs d
 
 | Lot | English | Français |
 |---|---|---|
+| J19 | [Stop, CPU, space and stress tests](docs/jam-j19.en.md) | [Stop, CPU, place et tests de charge](docs/jam-j19.fr.md) |
 | J18 | [Long MIDI tests and limits](docs/jam-qualification.en.md) | [Endurance MIDI et limites](docs/jam-qualification.fr.md) |
 | Flash | [Space by board](docs/jam-size.en.md) | [Place par carte](docs/jam-size.fr.md) |
 | CPU | [Performance and options](docs/jam-performance.en.md) | [Mesures et optimisations](docs/jam-performance.fr.md) |
 | Beat | [Automatic slicing on Play+](docs/beat-slicer.md) | [Découpe automatique sur Play+](docs/beat-slicer.fr.md) |
 | Play+ | [Remaining envyu features and their value](docs/jam-j18-envyu.en.md) | [Intérêt des fonctions manquantes d’envyu](docs/jam-j18-envyu.fr.md) |
-| Play+ | [Test image and recovery](docs/jam-j18-install.en.md) | [Essai et retour au firmware officiel](docs/jam-j18-install.fr.md) |
+| Play+ | [Test image and recovery](docs/jam-j19-install.en.md) | [Essai et retour au firmware officiel](docs/jam-j19-install.fr.md) |
 | J18 | [Live Pulses and Rotate](docs/jam-j18.en.md) | [Pulses et Rotate en direct](docs/jam-j18.fr.md) |
 | J17 | [Groove and Phrase](docs/jam-j17.en.md) | [Groove et Phrase](docs/jam-j17.fr.md) |
 | J16 | [Neighbour conditions and Fill](docs/jam-j16.en.md) | [Piste voisine et Fill](docs/jam-j16.fr.md) |

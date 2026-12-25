@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Diagnostic for a short live octave echo following Stop (known limitation).
+"""Check a live octave echo or arpeggio following Stop on all three profiles.
 
-Exit 1 when an old step release reaches the driver before the scheduled echo
-release, 0 when it does not, 2 for an inconclusive trace, and 3 for a test error.
-The real receiver determines whether the extra release actually shortens a voice.
+The default fixture must reproduce the overlap and preserve every release.
+Set ARP_OCTAVE=1 for the two-octave arpeggio without Echo, or PAD_MS for other timings. Exit 1 for a bad release, 2 for
+an inconclusive trace and 3 for a harness error.
 """
 import os
 import traceback
@@ -18,7 +18,10 @@ import hle
 
 
 def run(ppf, work):
-    pad_ms = int(os.environ.get('PAD_MS', '330' if PLAY else '355'))
+    arp = os.environ.get('ARP_OCTAVE') == '1'
+    settings = 0x98000aa1 if arp else 0x98000a23  # Up, 1/16, 60% gate, two octaves or one echo at +12
+    default_ms = 330 if PLAY else 355
+    pad_ms = int(os.environ.get('PAD_MS', default_ms))
     if not 200 <= pad_ms <= 900:
         raise ValueError('PAD_MS must be between 200 and 900')
     d = jack_track(ppf, work)
@@ -45,9 +48,9 @@ def run(ppf, work):
     for field, value in [(9, 0 if PLAY else 32), (0, 95), (1, 480), (6, 48)]:
         v.call_fn(d.vfn(st, 0x10), st, field, value)
     save = v.call_fn(link_symbol(ppf, 'cfw_mod_save_data'))
-    v.w32(save + 588, 0x98000a23)  # Up, 1/16, 60% gate, one echo at +12
+    v.w32(save + 588, settings)
     if not PLAY:
-        v.w32(save + 1332, 0x98000a23)
+        v.w32(save + 1332, settings)
     events.clear()
     s.tap(BTN_PLAY, hold_ms=35, after_ms=130)
     s.tap(BTN_PLAY, hold_ms=35, after_ms=pad_ms - 200)
@@ -56,33 +59,44 @@ def run(ppf, work):
     if v.stopped:
         raise RuntimeError(v.stopped)
     print(driver, 'pad down at', pad, 'blocks')
-    echo = old = None
-    repeats = 0
-    collision = False
+    attacks, releases, old = [], [], []
     for block, where, kind, pitch, velocity in events:
         if pitch != 48 or block < pad:
             continue
         print(block, where, kind, pitch, velocity)
-        # Velocity 95 distinguishes the original step in this specific fixture.
-        # It is not a suitable filter for the firmware.
+        # Velocity 95 distinguishes the original step only in this fixture.
         if where == 'input' and kind == 5 and velocity == 95:
-            old = block
-        if where != 'driver':
-            continue
-        if kind == 4 and velocity:
-            echo = block
-        elif kind == 5 and velocity == 95 and block == old and echo is not None:
-            collision = True
-        elif kind == 5 and velocity == 0 and echo is not None:
-            if collision:
-                print('EARLY RELEASE', block - old, 'blocks before echo Off')
-                return False
-            repeats += 1
-            echo = None
-    if not repeats or old is None or echo is not None:
+            old.append(block)
+        if where == 'driver':
+            if kind == 4 and velocity:
+                attacks.append(block)
+            else:
+                releases.append((block, velocity))
+
+    # Measured 120 BPM fixture. The second octave uses a 60% gate,
+    # while the echo lasts half a period. Check every generated Off.
+    length, count = (26, 4) if arp else (21, 9)
+    # Require the old Off to arrive *inside* the repeat in the default case.
+    if len(old) != 1 or not attacks or (pad_ms == default_ms and len(attacks) != count):
         print('Inconclusive, check the device profile and trace')
         raise SystemExit(2)
-    print('No early release at this pad offset')
+    overlap = [on for on in attacks if on < old[0] < on + length]
+    if pad_ms == default_ms and len(overlap) != 1:
+        print('Inconclusive, no overlap at the default offset')
+        raise SystemExit(2)
+    expected = [(on + length, 0) for on in attacks]
+    if overlap:
+        end = overlap[0] + length
+        if any(overlap[0] < block < end for block, _ in releases):
+            print('EARLY RELEASE', end - old[0], 'blocks before generated Off')
+            return False
+        expected.append((end, 0))
+    else:
+        expected.append((old[0], 95))
+    if releases != sorted(expected):
+        print('Wrong release count, timing or velocity, expected', sorted(expected))
+        return False
+    print('PASS', len(attacks), 'octaves,' if arp else 'echoes,', len(releases), 'releases, overlap', bool(overlap))
     return True
 
 
@@ -90,6 +104,6 @@ if __name__ == '__main__':
     try:
         main(run)
     except Exception:
-        # Keep a broken harness, emulator stop or bad input distinct from the known collision.
+        # Keep a broken harness, emulator stop or bad input distinct from the regression.
         traceback.print_exc()
         raise SystemExit(3)

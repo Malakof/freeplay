@@ -160,6 +160,8 @@ int cfw_usb_mix(s16 *l, s16 *r, u32 n)
                     * meters l / r themselves) */
         for (u32 c = 0; c < USB_OUT_CH; c++) {
             u32 m = 0;
+            /* The Outputs page scans every frame of every channel in the audio interrupt. */
+#pragma clang loop unroll_count(4)
             for (u32 i = 0; i < AUDIO_BLOCK; i++)
                 m |= absv(USB_STEM(i, c));
             if (m > u->pk[c >> 1])

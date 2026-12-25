@@ -30,7 +30,8 @@ class EmuError(Exception):
 
 
 class Emu:
-    def __init__(self, image, base, mirrors=(), ram=(), cpu=A.UC_CPU_ARM_CORTEX_M7, stack_top=STACK_TOP):
+    def __init__(self, image, base, mirrors=(), ram=(), cpu=A.UC_CPU_ARM_CORTEX_M7, stack_top=STACK_TOP,
+                 count_instructions=True):
         self.mu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         self.mu.ctl_set_cpu_model(cpu)
         self.base = base
@@ -52,7 +53,8 @@ class Emu:
         self.trace = []           # (name, args) of stub calls in order
         self.icount = 0
         self.mu.hook_add(UC_HOOK_MEM_UNMAPPED, self._unmapped)
-        self.mu.hook_add(UC_HOOK_CODE, self._count)
+        if count_instructions:
+            self.mu.hook_add(UC_HOOK_CODE, self._count)
 
     # ---- memory ---------------------------------------------------------------------------
     def r32(self, a): return struct.unpack('<I', self.mu.mem_read(a, 4))[0]

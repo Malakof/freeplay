@@ -8,7 +8,7 @@ stock_firmware/
 cfw/build/
 cfw/release/
 /FreePlay-build/
-PlayPlus-J18*.zip
+PlayPlus-J*.zip
 FreePlay-SD-card*.zip
 *.patch.json
 !patches/*.patch.json

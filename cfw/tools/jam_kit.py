@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the reference Play+ J18 kit locally. Never access a card or replace a kit."""
+"""Assemble a reference Play+ kit locally. Never access a card or replace a kit."""
 import argparse
 import hashlib
 import json
@@ -9,8 +9,13 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 CFW = ROOT / 'cfw'
-REF = 'f1f97d3d6e17164773a110a05784b58ec4a06272'
-EXPECTED = '7fab5b7065316323c1fd18ca109befa8e8a25d3f0264bcc572550107f3772a19'
+REFERENCES = {
+    'J18': ('f1f97d3d6e17164773a110a05784b58ec4a06272',
+            '7fab5b7065316323c1fd18ca109befa8e8a25d3f0264bcc572550107f3772a19'),
+    'J19': ('696d8cd23979957e7d3e17d7a6e7082b322306eb',
+            '63a9a0e1d68320b3488eb12a612572053cb7fb921e184b5e15bf7f0db9ed5f94'),
+}
+DEFAULT = 'J19'
 
 
 def check(data, expected, label):
@@ -20,26 +25,27 @@ def check(data, expected, label):
     return digest
 
 
-def assemble(build, output):
+def assemble(build, output, version=DEFAULT):
+    revision, expected = REFERENCES[version]
     target = json.loads((CFW / 'targets/playplus-1.3.0/target.json').read_text())
     original = ROOT / target['input']
     test = build / 'PlayPlus_FreePlay.ppf'
     report = test.with_suffix('.md')
     text = report.read_text()
-    if not all(token in text for token in (EXPECTED, target['input_sha256'], '| Bytes outside cave+hooks | 0 |',
+    if not all(token in text for token in (expected, target['input_sha256'], '| Bytes outside cave+hooks | 0 |',
                                           '- Result: **PASS**', 'separate recovery card')):
-        raise SystemExit('Missing verified J18 build report or outdated recovery notes. Rebuild first.')
+        raise SystemExit(f'Missing verified {version} build report or outdated recovery notes. Rebuild first.')
     files = {}
     manifest = []
-    for folder, source, digest in [('Installation', test, EXPECTED), ('Retour', original, target['input_sha256'])]:
+    for folder, source, digest in [('Installation', test, expected), ('Retour', original, target['input_sha256'])]:
         name = f'{folder}/Firmware/{source.name}'
         files[name] = source.read_bytes()
         manifest.append(f'{check(files[name], digest, name)}  {name}\n')
     files['SHA256SUMS'] = ''.join(manifest).encode()
-    files['REVISION'] = (REF + '\n').encode()
+    files['REVISION'] = (revision + '\n').encode()
     files[report.name] = text.encode()
     for lang, name in [('fr', 'LIRE-AVANT.md'), ('en', 'READ-FIRST.md')]:
-        files[name] = (ROOT / f'docs/jam-j18-install.{lang}.md').read_bytes()
+        files[name] = (ROOT / f'docs/jam-{version.lower()}-install.{lang}.md').read_bytes()
     for path in [ROOT / 'LICENSE', ROOT / 'NOTICE.md', *sorted((CFW / 'licenses').glob('*.txt'))]:
         files['Licences/' + path.name] = path.read_bytes()
     files['Licences/Inter-LICENSE.txt'] = (CFW / 'fonts/LICENSE.txt').read_bytes()
@@ -68,8 +74,13 @@ def assemble(build, output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build', type=Path, help='Play+ image and report directory')
-    parser.add_argument('--name', default='PlayPlus-J18', help='new folder under cfw/build')
+    parser.add_argument('--version', choices=REFERENCES, default=DEFAULT)
+    parser.add_argument('--name', help='new folder under cfw/build')
     args = parser.parse_args()
+    if args.name is None:
+        args.name = f'PlayPlus-{args.version}'
     if not args.name or Path(args.name).name != args.name or args.name == '..' or '\\' in args.name:
         parser.error('specify a folder name without a path')
-    assemble(args.build, CFW / 'build' / args.name)
+    if any(v != args.version and args.name.startswith(f'PlayPlus-{v}') for v in REFERENCES):
+        parser.error('kit name and version disagree')
+    assemble(args.build, CFW / 'build' / args.name, args.version)

@@ -465,32 +465,45 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const fx[] = {"Creative", "Classic"};
     static const char *const keep[] = {"On", "Off"};
     static const char *const toggle[] = {"Off", "On"};
-    struct jam *j = cfw_jam_state();
-    if (!j)
-        return;
-    option(ctx, menu, "Perform FX", &j->classic, 1, fx);
-    option(ctx, menu, "Keep Selection", &j->clear_selection, 1, keep);
-    option(ctx, menu, "Audio CPU", &j->meter, 1, toggle);
     static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
-    option(ctx, menu, "Random Steps", &j->span, 15, lengths);
-    option(ctx, menu, "Gate Pattern", &j->gates, 15, seeds);
-    option(ctx, menu, "Vel Pattern", &j->accents, 15, seeds);
-    option(ctx, menu, "ARP Latch", &j->latch, 1, toggle);
     static const char *const rows[] = {"Off","MIDI 1","MIDI 2","MIDI 3","MIDI 4","MIDI 5","MIDI 6","MIDI 7","MIDI 8","All MIDI"};
     static const char *const styles[] = {"Base","Short","Long","Soft","Loud","Short Soft","Long Loud","Short Loud","Long Soft"};
-    static const char *const slots[] = {"Cycle 1","Cycle 2","Cycle 3","Cycle 4"};
-    option(ctx, menu, "Cycles", &j->cycle_track, 9, rows);
-    for (u32 i = 0; i < 4; i++)
-        option(ctx, menu, slots[i], j->cycle_style + i, 8, styles);
     static const char *const clocks[] = {"Grid","Hits"};
     static const char *const grooves[] = {"Off","Push 3","Skip 5","Sway 7"};
     static const char *const phrases[] = {"Off","Rise 5","Fall 3","Arch 7"};
-    option(ctx, menu, "Line", &j->line, 9, rows);
-    option(ctx, menu, "Advance", &j->advance, 1, clocks);
-    option(ctx, menu, "Groove", &j->groove, 3, grooves);
-    option(ctx, menu, "Phrase", &j->phrase, 3, phrases);
-    option(ctx, menu, "Pulse Tools", &j->pulse_on, 1, toggle);
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return;
+    /* Keep descriptors in flash. Stock binds each row to a u32 in this session. */
+    static const struct {
+        const char *label;
+        const char *const *names;
+        u16 offset, max;
+    } settings[] = {
+#define ROW(label, member, list) \
+    {label, list, _Generic(&j->member, u32 *: __builtin_offsetof(struct jam, member)), sizeof(list) / sizeof(*list) - 1}
+        ROW("Perform FX", classic, fx),
+        ROW("Keep Selection", clear_selection, keep),
+        ROW("Audio CPU", meter, toggle),
+        ROW("Random Steps", span, lengths),
+        ROW("Gate Pattern", gates, seeds),
+        ROW("Vel Pattern", accents, seeds),
+        ROW("ARP Latch", latch, toggle),
+        ROW("Cycles", cycle_track, rows),
+        ROW("Cycle 1", cycle_style[0], styles),
+        ROW("Cycle 2", cycle_style[1], styles),
+        ROW("Cycle 3", cycle_style[2], styles),
+        ROW("Cycle 4", cycle_style[3], styles),
+        ROW("Line", line, rows),
+        ROW("Advance", advance, clocks),
+        ROW("Groove", groove, grooves),
+        ROW("Phrase", phrase, phrases),
+        ROW("Pulse Tools", pulse_on, toggle),
+#undef ROW
+    };
+    for (u32 i = 0; i < sizeof settings / sizeof *settings; i++)
+        option(ctx, menu, settings[i].label, (u32 *)((u8 *)j + settings[i].offset), settings[i].max, settings[i].names);
 }
 
 /* Read the stock profiler from the UI only. Never reset shared counters.

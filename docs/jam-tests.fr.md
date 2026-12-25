@@ -1,5 +1,7 @@
 # Essais de J5 à J18
 
+> Ces résultats et propositions concernent J18. [Correction MIDI, mesures et essais de J19](jam-j19.fr.md).
+
 > **Historique des lots.** Pour les empreintes des fichiers identifiés J18, les essais MIDI longs et les limites matérielles, voir le [bilan final](jam-qualification.fr.md). Les empreintes antérieures ci-dessous identifient les versions testées à chaque étape.
 
 [English](jam-tests.en.md)

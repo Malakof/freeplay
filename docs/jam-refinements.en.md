@@ -1,5 +1,7 @@
 # After J18 · Three refinements for live playing
 
+> These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
+
 [Français](jam-refinements.fr.md) · [J18 guide](jam-j18.en.md) · [Roadmap](jam-roadmap.en.md) · [Tests](jam-tests.en.md)
 
 **Proposals for Play+ and both Play boards. None ships in J18.** Following an independent review by Fable and a source check, **On Fill** is the first pick. Prepare a transition while the original beat plays, then bring it in with a touch.

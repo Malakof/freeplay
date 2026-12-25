@@ -1,5 +1,11 @@
 # Changelog
 
+## FreePlay Jam J19 · experimental source build
+
+- Protect sounding octave echoes and transposed arp notes against late sequencer releases after Stop. Preserve release counts, including unisons and another Stop. Publish each pair of echo events together.
+- Reduce work in the LFO lookup, MIDI queue scan and USB meters. Keep the 17 Jam controls in a table. Reduce display code on Play and check all six compressed font streams using the linked decoder on each board.
+- Add collision, preemption, K66 UART, font and audio comparison tests. Document [measurements and remaining limits](docs/jam-j19.en.md) and [Play+ kit preparation](docs/jam-j19-install.en.md). No project format change. Bundled patches still target 1.0.2.
+
 ## FreePlay Jam J18 · experimental source build
 
 Based on [upstream 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18). [English guide](README.md) · [Guide français](README.fr.md) · [Test record and limitations](docs/jam-qualification.en.md)

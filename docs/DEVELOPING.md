@@ -36,16 +36,18 @@ stock_firmware/PolyendPlay_v1.6.0.ppf
 
 ## Building
 
-J18 is a source build. You can build either target independently. From the repository root, activate the environment and run the command for your device.
+J19 is a source build. You can build either target independently. From the repository root, activate the environment and run the command for your device.
 
 ```sh
 . .venv/bin/activate
 export CC=clang CFW_RELEASE=1
-python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/j18-plus
-python3 cfw/tools/build.py cfw/targets/play-1.6.0-k66/target.json --out cfw/build/j18-play
+python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/j19-plus
+python3 cfw/tools/build.py cfw/targets/play-1.6.0-k66/target.json --out cfw/build/j19-play
 ```
 
-The second command builds a **universal original Play** file with both RT and K66 images. Do not mix the files across models. Preserve all link maps beside the image for [emulated tests and extended MIDI runs](jam-qualification.en.md). Use a new virtual card and snapshot directory per board, image and suite. The [Play+ kit instructions](jam-j18-install.en.md) cover recovery precautions.
+The second command builds a **universal original Play** file with both RT and K66 images. Do not mix the files across models. Preserve all link maps beside the image for [emulated tests and extended MIDI runs](jam-j19.en.md). Use a new virtual card and snapshot directory per board, image and suite. The [Play+ kit instructions](jam-j19-install.en.md) cover recovery precautions.
+
+J19 checks the five stock fonts and Inter with the linked ARM decoder even with `--no-verify`. Install the emulator dependencies first. The kit generator only accepts the documented Play+ digest and matching report. Run `python3 cfw/tools/jam_kit.py cfw/build/j19-plus` to assemble a new local kit. Keep it private.
 
 To build both devices in one run with both stock files present, use the following command.
 
@@ -145,8 +147,8 @@ The installed browser page and default command-line patcher are for the original
 
 ```sh
 scratch=$(mktemp -d)
-python3 patcher/freeplay_patch.py PlayPlus_v1.3.0.ppf --patches cfw/build/j18-plus --out "$scratch"
-cmp "$scratch/PlayPlus_FreePlay.ppf" cfw/build/j18-plus/PlayPlus_FreePlay.ppf
+python3 patcher/freeplay_patch.py PlayPlus_v1.3.0.ppf --patches cfw/build/j19-plus --out "$scratch"
+cmp "$scratch/PlayPlus_FreePlay.ppf" cfw/build/j19-plus/PlayPlus_FreePlay.ppf
 ```
 
 Keep official inputs, generated firmware, SD images, snapshots, local kits and user projects private. The [licence inventory](../NOTICE.md) identifies source and data exceptions. A maintenance release would need to update the installer labels, package pins, local files, licence bundle and hardware test record together.

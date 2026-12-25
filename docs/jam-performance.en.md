@@ -1,5 +1,7 @@
 # J18 · Audio workload and optimization priorities
 
+> These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
+
 [Français](jam-performance.fr.md) · [Functional tests](jam-tests.en.md) · [Preparing the Play+](jam-j18-install.en.md)
 
 **Keep the tested J18 build for the first trial.** These measurements help prioritize further work. They establish neither on-device timing nor updater reliability. This study did not use physical hardware.

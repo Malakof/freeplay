@@ -1,5 +1,7 @@
 # J18 · Checks before hardware testing
 
+> These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
+
 [Français](jam-qualification.fr.md) · [Guide](../README.md) · [Earlier tests](jam-tests.en.md) · [CPU](jam-performance.en.md) · [Code size](jam-size.en.md) · [Play+ recovery](jam-j18-install.en.md)
 
 **Emulation only.** No freeze was observed during these runs. One release timing issue is reproducible. Audio deadlines, physical MIDI ports, the actual SD card, installation and recovery still require hardware testing. These checks do not establish that flashing is safe.
@@ -84,4 +86,4 @@ Run the following separately in a fresh directory to examine the known limitatio
 VPLAY_PROFILE=playplus-1.3.0 VPLAY_DIR=$(mktemp -d) python3 cfw/tests/trace_midi_collision.py "$plus"
 ```
 
-To build **only the local reference kit**, run `python3 cfw/tools/jam_kit.py cfw/build/j18-plus`. It rejects any other digest, including a different compiler’s output. It creates `cfw/build/PlayPlus-J18` and its ZIP, leaving any existing kit intact. Use `--name` for a new name. Keep the files on your computer. Read the [recovery precautions](jam-j18-install.en.md) before considering hardware.
+To build **only the local reference kit**, run `python3 cfw/tools/jam_kit.py cfw/build/j18-plus --version J18`. It rejects any other digest, including a different compiler’s output. It creates `cfw/build/PlayPlus-J18` and its ZIP, leaving any existing kit intact. Use `--name` for a new name. Keep the files on your computer. Read the [recovery precautions](jam-j18-install.en.md) before considering hardware.
