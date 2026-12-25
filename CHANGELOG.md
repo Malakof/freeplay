@@ -1,6 +1,8 @@
 # Changelog
 
-## FreePlay Jam J19 · experimental source build
+## FreePlay Jam J19 · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
+
+Source release for Play+ 1.3.0 and Play 1.6.0 (RT and K66). The tag identifies the same firmware as the [J19 verification record](docs/jam-j19.en.md). No hardware validation yet. The source archives exclude the legacy 1.0.2 patches. [Guide français](README.fr.md) · [Known Step ARP overlap](https://github.com/Malakof/freeplay/issues/2)
 
 - Protect sounding octave echoes and transposed arp notes against late sequencer releases after Stop. Preserve release counts, including unisons and another Stop. Publish each pair of echo events together.
 - Reduce work in the LFO lookup, MIDI queue scan and USB meters. Keep the 17 Jam controls in a table. Reduce display code on Play and check all six compressed font streams using the linked decoder on each board.

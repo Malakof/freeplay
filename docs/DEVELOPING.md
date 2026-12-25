@@ -12,7 +12,7 @@ How to build it, test it and add to it. You'll need to be comfortable with C and
 | `cfw/vdev/` | The virtual Play. It boots the real firmware in an emulator. |
 | `cfw/tests/` | Tests that drive the virtual Play through its own button and pad handlers. |
 | `cfw/presets/` | The CC preset list and its source of truth. |
-| `patches/` | Original FreePlay 1.0.2 packages. See [NOTICE](../NOTICE.md) for asset provenance. |
+| `patches/` | Original FreePlay 1.0.2 packages in a Git clone only. Jam source archives exclude them. See [NOTICE](../NOTICE.md) for asset provenance. |
 | `patcher/` | The Python patcher and the browser patcher. |
 | `index.html` | Project overview. The legacy installer lives in `install.html`. |
 
@@ -25,7 +25,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-The tests also want `mtools` and `mkfs.fat` on your PATH, for building virtual SD cards.
+For virtual SD cards, the emulator uses `mtools` and `mkfs.fat` when available. It falls back to the bundled [Python FAT32 implementation](../cfw/vdev/pyfat.py).
 
 Download the official firmware from Polyend and put the files here. Git ignores them, so they can't be committed by accident:
 
@@ -36,7 +36,7 @@ stock_firmware/PolyendPlay_v1.6.0.ppf
 
 ## Building
 
-J19 is a source build. You can build either target independently. From the repository root, activate the environment and run the command for your device.
+Use the [J19 Beta 1 sources](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) or check out `jam-j19-beta.1` in a clean clone of `Malakof/freeplay` to reproduce the [reference hashes](jam-j19.en.md#reproduce-the-checks). You can build either target independently. From the repository root, activate the environment and run the command for your device.
 
 ```sh
 . .venv/bin/activate
@@ -66,7 +66,7 @@ FreePlay doesn't replace the firmware. It adds code and redirects a few things t
 - **Hooks.** A hook swaps one pointer in a table in the official firmware, or retargets one function call, so the firmware calls FreePlay's code. That code usually calls the original function too. They're all listed in `target.json`.
 - **The cave.** A run of unused space inside the official image. All hook targets live here, so a hook always lands on code that exists.
 - **The ext region.** New HEX records after the end of the image. Most features live here. The cave checks a header and a checksum (`cfw_ext_ok()`) before calling anything in it, so if an updater ever dropped those records, the device would fall back to stock behaviour and wouldn't crash.
-- **Scratch RAM.** `cfw_ram` is a small unused RAM window of 256 bytes, and it's full. Larger state is allocated from the heap once per boot and hangs off the knob pages' state in `pages.c`. The RT Play's heap is small, so keep state small.
+- **Scratch RAM.** `cfw_ram` is a small unused RAM window of 256 bytes, with a 168-byte `cfw_state` in the J19 release. Keep the final four bytes free for the K66 guard and check layout offsets before changing it. Larger state has separate allocations and board-specific limits. See the [J19 memory measurements](jam-j19.en.md#memory).
 
 There are no writable sections and no libc. Avoid struct assignment, because the compiler turns it into a `memcpy` call that doesn't exist. `switch` statements can generate jump tables the verifier can't size. If the build complains, write it as `if` chains or a lookup table.
 
@@ -143,7 +143,7 @@ Most functions in a new firmware are the same as in an old one, apart from addre
 
 ## Testing a local patch
 
-The installed browser page and default command-line patcher are for the original 1.0.2 packages. To test a different patch, use a separate directory and explicitly select it. For example, after a Play+ build, run these commands from the repository root.
+The hosted browser installer and default command-line patcher use the original 1.0.2 packages. In a Jam source archive, use the explicit build directory below. To test a different patch, use a separate directory and explicitly select it. For example, after a Play+ build, run these commands from the repository root.
 
 ```sh
 scratch=$(mktemp -d)

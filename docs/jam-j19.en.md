@@ -2,13 +2,13 @@
 
 [Français](jam-j19.fr.md) · [Guide](../README.md) · [Play+ preparation](jam-j19-install.en.md) · [J18 measurements](jam-qualification.en.md)
 
-**Experimental build.** J19 keeps the same controls, 17 Jam menu rows and project format as J18. These checks cover three virtual devices. The physical updater, recovery, SD access, audio deadlines and audible result still need hardware testing.
+**[Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) · Source only.** J19 keeps the same controls, 17 Jam menu rows and project format as J18. These checks cover three virtual devices. The physical updater, recovery, SD access, audio deadlines and audible result still need hardware testing.
 
 ## MIDI
 
 A long step can send its original release well after Stop. Playing an octave lower in that interval can cause the old release to cut a repeat or a transposed arpeggio note short. See the [J18 report and trace](https://github.com/Malakof/freeplay/issues/1).
 
-At 120 BPM set step 48 to 480 ticks, ARP Up to sixteenths and gate to 60%. Stop after 165 ms. Without restarting the transport, hold pad 36 for 1,050 ms starting 355 ms from Play on Play+ or 330 ms on Play. Try a single +12 echo after one sixteenth, then a two-octave arpeggio without Echo.
+At 120 BPM, enter note 48 on the first step of MIDI track 1 with velocity 95 and length 480 ticks. Set ARP Up to sixteenths and gate to 60%. Stop after 165 ms. Without restarting the transport, hold note 36 on the isometric keyboard for 1,050 ms starting 355 ms from Play on Play+ or 330 ms on Play. Try a single +12 echo after one sixteenth, then a two-octave arpeggio without Echo.
 
 | Destination | Echo start → end | Transposed ARP start → end | Old release at input | J19 output |
 |---|---:|---:|---:|---|
@@ -56,6 +56,21 @@ The Jam menu uses a constant table. Play display files use the same frame-pointe
 | Font space free across all gaps | 151966 | 132885 | 85354 |
 
 Net savings include alignment in flash. Each section must fit in a single gap. Free areas cannot be exchanged freely. The complete Play+ build uses 306 more bytes. The MIDI state budget in RAM is separate.
+
+## Memory
+
+Both beta builds reproduce the hashes below. Recompiling the 146 object files with Apple Clang 17 in release mode and `-fstack-usage` left them byte-identical. Stack figures cover one frame at a time. Nested calls and interrupts add to them.
+
+| Bytes | Play+ | Play RT | Play K66 |
+|---|---:|---:|---:|
+| Jam state within its reservation | 4,072 / 4,120 | 4,072 / 4,120 | 4,072 / 4,120 |
+| Largest contiguous font gap | 92,232 | 92,232 | 68,740 |
+| `cfw_mod_tick` stack | 2,696 | 2,704 | 2,704 |
+| `cfw_mfx_msg` stack | 120 | 128 | 128 |
+| `cfw_mod_block` stack | 88 | 96 | 96 |
+| `cfw_jam_audio` stack | 56 | 56 | 56 |
+
+The 9,504-byte modulation structure includes the Jam reservation. K66 has 16 bytes left in the MIDI FX region and 28 in the USB region. All three profiles have just two bytes left in the dedicated reverb code region. These limits are independent. Peak stack use and audio load still need measuring on hardware.
 
 ## Tests
 

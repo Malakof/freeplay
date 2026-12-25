@@ -1,6 +1,6 @@
 # Testing checklist
 
-**J19 is experimental.** [Current results and test commands](jam-j19.en.md) · [CPU](jam-j19.en.md#cpu) · [Play+ precautions](jam-j19-install.en.md). This is a checklist for future hardware observations. A checked build report or a pass in emulation cannot establish that the flash, recovery or audio timing works on your board.
+**[J19 Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) is experimental.** [Current results and test commands](jam-j19.en.md) · [CPU](jam-j19.en.md#cpu) · [Play+ precautions](jam-j19-install.en.md). This is a checklist for future hardware observations. A checked build report or a pass in emulation cannot establish that the flash, recovery or audio timing works on your board.
 
 If you've installed FreePlay, try these and [tell me what happened](https://github.com/Malakof/freeplay/issues/new/choose). You don't need to do all of them. If you have an original Play, especially a K66 one, even "it booted and the menu looks right" is really useful.
 

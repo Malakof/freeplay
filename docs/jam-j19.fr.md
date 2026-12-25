@@ -2,13 +2,13 @@
 
 [English](jam-j19.en.md) · [Guide](../README.fr.md) · [Préparer la Play+](jam-j19-install.fr.md) · [Mesures J18](jam-qualification.fr.md)
 
-**Version expérimentale.** J19 garde les gestes, les 17 lignes du menu Jam et le format des projets de J18. Les essais portent sur trois machines virtuelles. Le chargeur, la récupération, la carte physique, les délais audio et le résultat audible restent à vérifier sur l’instrument.
+**[Bêta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) · Sources uniquement.** J19 garde les gestes, les 17 lignes du menu Jam et le format des projets de J18. Les essais portent sur trois machines virtuelles. Le chargeur, la récupération, la carte physique, les délais audio et le résultat audible restent à vérifier sur l’instrument.
 
 ## MIDI
 
 Quand Stop interrompt un pas long, le séquenceur peut encore envoyer sa fin de note à l’échéance initiale. Si tu joues une octave plus bas entre-temps, cette fin peut couper une répétition ou une note transposée de l’arpégiateur. [Signalement et trace J18](https://github.com/Malakof/freeplay/issues/1).
 
-Pour reproduire, règle le tempo à 120 BPM et le pas 48 à 480 ticks. Active ARP Up à la double croche, durée 60 %. Appuie sur Stop à 165 ms. Sans relancer la lecture, maintiens le pad 36 pendant 1 050 ms, en commençant à 355 ms depuis Play sur Play+ et à 330 ms sur Play. Essaie une répétition à +12 après une double croche, puis ARP sur deux octaves sans écho.
+Pour reproduire, règle le tempo à 120 BPM. Au premier pas de la première piste MIDI, place la note 48 à vélocité 95 pour 480 ticks. Active ARP Up à la double croche, durée 60 %. Appuie sur Stop à 165 ms. Sans relancer la lecture, maintiens la note 36 sur le clavier isométrique pendant 1 050 ms, en commençant à 355 ms depuis Play sur Play+ et à 330 ms sur Play. Essaie une répétition à +12 après une double croche, puis ARP sur deux octaves sans écho.
 
 | Destination | Écho, début → fin | ARP transposé, début → fin | Ancienne fin en entrée | Sortie J19 |
 |---|---:|---:|---:|---|
@@ -56,6 +56,21 @@ Le menu Jam utilise une table constante. Les fichiers d’affichage de la Play u
 | Polices libres, somme des espaces | 151966 | 132885 | 85354 |
 
 Le gain net inclut l’alignement dans les zones de flash. Une section doit tenir d’un seul tenant. Les espaces ne sont donc pas interchangeables. Sur Play+, la version complète occupe 306 octets de plus. Le budget de l’état MIDI en RAM est distinct.
+
+## Mémoire
+
+Les deux compilations de la bêta reproduisent les empreintes ci-dessous. Avec Apple Clang 17 en configuration release, les 146 fichiers objets recompilés avec `-fstack-usage` restent identiques. Les valeurs de pile concernent une fonction à la fois. Les appels imbriqués et interruptions s’y ajoutent.
+
+| Octets | Play+ | Play RT | Play K66 |
+|---|---:|---:|---:|
+| État Jam dans sa réserve | 4 072 / 4 120 | 4 072 / 4 120 | 4 072 / 4 120 |
+| Plus grand espace continu des polices | 92 232 | 92 232 | 68 740 |
+| Pile de `cfw_mod_tick` | 2 696 | 2 704 | 2 704 |
+| Pile de `cfw_mfx_msg` | 120 | 128 | 128 |
+| Pile de `cfw_mod_block` | 88 | 96 | 96 |
+| Pile de `cfw_jam_audio` | 56 | 56 | 56 |
+
+La structure de modulation de 9 504 octets inclut la réserve Jam. Sur K66, il reste 16 octets dans la zone MIDI FX et 28 dans la zone USB. Les trois profils ne gardent que deux octets dans la zone de code réservée à la réverbération. Ces marges sont indépendantes. La profondeur maximale de pile et les pics de charge audio restent à mesurer sur les cartes.
 
 ## Essais
 

@@ -1,12 +1,10 @@
-# FreePlay Jam · J19
+# FreePlay Jam · J19 bêta 1
 
-[English](README.md) · [Essais et limites](docs/jam-j19.fr.md) · [Charge du processeur](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
+[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Essais et limites](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
+
+**[J19 bêta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) est disponible en code source uniquement.** [Compile-la](docs/jam-j19.fr.md#reproduire-les-essais) avec le firmware officiel de ta machine. Le clone Git conserve les correctifs FreePlay 1.0.2 dans `patches/` pour l’ancien installateur. Les archives de sources de la bêta les excluent. Aucune image de firmware n’est distribuée.
 
 Une seule frappe de grosse caisse suffit pour essayer **Pulses**. Sur une piste de 16 pas, saisis la frappe au premier pas. Active **Menu → Jam → Pulse Tools**, reviens à la grille et sélectionne la piste avec le pad tout à droite. Maintiens **Shift** et tourne **Track Length** de trois crans à droite. Les frappes tombent sur 1, 5, 9 et 13. Un cran de **Filter** à droite les déplace sur 2, 6, 10 et 14. Tourne **Move** à gauche pour annuler.
-
-| Piste voisine | Phrase | Pulses |
-|---|---|---|
-| [![Décision sur la piste précédente](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/nei.png) | [![Velocity and pitch cycles](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png) | [![Four hits in preview](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/pulses.png) |
 
 ## Avant un essai
 
@@ -17,7 +15,7 @@ Une seule frappe de grosse caisse suffit pour essayer **Pulses**. Sur une piste 
 | Play+ | 1.3.0 | `PlayPlus_FreePlay.ppf` |
 | Play RT et Play K66 | 1.6.0 | `PolyendPlay_FreePlay.ppf` commun aux deux Play |
 
-Le dépôt contient les sources de J19. L’installateur web et les correctifs du dossier `patches/` produisent encore FreePlay 1.0.2 d’origine. Pour J19, consulte les [commandes de construction](docs/jam-j19.fr.md#reproduire-les-essais), le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des packs d’usine](docs/jam-tests.fr.md#packs-dusine-sur-play).
+Consulte le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des packs d’usine](docs/jam-tests.fr.md#packs-dusine-sur-play).
 
 ## Choisir un geste
 

@@ -1,8 +1,8 @@
 # Beat Slicer for Play+
 
-[Français](beat-slicer.fr.md) · [J18 build and results](jam-qualification.en.md)
+[Français](beat-slicer.fr.md) · [J19 build and results](jam-j19.en.md)
 
-**Play+ only.** Beat is included in J18. The screenshots and historical B1 checks below come from the original prototype. Build J18 from source with the official Play+ 1.3.0 file. The legacy installer only builds FreePlay 1.0.2.
+**Play+ only.** Beat is included in J19. The screenshots and historical B1 checks below come from the original prototype. Build J19 from source with the official Play+ 1.3.0 file. The legacy installer only builds FreePlay 1.0.2.
 
 ## Try it on the virtual Play+
 

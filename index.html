@@ -20,7 +20,7 @@
   <a class="logo" href="#top"><i><b style="background:var(--t1)"></b><b style="background:var(--t2)"></b><b style="background:var(--t4)"></b><b style="background:var(--t8)"></b></i>FreePlay</a>
   <a class="hide-sm" href="#features">Features</a>
   <a class="hide-sm" href="https://github.com/Malakof/freeplay">GitHub</a>
-  <a class="btn" href="https://github.com/Malakof/freeplay/blob/main/docs/DEVELOPING.md">Build J19</a>
+  <a class="btn" href="https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md">Build J19</a>
 </nav>
 
 <main id="top">
@@ -32,10 +32,10 @@
   </div>
   <header class="hero" data-act="hero">
     <div class="copy">
-      <div class="kick">FreePlay Jam J19 · experimental source build</div>
+      <div class="kick">FreePlay Jam J19 · Beta 1 · source only</div>
       <h1>A little more Play.</h1>
       <p>Custom firmware for the Polyend Play and Play+.<br>Try generated rhythms, live MIDI effects and per-track variations on a virtual device. Hardware tests are still pending.</p>
-      <div class="btns"><a class="btn" href="https://github.com/Malakof/freeplay/blob/main/docs/DEVELOPING.md">Build J19</a><a class="btn ghost" href="https://github.com/Malakof/freeplay">Guide and source code</a></div>
+      <div class="btns"><a class="btn" href="https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md">Build J19</a><a class="btn ghost" href="https://github.com/Malakof/freeplay">Guide and source code</a></div>
       <p class="meta"><span class="ok">Play+</span><span class="ok">Play (RT)</span><span class="ok">Play (K66)</span>tested in emulation</p>
     </div>
   </header>
@@ -45,7 +45,7 @@
     <article class="group" data-act="slicer" style="--c:var(--t1)">
       <div class="kick">Slicing</div>
       <ul class="facts">
-      <li><h3>Sample slicer</h3><p>Let it cut a sample into 2 to 64 slices automatically, or place every cut by hand. Tap a pad to hear its slice.</p></li>
+      <li><h3>Sample slicer</h3><p>Set 2 to 64 even slices or move cuts by hand. Play+ Beat detects up to 32 slices in resident audio under 256 KiB. Play the track once before auditioning slices on the pads.</p></li>
       <li><h3>Place slices on the pattern</h3><p>Pick one of three ways to lay them out:</p><p class="tags"><i>On my trigs</i><i>Like the sample</i><i>One per step</i></p></li>
       <li><h3>Two engines: One Shot and Slice</h3><p>Switch between them with Shift + top key on the Start/End page. More engines are on the way.</p></li>
       </ul>
@@ -53,7 +53,7 @@
     <article class="group" data-act="mod" style="--c:var(--t3)">
       <div class="kick">Modulation</div>
       <ul class="facts">
-      <li><h3>Four LFOs and a sweet mod matrix</h3><p>Every LFO is fully assignable, even to another LFO’s rate. Great for generative music on the Play.</p></li>
+      <li><h3>Four LFOs and a sweet mod matrix</h3><p>Map each LFO to sample parameters or another LFO’s rate. Great for generative music on the Play.</p></li>
       </ul>
     </article>
     <article class="group" data-act="sound" style="--c:var(--t6)">
@@ -83,7 +83,7 @@
     <article class="group" data-act="files" style="--c:var(--t8)">
       <div class="kick">Samples and files</div>
       <ul class="facts">
-      <li><h3>Long samples</h3><p>They stream straight from the SD card, so they don’t eat into your sample pool. Still experimental.</p></li>
+      <li><h3>Long samples</h3><p>Only the start stays in the sample pool. The rest streams from the card. High transpositions can cause gaps on Play+.</p></li>
       <li><h3>File browser</h3><p>A favourites folder pinned to the top, and smoother navigation when you dig deep into subfolders.</p></li>
       </ul>
     </article>
