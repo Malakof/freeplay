@@ -4,6 +4,8 @@
 
 **In development for Play+, Play RT and Play K66.** During Fill, Hits Mirror turns a rise into a fall and an accent into a softer hit. Each note keeps its own starting pitch as the reference. Rhythm and step order stay the same with Pulses off and no Fill conditions.
 
+[![Hits Mirror · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/screens/jam/hits-mirror.png)](../screens/jam/hits-mirror.png)
+
 ## Make the bass answer
 
 1. On **MIDI 1**, enter five notes at pitch 60 and velocity 80 in C major. Leave **Cycles** and **Pulse Tools** set to **Off**. On Play+, you can also target an internal synth.

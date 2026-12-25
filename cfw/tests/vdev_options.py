@@ -32,13 +32,20 @@ def run(ppf, work):
         return bytes(vp.mu.mem_read(SCRATCH, 12)).split(b'\0')[0]
 
     assert read() == b'Pattern 123'
-    for label, expected in [('Average', b'CPU --'), ('Peak', b'PK --'), ('Overruns', b'Late --'), ('Echo Loss', b'Echo 0')]:
-        set_row(s, 2, 1)
-        value = read()
-        assert value == expected, (label, value)
-        print('PASS', label, value)
-    set_row(s, 2, -4)
-    assert read() == b'Pattern 123'
+    # Regression campaigns also exercise the earlier Off/On header. Only
+    # images with the new duration hook offer all four diagnostic views.
+    try:
+        link_symbol(ppf, 'cfw_meter_start')
+    except KeyError:
+        print('Legacy header: Off and On only')
+    else:
+        for label, expected in [('Average', b'CPU --'), ('Peak', b'PK --'), ('Overruns', b'Late --'), ('Echo Loss', b'Echo 0')]:
+            set_row(s, 2, 1)
+            value = read()
+            assert value == expected, (label, value)
+            print('PASS', label, value)
+        set_row(s, 2, -4)
+        assert read() == b'Pattern 123'
     set_row(s, 2, 1)
     flows.close_menu(s)
     s.run_ms(1100)

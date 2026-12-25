@@ -76,7 +76,8 @@
  href="../site/screens/cc_names.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/site/screens/cc_names.png" width="25%" align="top" alt="Jack · affectations CC MIDI" title="Jack · affectations CC MIDI"></a><a
  href="../screens/jam/cpu-sim.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/cpu-sim.png" width="25%" align="top" alt="Audio CPU · valeur simulée de 50 %" title="Audio CPU · valeur simulée de 50 %"></a><a
  href="../screens/jam/firmware-j18.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/firmware-j18.png" width="25%" align="top" alt="J18 · numéro de version tronqué" title="J18 · numéro de version tronqué"></a><a
- href="../screens/jam/on-fill.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png" width="25%" align="top" alt="Pulse Tools · On Fill" title="Pulse Tools · On Fill"></a>
+ href="../screens/jam/on-fill.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6be059dd70125194819326aba3c9ab7d1c2b8cff/screens/jam/on-fill.png" width="25%" align="top" alt="Pulse Tools · On Fill" title="Pulse Tools · On Fill"></a><a
+ href="../screens/jam/hits-mirror.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/screens/jam/hits-mirror.png" width="25%" align="top" alt="Hits Mirror · Play RT" title="Hits Mirror · Play RT"></a>
 </p>
 
 [Retour au guide](../README.fr.md) · [English](screenshots.md)

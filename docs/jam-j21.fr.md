@@ -4,6 +4,8 @@
 
 **En développement sur Play+, Play RT et Play K66.** Pendant un Fill, Hits Mirror transforme une montée en descente et un accent en atténuation. Chaque note garde sa hauteur de départ comme référence. Le rythme et l’ordre des pas restent les mêmes si Pulses est désactivé et qu’aucune condition ne dépend du Fill.
 
+[![Hits Mirror · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/screens/jam/hits-mirror.png)](../screens/jam/hits-mirror.png)
+
 ## Faire répondre la basse
 
 1. Sur **MIDI 1**, programme cinq notes 60 à vélocité 80, avec une gamme de do majeur. Laisse **Cycles** et **Pulse Tools** sur **Off**. Sur Play+, tu peux aussi viser un synthé interne.
