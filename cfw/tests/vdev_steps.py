@@ -83,7 +83,7 @@ def run(ppf, work):
     s.run_ms(320)
     s.tap(3, after_ms=200)
     s.knob(9, 40, after_ms=250)
-    s.knob(9, -8, after_ms=300)
+    s.knob(9, -10, after_ms=300)
     vp.hook_addr(STOCK_HANDLER, jack)
     hle.enable_audio(vp)
     for name in ('Swap Steps', 'Scatter Steps'):
@@ -92,7 +92,7 @@ def run(ppf, work):
             s.run_ms(320)
             s.tap(3, after_ms=200)
             s.knob(9, 40, after_ms=250)
-            s.knob(9, -7, after_ms=300)
+            s.knob(9, -9, after_ms=300)
         title = bytes(vp.mu.mem_read(widget[vp.profile['name']] + 0x21, 33)).split(b'\0')[0]
         check('panel selects ' + name, title == name.encode(), title)
         slug = name.lower().replace(' ', '-')

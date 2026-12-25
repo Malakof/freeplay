@@ -5,7 +5,7 @@
  * amount (0..1, reset to 0 after, like stock). While the amount is up stock plays the result before it is applied, by its
  * own type index: ours showed as its last type there (Duke Nuke / Velocity; GitHub issue 2). cfw_rnd_val gives a trig's
  * new value for both, from stock's seed (new with each type step, apply and reset): Apply sets what was heard. */
-#include "slice.h"
+#include "jam.h"
 
 extern void fw_rnd_step(void *rnd, int d);
 extern void fw_rnd_text(void *rnd, void *w);
@@ -15,36 +15,41 @@ extern u32 fw_rnd_samples[], fw_rnd_synths[]; /* stock type records: 0x64 B, +0 
 
 #define RND_TYPE 0x0c
 enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_THIN,
-       T_SWAP, T_SCAT, T_BEAT, T_LOOSE, T_DEGREES, T_SCALE_PLUS, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
+       T_SWAP, T_SCAT, T_GATE_LOOP, T_VEL_LOOP, T_BEAT, T_LOOSE, T_DEGREES, T_SCALE_PLUS, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
 _Static_assert(T_THIN + 1 == RND_THIN && T_SWAP + 1 == RND_SWAP && T_SCAT + 1 == RND_SCAT, "step modes");
 static const char names[] = "Melodic Walk\0Octave Jump\0Mirror\0Humanize\0Accent\0Ratchet\0Chance Dice\0Action Dice\0"
-                            "Thin Out\0Swap Steps\0Scatter Steps\0Beat Accent\0Loose Timing\0Scale Walk\0"
+                            "Thin Out\0Swap Steps\0Scatter Steps\0Loop Gate\0Loop Velocity\0Beat Accent\0Loose Timing\0Scale Walk\0"
                             "In Scale+\0In Scale\0Note Length\0Call & Response\0Start Scatter";
 
 static int bank(void *rnd) { return U8(PTR(rnd, RND_SEL), SEL_SYNTH_BANK) != 0; }
 static int smax(void *rnd) { return bank(rnd) ? 3 : 9; }
-/* Samples skip Note Length. MIDI skips Start Scatter. Keep the knob position
+/* Samples skip both loops and Note Length. MIDI skips Start Scatter. Keep the knob position
  * separate from the table index, including when turning back to stock. */
-#define VISIBLE_TYPES (T_N - 1)
+static int visible(void *rnd) { return T_N - (bank(rnd) ? 1 : 3); }
 #define SP_NOTE_LENGTH 1 /* MIDI only: the sample bank uses this slot for Pan */
 /* ours, 1-based; 0 = a stock type */
 static int ours(void *rnd)
 {
     struct cfw_state *r = &cfw_ram;
-    return r->rnd_x && r->rnd_bank == bank(rnd) + 1 && (int)U32(rnd, RND_TYPE) == smax(rnd) && r->rnd_x <= VISIBLE_TYPES
+    return r->rnd_x && r->rnd_bank == bank(rnd) + 1 && (int)U32(rnd, RND_TYPE) == smax(rnd) && r->rnd_x <= visible(rnd)
                ? r->rnd_x : 0;
 }
 
 static u32 kind(void *rnd)
 {
     int pos = ours(rnd) - 1;
-    return (u32)(pos >= T_LENGTH && !bank(rnd) ? pos + 1 : pos);
+    if (!bank(rnd) && pos >= T_GATE_LOOP) {
+        pos += 2;
+        if (pos >= T_LENGTH)
+            pos++;
+    }
+    return (u32)pos;
 }
 
 void cfw_rnd_step(void *rnd, int d)
 {
     int m = smax(rnd), x = ours(rnd), cur = x ? m + x : (int)U32(rnd, RND_TYPE), nw = cur + d;
-    nw = nw < 0 ? 0 : nw > m + VISIBLE_TYPES ? m + VISIBLE_TYPES : nw;
+    nw = nw < 0 ? 0 : nw > m + visible(rnd) ? m + visible(rnd) : nw;
     cfw_ram.rnd_x = (u8)(nw > m ? nw - m : 0);
     cfw_ram.rnd_bank = (u8)(bank(rnd) + 1);
     nw = nw > m ? m : nw;
@@ -69,6 +74,7 @@ void cfw_rnd_text(void *rnd, void *w)
 static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},
                                {SP_MICROMOVE, SP_VOLUME}, {SP_VOLUME, SP_VOLUME}, {SP_REPEAT_TYPE, SP_REPEAT_TYPE},
                                {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {255, 255}, {255, 255}, {255, 255},
+                               {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_VOLUME, SP_VOLUME},
                                {SP_VOLUME, SP_VOLUME}, {SP_MICROMOVE, SP_MICROMOVE}, {SP_NOTE, SP_NOTE},
                                {SP_NOTE, SP_NOTE}, {SP_NOTE, SP_NOTE},
                                {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}};
@@ -283,7 +289,23 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
     draws(rnd, q->t, s, d);
     VFN(st, STEP_VT_RANGE, void, int, s16 *, s16 *)(st, (int)id, &lo, &hi);
     int hit = below(d[0], 100) < a;
-    if (x == T_BEAT || x == T_LOOSE) {
+    if (x == T_GATE_LOOP || x == T_VEL_LOOP) {
+        if (!a || q->t < MOD_TRACKS || v <= 0 || !sounding(q, st, &w))
+            return v;
+        struct jam *cfg = cfw_jam_state();
+        if (!cfg)
+            return v;
+        /* Stable across type changes and independent of stock's reroll.
+         * Use physical step positions so a rest never moves the contour. */
+        u32 span = cfg->span & 15, seed = x == T_GATE_LOOP ? cfg->gates : cfg->accents;
+        u32 h = (1 + s % (span ? span : 16) + 16 * (seed + 16 * (q->t + 16 * x))) * 2654435761u;
+        h = (h ^ (h >> 16)) * 2246822519u;
+        s32 delta = (s32)(h >> 24) - 128;
+        v += delta * (s32)a * (x == T_GATE_LOOP ? 120 : 48) / 12800;
+        if (lo < 1)
+            lo = 1;
+        return v < lo ? lo : v > hi ? hi : v;
+    } else if (x == T_BEAT || x == T_LOOSE) {
         if (!a || v < lo || v > hi || !sounding(q, st, &w))
             return v;
         if (x == T_BEAT)
@@ -409,7 +431,7 @@ void cfw_rnd_apply(void *rnd, void *pattern)
             u32 s = i / 2, id = ids[x][i & 1];
             void *p = trig(&q, s);
             v = 0;
-            if (!p || (!get(q.trk, p, id, &v) && (id == SP_NOTE || id == SP_VOLUME || x == T_LENGTH)))
+            if (!p || (!get(q.trk, p, id, &v) && (id == SP_NOTE || id == SP_VOLUME || x == T_LENGTH || x == T_GATE_LOOP)))
                 continue;
             nv[s][i & 1] = (s16)val(rnd, &q, x, a, s, id, v);
             if (nv[s][i & 1] != v)

@@ -408,6 +408,11 @@ void cfw_jam_menu(void *ctx, void *menu)
     option(ctx, menu, "Perform FX", &j->classic, 1, fx);
     option(ctx, menu, "Keep Selection", &j->clear_selection, 1, keep);
     option(ctx, menu, "Audio CPU", &j->meter, 1, toggle);
+    static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
+    static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
+    option(ctx, menu, "Random Steps", &j->span, 15, lengths);
+    option(ctx, menu, "Gate Pattern", &j->gates, 15, seeds);
+    option(ctx, menu, "Vel Pattern", &j->accents, 15, seeds);
 }
 
 /* Read the stock profiler from the UI only. Never reset shared counters.

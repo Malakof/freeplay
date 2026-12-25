@@ -41,6 +41,7 @@ struct jam {
     u32 classic, clear_selection, meter;
     u32 sum, blocks, stamp, load;
     u8 sampling;
+    u32 span, gates, accents;
 };
 struct jam *cfw_jam_state(void);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
