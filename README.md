@@ -1,11 +1,20 @@
 # FreePlay
 
-> **Experimental Play+ fork · Beat Slicer B1**
-> [Preview, controls and tests](docs/beat-slicer.md) · [Priorités pour le jam MIDI](docs/jam-playplus.fr.md)
-> Source branch for virtual testing only. B1 has no hardware validation or installer release.
-> The installation guide, hardware results and prebuilt patches below refer to upstream FreePlay 1.0.2.
+## Play+ · Beat Slicer preview
 
-![Beat preview running on a virtual Play+](screens/beat/attacks.png)
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/jam-playplus.fr.md)
+
+Tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **APPLY** keeps the cuts and opens **CUT**. **PLACE** writes the steps separately.
+
+[![Beat preview on a virtual Play+ with eight detected slices](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/attacks.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/attacks.png)
+
+| Open Beat from SLICES | Adjust a cut after APPLY |
+|---|---|
+| [![Tap SLICES for Beat](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/slices.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/slices.png) | [![CUT selected after APPLY](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/applied.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/applied.png) |
+| **No hits at this sensitivity** | **Sample over the analysis limit** |
+| [![No hits, Cancel only](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/low.png) | [![Sample too long for Beat](https://raw.githubusercontent.com/Malakof/freeplay/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png)](https://github.com/Malakof/freeplay/blob/9cdf6141131e6b31d2eec0595316701fc4e10f7d/screens/beat/stream.png) |
+
+**Virtual Play+ only.** These screenshots come from the B1 experiment on Play+ 1.3.0. Select any image to open its full-size file. B1 has no hardware validation or installer release. The installation guide, device reports and bundled patches below refer to upstream FreePlay 1.0.2.
 
 ## Upstream FreePlay guide
 
