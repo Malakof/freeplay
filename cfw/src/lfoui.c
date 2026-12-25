@@ -689,7 +689,7 @@ static char *put_hz(char *p, const struct mod_lfo *f) /* "1.25" or from 10 Hz "1
     return p;
 }
 
-/* The LFO view (v3, as Start / End): the scope in an inset, the kit's left keys (LFO n, MAP), five value boxes.
+/* The LFO view (v3, as Start / End): the scope in an inset, the kit's left keys (LFO n, MAP), six value boxes.
  * Inside the inset: the LFO's name and the tracks being edited (left), what Map does next (right), the shape over two
  * cycles with a dot on the live position. A box is lit while it is the cell; taken: in the LFO's colour. */
 static void draw_scope(const struct mod_lfo *f, u32 l, const struct mod_save *s, const struct mod_ui *u)
@@ -793,7 +793,7 @@ static void draw_lfo(const struct mod_ui *u, const struct mod_save *s)
     cfw_v3_boxes(lab, val, unit, (s32)u->cell, u->grab ? accent : UI_SUB, CELLS);
     s32 q = rate_src(s, u->lfo);
     if (q >= 0) { /* another LFO moves this one's rate: a marker in its colour between RATE and the value */
-        const int x = UI_LKEY_W + 4 + 6, y = 150 + 23;
+        const int x = UI_LKEY_W + 4 + V3_SIX_PAD, y = 150 + 23;
         ui_rect(lfo_rgb[q], x, y + 3, x + 6, y + 9, 2);
         ui_text(x + 10, y, UI_S, lfo_rgb[q], 0, lfo_label[q]);
     }
