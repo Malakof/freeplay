@@ -237,6 +237,8 @@ void cfw_jam_audio(u32 now, u32 beat)
     struct jam *j = cfw_jam_state();
     if (!j)
         return;
+    if (j->cancel)
+        j->last_target = 0;
     cfw_art_tick(j, now, beat);
     u32 req = j->request;
     cfw_loop_tick(j, req, now, beat);
@@ -415,6 +417,12 @@ void cfw_jam_menu(void *ctx, void *menu)
     option(ctx, menu, "Gate Pattern", &j->gates, 15, seeds);
     option(ctx, menu, "Vel Pattern", &j->accents, 15, seeds);
     option(ctx, menu, "ARP Latch", &j->latch, 1, toggle);
+    static const char *const rows[] = {"Off","MIDI 1","MIDI 2","MIDI 3","MIDI 4","MIDI 5","MIDI 6","MIDI 7","MIDI 8","All MIDI"};
+    static const char *const styles[] = {"Base","Short","Long","Soft","Loud","Short Soft","Long Loud","Short Loud","Long Soft"};
+    static const char *const slots[] = {"Cycle 1","Cycle 2","Cycle 3","Cycle 4"};
+    option(ctx, menu, "Cycles", &j->cycle_track, 9, rows);
+    for (u32 i = 0; i < 4; i++)
+        option(ctx, menu, slots[i], j->cycle_style + i, 8, styles);
 }
 
 /* Read the stock profiler from the UI only. Never reset shared counters.
@@ -443,4 +451,50 @@ void cfw_jam_meter(char *pattern)
         *cfw_put_str(cfw_put_uint(p, j->load - 1), "%") = 0;
     else
         *cfw_put_str(p, "--") = 0;
+}
+
+/* Advance on the physical first step, even a rest. Each row owns its phase. */
+void cfw_cycle_step(void *step, void *ctx)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return;
+    u32 target = j->cycle_track;
+    if (j->last_target != target) {
+        cfw_zero(j->turn, sizeof j->turn);
+        j->last_target = (u8)target;
+    }
+    if (!target || !j->buf)
+        return;
+    u32 off = (u32)ctx - (u32)j->buf - BUF_CTX;
+    if (off >= NUM_TRACKS * BUF_TRACK_STRIDE || off % BUF_TRACK_STRIDE)
+        return;
+    u32 t = off / BUF_TRACK_STRIDE;
+    if (t >= 8 && (u32)step == (u32)j->buf + BUF_STEP0 + off)
+        j->turn[t - 8] = (j->turn[t - 8] & 3) + 1;
+}
+
+/* Only inside a playing MIDI trig, after Chance and Randomize. */
+s32 cfw_cycle_param(u32 id, s32 value)
+{
+    enum { MIDI_GATE = 1 };
+    struct jam *j = cfw_jam_state();
+    if (!j || !j->cycle_track || value <= 0 || j->source < 9 || j->source > 16)
+        return value;
+    u32 row = j->source - 9, turn = j->turn[row];
+    if (!turn || turn > 4 || (j->cycle_track != 9 && j->cycle_track != row + 1))
+        return value;
+    u32 style = j->cycle_style[turn - 1];
+    if (id == SP_VOLUME && value <= 127) {
+        if (style == 3 || style == 5 || style == 8)
+            return value > 24 ? value - 24 : 1;
+        if (style == 4 || style == 6 || style == 7)
+            return value < 103 ? value + 24 : 127;
+    } else if (id == MIDI_GATE && value <= 3840) {
+        if (style == 1 || style == 5 || style == 7)
+            return value > 1 ? value / 2 : 1;
+        if (style == 2 || style == 6 || style == 8)
+            return value < 1920 ? value * 2 : 3840;
+    }
+    return value;
 }

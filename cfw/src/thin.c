@@ -164,6 +164,8 @@ int cfw_thin_muted(void *step) { return step && !cfw_step_source(step); }
  * a moved note sound on an originally empty step. No edits in the interrupt. */
 void cfw_trigger_step(void *step, void *ctx, void *event)
 {
+    if (cfw_live())
+        cfw_cycle_step(step, ctx);
     if ((cfw_ram.rnd_x == RND_SWAP || cfw_ram.rnd_x == RND_SCAT) && cfw_live())
         step = cfw_step_source(step);
     if (cfw_live())

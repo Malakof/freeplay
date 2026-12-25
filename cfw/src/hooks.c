@@ -228,8 +228,10 @@ static s32 rnd_own(void *mod, void *st, u32 idx, s32 v, u32 passed, int val)
 }
 s32 cfw_rnd_mod(void *mod, void *st, u32 idx, s32 v, u32 passed)
 {
-    return !cfw_live() ? fw_rnd_mod(mod, st, idx, v, passed) : cfw_rnd_own(mod) ? rnd_own(mod, st, idx, v, passed, 1)
-           : cfw_chance_rmod(mod, st, idx, v, passed);
+    if (!cfw_live())
+        return fw_rnd_mod(mod, st, idx, v, passed);
+    v = cfw_rnd_own(mod) ? rnd_own(mod, st, idx, v, passed, 1) : cfw_chance_rmod(mod, st, idx, v, passed);
+    return idx <= 1 ? cfw_cycle_param(idx, v) : v;
 }
 u32 cfw_rnd_aff(void *mod, void *st, u32 idx)
 {

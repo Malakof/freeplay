@@ -1,0 +1,18 @@
+# J14 · Cycles
+
+[English](jam-j14.en.md) · [Menu Jam](jam-j11.fr.md)
+
+Pour faire respirer une basse sans copier la séquence, ouvre **Menu → Jam → Cycles** et choisis **MIDI 1** à **MIDI 8** ou **All MIDI**. Règle ensuite **Cycle 1** à **Cycle 4**. Essaie **Base → Short → Base → Long Loud**. Le quatrième passage accentue et prolonge chaque note. Au cinquième, tu retrouves le jeu de départ.
+
+| Réglage | Effet à la lecture |
+| --- | --- |
+| Base | Valeurs du pas après les variations |
+| Short / Long | Durée divisée ou multipliée par deux, entre 1 et 3 840 ticks pour les durées ordinaires |
+| Soft / Loud | Vélocité diminuée ou augmentée de 24, entre 1 et 127 |
+| Short Soft / Long Loud / Short Loud / Long Soft | Les deux effets ensemble |
+
+Chaque piste avance d’un état quand elle revient au premier pas, même vide. Deux pistes de 15 et 16 pas se décalent donc naturellement. Stop, changement de motif ou de cible réinitialisent la phase. En lecture aléatoire, chaque visite du premier pas compte. **Off** au démarrage. Les réglages durent le temps de la session et laissent les pas intacts. Pas de modulation de CC dans cette version.
+
+Sur Play+, les huit pistes de la banque MIDI incluent les synthés internes. Lors d’un changement de motif en lecture, si le premier pas a déjà été joué à la prise en compte du motif, la piste reste en Base jusqu’au prochain premier pas.
+
+Sur une suite de notes identiques, **Long** peut faire coïncider une fin de note et l’attaque suivante. Si la note est coupée, raccourcis sa durée de départ. Dans une chaîne de motifs d’un seul tour, le changement de motif peut empêcher le passage au cycle suivant.
