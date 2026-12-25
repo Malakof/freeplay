@@ -1,8 +1,10 @@
-# FreePlay Jam · J19 bêta 1
+# FreePlay Jam · Play et Play+
 
-[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Essais et limites](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
+[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
 
-**[J19 bêta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) est disponible en code source uniquement.** [Compile-la](docs/jam-j19.fr.md#reproduire-les-essais) avec le firmware officiel de ta machine. Le clone Git conserve les correctifs FreePlay 1.0.2 dans `patches/` pour l’ancien installateur. Les archives de sources de la bêta les excluent. Aucune image de firmware n’est distribuée.
+**En développement.** Prépare une transition avec [Pulses On Fill](docs/jam-j20.fr.md), inverse les accents et le mouvement mélodique avec [Hits Mirror](docs/jam-j21.fr.md) ou ajoute des frappes qui [suivent la mélodie d’origine](docs/jam-j22.fr.md). Le [tableau de suivi](docs/jam-campagne.fr.md) distingue les essais effectués et les contrôles à faire sur machine.
+
+**[J19 bêta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) est disponible en code source uniquement.** Pour compiler la bêta publique, pars de la balise `jam-j19-beta.1` et suis [les instructions de cette version](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/jam-j19.fr.md#reproduire-les-essais) avec le firmware officiel de ta machine. Le clone Git conserve les correctifs FreePlay 1.0.2 dans `patches/` pour l’ancien installateur. Les archives de sources de la bêta les excluent. Aucune image de firmware n’est distribuée.
 
 Une seule frappe de grosse caisse suffit pour essayer **Pulses**. Sur une piste de 16 pas, saisis la frappe au premier pas. Active **Menu → Jam → Pulse Tools**, reviens à la grille et sélectionne la piste avec le pad tout à droite. Maintiens **Shift** et tourne **Track Length** de trois crans à droite. Les frappes tombent sur 1, 5, 9 et 13. Un cran de **Filter** à droite les déplace sur 2, 6, 10 et 14. Tourne **Move** à gauche pour annuler.
 
@@ -30,6 +32,9 @@ Consulte le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des
 
 | Lot | English | Français |
 |---|---|---|
+| J22 | [Pulses Follow and Repeat confirmation](docs/jam-j22.en.md) | [Pulses Follow et confirmation avec Repeat](docs/jam-j22.fr.md) |
+| J21 | [Hits Mirror during Fill](docs/jam-j21.en.md) | [Hits Mirror pendant le Fill](docs/jam-j21.fr.md) |
+| J20 | [Pulses On Fill](docs/jam-j20.en.md) | [Pulses On Fill](docs/jam-j20.fr.md) |
 | J19 | [Stop, CPU, space and stress tests](docs/jam-j19.en.md) | [Stop, CPU, place et tests de charge](docs/jam-j19.fr.md) |
 | J18 | [Long MIDI tests and limits](docs/jam-qualification.en.md) | [Endurance MIDI et limites](docs/jam-qualification.fr.md) |
 | Flash | [Space by board](docs/jam-size.en.md) | [Place par carte](docs/jam-size.fr.md) |
@@ -59,6 +64,6 @@ Consulte le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des
 
 ## Pour aller plus loin
 
-[Guide FreePlay d’origine en anglais](README.md#upstream-freeplay-guide) · [Historique des essais](docs/jam-tests.fr.md) · [Idées Torso T‑1 et Elektron](docs/jam-roadmap.fr.md) · [Petites améliorations proposées](docs/jam-refinements.fr.md) · [Signaler un problème](https://github.com/Malakof/freeplay/issues)
+[Guide FreePlay d’origine en anglais](README.md#upstream-freeplay-guide) · [Historique des essais](docs/jam-tests.fr.md) · [Idées Torso T‑1 et Elektron](docs/jam-roadmap.fr.md) · [Premiers prototypes](docs/jam-refinements.fr.md) · [Signaler un problème](https://github.com/Malakof/freeplay/issues)
 
 Ce projet indépendant prolonge [FreePlay de sloppyjoo](https://github.com/sloppyjoo/freeplay) et adapte plusieurs idées et fonctions de [play-envyu](https://github.com/envyuu/play-envyu). Le code FreePlay est sous [licence MIT](LICENSE). Les données de préréglages MIDI Guide restent sous CC BY-SA 4.0. Consulte les [crédits et licences par composant](NOTICE.md). Polyend, Play et Play+ sont des marques de Polyend.

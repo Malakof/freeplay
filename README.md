@@ -1,12 +1,14 @@
-# FreePlay Jam · J19 beta 1
+# FreePlay Jam · Play and Play+
 
-**[Français](README.fr.md)** · [Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Build from source](docs/DEVELOPING.md) · [Test results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md)
+**[Français](README.fr.md)** · [Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md)
 
-Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds 18 sets of jam tools for Play and Play+, plus automatic Beat slicing for Play+.
+Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[J19 beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) ships as source only.** Build it locally with the official firmware for your model. The Git clone keeps the original FreePlay 1.0.2 packages in `patches/` for the legacy installer. The beta source archives exclude those packages. No firmware image is distributed.
+**In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). The [progress log in French](docs/jam-campagne.fr.md) tracks tests and outstanding hardware checks.
 
-**Tested in emulation only.** Back up the entire card and your projects. Hardware installation, recovery and audio deadlines remain unverified. J19 protects octave echoes and transposed arpeggio notes after Stop. See [when the protection applies](docs/jam-j19.en.md#midi).
+**[J19 beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) ships as source only.** For the public beta, use the `jam-j19-beta.1` tag and [its build instructions](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) with the official firmware for your model. The Git clone keeps the original FreePlay 1.0.2 packages in `patches/` for the legacy installer. The beta source archives exclude those packages. No firmware image is distributed.
+
+**J19 was tested in emulation only.** Back up the entire card and your projects. Hardware installation, recovery and audio deadlines remain unverified. J19 protects octave echoes and transposed arpeggio notes after Stop. See [when the protection applies](docs/jam-j19.en.md#midi).
 
 | Instrument | Official input | J19 output built locally |
 |---|---|---|
@@ -15,7 +17,7 @@ Turn a single kick into a rotating rhythm, vary a bass line over four passes, or
 
 ## Start a jam
 
-**After J19** · [Small refinements](docs/jam-refinements.en.md) · [What comes next, including Torso T‑1 and Elektron](docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](docs/jam-roadmap.fr.md)
+**After J19** · [Early prototypes](docs/jam-refinements.en.md) · [What comes next, including Torso T‑1 and Elektron](docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](docs/jam-roadmap.fr.md)
 
 [Tests and limits](docs/jam-tests.en.md) · [Essais et limites](docs/jam-tests.fr.md)
 
@@ -27,12 +29,15 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 **Try three more gestures.** For [Scale Walk](docs/jam-j5.en.md), turn **Randomize → Type** past **Scatter Steps**. For [Strum](docs/jam-j9.en.md), hold a MIDI step, press **Shift** and turn **Chord**. To [reverse the last beat](docs/jam-j10.en.md), hold the top right **Loop** pad in Perform.
 
-**Emulation only.** Play+ 1.3.0 and both Play 1.6.0 profiles have been tested. A saved Strum step reopens on a virtual SD card. All 33 Play+ factory packs loaded in the emulator after moving one loose WAV into its Kick folder. See the [pack check](docs/jam-tests.en.md#play-factory-packs) before trying your library. Installation, SD reload and sustained MIDI traffic still need testing on hardware.
+**J19 test coverage.** Play+ 1.3.0 and both Play 1.6.0 profiles have been tested. A saved Strum step reopens on a virtual SD card. All 33 Play+ factory packs loaded in the emulator after moving one loose WAV into its Kick folder. See the [pack check](docs/jam-tests.en.md#play-factory-packs) before trying your library. Installation, SD reload and sustained MIDI traffic still need testing on hardware.
 
 ## Jam guides
 
 | Stage | English | Français |
 |---|---|---|
+| J22 | [Pulses Follow and Repeat confirmation](docs/jam-j22.en.md) | [Pulses Follow et confirmation avec Repeat](docs/jam-j22.fr.md) |
+| J21 | [Hits Mirror during Fill](docs/jam-j21.en.md) | [Hits Mirror pendant le Fill](docs/jam-j21.fr.md) |
+| J20 | [Pulses On Fill](docs/jam-j20.en.md) | [Pulses On Fill](docs/jam-j20.fr.md) |
 | J19 | [Stop, CPU, space and stress tests](docs/jam-j19.en.md) | [Stop, CPU, place et tests de charge](docs/jam-j19.fr.md) |
 | J18 | [Long MIDI tests and limits](docs/jam-qualification.en.md) | [Endurance MIDI et limites](docs/jam-qualification.fr.md) |
 | Flash | [Space by board](docs/jam-size.en.md) | [Place par carte](docs/jam-size.fr.md) |
@@ -98,7 +103,7 @@ On Play+, Beat detects up to 32 slices in a sample with less than 256 KiB of res
 
 ## Upstream FreePlay guide
 
-The following control reference is adapted from [the upstream guide](https://github.com/sloppyjoo/freeplay/blob/217be18/README.md). See the [Jam guides](#jam-guides) above for changes through J19. [View the virtual screenshots](docs/screenshots.md).
+The following control reference is adapted from [the upstream guide](https://github.com/sloppyjoo/freeplay/blob/217be18/README.md). See the [Jam guides](#jam-guides) for the public beta and features in development. [View the virtual screenshots](docs/screenshots.md).
 
 ## What's in it
 
@@ -151,7 +156,7 @@ FreePlay follows the same controls throughout
 
 ## How to install
 
-For J19, [build locally](docs/DEVELOPING.md) from the exact official image for your instrument. Compare your build report and [test results](docs/jam-j19.en.md), then read the [Play+ test procedure](docs/jam-j19-install.en.md). The Play+ procedure and firmware do not apply to an original Play. Refer to the manual for your model. Firmware updates can make the device unusable. Save all projects and back up your entire SD card first.
+For J19, [build the `jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) from the exact official image for your instrument. Compare your build report and [test results](docs/jam-j19.en.md), then read the [Play+ test procedure](docs/jam-j19-install.en.md). The Play+ procedure and firmware do not apply to an original Play. Refer to the manual for your model. Firmware updates can make the device unusable. Save all projects and back up your entire SD card first.
 
 ## Going back to the official firmware
 

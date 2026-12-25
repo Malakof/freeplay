@@ -2,17 +2,17 @@
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Priorité au jeu en direct sur Play+ et au MIDI.** La bêta J19 traite les fins de notes après Stop et réduit le travail de certaines routines audio et MIDI. Les lots J20 à J30 sont des propositions. Les gestes décrits servent de scénarios d’essai. La validation sur machine reste à faire.
+**Priorité au jeu en direct sur Play+ et au MIDI.** La bêta J19 traite les fins de notes après Stop et réduit le travail de certaines routines audio et MIDI. J20 à J22 sont en développement. Le [tableau de suivi](jam-campagne.fr.md) détaille les essais pour chaque lot. Les lots suivants sont prévus. La validation sur machine reste à faire.
 
 ## Ordre conseillé
 
 Commencer par les gestes réversibles de J20 à J25. Passer ensuite au changement de son et à la modulation de J26 à J30. Traiter les limites du sampler avant le moteur granulaire. Mesurer les pics audio et le débit MIDI en parallèle dès J19.
 
-| Lot proposé | Fonction et usage | Difficulté estimée | Essai décisif |
+| Lot | Fonction et usage | Difficulté estimée | Essai décisif |
 |---|---|---|---|
-| J20 | **Pulses On Fill**. Préparer cinq frappes sur 16 pas pendant que le kick d’origine joue. Tenir Fill pour entendre la variation. | Faible | Au relâchement, retrouver le rythme au pas suivant sans redémarrage. Vérifier les conditions No Fill, les notes longues, Echo et Strum. |
-| J21 | **Hits Mirror**. Pendant Fill, inverser les écarts de hauteur et les accents de la basse. | Faible | Conserver la phase sur un silence et un accord. Libérer la hauteur réellement jouée. Essayer aussi avec J20 actif. |
-| J22 | **Repeat et Pulses Follow**. Seul le verrou Repeat a un prototype. Confirmer une copie une seule fois par contact. Sur les frappes créées, reprendre le dernier pas source jouable au lieu de répéter toujours le premier. | Faible à moyenne | Deux crans rapides donnent une seule copie. Une nouvelle prise réarme Repeat. Vérifier les silences protégés, les verrous et Undo. |
+| [J20](jam-j20.fr.md) | **Pulses On Fill**. Préparer cinq frappes sur 16 pas pendant que le kick d’origine joue. Maintenir Shift et toucher Chance pour entendre la variation. | Faible | Au relâchement, retrouver le rythme au pas suivant sans redémarrage. Vérifier les conditions No Fill, les notes longues, Echo et Strum. |
+| [J21](jam-j21.fr.md) | **Hits Mirror**. Pendant Fill, inverser les écarts de hauteur et les accents de la basse. | Faible | Conserver la phase sur un silence et un accord. Libérer la hauteur réellement jouée. Essayer aussi avec J20 actif. |
+| [J22](jam-j22.fr.md) | **Repeat et Pulses Follow**. Confirmer une seule copie par contact. Avec Follow et Fill Follow, les nouvelles frappes reprennent le dernier pas jouable non protégé. | Faible à moyenne | Deux crans rapides donnent une seule copie. Une nouvelle prise réarme Repeat. Vérifier les silences protégés, les verrous et Undo. |
 | J23 | **LFO unipolaire** inspiré d’[envyu][lfo]. Ouvrir un filtre à partir de sa valeur de base, ou le fermer avec une profondeur négative. | Faible | Tester les deux sens avec Drift et une sinusoïde. Un ancien projet garde sa modulation bipolaire. |
 | J24 | **Palettes accessibles** inspirées d’[envyu][settings]. Distinguer sélection, mute, moteur, frappe et silence protégés par teinte et luminosité. | Faible à moyenne | Tester les variantes rouge/vert et bleu/jaune sur les LED physiques, y compris les indications de Groove et Pulses. |
 | J25 | **Slice Shuffle** inspiré de [Circuit Rhythm][mutate]. Dans PLACE, redistribuer les numéros de tranche entre les pas joués. | Faible à moyenne | Avant J25, vérifier la préécoute et Undo sur le placement existant. Préserver placement, silences, accents et coupes. Annuler le mélange en un geste. |
@@ -22,7 +22,7 @@ Commencer par les gestes réversibles de J20 à J25. Passer ensuite au changemen
 | J29 | **LFO vers MIDI CC**. Faire évoluer le filtre d’un synthé externe en continu. Commencer par un CC sur une seule sortie. | Moyenne à élevée | Limiter les messages par seconde, éliminer les doublons, donner priorité aux Note Off et rétablir la dernière valeur connue. Tester Jack et USB sur le même canal. |
 | J30 | **LFO vers les macros de synthé Play+**. Relier une source globale à une première destination interne. | Élevée | Vérifier les verrous de pas, le retour à la valeur manuelle, le changement de patch et la charge audio. Vérifier que les deux profils de la Play d’origine restent inchangés. |
 
-**État des prototypes.** On Fill, Hits Mirror et le verrou de Repeat ont été [compilés ensemble sur J18](jam-refinements.fr.md). Ils ajoutaient 154 octets sur Play+, 144 sur RT et 148 sur K66. Les essais de fonctions ARM ont réussi. Les essais complets sur grille restent ouverts. Ces chiffres excluent Follow et devront être remesurés sur J19.
+**Premiers prototypes.** On Fill, Hits Mirror et le verrou de Repeat ont été [compilés ensemble sur J18](jam-refinements.fr.md). Ils ajoutaient 154 octets sur Play+, 144 sur RT et 148 sur K66. Ces chiffres excluent Follow. Pour les nouveaux [scénarios de grille en lecture](../cfw/tests/vdev_fill_live.py), utiliser l’image correspondante et une carte virtuelle neuve par profil et par suite.
 
 ## Limites de FreePlay à traiter
 

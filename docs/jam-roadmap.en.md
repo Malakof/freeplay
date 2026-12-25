@@ -2,17 +2,17 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20 through J30 are proposals. The gestures below describe test scenarios. Hardware validation is still pending.
+**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20–J22 are in development. See the [progress log in French](jam-campagne.fr.md) for individual test status. Later stages are planned. Hardware validation is still pending.
 
 ## Suggested order
 
 Start with reversible performance gestures in J20–J25. Follow with sound changes and modulation in J26–J30. Address sampler limitations before adding a granular engine. Measure audio peaks and MIDI throughput in parallel starting with J19.
 
-| Proposed stage | Feature and use | Estimated difficulty | Decisive test |
+| Stage | Feature and use | Estimated difficulty | Decisive test |
 |---|---|---|---|
-| J20 | **Pulses On Fill**. Prepare five hits over 16 steps while the original kick plays. Hold Fill to hear the variation. | Low | On release, resume the original rhythm on the next step without restarting. Check No Fill conditions, long notes, Echo and Strum. |
-| J21 | **Hits Mirror**. While Fill is held, invert the bass line’s pitch offsets and accents. | Low | Keep phase through a rest and a chord. Release the pitch that actually played. Check with J20 active too. |
-| J22 | **Repeat and Pulses Follow**. Only the Repeat guard has a prototype. Confirm a copy once per touch. Let new hits inherit the most recent playable source step instead of always repeating the first one. | Low to medium | Two fast turns produce one copy. A fresh touch rearms Repeat. Check pinned rests, locks and Undo. |
+| [J20](jam-j20.en.md) | **Pulses On Fill**. Prepare five hits over 16 steps while the original kick plays. Hold Shift and touch Chance to hear the variation. | Low | On release, resume the original rhythm on the next step without restarting. Check No Fill conditions, long notes, Echo and Strum. |
+| [J21](jam-j21.en.md) | **Hits Mirror**. While Fill is held, invert the bass line’s pitch offsets and accents. | Low | Keep phase through a rest and a chord. Release the pitch that actually played. Check with J20 active too. |
+| [J22](jam-j22.en.md) | **Repeat and Pulses Follow**. Confirm a copy once per touch. Follow and Fill Follow let new hits inherit the most recent unpinned playable step. | Low to medium | Two fast turns produce one copy. A fresh touch rearms Repeat. Check pinned rests, locks and Undo. |
 | J23 | **Unipolar LFO** inspired by [envyu][lfo]. Open a filter from its base setting or close it with negative depth. | Low | Check both directions with Drift and a sine wave. An older project keeps its bipolar modulation. |
 | J24 | **Accessible palettes** inspired by [envyu][settings]. Use hue and brightness to distinguish selection, mute, engine, pinned hits and rests. | Low to medium | Test red/green and blue/yellow variants on physical LEDs, including Groove and Pulses indicators. |
 | J25 | **Slice Shuffle** inspired by [Circuit Rhythm][mutate]. Redistribute slice numbers across active steps in PLACE. | Low to medium | Before J25, check preview and Undo on existing placements. Keep timing, rests, accents and cuts intact. Undo the shuffle in one gesture. |
@@ -22,7 +22,7 @@ Start with reversible performance gestures in J20–J25. Follow with sound chang
 | J29 | **LFO to MIDI CC**. Continuously modulate an external synth’s filter. Start with one CC on one output. | Medium to high | Cap messages per second, remove duplicates, prioritise Note Off and restore the last known value. Check Jack and USB on the same channel number. |
 | J30 | **LFO to Play+ synth macros**. Route one global source to a first internal destination. | High | Check step locks, manual value restoration, patch changes and audio load. Check both original Play profiles for regressions. |
 
-**Prototype status.** On Fill, Hits Mirror and the Repeat touch guard were [built together on J18](jam-refinements.en.md). They added 154 bytes on Play+, 144 on RT and 148 on K66. ARM function tests passed. Full grid tests remain open. These figures exclude Follow and need remeasuring on J19.
+**Historical prototypes.** On Fill, Hits Mirror and the Repeat touch guard were [built together on J18](jam-refinements.en.md). They added 154 bytes on Play+, 144 on RT and 148 on K66. Those figures exclude Follow. For the new [live grid scenarios](../cfw/tests/vdev_fill_live.py), use the matching image and a fresh virtual card per board and suite.
 
 ## FreePlay limitations to address
 

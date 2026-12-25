@@ -1,5 +1,13 @@
 # Changelog
 
+## FreePlay Jam · Unreleased
+
+In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [progress log in French](docs/jam-campagne.fr.md) for test status. For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
+
+- [J20 · Pulses On Fill](docs/jam-j20.en.md) keeps the prepared rhythm on the pads and plays it only while Chance is held with the momentary Fill gesture. Rotate and pinned steps remain available. [Guide français](docs/jam-j20.fr.md)
+- [J21 · Hits Mirror](docs/jam-j21.en.md) reverses Groove accents and Phrase pitch offsets during Fill while keeping the attack count. [Guide français](docs/jam-j21.fr.md)
+- [J22 · Follow and Repeat](docs/jam-j22.en.md) lets new hits follow the last unpinned playable source continuously or during Fill. A successful Repeat confirmation consumes one touch to prevent accidental further edits. [Guide français](docs/jam-j22.fr.md)
+
 ## FreePlay Jam J19 · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
 Source release for Play+ 1.3.0 and Play 1.6.0 (RT and K66). The tag identifies the same firmware as the [J19 verification record](docs/jam-j19.en.md). No hardware validation yet. The source archives exclude the legacy 1.0.2 patches. [Guide français](README.fr.md) · [Known Step ARP overlap](https://github.com/Malakof/freeplay/issues/2)
