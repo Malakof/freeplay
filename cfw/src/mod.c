@@ -127,7 +127,7 @@ struct cfw_mod {
     /* Track phases follow the shared rate but never the Play reset. */
     struct {
         u32 phase[MOD_TRACKS];
-        u16 cycle[MOD_TRACKS];
+        u32 cycle[MOD_TRACKS];
         s16 out[MOD_TRACKS];
         u8 active, pending;
     } local[MOD_LFOS];
@@ -293,8 +293,10 @@ static void trigger_block(struct cfw_mod *m, u32 dt)
             } else if (phase < before)
                 m->local[l].cycle[t]++;
             m->local[l].phase[t] = phase;
+            /* Drift interpolates to seed + 1. Add the entire wrapping counter so
+             * the next block starts at that same seed even after 65535 cycles. */
             m->local[l].out[t] = (s16)cfw_lfo_sample(&m->s.l[l], phase,
-                (l << 24) | ((t + 1u) << 20) | m->local[l].cycle[t]);
+                (l << 24) + ((t + 1u) << 20) + m->local[l].cycle[t]);
         }
         m->local[l].pending = 0;
     }

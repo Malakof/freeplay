@@ -570,6 +570,7 @@ static inline int cfw_extra(const struct mod_save *s)
     return s && s->spare_er[0] == 0xfe && s->spare_er[1] == 0x93 && s->spare_er[2] == 0xe5;
 }
 enum { TRG_BASE = 4 };
+_Static_assert(TRG_BASE + MOD_LFOS <= sizeof(((struct mod_save *)0)->spare_er), "TRG mask storage");
 static inline u32 cfw_trg_mask(const struct mod_save *s, u32 l)
 {
     return cfw_extra(s) && l < MOD_LFOS ? s->spare_er[TRG_BASE + l] : 0;

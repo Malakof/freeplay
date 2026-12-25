@@ -168,7 +168,23 @@ def run(root, profile):
     hit(0)
     other = scaled(p.signed('cfw_lfo_sample', p.save + LFO + 8, 0, (1 << 24) + (1 << 20) + 1))
     assert block()[0] == other != first
-    print('PASS', profile, 'Shift + click, workspace, 490 dual-voice blocks, 7 shapes, both polarities, Play, gaps, New, re-arm, seeds')
+    # Accelerate to the last block of a 16-bit Drift counter. Preserve the
+    # actual phase increment from the ARM binary and compare both neighbours.
+    fresh_hit(b'Long run')
+    local = p.mod + 9508  # start of local[0], validated below
+    assert e.r32(local) == 0 and e.r32(local + 32) == 1
+    block()
+    step = e.r32(local)
+    assert 0 < step < (1 << 31)
+    for count in (65535, 0xffffffff):
+        e.w32(local, (-2 * step) & 0xffffffff)
+        e.w32(local + 32, count)
+        for phase, cycle in ((-step, count), (0, count + 1)):
+            a, _ = block()
+            seed = ((1 << 20) + cycle) & 0xffffffff
+            wave = p.signed('cfw_lfo_sample', p.save + LFO, phase & 0xffffffff, seed)
+            assert a == scaled(wave), ('Drift wrap', count, phase, a, scaled(wave))
+    print('PASS', profile, 'Shift + click, workspace, 490 dual-voice blocks, 7 shapes, both polarities, Play, gaps, New, re-arm, seeds, 16/32-bit wrap')
 
 
 if __name__ == '__main__':
