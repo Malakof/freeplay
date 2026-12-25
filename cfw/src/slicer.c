@@ -608,21 +608,22 @@ extern void fw_pitch_apply(void *pitch);
 #define PITCH_READER 12
 #define PITCH_RATE 16
 
+static int valid_rate(const struct sample *sm) { return sm->rate >= 8000 && sm->rate <= 192000; }
+
 /* A cold voice starts at the sample's native pitch (C4). Keep the last note and level on a warm voice.
  * An active voice playing a different sample is left alone. All checks on the live reader share the edit lock
  * with publication, so a sequencer note cannot change the binding between the check and the pad. */
 static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
 {
     char *rd = cfw_mod_reader(t);
-    if (!rd || sm->channels > ST_MAXCH || (sm->channels == 2 && sm->ch[1] == sm->ch[0]) ||
-        !(sm->rate >= 8000 && sm->rate <= 192000))
+    /* The pool can advertise a whole file when only its prefix is resident. A missing stream entry
+     * is not proof of residency, including on a previously bound voice. */
+    if (!rd || !sm->channels || sm->channels > ST_MAXCH || !sm->ch[0] ||
+        (sm->channels == 2 && (!sm->ch[1] || sm->ch[1] == sm->ch[0])) || !valid_rate(sm) ||
+        sm->frames >= ST_MIN / (2 * sm->channels) || ST_IN_RAM(sm->ch[0], sm->frames) != sm->frames)
         return;
     u32 a = frame_of(sm, lo(c, k)), b = frame_of(sm, hi(c, k));
-    /* A streamed sample can only replay on its own voice, within the known resident prefix. Keep one
-     * extra frame for interpolation. Without a stream record ST_IN_RAM returns the advertised length. */
-    u32 resident = ST_IN_RAM(sm->ch[0], sm->frames);
-    int streamed = sm->frames >= ST_MIN / (2 * sm->channels);
-    if (a >= b || b > sm->frames || (streamed ? resident >= sm->frames || b >= resident : resident != sm->frames))
+    if (a >= b || b > sm->frames)
         return;
     char *pitch = rd + (INST_PITCH - INST_READER);
     struct reader_sample sample = {{sm->ch[0]}, sm->channels, sm->frames};
@@ -639,7 +640,7 @@ static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
 #endif
         U32(rd, RD_START - 8) != sm->channels || U32(rd, RD_START - 4) != sm->frames ||
         AT(pitch, PITCH_RATE, float) != sm->rate) {
-        if (streamed || U8(rd, RD_ACTIVE))
+        if (U8(rd, RD_ACTIVE))
             goto done;
         fw_reader_sample(rd, &sample);
         fw_pitch_rate(pitch, sm->rate);
@@ -657,7 +658,7 @@ static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
     U32(rd, RD_ATTACK_END) = (a >> 7) + 1, U32(rd, RD_DECAY_START) = b >> 7 ? (b >> 7) - 1 : 0; /* (no
         * attack / decay: stock's one block against a click; a slice ending in block 0 must not wrap to 0xffffffff) */
     U8(rd, RD_REVERSE) = 0;
-    __asm__ volatile("dmb" ::: "memory"); /* publish the complete slice before arming the reader */
+    __asm__ volatile("dmb" ::: "memory"); /* Clang can move the ACTIVE store ahead of the envelope fields. */
     U8(rd, RD_ACTIVE) = 1;
 done:
     cfw_edit_unlock();
@@ -669,7 +670,7 @@ done:
 
 static u32 beat_rate(const struct sample *sm)
 {
-    return sm->rate >= 8000 && sm->rate <= 192000 ? (u32)sm->rate : 44100;
+    return valid_rate(sm) ? (u32)sm->rate : 44100;
 }
 
 static void beat_open(struct slicer *l, const struct sample *sm, s16 sample)

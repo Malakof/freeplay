@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 import struct
 
-from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE, arm_const as arm
+from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, arm_const as arm
 from emu_slice import World
 
 TARGETS = Path(__file__).resolve().parents[1] / 'targets'
@@ -44,7 +44,7 @@ class Audition(World):
         e.w32(e.r32(self.slot), 0x534c4335)  # SLC5, page already open
         e.write(self.save + 1344, struct.pack('<4H', 4, 8192, 16384, 24575))
         self.pool, entries, self.channels = e.alloc(32), e.alloc(0x38 * 3), e.alloc(8)
-        self.left, self.right = e.alloc(2 * 16384), e.alloc(2 * 16384)
+        self.left, self.right = e.alloc(0xa000), e.alloc(0xa000)  # 16384 frames, then 8 KiB monitored during render
         e.w32(self.pool + 4, entries)
         self.sample = entries + 2 * 0x38
         self.set_trig(0, 3)
@@ -60,7 +60,8 @@ class Audition(World):
                                 ('cfw_mod_save_data', self.save), ('cfw_app_pool', self.pool)]:
             e.stub(self.cfw[symbol], lambda *_, a=address: a, symbol)
         e.stub(self.cfw['cfw_mod_reader'], lambda *_: self.reader)
-        e.stub(self.cfw['cfw_st_in_ram'], lambda emu, left, n, *_: n if self.resident is None else self.resident)
+        e.stub(self.cfw['cfw_st_in_ram'], lambda emu, left, n, *_: n if self.resident is None else self.resident,
+               'resident')
 
         def watch(mu, access, addr, size, value, user):
             if not self.in_pad:
@@ -71,7 +72,7 @@ class Audition(World):
             elif self.irq_masked:
                 assert addr == self.fw['fw_edit_lock_depth'] or e.stack_top - 2048 <= addr < e.stack_top, hex(addr)
 
-        e.mu.hook_add(UC_HOOK_MEM_WRITE, watch)
+        self.watch = watch
         self.in_pad = False
 
         def entry(mu, pc, size, symbol):
@@ -123,10 +124,14 @@ class Audition(World):
         e.trace.clear()
         self.writes.clear()
         self.helpers.clear()
+        # A global write hook during render can change Unicorn's execution after an IT store.
+        # Audit writes only while handling the pad. Render has its own read guards below.
+        hook = e.mu.hook_add(UC_HOOK_MEM_WRITE, self.watch)
         self.in_pad = True
         for event in (0, 1):
             assert e.call(self.cfw['cfw_slicer_input'], self.ctrl - 0x38, 0, 0, k, event) == 1
         self.in_pad = False
+        e.mu.hook_del(hook)
         for address, size, _ in self.writes:
             assert (self.rd + 0x18 <= address < self.rd + (0x70 if self.plus else 0x68) or
                     self.pitch <= address < self.pitch + 20)
@@ -251,6 +256,19 @@ class Audition(World):
                 play_y()
                 results.append(render()[0])
             assert results[0] == results[1] and rms(results[0]) > 1000
+        # Check actual reads at the final slice. The end position can overshoot when playing fast.
+        def past(mu, access, addr, size, value, user):
+            raise AssertionError((self.name, 'PCM past end', hex(addr)))
+
+        for ch in (self.left, self.right):
+            e.mu.hook_add(UC_HOOK_MEM_READ, past, begin=ch + 0x8000, end=ch + 0x9fff)
+        for interpolate in (0, 1):
+            e.w8(self.start + 16, interpolate)
+            for hz in (44100, 48000, 192000):
+                self.load(channels=count, rate=hz)
+                self.pad(3)
+                self.check_voice(3, count, rate=hz)
+                assert render()[0] and not e.r8(self.rd + 0x18)
         print('PASS', self.name, 'cold/warm %.3f dB, identical next note after natural end and Stop' % db)
 
     def test(self):
@@ -346,7 +364,7 @@ class Audition(World):
         self.reject(0)
         self.resident = 32768
         self.reject(0)
-        # A warm voice can audition only within its prefix, leaving an interpolation frame.
+        # Even a previously bound stream must not play until streaming audition is validated.
         e.w32(self.start - 4, 131072)
         e.w32(self.start - 8, 1)
         if self.plus:
@@ -356,8 +374,20 @@ class Audition(World):
         self.reject(0)
         self.reject(1)
         e.write(self.save + 1344 + 2, struct.pack('<H', 4096))
-        self.pad(0)
-        assert not self.helpers and e.r8(self.rd + 0x18) and e.r32(self.start + 4) == 16384
+        self.reject(0)  # even inside the resident prefix
+
+        # Bypass the pool's usual validation to exercise the local guards before any division or lookup.
+        def malformed(emu, pool, slot, out, *_):
+            emu.write(out, struct.pack('<IIIIfI', left, right, channels, 16384, 48000, 0))
+            return 1
+
+        self.resident = None
+        e.stub(self.cfw['cfw_pool_sample'], malformed, 'bad sample')
+        e.mu.ctl_flush_tb()
+        for channels, left, right in [(0, self.left, self.right), (1, 0, 0), (2, self.left, 0)]:
+            self.reject()
+            names = [name for name, _ in e.trace]
+            assert 'bad sample' in names and 'resident' not in names
         print('PASS', self.name, 'cold, warm, guards, restart, stream. Instructions between IRQ switches',
               cold, warm, max(self.masked_counts))
 
