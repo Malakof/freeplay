@@ -65,7 +65,7 @@ def run(ppf, work):
     events.clear()
     s.tap(BTN_PLAY, hold_ms=40, after_ms=150)
     defer = link_symbol(ppf, 'cfw_art_defer')
-    ret = [v.call_fn(defer, 0, 72) for _ in range(4)]
+    ret = [v.call_fn(defer, 0, 72, 0) for _ in range(4)]
     check('three deferred releases at most', ret == [1, 1, 1, 0], ret)
     s.tap(BTN_PLAY, hold_ms=40, after_ms=210)
     check('Stop drains all deferred releases', sum(k == 5 and n == 72 for dev, k, n, _ in events

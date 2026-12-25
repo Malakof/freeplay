@@ -4,7 +4,8 @@
 #ifndef TARGET_H
 #define TARGET_H
 
-#define CFW_VERSION_STRING "1.3.0-FreePlay1.0.2-J27"
+#define MIDI_EXPIRY_RETURN 0x6010d7f2u /* PC after the gate queue calls device slot 0 */
+#define CFW_VERSION_STRING "1.3.0-FreePlay1.0.2-J42A"
 #define BEAT_SLICER
 
 /* ---- features built on this board (everything else is built on every board) ---------------------------------- */

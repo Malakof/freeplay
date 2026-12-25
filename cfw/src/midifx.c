@@ -388,10 +388,10 @@ static void all_notes_off(struct mfx *x, u32 ch)
 }
 
 /* a MIDI output (dev, its stock handler send) got a message: 1 = taken (the effect plays it) */
-int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int synth)
+int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), u32 flags)
 {
     struct mfx *x = mx();
-    u32 type = m[0];
+    u32 type = m[0], synth = flags & MFX_SYNTH;
     if (!x)
         return 0;
     if (type == MSG_CC && ((m[1] >> 16) & 255) == 123) {
@@ -442,7 +442,10 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
             if (i != j || a->note[i] != note) /* one Off per On, including unisons */
                 a->note[j] = a->note[i], a->v[j] = a->v[i], j++;
         if (j == n) {
-            int deferred = cfw_art_defer(ch, note);
+            /* Remaining ticks, message[2], device, original step, scratch.
+             * A standalone MIDI message ends at m[1]. */
+            u32 step = (flags & MFX_EXPIRY) && m[2] == (u32)dev + (synth ? 8 : 0) ? m[3] : 0;
+            int deferred = cfw_art_defer(ch, note, step);
             if (x->interrupted && interrupted_key(x, ch, note, deferred ? ALREADY_DEFERRED : RELEASE))
                 return 1;
             return deferred;

@@ -220,13 +220,22 @@ void cfw_st_update(void *rd) { (cfw_live() ? ext_st_update : fw_reader_update)(r
  * Play+'s "MIDI device": that is its synths' input, which MIDI tracks' trigs never pass.) */
 extern u32 fw_midi_jack(void *out, const u32 *msg);
 extern u32 fw_midi_usb(void *out, const u32 *msg);
-u32 cfw_midi_jack(void *out, const u32 *msg) { return cfw_live() && cfw_mfx_msg(out, msg, fw_midi_jack, 0) ? 0 : fw_midi_jack(out, msg); }
-u32 cfw_midi_usb(void *out, const u32 *msg) { return cfw_live() && cfw_mfx_msg(out, msg, fw_midi_usb, 0) ? 0 : fw_midi_usb(out, msg); }
+/* Only this stock call site passes a message embedded in a 24-byte gate
+ * record. Capture LR here, before delegating, never in the common handler.
+ * Live input and queue eviction carry no usable origin. */
+#define EXPIRY_FLAG ((((u32)__builtin_return_address(0) & ~1u) == MIDI_EXPIRY_RETURN) ? MFX_EXPIRY : 0)
+u32 cfw_midi_jack(void *out, const u32 *msg) { return cfw_live() && cfw_mfx_msg(out, msg, fw_midi_jack, EXPIRY_FLAG) ? 0 : fw_midi_jack(out, msg); }
+u32 cfw_midi_usb(void *out, const u32 *msg) { return cfw_live() && cfw_mfx_msg(out, msg, fw_midi_usb, EXPIRY_FLAG) ? 0 : fw_midi_usb(out, msg); }
 #ifdef SYNTH_MFX
 /* the Play+'s synths' input (object 0x20042390, `.data` vtable 0x200022c4 slot 3: live notes; the secondary's slot 0 via
  * this - 8: the sequencer's synth-track notes; hardware 2026-12-04: MIDI FX on synth tracks too) */
 extern u32 fw_synth_in(void *dev, const u32 *msg);
-u32 cfw_synth_in(void *dev, const u32 *msg) { return cfw_live() && cfw_mfx_msg(dev, msg, fw_synth_in, 1) ? 0 : fw_synth_in(dev, msg); }
+u32 cfw_synth_in(void *dev, const u32 *msg)
+{
+    return cfw_live() && cfw_mfx_msg(dev, msg, fw_synth_in, MFX_SYNTH | EXPIRY_FLAG) ? 0 : fw_synth_in(dev, msg);
+}
+/* Slot 0 tail-calls the primary entry, preserving LR. vdev_step_octave
+ * verifies this on the linked image. An unrecognised LR passes through. */
 u32 cfw_synth_in8(void *dev8, const u32 *msg) { return cfw_synth_in((char *)dev8 - 8, msg); }
 #endif
 
