@@ -43,7 +43,7 @@ class Audition(World):
         e.w32(self.slot, e.alloc(4096))
         e.w32(e.r32(self.slot), 0x534c4335)  # SLC5, page already open
         e.write(self.save + 1344, struct.pack('<4H', 4, 8192, 16384, 24575))
-        self.pool, entries, self.channels = e.alloc(32), e.alloc(0x38 * 3), e.alloc(8)
+        self.pool, entries, self.channels = e.alloc(32), e.alloc(0x38 * 256), e.alloc(8)
         self.left, self.right = e.alloc(0xa000), e.alloc(0xa000)  # 16384 frames, then 8 KiB monitored during render
         e.w32(self.pool + 4, entries)
         self.sample = entries + 2 * 0x38
@@ -58,7 +58,9 @@ class Audition(World):
         self.masked_counts = []
         self.writes, self.helpers = [], []
         self.expected = ('fw_reader_sample', 'fw_pitch_rate', 'fw_pitch_note', 'fw_pitch_apply')
-        for symbol, address in [('cfw_pages_slot', self.slot), ('cfw_pts', self.points),
+        self.mod_slot = e.alloc(4)
+        e.stub(self.cfw['cfw_pages_slot'], lambda emu, k, *_: self.mod_slot if k == 1 else self.slot)
+        for symbol, address in [('cfw_pts', self.points),
                                 ('cfw_mod_save_data', self.save), ('cfw_app_pool', self.pool)]:
             e.stub(self.cfw[symbol], lambda *_, a=address: a, symbol)
         e.stub(self.cfw['cfw_mod_reader'], lambda *_: self.reader)
@@ -72,7 +74,8 @@ class Audition(World):
                 self.writes.append((addr, size, value))
                 assert self.irq_masked, (self.name, 'unprotected voice write', hex(addr - self.inst))
             elif self.irq_masked:
-                assert addr == self.fw['fw_edit_lock_depth'] or e.stack_top - 2048 <= addr < e.stack_top, hex(addr)
+                assert (addr in (self.fw['fw_edit_lock_depth'], self.fw['cfw_ram'] + 45) or
+                        e.stack_top - 2048 <= addr < e.stack_top), hex(addr)
 
         self.watch = watch
         self.in_pad = False
@@ -261,6 +264,30 @@ class Audition(World):
                 results.append(render()[0])
             assert results[0] == results[1] and rms(results[0]) > 1000
 
+        # Real pool compaction. Slot 2 plays through a deletion above it, never through a move or removal.
+        self.engine()
+        original = self.left
+        for slot in (3, 1, 2):
+            self.left = original
+            data = self.three_samples()
+            reads = []
+            hook = e.mu.hook_add(UC_HOOK_MEM_READ, lambda *args: reads.append(1),
+                                 begin=self.left, end=self.left + 32767)
+            e.mu.ctl_flush_tb()
+            self.pad(1)
+            assert rms(render(4)[0]) > 1000 and reads
+            e.call(self.cfw['cfw_st_delete'], self.pool, slot)
+            assert not e.r32(self.sample + (slot - 2) * 0x38 + 12)
+            if slot != 2:
+                assert e.r32(e.r32(self.sample)) == (self.left if slot == 3 else data)
+            reads.clear()
+            for _ in range(3):
+                e.call(self.fw['fw_reader_render'], self.rd)
+            assert bool(reads) == bool(e.r8(self.rd + 24)) == (slot == 3), (slot, len(reads))
+            e.mu.hook_del(hook)
+            self.vcall(self.inst, 0x14)
+        self.left = original
+
         # Check actual reads at the final slice. The end position can overshoot when playing fast.
         def last_frames(mu, access, addr, size, value, ch):
             assert ch != y, (self.name, 'stale PCM after rebinding X', hex(addr))
@@ -314,6 +341,141 @@ class Audition(World):
         else:
             raise AssertionError((self.name, 'missing PCM read guard'))
         print('PASS', self.name, 'cold/warm %.3f dB, identical next note after natural end and Stop' % db)
+
+    def engine(self):
+        """The app's first instrument, checked CFW state and a pool running without the stream registry."""
+        e = self.e
+        app, ram = self.fw['fw_app_obj'], self.fw['cfw_ram']
+        e.call(self.cfw['cfw_ram_check'])
+        e.w8(ram + 51, 1)  # cached successful extension check
+        if not self.plus and 'flash_end' in self.P:
+            assert e.call(self.cfw['cfw_guard_ok']) == 1
+        e.w32(app + 0x2544, self.inst)
+        off = e.alloc(4)
+        e.w32(off, 0x2d4f4646)  # force stream.c's no-state path to the stock pool operation
+        e.w32(ram + 160, off)
+        if self.plus:
+            e.stub(self.cfw['cfw_psw_room'], lambda *_: 0)
+        return app, ram
+
+    def three_samples(self):
+        e = self.e
+        entries, data = e.r32(self.pool + 4), e.alloc(3 * 32768)
+        e.write(self.pool + 8, struct.pack('<IIII', e.alloc(4096), data, 3 * 16384, data + 3 * 32768))
+        e.write(data, bytes(e.mu.mem_read(self.left, 32768)) * 3)
+        self.left = data + 32768
+        self.load()
+        for i in (1, 3):
+            p = e.alloc(4)
+            e.w32(p, data + 32768 * (i - 1))
+            e.write(entries + i * 0x38, struct.pack('<IIIIf', p, p + 4, p + 4, 16384, 48000))
+        return data
+
+    def lifecycle(self, pool_lookup):
+        """Keep stock notes. A pool operation retires just the pad voices whose PCM may move."""
+        e = self.e
+        app, ram = self.engine()
+        data = self.three_samples()
+        observed = []
+
+        def mutation(emu, pool, slot, *_):
+            assert not self.irq_masked and not e.r32(self.fw['fw_edit_lock_depth'])
+            assert pool == self.pool
+            observed.append((slot, e.r8(self.rd + 24), e.r8(ram + 46)))
+            return 1  # insertion failure must also restore the busy flag
+
+        for name in ('fw_pool_insert', 'fw_pool_delete'):
+            e.stub(self.fw[name], mutation)
+        e.mu.ctl_flush_tb()
+
+        def change(slot, active, insert=False):
+            if insert:
+                assert e.call(self.cfw['cfw_st_insert'], self.pool, slot, 0, 0, 0) == 1
+            else:
+                e.call(self.cfw['cfw_st_delete'], self.pool, slot)
+            assert observed.pop() == (slot, active, 1), (self.name, slot, active)
+            assert not e.r8(ram + 46) and not self.irq_masked and not self.lock_violations
+
+        self.pad(1)
+        change(2, 0)
+        self.pad(1)
+        change(3, 1)  # above our slot
+        change(0, 1)  # empty
+        change(255, 1)  # invalid
+        change(1, 0)  # deleting a lower slot moves our planes
+        self.pad(1)
+        change(4, 1, True)  # appending
+        change(0, 0, True)  # filling a hole before us
+        e.w8(ram + 46, 1)
+        self.reject()  # progress callbacks cannot arm a pad mid-operation
+        e.call(self.cfw['cfw_st_delete'], self.pool, 2)
+        assert observed.pop() == (2, 0, 1) and e.r8(ram + 46) == 1  # nested operation
+        e.w8(ram + 46, 0)
+        if 'flash_end' not in self.P:
+            self.pad(1)
+            e.w8(ram + 51, 2)  # resident wrapper still protects the reader without the extension
+            change(2, 0)
+            e.w8(ram + 51, 1)
+
+        # A note started by the IRQ just before masking now uses a lower address.
+        self.pad(1)
+        other = e.alloc(512)
+        e.w32(other, self.fw['fw_inst_vt_sample'])
+        e.w32(app + 0x2548, other)
+        e.w8(other + 0xd8 + 24, 1)
+        e.w32(other + 0xd8 + 28, data + 2 * 32768)
+        e.w8(ram + 45, 3)  # another preview is playing slot 3
+        self.race = lambda: e.w32(self.rd + 28, data)
+        change(2, 1)
+        assert not self.race and not e.r8(other + 0xd8 + 24) and e.r8(ram + 45) == 1
+        e.w8(self.rd + 24, 0)
+        self.pad(1)
+        e.call(self.cfw['cfw_slicer_unlatch'])
+        assert not e.r8(self.rd + 24)
+
+        # A true stock note reusing this sample takes the reader back, even without any LFO mapping.
+        e.w32(self.pool, e.fake_vtable({0: pool_lookup}))
+        e.w32(self.pitch + 20, self.pool)
+        e.w32(self.pitch - 4, self.rd)
+        planes = e.alloc(8)
+        e.write(self.pitch + 24, struct.pack('<III', planes, planes, planes + 8))
+        for idx, value in [(0, 7600), (7, 2), (9, 32767)]:
+            target = self.vcall(self.inst, 0x18, idx)
+            e.write(target, struct.pack('<4h2h4B', 0, value, 0, 0, 0, 32767, 2, 0, 0, 0))
+        self.pad(1)
+        assert e.r8(ram + 45) == 1
+        self.vcall(self.inst, 0x10, 72)
+        assert e.r32(self.pitch) == 1200 and not e.r8(ram + 45)
+        change(2, 1)
+        e.call(self.cfw['cfw_slicer_unlatch'])
+        assert e.r8(self.rd + 24)
+        self.vcall(self.inst, 0x14)
+
+        # Reopening the same project overwrites stock's whole name buffer, including the CFW mark.
+        mod, project = e.alloc(16384), e.alloc(2048)
+        e.w32(self.mod_slot, mod)
+        e.w32(mod, 0x4d4f4431)
+        for fn in ('cfw_thin_tick', 'cfw_jam_main', 'cfw_lfo_blink'):
+            e.stub(self.cfw[fn], lambda *_: 0)
+        e.stub(self.fw['fw_file_open'], lambda *_: 0)
+        e.w32(self.fw['fw_millis'], 31000)
+        e.w32(app + (0x4430 if self.plus else 0x2e60), project)
+        e.write(project + 0xe4, b'/Projects\0')
+        e.mu.ctl_flush_tb()
+
+        def reopen():
+            e.write(project + 0x2c, b'Loop'.ljust(32, b'\0'))
+            e.call(self.cfw['cfw_mod_tick'], app)
+            assert e.r8(project + 0x2c + 31) == 0xa5
+
+        reopen()
+        self.pad(1)
+        assert e.r8(self.rd + 24)
+        e.call(self.cfw['cfw_mod_tick'], app)
+        assert e.r8(self.rd + 24)  # ordinary tick on the same project
+        reopen()
+        assert not e.r8(self.rd + 24)
+        print('PASS', self.name, 'delete, insert, release, stock note, project reload')
 
     def test(self):
         e = self.e
@@ -466,6 +628,7 @@ def main():
         (args.play, 'play-1.6.0-k66', 'k66', 0x0001bb95, 0x20001c28),
     ]:
         Audition(build, target, image).test()
+        Audition(build, target, image).lifecycle(lookup)
         Audition(build, target, image).render_test(lookup, gain)
 
 

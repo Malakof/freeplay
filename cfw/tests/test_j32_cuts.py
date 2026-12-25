@@ -58,7 +58,8 @@ class Slicer(World):
         e.stub(self.cfw['cfw_pages_slot'], lambda _, k, *_a: self.slots + 4 * k)
         e.stub(self.cfw['cfw_state_make'], self.allocate)
         e.stub(self.cfw['cfw_held_steps'], lambda *_: self.held)
-        e.stub(self.cfw['cfw_toast'], lambda *_: 1)
+        self.toasts = []
+        e.stub(self.cfw['cfw_toast'], lambda cpu, msg, *_: self.toasts.append(cpu.cstr(msg)) or 1)
         e.stub(e.r32(self.P['track_vtable'] + b.TRACK_VT_LEN), lambda *_: self.length)
         self.save = e.call(self.cfw['cfw_mod_save_data'])
         assert self.save == self.mod + 4

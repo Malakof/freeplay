@@ -1850,6 +1850,8 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
         return 1; /* a slice pad held: no other knob edits the track behind it */
     if (!g || !g->app)
         return 0;
+    if (kind == IN_KEY && cfw_slicer_tail(id, val))
+        return 1;
     if (g->eat_back && kind == IN_KEY && id == BTN_BACK && val != IN_PRESS) /* the hold / release of a Back press
                                                                            * FreePlay took (stock's: Live Rec) */
         return g->eat_back = val != IN_RELEASE, 1;
@@ -2044,9 +2046,13 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
             g->open_scr = OPEN_BROWSER;
         return 1;
     }
-    if (slicer_view(g->app, g->home, g->page)) /* a Slice track: the Slicer (its keys, knob 7, the pads); the other knobs
-                                                * go on to stock: their turn changes the page */
+    if (slicer_view(g->app, g->home, g->page)) {
+        /* Holding Shift on Home temporarily draws the last knob page. It must not
+         * steal stock Undo. A deliberately opened panel still owns cut Undo. */
+        if (!g->in_view && kind == IN_KEY && id == BTN_BACK && !(cfw_slicer_state() & 3))
+            return 0;
         return cfw_slicer_input(g->app, cfw_home_track(g->home), kind, id, val);
+    }
     if (g->page == PG_SE) /* the Start / End view: encoder = cursor, the left keys set Start / End */
         return cfw_startend_input(kind, id, val);
     /* the control rules (user, 2026-12-07): Shift + a key latches that key's extra value, the encoder and the page's knob
