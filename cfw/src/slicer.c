@@ -350,21 +350,72 @@ static void place(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
     cfw_refresh_pads(ctrl);
 }
 
-/* a pad: slice k plays on the track's voice, now (its reader set to the slice: its last note's pitch and level). Only
- * when that voice last played this sample (a voice that never played has no sample set up) */
+/* Only the fixed-size part of a stock note-on. The instrument's full note-on looks up its last Sample target
+ * (not necessarily the first trig's sample) and can grow its vector of channel pointers. */
+struct reader_sample {
+    const s16 *ch[ST_MAXCH];
+    u32 channels, frames;
+};
+_Static_assert(RD_DATA + sizeof(struct reader_sample) == RD_START, "stock reader descriptor");
+extern void fw_reader_sample(void *rd, const struct reader_sample *sample);
+extern void fw_pitch_rate(void *pitch, float rate);
+extern void fw_pitch_note(void *pitch, u32 note);
+extern void fw_pitch_apply(void *pitch);
+#define PITCH_READER 12
+#define PITCH_RATE 16
+
+/* A cold voice starts at the sample's native pitch (C4). Keep the last note and level on a warm voice.
+ * An active voice playing a different sample is left alone. All checks on the live reader share the edit lock
+ * with publication, so a sequencer note cannot change the binding between the check and the pad. */
 static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
 {
     char *rd = cfw_mod_reader(t);
-    if (!rd || PTR(rd, RD_DATA) != (const void *)sm->ch[0])
+    if (!rd || sm->channels > ST_MAXCH || (sm->channels == 2 && sm->ch[1] == sm->ch[0]) ||
+        !(sm->rate >= 8000 && sm->rate <= 192000))
         return;
     u32 a = frame_of(sm, lo(c, k)), b = frame_of(sm, hi(c, k));
+    /* A streamed sample can only replay on its own voice, within the known resident prefix. Keep one
+     * extra frame for interpolation. Without a stream record ST_IN_RAM returns the advertised length. */
+    u32 resident = ST_IN_RAM(sm->ch[0], sm->frames);
+    int streamed = sm->frames >= ST_MIN / (2 * sm->channels);
+    if (a >= b || b > sm->frames || (streamed ? resident >= sm->frames || b >= resident : resident != sm->frames))
+        return;
+    char *pitch = rd + (INST_PITCH - INST_READER);
+    struct reader_sample sample = {{sm->ch[0]}, sm->channels, sm->frames};
+#if ST_MAXCH > 1
+    if (sm->channels == 2)
+        sample.ch[1] = sm->ch[1];
+#endif
     cfw_edit_lock();
+    if (PTR(pitch, PITCH_READER) != rd)
+        goto done;
+    if (PTR(rd, RD_DATA) != (const void *)sample.ch[0] ||
+#if ST_MAXCH > 1
+        PTR(rd, RD_DATA + 4) != (const void *)sample.ch[1] ||
+#endif
+        U32(rd, RD_START - 8) != sm->channels || U32(rd, RD_START - 4) != sm->frames ||
+        AT(pitch, PITCH_RATE, float) != sm->rate) {
+        if (streamed || U8(rd, RD_ACTIVE))
+            goto done;
+        fw_reader_sample(rd, &sample);
+        fw_pitch_rate(pitch, sm->rate);
+        fw_pitch_note(pitch, 60);
+        fw_pitch_apply(pitch);
+    }
+    /* The renderer advances by a whole frame count and 16 fractional bits. Even a warm reader must
+     * make progress. This also rejects NaNs and infinities (192 kHz up five octaves is below 140). */
+    float step = AT(rd, RD_STEP, float);
+    if (!(step >= 1.0f / 65536 && step < 256))
+        goto done;
     U32(rd, RD_START) = a, U32(rd, RD_END) = b, U32(rd, RD_POS) = a;
+    U32(rd, RD_POS - 4) = 0; /* fractional position */
     U32(rd, RD_BLOCK0) = a >> 7, U32(rd, RD_BLOCK1) = b >> 7;
     U32(rd, RD_ATTACK_END) = (a >> 7) + 1, U32(rd, RD_DECAY_START) = b >> 7 ? (b >> 7) - 1 : 0; /* (no
         * attack / decay: stock's one block against a click; a slice ending in block 0 must not wrap to 0xffffffff) */
     U8(rd, RD_REVERSE) = 0;
+    __asm__ volatile("dmb" ::: "memory"); /* publish the complete slice before arming the reader */
     U8(rd, RD_ACTIVE) = 1;
+done:
     cfw_edit_unlock();
 }
 
