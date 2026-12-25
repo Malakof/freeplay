@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Exception: cfw/presets/cc_presets.csv and cfw/src/ccpresets.h contain CC numbers
-from MIDI Guide (https://github.com/pencilresearch/midi) by Pencil Research and
-its contributors. They are shared under CC BY-SA 4.0:
-https://creativecommons.org/licenses/by-sa/4.0/
-
-Polyend, Play and Play+ are trademarks of Polyend. Their firmware is not part of
-this project.

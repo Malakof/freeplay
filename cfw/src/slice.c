@@ -179,6 +179,7 @@ void cfw_menu_build_root(void *ctx, void *menu)
             }
         }
         cfw_add_submenu(menu, "USB Audio", (void *)cfw_menu_build_usb);
+        cfw_add_submenu(menu, "Jam", (void *)cfw_jam_menu);
     }
 }
 

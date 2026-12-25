@@ -17,13 +17,13 @@ body:
     id: version
     attributes:
       label: FreePlay version
-      description: Settings → Firmware
-      placeholder: 1.3.0-FreePlay1.0.2
+      description: Include the source revision or image digest when available. Specify hardware or emulation.
+      placeholder: 1.3.0-FreePlay1.0.2-J18
   - type: textarea
     id: what
     attributes:
       label: What happened?
-      description: What you did, step by step, what you expected, and what happened instead. If it froze, what screen were you on, and what did you press last? If it restarted by itself, attach `FreePlay/crash.txt` from the card (`crash.bin` on a K66 Play).
+      description: What you did, step by step, what you expected, and what happened instead. If it froze, what screen were you on, and what did you press last? If it restarted by itself, check FreePlay/crash.txt (crash.bin on K66). Remove personal data before sharing. Never upload firmware or an SD image.
     validations:
       required: true
   - type: textarea

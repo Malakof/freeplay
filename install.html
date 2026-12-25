@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FreePlay Installer</title>
+<title>FreePlay 1.0.2 installer</title>
 <meta name="description" content="Adds FreePlay, an unofficial firmware, to your own copy of the official Polyend Play or Play+ firmware. Runs in your browser.">
 <meta name="theme-color" content="#1d1d1c">
 <link rel="preload" href="site/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -64,11 +64,11 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
 <body>
 <main>
   <p><a class="home" href="./" aria-label="FreePlay"><i><b style="background:#ff6a3d"></b><b style="background:#f2d43a"></b><b style="background:#34d6a8"></b><b style="background:#9a80ff"></b></i>FreePlay</a></p>
-  <h1>FreePlay Installer</h1>
-  <p class="tag">Play+ and original Play (RT and K66): tested on hardware.</p>
+  <h1>FreePlay 1.0.2 installer</h1>
+  <p class="tag">This installer builds the original FreePlay 1.0.2 for Play+ and Play. For Jam J18, use the <a href="https://github.com/Malakof/freeplay/blob/main/docs/DEVELOPING.md">source build instructions</a>.</p>
 
   <div class="warn">
-    <p>Back up your SD card first, and don't install it right before a gig. FreePlay is unofficial and isn't supported by Polyend. You can go back to the official firmware at any time.</p>
+    <p>Back up your SD card first, and don't install it right before a gig. FreePlay is unofficial and isn't supported by Polyend. Keep the official firmware on a separate recovery card. Recovery can fail.</p>
     <p><strong>One file for every original Play.</strong> Like the official firmware, the original Play's file carries a version for the RT and the K66 processor, and your Play installs the one it needs.</p>
   </div>
 
@@ -91,10 +91,10 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
 
   <div id="next" hidden>
     <h2>3. Put FreePlay on your card</h2>
-    <p>Back up your SD card, if you haven't already. Then put it in your computer.</p>
+    <p>Back up your SD card first. Use a test card with an empty Firmware folder.</p>
     <p>These files go on the card:</p>
     <ul id="files"></ul>
-    <p class="small">The official file is your way back.</p>
+    <p class="small">Save the ZIP on your computer. It includes a separate copy of the official file in Recovery/Firmware.</p>
 
     <div id="direct" hidden>
       <p><button class="btn" id="pick" type="button">Choose your SD card</button></p>
@@ -105,11 +105,11 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
 
     <p><a class="btn" id="zip" href="#" download="FreePlay-SD-card.zip">Download FreePlay-SD-card.zip</a></p>
     <ol>
-      <li>Open <code>FreePlay-SD-card.zip</code>. Inside is a <code>Firmware</code> folder with both files, plus the licences of two parts FreePlay uses. The licences don't need to go on the card.</li>
-      <li>Copy the files from its <code>Firmware</code> folder into the card's <code>Firmware</code> folder.</li>
+      <li>Open <code>FreePlay-SD-card.zip</code>. Keep <code>Recovery</code> and <code>Licences</code> on your computer.</li>
+      <li>Copy only the FreePlay file from <code>Firmware</code> into the test card’s empty <code>Firmware</code> folder.</li>
       <li>Keep the file names as they are. The device only lists firmware files with the right name.</li>
     </ol>
-    <p class="small">On Windows you can also extract the zip straight onto the card, and its <code>Firmware</code> folder merges with the card's. On a Mac, copy the files, not the folder: a folder dragged onto one with the same name replaces it, with everything in it.</p>
+    <p class="small">Do not extract the entire ZIP onto your card. For recovery use a separate card with only the official image in <code>/Firmware</code>. Reset may select a file at random on Play+.</p>
     <p>Eject the card properly before you pull it out.</p>
 
     <h2>4. Flash it</h2>
@@ -119,22 +119,26 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
       <li>Pick the FreePlay file and confirm.</li>
       <li>The screen shows <em>Updating firmware, please do not power off</em> for about 45 seconds. Don't turn it off or pull the card out. It restarts by itself when it's finished.</li>
     </ol>
-    <p>To go back, flash the official file the same way. If something goes wrong, see <a href="https://github.com/sloppyjoo/freeplay#going-back-to-the-official-firmware">Going back to the official firmware</a>.</p>
+    <p>To go back, flash the official file the same way. If something goes wrong, see <a href="https://github.com/Malakof/freeplay#going-back-to-the-official-firmware">Going back to the official firmware</a>.</p>
   </div>
 
-  <footer>FreePlay isn't made by, affiliated with or endorsed by Polyend. Polyend, Play and Play+ are trademarks of Polyend. This page doesn't contain any Polyend firmware. <a href="https://github.com/sloppyjoo/freeplay#readme">Guide, features and bug reports</a>.</footer>
+  <footer>FreePlay isn't made by, affiliated with or endorsed by Polyend. Polyend, Play and Play+ are trademarks of Polyend. This page doesn't contain any Polyend firmware. <a href="https://github.com/Malakof/freeplay#readme">Guide, features and bug reports</a>.</footer>
 </main>
 
 <script src="patcher/freeplay.js"></script>
 <script>
 (function () {
   var PACKAGES = ['patches/PlayPlus.patch.json', 'patches/Play.patch.json'];
+  var LEGACY_OUTPUTS = {
+    "PolyendPlay_FreePlay.ppf": "2c16bd9990fc9a4b43238703a5ea2fb546c25272452d0b60826ad9221881f50b",
+    "PlayPlus_FreePlay.ppf": "50003bdbc3dfaf15a76bab56121beee5f7c0ae2fa2fac092a333d2c96d40b842"
+  };
   var MSG = {
     'zip-no-ppf': '<p class="bad">That zip has no firmware file in it.</p><p>Drop Polyend\'s zip as you downloaded it, or the <code>.ppf</code> file from inside it.</p>',
     'zip-unsupported': '<p class="bad">This browser can\'t open that zip.</p><p>Unzip it first (double-click it), then drop the <code>.ppf</code> file that was inside.</p>',
     'folder': '<p class="bad">There\'s no firmware file in that folder.</p><p>Drop the <code>.ppf</code> file itself.</p>',
     'done': '<p class="bad">That\'s already a FreePlay file.</p><p>Drop Polyend\'s official firmware here instead (step 1).</p>',
-    'offline': '<p class="bad">The installer\'s files didn\'t load.</p><p>Check your connection and reload the page. If you opened a saved copy of this page, use the online one instead: <a href="https://sloppyjoo.github.io/freeplay/install.html">sloppyjoo.github.io/freeplay</a>.</p>',
+    'offline': '<p class="bad">The installer\'s files didn\'t load.</p><p>Check your connection and reload the page. Serve the full repository over HTTP with its patches and licence files.</p>',
     'sd-bad': '<p class="bad">One of FreePlay\'s card files didn\'t load correctly, so nothing was saved.</p><p>Reload the page and try again.</p>'
   };
   var statusEl = document.getElementById('status');
@@ -202,11 +206,16 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
     }));
   }
 
-  /* the licences of FreePlay's third-party parts (Inter, Elements' reverb): in the zip, beside the Firmware folder */
-  var LICENCES = [['Inter-LICENSE.txt', 'cfw/fonts/LICENSE.txt'], ['Elements-LICENSE.txt', 'cfw/licenses/Elements-LICENSE.txt']];
+  /* Keep notices in the archive, outside the folders for the card. */
+  var LICENCES = [
+    ['LICENSE', 'LICENSE'], ['NOTICE.md', 'NOTICE.md'], ['Inter-LICENSE.txt', 'cfw/fonts/LICENSE.txt']
+  ].concat(['Elements-LICENSE.txt', 'play-envyu-LICENSE.txt', 'Tracker-CE-LICENSE.txt',
+            'stmlib-LICENSE.txt', 'CC-BY-SA-4.0.txt'].map(function (name) {
+    return [name, 'cfw/licenses/' + name];
+  }));
   function licences() {
     return Promise.all(LICENCES.map(function (l) {
-      return get(l[1], 'arrayBuffer').then(function (b) { return { path: l[0], data: new Uint8Array(b) }; });
+      return get(l[1], 'arrayBuffer').then(function (b) { return { path: 'Licences/' + l[0], data: new Uint8Array(b) }; });
     }));
   }
 
@@ -253,9 +262,9 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
       return new Promise(function (res) { setTimeout(res, 30); }).then(function () {
         var out = FreePlay.apply(data, pkg);
         return sha256(out).then(function (h) {
-          if (h !== pkg.output_sha256) {
+          if (h !== pkg.output_sha256 || h !== LEGACY_OUTPUTS[pkg.output]) {
             show('<p class="bad">The result didn\'t match the tested build, so nothing was saved.</p>' +
-                 '<p>Please <a href="https://github.com/sloppyjoo/freeplay/issues">report this</a> and mention your browser.</p>');
+                 '<p>Please <a href="https://github.com/Malakof/freeplay/issues">report this</a> and mention your browser.</p>');
             return;
           }
           return Promise.all([cardFiles(pkg), licences()]).then(function (r) {
@@ -263,9 +272,8 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
             var official = pkg.input.split('/').pop();
             current = {
               pkg: pkg,
-              files: [{ path: 'Firmware/' + pkg.output, data: out, sha256: h },
-                      { path: 'Firmware/' + official, data: data, sha256: inputHash }].concat(r[0]),
-              extra: r[1]
+              files: r[0].concat([{ path: 'Firmware/' + pkg.output, data: out, sha256: h }]),
+              extra: [{ path: 'Recovery/Firmware/' + official, data: data, sha256: inputHash }].concat(r[1])
             };
             show('<p class="ok">Done. Your FreePlay file matches the tested build, byte for byte.</p>' +
                  '<p class="small">For the ' + escapeHtml(pkg.device) + '.</p>');
@@ -302,29 +310,43 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
 
   async function writeAll(root) {
     var c = current, n = c.files.length;
+    var folderHandle = await root.getDirectoryHandle('Firmware', { create: true });
+    var present = false;
+    for await (var entry of folderHandle.values()) {
+      if (entry.name === c.pkg.output) present = true;
+      if (/\.ppf$/i.test(entry.name) &&
+          (entry.name !== c.pkg.output || entry.kind !== 'file' || await readSha(entry) !== c.pkg.output_sha256)) {
+        throw new Error('Another firmware file is present. Use a test card with an empty Firmware folder.');
+      }
+    }
     for (var i = 0; i < n; i++) {
       var f = c.files[i], at = await folder(root, f.path, true);
       showCard('Writing <code>' + escapeHtml(f.path) + '</code> (' + (i + 1) + ' of ' + n + ')…');
+      var firmware = f.path === 'Firmware/' + c.pkg.output;
+      if (firmware && present) continue;  /* already verified above */
       var fh = await at.dir.getFileHandle(at.name, { create: true });
-      /* a file that's already there and right is left alone: less writing on the card */
-      if ((await fh.getFile()).size !== f.data.length || await readSha(fh) !== f.sha256) {
-        var w = await fh.createWritable();
-        await w.write(f.data);
-        await w.close();
-      }
-    }
-    showCard('Checking what\'s on the card…');
-    for (i = 0; i < n; i++) {
-      f = c.files[i];
-      at = await folder(root, f.path, false);
-      if (await readSha(await at.dir.getFileHandle(at.name)) !== f.sha256) {
-        throw new Error('The copy of ' + f.path + ' on the card isn\'t the same as the original. The card may be failing.');
+      try {
+        if ((await fh.getFile()).size !== f.data.length || await readSha(fh) !== f.sha256) {
+          var w = await fh.createWritable();
+          await w.write(f.data);
+          await w.close();
+        }
+        if (await readSha(fh) !== f.sha256) throw new Error('Verification failed for ' + f.path);
+      } catch (e) {
+        if (firmware) {
+          try {
+            await at.dir.removeEntry(at.name);
+          } catch (cleanup) {
+            throw new Error('The image could not be verified or removed. Do not use this card for an update.');
+          }
+        }
+        throw e;
       }
     }
   }
 
   async function pickCard() {
-    var root;
+    var root, selected = current;
     try {
       root = await window.showDirectoryPicker({ id: 'freeplay-card', mode: 'readwrite' });
     } catch (e) {
@@ -344,15 +366,16 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
       return;
     }
     try {
+      if (selected !== current) throw new Error('Firmware selection changed. Choose the card again.');
       await writeAll(root);
-      showCard('<p class="ok">Done. All ' + current.files.length + ' files are on the card, and each one reads back exactly right.</p>' +
+      showCard('<p class="ok">Done. All ' + selected.files.length + ' files are on the card, and each one reads back exactly right.</p>' +
                '<p>Eject the card properly, then go on with step 4.</p>');
     } catch (e) {
       var msg = e.name === 'NotAllowedError' ? 'Your browser wasn\'t allowed to change files on the card.'
               : e.name === 'QuotaExceededError' ? 'The card is full.'
               : (e.message || String(e));
       showCard('<p class="bad">Putting FreePlay on the card didn\'t work.</p><p>' + escapeHtml(msg) + '</p>' +
-               '<p>Copy the files yourself instead, as described below. Files the page already wrote are fine to overwrite.</p>');
+               '<p>Check the card and the Firmware folder before retrying.</p>');
     }
   }
 

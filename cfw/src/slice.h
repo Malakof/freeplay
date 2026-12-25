@@ -46,6 +46,8 @@ struct cfw_view {
 #define WMODE_PATCH 16   /* Edit patch (patchedit.c); ctx = stock's patch editor screen */
 #define WMODE_ABOUT 17   /* Settings > Firmware > Version: FreePlay's page (firmware.c, bootanim.c); cursor = its start */
 #define ABOUT_ANIM_MS 1600 /* the page asks for frames this long (bootanim.c: up to its whole logo at 12 a second) */
+void cfw_jam_menu(void *ctx, void *menu);
+void cfw_jam_meter(char *pattern);
 void cfw_menu_build_root(void *ctx, void *menu); /* slice.c: the Menu's root (menu.c: its categories) */
 void cfw_menu_build_tcol(void *ctx, void *menu); /* tcol.c */
 void cfw_tcol_enter(void);
@@ -88,6 +90,7 @@ int cfw_patch_input(u32 kind, u32 id, u32 val);
 void cfw_patch_screen_update(void *scr); /* sliceview.c */
 void cfw_patch_screen_hide(void *scr);
 void cfw_rand_do(void *ctx); /* synthrand.c, for Edit patch */
+#define ST_MIN (256u * 1024)  /* 16-bit data bytes from which a sample streams (Tracker CE's threshold) */
 void cfw_st_tick(void); /* stream.c: main loop */
 #define RES_MAGIC 0x53524553u /* streaming's reservation at the pool's top: its header word (streamk.c) */
 int cfw_st_minmax(const s16 *x, u32 a, u32 b, s8 *o); /* stream.c: waveform column of a streamed sample, 0 = pool */
@@ -247,6 +250,14 @@ struct sample {
     float rate;
     const char *name;
 };
+#ifdef BEAT_SLICER
+/* Limit both detection and the stereo view to small, resident samples. A missing stream entry
+ * alone is insufficient proof that both PCM planes are fully allocated. */
+static inline int cfw_beat_resident(const struct sample *sm)
+{
+    return sm->frames < ST_MIN / (2 * sm->channels) && ST_IN_RAM(sm->ch[0], sm->frames) == sm->frames;
+}
+#endif
 int cfw_pool_sample(void *pool, u32 idx, struct sample *out);
 u32 cfw_pool_stats(void *pool, u32 *bytes); /* sliceview.c: the samples in the pool and their bytes */
 u32 cfw_sample_bytes(const struct sample *sm); /* sliceview.c: a sample's bytes in the pool (a streamed one's start) */
@@ -420,6 +431,27 @@ void cfw_sel_each(void (*cb)(void *trk, void *st, u32 t, u32 k, void *arg), void
 u32 cfw_chance_act(void *step, u32 v);  /* the sequencer's Action read: pair 1's only when it passed */
 extern s32 fw_rnd_mod(void *mod, void *st, u32 idx, s32 v, u32 passed); /* stock's randomizer modulator's two slots */
 extern u32 fw_rnd_aff(void *mod, void *st, u32 idx);
+/* Transient Randomize step maps, never part of a project. */
+#define RND_THIN 9
+#define RND_SWAP 10
+#define RND_SCAT 11
+#define THIN_SKIP 0x7d
+struct thin_plan {
+    u8 *pv;
+    u32 seed, amount, mode;
+    /* 0 = unchanged, 1..64 = source + 1, 255 = mute */
+    u8 map[NUM_TRACKS][NUM_STEPS];
+};
+struct thin_state {
+    u32 ms, index;
+    struct thin_plan plan[2];
+};
+struct thin_state *cfw_thin_state(void);
+u32 cfw_thin_amount(void *rnd);
+void cfw_thin_tick(struct thin_state *state, void *rnd);
+int cfw_thin_muted(void *step);
+void *cfw_step_source(void *step);
+void cfw_thin_apply(void *rnd, void *pattern);
 int cfw_rnd_own(void *rnd);                              /* rnd.c: the live preview of FreePlay's Randomize types */
 int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v);
 int cfw_rnd_act(void *rnd, void *st);
@@ -429,6 +461,7 @@ const char *cfw_act_name(u32 bank2, u32 i); /* chance.c: a pair's action index a
 extern const char *const fw_action_names[], *const fw_action_names2[]; /* stock: sample tracks' 10, bank 2's 7 */
 extern const char *const fw_chance_names[]; /* stock: "Always", "90% Chance" ... (43) */
 /* scale.c: the scale per track */
+int cfw_scale_filter_on(void);
 void cfw_scale_of(u32 t, u32 *sc); /* {type, root}; t >= NUM_TRACKS: the project's */
 void cfw_scale_cur(u32 *sc);       /* the current track's (pages.c cfw_pages_track_now) */
 u32 cfw_scale_play(const char *trk, u32 note);

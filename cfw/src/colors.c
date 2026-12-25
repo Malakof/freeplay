@@ -9,6 +9,7 @@
  * not written over: the picker reads it again first.
  * The pad part runs from the LED set hook (cfw_led_set) and the main loop's tick. */
 #include "slice.h"
+#include "jam.h"
 #include "dlw.h"
 #include "ui.h"
 extern char fw_app_obj[];
@@ -203,13 +204,39 @@ const u8 *cfw_track_pad(u32 idx, const u8 *rgb)
             return 0;
         return c->pat[k >> 3] & bit ? pal_led[pc - 1] : pal_dim[pc - 1];
     }
+    if (col == 16 && !cfw_is_step_grid(mode))
+        return cfw_jam_led(ctrl, row);
     if (!cfw_is_step_grid(mode))
         return 0; /* Perform, pattern mode: stock */
     u32 bank = U8(mode, MODE_BANK) ? 1u : 0u, k = row;
+    if (col < PAD_COLS && !U8(mode, 0x18) && !(U32(mode, MODE_VARIATION_ROWS) & (1u << (row + bank * 8))) &&
+        (rgb == fw_led_trig_color || rgb == fw_led_sel_trig || rgb == fw_led_sel_empty || !(rgb[0] | rgb[1] | rgb[2]))) {
+        u32 t = bank * 8 + row;
+        const u8 *led = cfw_pulse_led(t, U32(ctrl, CTRL_TRACK_PAGE + t * 4) * PAD_COLS + col);
+        if (led)
+            return led;
+    }
+    if (col < PAD_COLS && cfw_ram.rnd_x >= RND_THIN && cfw_ram.rnd_x <= RND_SCAT) {
+        static const u8 empty[3] = {0, 0, 0}, moved[3] = {0, 0xcb, 0xad}, lock[3] = {0, 0x29, 0x23};
+        if (rgb == fw_led_trig_color || rgb == fw_led_sel_trig || rgb == fw_led_sel_empty || !(rgb[0] | rgb[1] | rgb[2])) {
+            void *st = cfw_pad_step(c->app, idx);
+            u8 *from = cfw_step_source(st);
+            if (from != st) {
+                if (!from || !cfw_step_on(from))
+                    return rgb == fw_led_sel_trig || rgb == fw_led_sel_empty ? fw_led_sel_empty : empty;
+                return from[STEP_MASK + 3] & (MASK_CXTL >> 24) ? lock : moved;
+            }
+        }
+    }
     if ((rgb == fw_led_trig_color || rgb == fw_led_sel_trig) && col < PAD_COLS && cfw_cx_lock_pad(k + bank * 8u, col))
         /* a lock trig (chance.c): a fifth as bright as a trig (hardware 2026-12-12: a third was too close), the selected
          * row's blue too (bank 2: a grey, as its white) */
         return rgb == fw_led_sel_trig ? sel_lock : pal_lock[bank ? TRACK_PAL - 1 : ui_track_pal(k)];
+    if (bank && col < PAD_COLS && !U8(mode, 0x18) && (rgb == fw_led_trig_color || rgb == fw_led_sel_trig)) {
+        const u8 *led = cfw_line_led(row, U32(ctrl, CTRL_TRACK_PAGE + (8 + row) * 4) * PAD_COLS + col);
+        if (led)
+            return led;
+    }
     if (cfw_ram.screen.tcol_stock) /* Settings > Track Colors = Stock: stock's pads */
         return 0;
     if (col < PAD_COLS) {
@@ -247,7 +274,18 @@ const u8 *cfw_colors_pad(u32 idx)
         return 0; /* the tick sets app and loads the file; nothing coloured yet = stock */
     if (!cfw_is_step_grid(PTR((char *)c->app + APP_CTRL, CTRL_MODE)))
         return 0;
+    /* The folder tint runs before the standard pad hook. Leave its stock
+     * trigger colour intact so the live distribution can also hide a hit. */
+    u8 *ctrl = (u8 *)c->app + APP_CTRL, *mode = PTR(ctrl, CTRL_MODE);
+    if (idx < LED_COLS * PAD_ROWS && idx % LED_COLS < PAD_COLS && !U8(mode, 0x18)) {
+        u32 t = idx / LED_COLS + (U8(mode, MODE_BANK) ? 8u : 0u);
+        if (!(U32(mode, MODE_VARIATION_ROWS) & (1u << t)) &&
+            cfw_pulse_led(t, U32(ctrl, CTRL_TRACK_PAGE + t * 4) * PAD_COLS + idx % LED_COLS))
+            return 0;
+    }
     void *st = cfw_pad_step(c->app, idx);
+    if (cfw_ram.rnd_x >= RND_THIN && cfw_ram.rnd_x <= RND_SCAT && cfw_step_source(st) != st)
+        return 0;
     u32 k = cfw_step_on(st) ? slot_color(c, cfw_step_sample(st)) : 0;
     return k ? led_rgb[k - 1] : 0;
 }

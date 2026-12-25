@@ -1,29 +1,38 @@
-name: Original Play test report
-description: You tried it on an original Play. Good or bad, this helps a lot.
-labels: [hardware-report]
+name: Jam hardware test report
+description: Share a result from a physical Play or Play+ running an experimental Jam build.
 body:
-  - type: dropdown
-    id: result
-    attributes:
-      label: Did it work?
-      options:
-        - Yes, it updated and works (LFO and Matrix are in the Menu)
-        - It updated, but something isn't right
-        - It didn't update, or didn't start properly
-    validations:
-      required: true
   - type: dropdown
     id: device
     attributes:
-      label: Which Play?
+      label: Device
       options:
-        - RT
-        - K66
-        - Not sure
+        - Play+
+        - Original Play, RT
+        - Original Play, K66
+        - Original Play, board unknown
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Stock version and Jam revision
+      description: Include the source commit or image SHA-256 if available. Do not upload a firmware file or card image.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happened?
+      options:
+        - It booted and Jam options appeared
+        - It booted with a problem
+        - Update or boot failed
     validations:
       required: true
   - type: textarea
     id: details
     attributes:
-      label: What did you try?
-      description: docs/TESTING.md has a checklist. Anything you tried is useful. Tell me if you had to use the reset button, and whether it got you back.
+      label: Steps and observations
+      description: Include the last action before any freeze, port and channel, tempo, effects, Audio CPU reading and recovery outcome if applicable. Remove personal data before posting.
+    validations:
+      required: true

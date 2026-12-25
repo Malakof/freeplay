@@ -5,7 +5,7 @@
  * amount (0..1, reset to 0 after, like stock). While the amount is up stock plays the result before it is applied, by its
  * own type index: ours showed as its last type there (Duke Nuke / Velocity; GitHub issue 2). cfw_rnd_val gives a trig's
  * new value for both, from stock's seed (new with each type step, apply and reset): Apply sets what was heard. */
-#include "slice.h"
+#include "jam.h"
 
 extern void fw_rnd_step(void *rnd, int d);
 extern void fw_rnd_text(void *rnd, void *w);
@@ -13,28 +13,43 @@ extern void fw_rnd_apply(void *rnd, void *pattern);
 extern void fw_rnd_reroll(void *rnd);
 extern u32 fw_rnd_samples[], fw_rnd_synths[]; /* stock type records: 0x64 B, +0 name */
 
-#define RND_SEL 0x04    /* the selection (layout.h SEL_*) */
 #define RND_TYPE 0x0c
-#define RND_SEED 0x10   /* u32: its first entry's */
-enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_START, T_N };
+enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_THIN,
+       T_SWAP, T_SCAT, T_GATE_LOOP, T_VEL_LOOP, T_BEAT, T_LOOSE, T_DEGREES, T_SCALE_PLUS, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
+_Static_assert(T_THIN + 1 == RND_THIN && T_SWAP + 1 == RND_SWAP && T_SCAT + 1 == RND_SCAT, "step modes");
 static const char names[] = "Melodic Walk\0Octave Jump\0Mirror\0Humanize\0Accent\0Ratchet\0Chance Dice\0Action Dice\0"
-                            "Start Scatter";
+                            "Thin Out\0Swap Steps\0Scatter Steps\0Loop Gate\0Loop Velocity\0Beat Accent\0Loose Timing\0Scale Walk\0"
+                            "In Scale+\0In Scale\0Note Length\0Call & Response\0Start Scatter";
 
 static int bank(void *rnd) { return U8(PTR(rnd, RND_SEL), SEL_SYNTH_BANK) != 0; }
 static int smax(void *rnd) { return bank(rnd) ? 3 : 9; }
-static int count(void *rnd) { return bank(rnd) ? T_START : T_N; } /* Start Scatter: sample tracks only */
+/* Samples skip both loops and Note Length. MIDI skips Start Scatter. Keep the knob position
+ * separate from the table index, including when turning back to stock. */
+static int visible(void *rnd) { return T_N - (bank(rnd) ? 1 : 3); }
+#define SP_NOTE_LENGTH 1 /* MIDI only: the sample bank uses this slot for Pan */
 /* ours, 1-based; 0 = a stock type */
 static int ours(void *rnd)
 {
     struct cfw_state *r = &cfw_ram;
-    return r->rnd_x && r->rnd_bank == bank(rnd) + 1 && (int)U32(rnd, RND_TYPE) == smax(rnd) && r->rnd_x <= count(rnd)
+    return r->rnd_x && r->rnd_bank == bank(rnd) + 1 && (int)U32(rnd, RND_TYPE) == smax(rnd) && r->rnd_x <= visible(rnd)
                ? r->rnd_x : 0;
+}
+
+static u32 kind(void *rnd)
+{
+    int pos = ours(rnd) - 1;
+    if (!bank(rnd) && pos >= T_GATE_LOOP) {
+        pos += 2;
+        if (pos >= T_LENGTH)
+            pos++;
+    }
+    return (u32)pos;
 }
 
 void cfw_rnd_step(void *rnd, int d)
 {
     int m = smax(rnd), x = ours(rnd), cur = x ? m + x : (int)U32(rnd, RND_TYPE), nw = cur + d;
-    nw = nw < 0 ? 0 : nw > m + count(rnd) ? m + count(rnd) : nw;
+    nw = nw < 0 ? 0 : nw > m + visible(rnd) ? m + visible(rnd) : nw;
     cfw_ram.rnd_x = (u8)(nw > m ? nw - m : 0);
     cfw_ram.rnd_bank = (u8)(bank(rnd) + 1);
     nw = nw > m ? m : nw;
@@ -47,10 +62,10 @@ void cfw_rnd_step(void *rnd, int d)
 /* stock's text with our name in its record for the call (stock copies the name out) */
 void cfw_rnd_text(void *rnd, void *w)
 {
-    int x = ours(rnd);
+    u32 x = kind(rnd);
     u32 *rec = (bank(rnd) ? fw_rnd_synths : fw_rnd_samples) + smax(rnd) * 25, keep = rec[0];
-    if (x)
-        rec[0] = (u32)cfw_nth(names, (u32)x - 1);
+    if (x < T_N)
+        rec[0] = (u32)cfw_nth(names, x);
     fw_rnd_text(rnd, w);
     rec[0] = keep;
 }
@@ -58,7 +73,11 @@ void cfw_rnd_text(void *rnd, void *w)
 /* the parameters each type sets */
 static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},
                                {SP_MICROMOVE, SP_VOLUME}, {SP_VOLUME, SP_VOLUME}, {SP_REPEAT_TYPE, SP_REPEAT_TYPE},
-                               {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {SP_START, SP_END}};
+                               {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {255, 255}, {255, 255}, {255, 255},
+                               {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_VOLUME, SP_VOLUME},
+                               {SP_VOLUME, SP_VOLUME}, {SP_MICROMOVE, SP_MICROMOVE}, {SP_NOTE, SP_NOTE},
+                               {SP_NOTE, SP_NOTE}, {SP_NOTE, SP_NOTE},
+                               {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}};
 
 struct sel1 { /* a track of the selection */
     void *trk;
@@ -85,10 +104,8 @@ static void *trig(const struct sel1 *q, u32 s) /* step s, 0 if it is no selected
     void *p = q->st0 + s * BUF_STEP_SIZE;
     return (q->m[s >> 5] >> (s & 31) & 1) && cfw_step_on(p) ? p : 0;
 }
-static int get(void *trk, void *st, u32 id, s16 *v) /* the trig's, else its track's */
-{
-    return cfw_param(st, id, v) || cfw_param(trk, id, v);
-}
+/* Read only from a step. At the same vtable offset a track returns
+ * the speed numerator and never writes an output parameter. */
 static void draws(void *rnd, u32 t, u32 s, u32 *d)
 {
     u32 x = U32(rnd, RND_SEED) ^ (t * NUM_STEPS + s + 1) * 2654435761u;
@@ -96,6 +113,144 @@ static void draws(void *rnd, u32 t, u32 s, u32 *d)
         d[i] = x = x * 1664525u + 1013904223u;
 }
 static u32 below(u32 r, u32 n) { return (u32)(((u64)(r >> 8) * n) >> 24); } /* a draw -> 0..n-1 */
+
+/* Call & Response (play-envyu, fw/nis.c M_CR, MIT). Only the last floor(n/2)
+ * pitched trigs answer. A gap or a controller-only step never becomes a note.
+ * The scale affects the final variation, not the pitches copied from the call. */
+extern const u16 fw_scale_masks[];
+
+static s32 ending(u32 t, s32 pitch, s32 lo, s32 hi, u32 draw)
+{
+    u32 sc[2];
+    cfw_scale_of(t, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    s32 dir = draw & 1 ? 1 : -1;
+    for (u32 pass = 0; pass < 2; pass++, dir = -dir) {
+        u32 left = pass ? 1 : 1 + ((draw >> 1) & 1);
+        for (s32 p = pitch + dir; p >= lo && p <= hi; p += dir)
+            if ((mask & (1u << (((u32)p + 12 - sc[1] % 12) % 12))) && !--left)
+                return p;
+    }
+    return pitch;
+}
+
+/* Enumerate the selection once per track on Apply, once per requested note in
+ * the audio preview. Only read from the untouched first half, even on Apply. */
+static void respond(void *rnd, const struct sel1 *q, u32 amount, u32 only, s32 *preview)
+{
+    u8 steps[NUM_STEPS];
+    u32 n = 0, d[3];
+    s16 note;
+    if (!amount || !CFW_EXT_CHECKED) /* scale.c may be absent on safe start */
+        return;
+    for (u32 j = 0; j < NUM_STEPS; j++) {
+        u8 *p = trig(q, j);
+        if (!p || (p[STEP_MASK + 3] & (MASK_CXTL >> 24)))
+            continue;
+        if (q->t >= MOD_TRACKS && (!cfw_param(p, SP_NOTE, &note) || note < 12)) /* MIDI No Note */
+            continue;
+        steps[n++] = (u8)j;
+    }
+    for (u32 i = 0; i < n / 2; i++) {
+        u32 s = steps[n - n / 2 + i];
+        if (preview && s != only)
+            continue;
+        draws(rnd, q->t, s, d);
+        if (below(d[0], 100) >= amount)
+            continue;
+        void *src = q->st0 + steps[i] * BUF_STEP_SIZE, *dst = q->st0 + s * BUF_STEP_SIZE;
+        s16 lo = 0, hi = 0, old;
+        if (!cfw_param(src, SP_NOTE, &note) || !cfw_param(dst, SP_NOTE, &old))
+            continue;
+        VFN(dst, STEP_VT_RANGE, void, int, s16 *, s16 *)(dst, SP_NOTE, &lo, &hi);
+        if (q->t >= MOD_TRACKS && lo < 12)
+            lo = 12;
+        if (note < lo || note > hi)
+            continue;
+        s32 next = i + 1 == n / 2 ? ending(q->t, note, lo, hi, d[1] >> 16) : note;
+        if (preview)
+            *preview = next;
+        else if (old != next)
+            VFN(dst, STEP_VT_SET_PARAM, void, int, int)(dst, SP_NOTE, next);
+    }
+}
+
+/* In Scale (play-envyu, fw/nis.c). Draw uniformly among the other playable
+ * scale notes up to an octave either way. Never resample in an unbounded loop. */
+static s32 in_scale(u32 t, s32 v, s32 lo, s32 hi, u32 draw, int outside)
+{
+    if (!CFW_EXT_CHECKED)
+        return v;
+    u32 sc[2], n = 0;
+    u8 notes[24];
+    cfw_scale_of(t, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    /* Keep In Scale's exact draws. In Scale+ can also sample the complement
+     * unless the project snaps notes back to the scale. */
+    u32 out = 0;
+    for (s32 p = v - 12; p <= v + 12; p++) {
+        if (p == v || p < lo || p > hi)
+            continue;
+        if (mask & 1u << (((u32)p + 12 - sc[1] % 12) % 12))
+            notes[n++] = (u8)p;
+        else
+            notes[23 - out++] = (u8)p;
+    }
+    if (outside && out && !cfw_scale_filter_on())
+        return notes[23 - below(draw, out)];
+    return n ? notes[below(draw, n)] : v;
+}
+
+/* The first sounding note anchors the line. Do one pass per track on Apply
+ * and replay only the requested prefix on preview. No mutable audio state. */
+static int sounding(const struct sel1 *q, void *p, s16 *note)
+{
+    return p && !(U8(p, STEP_MASK + 3) & (MASK_CXTL >> 24)) && cfw_param(p, SP_NOTE, note) &&
+           (q->t < MOD_TRACKS || *note >= 12);
+}
+
+static void degrees(void *rnd, const struct sel1 *q, u32 a, u32 last, s32 *preview)
+{
+    if (!a || !CFW_EXT_CHECKED)
+        return;
+    u32 sc[2], d[3];
+    cfw_scale_of(q->t, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    s32 cur = -1;
+    s16 lo = 0, hi = 0;
+    for (u32 s = 0; s <= last; s++) {
+        void *st = trig(q, s);
+        s16 v;
+        if (!sounding(q, st, &v))
+            continue;
+        if (cur < 0) {
+            VFN(st, STEP_VT_RANGE, void, int, s16 *, s16 *)(st, SP_NOTE, &lo, &hi);
+            if (q->t >= MOD_TRACKS && lo < 12)
+                lo = 12;
+            if (v < lo || v > hi)
+                continue;
+            cur = v;
+            if (lo < v - 7) lo = v - 7;
+            if (hi > v + 7) hi = v + 7;
+            continue;
+        }
+        draws(rnd, q->t, s, d);
+        int dir = d[2] >> 31 ? 1 : -1;
+        for (u32 count = (below(d[1], 4) + 1) / 2; count; count--) {
+            s32 n = cur;
+            do n += dir; while (n >= lo && n <= hi && !(mask & (1u << ((n + 12 - sc[1] % 12) % 12))));
+            if (n < lo || n > hi)
+                break;
+            cur = n;
+        }
+        if (below(d[0], 100) < a && cur != v) {
+            if (!preview)
+                VFN(st, STEP_VT_SET_PARAM, void, int, int)(st, SP_NOTE, cur);
+            else if (s == last)
+                *preview = cur;
+        }
+    }
+}
 
 /* trig s's new value of parameter id (v: now) at a %: its own three draws, so the others don't move it */
 static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32 v)
@@ -108,7 +263,7 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
         return v;
     if (x == T_WALK) { /* each note a small step from the last (up to 1 + amount / 25 semitones) */
         for (j = 0; j <= s; j++)
-            if ((p = trig(q, j)) && get(q->trk, p, id, &w)) {
+            if ((p = trig(q, j)) && cfw_param(p, id, &w)) {
                 draws(rnd, q->t, j, d);
                 VFN(p, STEP_VT_RANGE, void, int, s16 *, s16 *)(p, (int)id, &lo, &hi);
                 n = n < 0 ? w : n + (s32)below(d[1], (u32)(2 * r + 1)) - r;
@@ -123,16 +278,67 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
         j = k - 1 - i; /* (the partner) */
         if ((i < j ? i : j) >= (k / 2 * a + 99) / 100)
             return v;
-        for (k = 0; !(p = trig(q, k)) || j--; k++)
-            ;
-        return get(q->trk, p, id, &w) ? w : v;
+        /* Bound the second pass even if the partner disappears between reads. */
+        for (k = 0; k < NUM_STEPS; k++)
+            if ((p = trig(q, k)) && !j--)
+                return cfw_param(p, id, &w) ? w : v;
+        return v;
     }
     draws(rnd, q->t, s, d);
     VFN(st, STEP_VT_RANGE, void, int, s16 *, s16 *)(st, (int)id, &lo, &hi);
     int hit = below(d[0], 100) < a;
-    if (x == T_OCT) /* an octave up or down */
-        v += !hit ? 0 : below(d[1], 2) ? 12 : -12;
-    else if (x == T_HUMAN) /* a little late, a little softer */
+    if (x == T_GATE_LOOP || x == T_VEL_LOOP) {
+        if (!a || q->t < MOD_TRACKS || v <= 0 || !sounding(q, st, &w))
+            return v;
+        struct jam *cfg = cfw_jam_state();
+        if (!cfg)
+            return v;
+        /* Stable across type changes and independent of stock's reroll.
+         * Use physical step positions so a rest never moves the contour. */
+        u32 span = cfg->span & 15, seed = x == T_GATE_LOOP ? cfg->gates : cfg->accents;
+        u32 h = (1 + s % (span ? span : 16) + 16 * (seed + 16 * (q->t + 16 * x))) * 2654435761u;
+        h = (h ^ (h >> 16)) * 2246822519u;
+        s32 delta = (s32)(h >> 24) - 128;
+        v += delta * (s32)a * (x == T_GATE_LOOP ? 120 : 48) / 12800;
+        if (lo < 1)
+            lo = 1;
+        return v < lo ? lo : v > hi ? hi : v;
+    } else if (x == T_BEAT || x == T_LOOSE) {
+        if (!a || v < lo || v > hi || !sounding(q, st, &w))
+            return v;
+        if (x == T_BEAT)
+            return !(s & 3) || below(d[1], 400) < a ? v + (hi - v) * (s32)a / 100 : v - (v - lo) * (s32)a / 200;
+        if (!hit)
+            return v;
+        n = (s32)below(d[1], 8);
+        n = v + (n < 4 ? n - 4 : n - 3);
+        return n < lo ? lo : n > hi ? hi : n;
+    }
+    if (x == T_SCALE || x == T_SCALE_PLUS || x == T_LENGTH || x == T_OCT) {
+        if (!a || (U8(st, STEP_MASK + 3) & (MASK_CXTL >> 24)))
+            return v;
+        if (x != T_LENGTH) {
+            if (q->t >= MOD_TRACKS && lo < 12)
+                lo = 12;
+            if (!hit || v < lo || v > hi)
+                return v;
+            if (x == T_SCALE || x == T_SCALE_PLUS)
+                return in_scale(q->t, v, lo, hi, d[1], x == T_SCALE_PLUS && a > 50 && below(d[2], 200) < a - 50);
+            /* Keep the octave exact. A clamped jump can change pitch class
+             * or turn the lowest MIDI note into No Note. */
+            s32 delta = below(d[1], 2) ? 12 : -12;
+            if (v + delta < lo || v + delta > hi)
+                delta = -delta;
+            return v + delta < lo || v + delta > hi ? v : v + delta;
+        }
+        /* Note Length: a quarter note = 240 ticks. Scale the signed delta, not the
+         * probability. Leave controller-only steps and the other bank alone. */
+        if (q->t < MOD_TRACKS || !cfw_param(st, SP_NOTE, &w) || w < 12)
+            return v;
+        if (lo < 1)
+            lo = 1;
+        v += ((s32)below(d[1], 541) - 60) * (s32)a / 100;
+    } else if (x == T_HUMAN) /* a little late, a little softer */
         v = id == SP_MICROMOVE ? (s32)below(d[1], (u32)(hi * (s32)a / 200 + 1)) : v - (s32)below(d[2], (u32)(v * (s32)a / 400 + 1));
     else if (x == T_ACCENT) /* about one in three loud, the rest down by up to 60 % */
         v = below(d[1], 3) ? v - v * (s32)a * 6 / 1000 : hi;
@@ -149,21 +355,31 @@ static u32 percent(void *rnd)
     return af <= 0 ? 0 : af >= 1 ? 100 : (u32)(af * 100 + 0.5f);
 }
 
+u32 cfw_thin_amount(void *rnd)
+{
+    u32 x = cfw_ram.rnd_x;
+    return x >= RND_THIN && x <= RND_SCAT && cfw_ptr_ok(PTR(rnd, RND_SEL)) && ours(rnd) ? percent(rnd) : 0;
+}
+
 /* the live preview (the audio interrupt, hooks.c): one of our types with its amount up */
 int cfw_rnd_own(void *rnd) { return U32(rnd, RND_AMOUNT) && ours(rnd); }
 /* ... it sets parameter id of this playing step: 1, *v the new value (v 0: only asked) */
 int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
 {
-    u32 x = (u32)ours(rnd) - 1, off, t;
+    u32 x = kind(rnd), off, t;
     u8 *pv = PTR(PTR(rnd, RND_SEL), SEL_PVIEW);
     struct sel1 q;
-    if (x >= T_N || (ids[x][0] != id && ids[x][1] != id) || !cfw_ptr_ok(pv))
+    if (x >= T_N || (x >= T_THIN && x <= T_SCAT) || (ids[x][0] != id && ids[x][1] != id) || !cfw_ptr_ok(pv))
         return 0;
     off = (u32)((u8 *)st - pv - BUF_STEP0), t = off / BUF_TRACK_STRIDE, off = off % BUF_TRACK_STRIDE / BUF_STEP_SIZE;
     if (t >= NUM_TRACKS || off >= NUM_STEPS ||
-        !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR ? NUM_STEPS : off, &q) || trig(&q, off) != st)
+        !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR || x == T_DEGREES || x == T_REPLY ? NUM_STEPS : off, &q) || trig(&q, off) != st)
         return 0; /* (another pattern's, or not selected) */
-    if (v)
+    if (v && x == T_DEGREES)
+        degrees(rnd, &q, percent(rnd), off, v);
+    else if (v && x == T_REPLY)
+        respond(rnd, &q, percent(rnd), off, v);
+    else if (v)
         *v = val(rnd, &q, x, percent(rnd), off, id, *v);
     return 1;
 }
@@ -182,9 +398,16 @@ int cfw_rnd_act(void *rnd, void *st)
 
 void cfw_rnd_apply(void *rnd, void *pattern)
 {
-    u32 x = (u32)ours(rnd) - 1, a = percent(rnd);
+    u32 x = kind(rnd), a = percent(rnd);
     if (x >= T_N) {
         fw_rnd_apply(rnd, pattern);
+        return;
+    }
+    if (x >= T_THIN && x <= T_SCAT) {
+        if (a && CFW_EXT_CHECKED)
+            cfw_thin_apply(rnd, pattern);
+        AT(rnd, RND_AMOUNT, float) = 0;
+        fw_rnd_reroll(rnd);
         return;
     }
     cfw_edit_lock();
@@ -194,11 +417,19 @@ void cfw_rnd_apply(void *rnd, void *pattern)
         u32 set[2][2] = {{0, 0}, {0, 0}};
         if (!pick(rnd, pattern, t, NUM_STEPS, &q))
             continue;
+        if (x == T_DEGREES) {
+            degrees(rnd, &q, a, NUM_STEPS - 1, 0);
+            continue;
+        }
+        if (x == T_REPLY) {
+            respond(rnd, &q, a, 0, 0);
+            continue;
+        }
         for (u32 i = 0; i < 2 * NUM_STEPS; i++) { /* all worked out before any is set: Walk and Mirror read the others */
             u32 s = i / 2, id = ids[x][i & 1];
             void *p = trig(&q, s);
             v = 0;
-            if (!p || (!get(q.trk, p, id, &v) && (id == SP_NOTE || id == SP_VOLUME)))
+            if (!p || (!cfw_param(p, id, &v) && (id == SP_NOTE || id == SP_VOLUME || x == T_LENGTH || x == T_GATE_LOOP)))
                 continue;
             nv[s][i & 1] = (s16)val(rnd, &q, x, a, s, id, v);
             if (nv[s][i & 1] != v)

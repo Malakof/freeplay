@@ -144,7 +144,10 @@ def compile_image(tdir, img, bdir, key='sources'):
         sp = os.path.normpath(os.path.join(tdir, src))
         op = os.path.join(bdir, f'{img["name"]}_{os.path.splitext(os.path.basename(sp))[0]}.o')
         base = os.path.splitext(os.path.basename(sp))[0]
-        cmd = ([cc] + img['cpu'] + CFLAGS + (DRAW_FLAGS if base in DRAW_FILES else []) + img.get('defines', []) + inc +
+        # Apple Clang 17 exceeds the fixed RT reverb and K66 SVF slots by 6 and 8 bytes.
+        # Leave the rest of the original Play's code generation alone.
+        flags = ['-fomit-frame-pointer'] if base in ('reverb', 'svf') and '-fomit-frame-pointer' not in img['cpu'] else []
+        cmd = ([cc] + img['cpu'] + CFLAGS + flags + (DRAW_FLAGS if base in DRAW_FILES else []) + img.get('defines', []) + inc +
                ['-c', sp, '-o', op])
         subprocess.run(cmd, check=True)
         objs.append(op)
@@ -421,8 +424,11 @@ def build(target_json, out_dir=None, verify=True):
         for o in objs + ext_objs + w_objs + p_objs + [o for fo in f_objs for o in fo]:
             lk.add(o)
         code = lk.link()
+        budget = None
         if ext:
             ea, eb = lk.ext_out
+            # The known block size may be smaller than the linker's address range.
+            budget = (len(eb), h(ext['fill_to']) if 'fill_to' in ext else h(ext['limit']) - ea)
             if struct.unpack_from('<I', eb, 0)[0] != h(ext['magic']):
                 raise SystemExit(f'ext region {ea:#x} does not start with the header (section .ext_hdr)')
             if 'fill_to' in ext:
@@ -463,6 +469,7 @@ def build(target_json, out_dir=None, verify=True):
                 blob = bytes(code) + b'\0' * ((-len(code)) % 4)
                 blob = struct.pack('<III', h(area['magic']), 12 + len(blob),
                                    sum(struct.unpack_from(f'<{len(blob) // 4}I', blob)) & 0xffffffff) + blob
+            budget = (len(blob), limit - h(area['at']))  # include the guard and final alignment
             appends.append(contiguous(h(area['after']), h(area['at']), blob))
         if words:  # the short lists, their pointers, the code in the space they freed
             patches.update(w_patches)
@@ -573,7 +580,7 @@ def build(target_json, out_dir=None, verify=True):
                 f.write(f'section {addr:#010x} {size:#x} {name} {os.path.basename(path)}\n')
             for e in lk.log:
                 f.write(f'reloc {e["P"]:#010x} {e["type"]} {e["sym"]} {e["S"]:#x} {e["value"]:#x}\n')
-        report_imgs.append(dict(img=img, base=base, limit=limit, code=code, lk=lk, hooks=hooks,
+        report_imgs.append(dict(img=img, budget=budget, base=base, limit=limit, code=code, lk=lk, hooks=hooks,
                                 xcheck=xcheck, objs=objs + w_objs + p_objs + [o for fo in f_objs for o in fo], mode=mode, freed=f_used,
                                 words=(w_patches, w_region, w_len), guard=g_map))
 
@@ -644,6 +651,10 @@ def write_report(t, stock, out, out_path, changed, lines, inserted, imgs):
         for r in imgs:
             img = r['img']
             f.write(f'## Image {img["name"]}\n\n')
+            if r['budget']:
+                used, cap = r['budget']
+                f.write(f'- Appended block before optional test padding (header included) uses {used} of '
+                        f'{cap} bytes, with {cap - used} bytes remaining.\n')
             if r['mode'] == 'cave':
                 f.write(f'- Code cave `{r["base"]:#x}..{r["base"] + len(r["code"]):#x}` ({len(r["code"])} bytes '
                         f'of {r["limit"] - r["base"]} available); stock content was all '
@@ -700,10 +711,11 @@ def write_report(t, stock, out, out_path, changed, lines, inserted, imgs):
 
 
 RECOVERY = """\
-- Keep the stock `{stock}` in the SD card's `/Firmware` folder next to the CFW file.
-- To go back: System Settings > Firmware > Update Firmware and pick the stock file.
-- If the device does not boot to the UI: power off, press the hidden reset button on the back; the
-  bootloader re-flashes from `/Firmware` (keep only the stock `.ppf` there for this).
+- Prepare a separate recovery card with just the official `{stock}` in `/Firmware`.
+- With working menus use Settings > Firmware > Update Firmware and pick that file.
+- If the device does not boot, follow the emergency procedure for your exact model.
+  On Play+, Reset can select a file at random. Never use Reset with a test image on the card.
+  Physical recovery has not been verified for J18.
 """
 
 

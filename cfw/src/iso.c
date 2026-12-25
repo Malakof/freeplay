@@ -9,21 +9,22 @@
  * LEDs (colors.c): the root in the track's colour, the scale's notes dim, others dark, a held pad white.
  * Encoder: a scale step; Shift + encoder: an octave; each with a toast (the lowest pad's note). Only on the home screen:
  * with a knob's page open it is the page's (pages.c). */
-#include "slice.h"
+#include "jam.h"
 #include "ui.h"
 
 extern char fw_app_obj[];
 extern void fw_kb_note(void *kb, s32 note, u32 vel, u32 on); /* stock keyboard: note on (vel, 1) / off (0, 0) */
 extern int fw_sc_in(const u32 *sc, u32 note); /* stock: ((note - root) & 0xff) % 12 in the scale */
 extern void fw_in_button(void *l, u32 a, u32 b, u32 c);
-#define ISO_MAGIC 0x49534f31u /* "ISO1" */
+#define ISO_MAGIC 0x49534f32u /* "ISO2" */
 #define SM_KB 0x14            /* the step mode: its keyboard (+4: shown on the right columns) */
 #define ROW_STEP 3 /* a row up: 3 scale steps (C Major: a fourth; Chromatic: 3 semitones) */
 
 struct iso {
     u32 magic;
-    u8 on, view, pad[2]; /* view: a View press held back (1), its long hold given to stock (2) */
+    u8 on, view, inhibit, grouped; /* view: a View press held back (1), its long hold given to stock (2) */
     s32 base;      /* the lowest pad's note (In Key: a note of the scale) */
+    u8 pending[8], count, down, track, route;
     u8 held[128];  /* each main pad's sounding note + 1, 0 none */
     u8 rgb[3], pad2;  /* the colour cfw_iso_rgb hands the LED hook (read at once) */
 };
@@ -79,13 +80,58 @@ static void toast(const char *a, s32 n)
     cfw_toast(b);
 }
 
+/* Only defer releases that originate here, before stock queues the note.
+ * The sequencer and incoming MIDI never enter this keyboard path. */
+static int other_pad(struct iso *s, u32 k)
+{
+    if (s->grouped)
+        for (u32 i = 0; i < sizeof s->held; i++)
+            if (i != k && s->held[i] == s->held[k])
+                return 1;
+    return 0;
+}
+
+static void release_chord(struct iso *s)
+{
+    if (!s->count)
+        return;
+    void *sm = PTR(ctrl(), CTRL_STEP_MODE);
+    if (cfw_ptr_ok(sm))
+        while (s->count)
+            fw_kb_note((char *)sm + SM_KB, s->pending[--s->count], 0, 0);
+    s->count = 0;
+    if (s->on)
+        refresh();
+}
+
+static int latch_route(struct jam *j)
+{
+    void *sm = step_mode();
+    return j && j->latch && sm && !U8(sm, MODE_LIVE_REC) && U8(sm, MODE_BANK) ?
+           cfw_latch_route() : -1;
+}
+
+void cfw_iso_watch(struct jam *j)
+{
+    struct iso *s = iso(0);
+    int reset = j->drop_latch;
+    if (reset)
+        j->drop_latch = 0;
+    if (s && (s->count || (s->down && !s->inhibit)) && (reset || !s->on || s->track != cfw_pages_track() || latch_route(j) != s->route)) {
+        s->inhibit = 1;
+        release_chord(s);
+    }
+}
+
 /* every held pad's note off, through the step mode's keyboard whether the step grid is up or not */
 static void all_off(struct iso *s)
 {
+    release_chord(s);
+    s->down = 0;
     void *sm = PTR(ctrl(), CTRL_STEP_MODE);
     for (u32 i = 0; i < 128; i++)
         if (s->held[i]) {
-            if (cfw_ptr_ok(sm))
+            if (cfw_ptr_ok(sm) && !other_pad(s, i))
                 fw_kb_note((char *)sm + SM_KB, s->held[i] - 1, 0, 0);
             s->held[i] = 0;
         }
@@ -100,6 +146,11 @@ const u8 *cfw_iso_rgb(u32 idx)
     if (!s || !s->on || row >= PAD_ROWS || col >= PAD_COLS || !step_mode())
         return 0;
     s32 n = s->held[row * PAD_COLS + col] ? -2 : note_of(s, row, col);
+    for (u32 i = 0; i < s->count; i++)
+        if (n == s->pending[i]) {
+            s->rgb[0] = s->rgb[1] = s->rgb[2] = 0x60;
+            return s->rgb;
+        }
     cfw_scale_of(cfw_pages_track(), sc);
     if (n >= 0 && n < 128)
         k = (u32)(n + 12 - (s32)sc[1]) % 12 == 0 ? 1 : in_sc(sc, n) ? 2 : 0;
@@ -164,16 +215,50 @@ int cfw_iso_input(u32 kind, u32 id, u32 val)
     }
     if (!s->on)
         return 0;
+    if ((s->count || s->down) && ((kind == IN_KEY && val == IN_PRESS && id != BTN_SHIFT && id != BTN_PLAY) ||
+                     (kind == IN_PAD && id % LED_COLS >= PAD_COLS && val == IN_PRESS))) {
+        s->inhibit = 1;
+        release_chord(s);
+    }
     if (kind == IN_PAD) { /* a main pad: a note */
         u32 row = id / LED_COLS, col = id % LED_COLS, k = row * PAD_COLS + col;
         if (row >= PAD_ROWS || col >= PAD_COLS)
             return 0;
         if (val == IN_PRESS && !s->held[k]) {
             s32 n = note_of(s, row, col);
-            if (n >= 0 && n < 128)
-                s->held[k] = (u8)(n + 1), fw_kb_note((char *)nm + SM_KB, n, 100, 1);
+            if (n >= 0 && n < 128) {
+                if (!s->down) {
+                    release_chord(s);
+                    int ch = latch_route(cfw_jam_state());
+                    s->inhibit = ch < 0;
+                    s->grouped = ch >= 0;
+                    s->track = (u8)cfw_pages_track();
+                    s->route = (u8)ch;
+                }
+                /* A finger takes a sustained pitch back without a duplicate On. */
+                u32 i = 0;
+                while (i < s->count && s->pending[i] != n)
+                    i++;
+                s->down++;
+                s->held[k] = (u8)(n + 1);
+                if (i < s->count)
+                    s->pending[i] = s->pending[--s->count];
+                else if (!other_pad(s, k))
+                    fw_kb_note((char *)nm + SM_KB, n, 100, 1);
+            }
         } else if (val == IN_RELEASE && s->held[k]) {
-            fw_kb_note((char *)nm + SM_KB, s->held[k] - 1, 0, 0);
+            s->down--;
+            int ch = latch_route(cfw_jam_state());
+            u32 i = 0;
+            while (i < s->count && s->pending[i] != s->held[k] - 1)
+                i++;
+            if (other_pad(s, k)) {
+                /* The final finger on this pitch owns its release. */
+            } else if (!s->inhibit && ch == s->route && cfw_pages_track() == s->track &&
+                i == s->count && i < sizeof s->pending) {
+                s->pending[s->count++] = s->held[k] - 1;
+            } else
+                fw_kb_note((char *)nm + SM_KB, s->held[k] - 1, 0, 0);
             s->held[k] = 0;
         } else { /* a pad pressed before the isometric keyboard came up: its release is stock's (and the lock-trig
                   * hold's, pages.c), or both stay held */

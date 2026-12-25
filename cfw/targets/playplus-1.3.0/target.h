@@ -4,7 +4,8 @@
 #ifndef TARGET_H
 #define TARGET_H
 
-#define CFW_VERSION_STRING "1.3.0-FreePlay1.0.2"
+#define CFW_VERSION_STRING "1.3.0-FreePlay1.0.2-J18"
+#define BEAT_SLICER
 
 /* ---- features built on this board (everything else is built on every board) ---------------------------------- */
 #define CFW_FAST_EVE 1   /* the display bus without the NXP driver per byte (perf.c) */

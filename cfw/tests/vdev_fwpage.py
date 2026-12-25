@@ -12,7 +12,6 @@
 
 usage: vdev_fwpage.py <patched.ppf> [--snap BOOT.snap] [--out DIR]   (exit status 0 = all pass)
 """
-VERSION = '1.0.2'  # FreePlay's version in the Firmware list (target.h CFW_VERSION_STRING)
 import argparse
 import os
 import sys
@@ -73,6 +72,8 @@ def main():
         flows.enter_item(s, names.index('Firmware') if 'Firmware' in names else 0)
         fw = rows()
         ver = [i for i, (t, _) in enumerate(fw) if t.startswith('Version: ')]
+        print('Firmware menu', fw)
+        s.shot(os.path.join(out, 'fw_version.png'))
         flows.enter_item(s, ver[0] if ver else 0, after_ms=100)
         return fw, ver
 
@@ -96,11 +97,12 @@ def main():
     end = shot('fwpage_end.png')
     lit = sum(1 for v in end.crop((53, 58, 266, 182)).getdata() if v > 60)
     check('then the whole logo stays, centred', lit > 1500, str(lit))
+    version = '1.0.2-J18'
     num = fw[1][0].split('FreePlay')[-1]
     # (what is seen: the top bar's place dark; texts() logs every text ever drawn, the header's title included, which
     # the page covers)
     bar = max(end.crop((0, 0, 320, 28)).getdata())
-    check('nothing else on the page (no version number, no title)', num == VERSION and num not in d.texts() and
+    check('nothing else on the page (no version number, no title)', num == version and num not in d.texts() and
           bar < 40, f'{num} bar {bar}')
     s.run_ms(500)
     check('it holds (still the page, the same picture)', wmode() == ABOUT and

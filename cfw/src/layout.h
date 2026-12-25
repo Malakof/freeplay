@@ -49,6 +49,7 @@
 #define CTRL_DIRTY_B 0x24       /* and *(*(ctrl + CTRL_DIRTY_B) + DIRTY_B_OFF) = 1 */
 #define DIRTY_B_OFF 0x24
 #define CTRL_SEL 0x2c           /* selection object (embedded) */
+#define CTRL_RND 0x160          /* embedded Randomize modulator */
 #define CTRL_UNDO 0x23a8        /* undo ring (embedded) for fw_undo_push */
 #define CTRL_KNOB 0x240c        /* knob whose page is shown (touch / turn sets it) */
 #define CTRL_TRACK_PAGE 0x2410  /* u32[16]: each track's step page shown on the grid (pad refresh) */
@@ -92,6 +93,7 @@
 #define MODE_PRESSED 0x88         /* step mode: u32[4], the pads held right now (bit = col + row * 16; FUN_600eed34 sets it on
                                    * press, clears it on release; the selection list stays filled after release) */
 #define MODE_BANK 0x112           /* step mode: u8, tracks 9..16 on the grid */
+#define MODE_VARIATION_ROWS 0x118 /* step mode: one bit per row in variation view */
 #define MODE_LIVE_REC 0x113       /* step mode: u8, Live Rec on */
 #define MODE_MUTE 0x11c           /* step mode: the mute mask, bit = track (side column 16) */
 #define PAD_ROWS 8
@@ -270,6 +272,8 @@
 #define SEQ_VT_PLAYING 0x28   /* (seq) -> bool */
 #define BUF_VT_SET_TEMPO 0x08 /* (buf, float bpm): the playing tempo (FUN_600db228) */
 #define BUF_PLAYHEAD 0x24     /* u32: track 1's current step in that buffer */
+#define RND_SEL 0x04          /* the selection (SEL_*) */
+#define RND_SEED 0x10         /* u32: its first entry's */
 #define RND_AMOUNT 0x30       /* the randomizer: its live amount, float 0..1 */
 #define BUF_STEP_SIZE 0x2a    /* a step in the buffer (BUF_STEP0, BUF_TRACK_STRIDE: target.h) */
 /* FreePlay's chance conditions 2 / 3 and lock-only live inside the step, so stock copies, saves, undoes and switches

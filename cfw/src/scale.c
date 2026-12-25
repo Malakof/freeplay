@@ -18,6 +18,12 @@ extern int fw_sc_top(const u32 *sc);          /* stock: the scale's top note */
 
 static void *project(void) { return PTR(fw_app_obj + APP_PATMGR, PM_PROJECT); }
 
+int cfw_scale_filter_on(void)
+{
+    void *pr = project();
+    return !cfw_ptr_ok(pr) || U8(pr, PROJ_SCALE_FILTER);
+}
+
 /* track t's scale {type, root}; t >= NUM_TRACKS: the project's */
 void cfw_scale_of(u32 t, u32 *sc)
 {

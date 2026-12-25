@@ -1,0 +1,837 @@
+/* Keep whole tracks through Perform transitions. Stock's Perform pad
+ * groups tracks sharing one MIDI channel. Use the single-track setter. */
+#include "jam.h"
+#define CTRL_PERFORM (CTRL_MODE + 0x24)
+extern void fw_in_button(void *l, u32 a, u32 b, u32 c);
+extern void fw_sel_track(void *sel, u32 track, int on);
+extern void fw_sel_footer(void *ctrl);
+extern void fw_trigger_step(void *step, void *ctx, void *event);
+
+static int performing(void *ctrl)
+{
+    void *mode = PTR(ctrl, CTRL_MODE);
+    return cfw_ptr_ok(mode) && mode == PTR(ctrl, CTRL_PERFORM);
+}
+
+static int keyboard(void *ctrl)
+{
+    void *grid = PTR(ctrl, CTRL_STEP_MODE);
+    return !cfw_ptr_ok(grid) || U8(grid, 0x18);
+}
+
+static void refresh(void *ctrl)
+{
+    fw_sel_footer(ctrl);
+    cfw_refresh_side(PTR(ctrl, CTRL_MODE));
+}
+
+int cfw_jam_select(void *l, u32 pad, u32 action)
+{
+    if (pad >= LED_COLS * PAD_ROWS || pad % LED_COLS != 19)
+        return 0;
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return 0;
+    u32 bit = 1u << (pad / LED_COLS);
+    if (action != IN_PRESS) {
+        int ours = !!(j->selected_down & bit);
+        if (action == IN_RELEASE)
+            j->selected_down &= (u8)~bit;
+        return ours;
+    }
+    u8 *ctrl = (u8 *)l - APP_LISTENER + APP_CTRL, *sel = ctrl + CTRL_SEL;
+    if (!performing(ctrl) || keyboard(ctrl) || U8(l, LISTENER_SHIFT) || !U8(sel, SEL_SYNTH_BANK))
+        return 0;
+    j->selected_down |= (u8)bit;
+    u32 t = 8 + pad / LED_COLS;
+    fw_sel_track(sel, t, !(U32(sel, SEL_TRACKS) >> t & 1));
+    refresh(ctrl);
+    return 1;
+}
+
+void cfw_jam_button(void *l, u32 a, u32 b, u32 c)
+{
+    u8 *ctrl = (u8 *)l - APP_LISTENER + APP_CTRL, *sel = ctrl + CTRL_SEL;
+    void *before = PTR(ctrl, CTRL_MODE);
+    u32 bank = !!U8(sel, SEL_SYNTH_BANK), rows = U32(sel, SEL_TRACKS) >> (8 * bank) & 255;
+    int was = performing(ctrl);
+    fw_in_button(l, a, b, c);
+    struct jam *j = cfw_jam_state();
+    if (!j || j->clear_selection || !rows || bank != !!U8(sel, SEL_SYNTH_BANK) || U32(sel, SEL_TRACKS) || U8(l, LISTENER_SHIFT))
+        return;
+    if (!(was && PTR(ctrl, CTRL_MODE) == PTR(ctrl, CTRL_STEP_MODE)) &&
+        !(before == PTR(ctrl, CTRL_STEP_MODE) && performing(ctrl)))
+        return;
+    if (keyboard(ctrl) || (was && bank != !!U8(PTR(ctrl, CTRL_STEP_MODE), MODE_BANK)))
+        return;
+    for (u32 r = 0; r < PAD_ROWS; r++)
+        if (rows >> r & 1)
+            fw_sel_track(sel, 8 * bank + r, 1);
+    refresh(ctrl);
+}
+
+
+/* One held scene pad at a time. Low byte = preset + 1, next byte = the
+ * selected MIDI rows. A single aligned store publishes the whole gesture.
+ * Only the audio thread touches the voices. */
+static const struct echo_pad {
+    u8 ticks, repeats, gain;
+    s8 pitch;
+    const char *label;
+} echo[16] = {
+    {24,3,70,0,"Echo 1/16"}, {48,3,65,0,"Echo 1/8"}, {72,3,60,0,"Echo 3/16"}, {96,3,60,0,"Echo 1/4"},
+    {32,4,65,0,"Echo 1/8T"}, {16,4,70,0,"Echo 1/16T"}, {12,6,85,0,"Echo 1/32"}, {144,2,55,0,"Echo 3/8"},
+    {48,3,70,12,"Echo Oct Up"}, {48,3,70,-12,"Echo Oct Down"}, {72,4,70,7,"Echo Fifth"}, {24,4,80,12,"Echo Oct PingPong"},
+    {24,6,85,1,"Echo Rise"}, {24,6,85,-1,"Echo Fall"}, {48,4,125,0,"Echo Swell"}, {24,8,80,5,"Echo Fourth"}
+};
+
+/* A controller belongs to a port and channel. Skip ambiguous destinations
+ * if another track on that channel was heard outside the selection. */
+enum { TRI, RISE, FALL, SQUARE, HOLD, ONCE };
+static const u8 watch[] = {74, 1, 10, 71, 7};
+static const u8 neutral[] = {127, 0, 64, 0, 100};
+static const struct motion_pad {
+    u16 ticks;
+    u8 index, shape, lo, hi;
+    const char *label;
+} motion[16] = {
+    {24,0,TRI,20,120,"Cutoff 1/16"}, {48,0,TRI,20,120,"Cutoff 1/8"},
+    {96,0,TRI,10,127,"Cutoff 1/4"}, {192,0,TRI,10,127,"Cutoff 1/2"},
+    {384,0,RISE,0,127,"Cutoff Up"}, {384,0,FALL,0,127,"Cutoff Down"},
+    {24,0,HOLD,10,127,"Cutoff S&H 1/16"}, {48,0,HOLD,10,127,"Cutoff S&H 1/8"},
+    {96,1,TRI,0,127,"Mod Wheel 1/4"}, {768,1,ONCE,0,127,"Mod Swell"},
+    {48,2,SQUARE,0,127,"Pan PingPong"}, {384,2,TRI,0,127,"Auto Pan"},
+    {96,3,TRI,10,110,"Resonance 1/4"}, {12,0,SQUARE,15,127,"Filter Gate"},
+    {48,4,TRI,40,127,"Tremolo"}, {48,3,HOLD,10,110,"Resonance S&H"}
+};
+
+/* Keep external values even during a gesture. Generated CCs bypass this
+ * observer. Zero means unknown. MIDI value 127 is stored as 128. */
+void cfw_jam_cc(u32 ch, u32 cc, u32 value)
+{
+    struct jam *j = cfw_jam_state();
+    if (j && ch < 32)
+        for (u32 i = 0; i < sizeof watch; i++)
+            if (watch[i] == cc)
+                j->last[ch][i] = (u8)(value + 1);
+}
+
+static u32 motion_value(const struct motion_pad *p, u32 dt, u32 beat)
+{
+    u32 len = beat * p->ticks / 96;
+    if (!len)
+        return p->lo;
+    u32 phase = (dt % len) * 256 / len;
+    switch (p->shape) {
+    case TRI: phase = (phase < 128 ? phase : 255 - phase) * 2; break;
+    case FALL: phase = 255 - phase; break;
+    case SQUARE: phase = phase < 128 ? 0 : 255; break;
+    case HOLD: phase = ((dt / len + 1) * 2654435761u) >> 24; break;
+    case ONCE: if (dt >= len) phase = 255; break;
+    }
+    return p->lo + (phase * (p->hi - p->lo) + 127) / 255;
+}
+
+static void restore_cc(struct jam *j, u32 keep)
+{
+    if (!j->sent)
+        return;
+    u32 idx = motion[(j->active & 255) - 17].index;
+    for (u32 drop = j->sent & ~keep; drop; drop &= drop - 1) {
+        u32 ch = (u32)__builtin_ctz(drop), old = j->last[ch][idx];
+        cfw_jam_send(ch, 6, watch[idx], old ? old - 1 : neutral[idx]);
+    }
+    j->sent &= keep;
+}
+
+static u32 routes(const struct jam *j, u32 selection)
+{
+    u32 yes = 0, no = 0;
+    for (u32 r = 0; r < 8; r++) {
+        u32 ch = j->dest[r] - 1u;
+        if (ch >= 32)
+            continue;
+        if (selection >> (8 + r) & 1)
+            yes |= 1u << ch;
+        else
+            no |= 1u << ch;
+    }
+    return yes & ~no;
+}
+
+static void move_cc(struct jam *j, u32 k, u32 now, u32 beat)
+{
+    u32 yes = routes(j, j->active);
+    restore_cc(j, yes);
+    const struct motion_pad *p = motion + k;
+    if (!yes || (p->shape != SQUARE && p->shape != HOLD && (s32)(now - j->next) < 0))
+        return;
+    u32 value = motion_value(p, now - j->start, beat);
+    /* At most four MIDI controllers per port. Continuous curves update
+     * at most once per five blocks at 44.1 kHz. Restoration has no dependency on a note queue. */
+    u32 count[2] = {0, 0};
+    for (u32 left = yes; left; left &= left - 1) {
+        u32 ch = (u32)__builtin_ctz(left);
+        if (count[ch >> 4]++ >= 4 || ((j->sent >> ch & 1) && value == j->value))
+            continue;
+        cfw_jam_send(ch, 6, watch[p->index], value);
+        j->sent |= 1u << ch;
+    }
+    j->value = (u8)value;
+    j->next = now + (beat / 48 > 530 ? beat / 48 : 530);
+}
+
+int cfw_jam_pad(void *l, u32 pad, u32 action)
+{
+    u32 col = pad % LED_COLS;
+    if (pad < LED_COLS * PAD_ROWS && action == IN_PRESS && !(cfw_ram.view.shift & 1) && (col < 16 || col == 18)) {
+        struct jam *state = cfw_jam_state();
+        void *grid = PTR((u8 *)l - APP_LISTENER + APP_CTRL, CTRL_MODE);
+        if (state && state->pulse.state && cfw_is_step_grid(grid) && !U8(grid, 0x18) &&
+            state->pulse.track == pad / LED_COLS + (U8(grid, MODE_BANK) ? 8u : 0u)) {
+            if (state->pulse.state == 1) {
+                state->pulse.state = 0;
+                cfw_toast("Pulses off");
+                cfw_colors_refresh_pads();
+            } else
+                state->pulse.state = 2; /* a new destination needs fresh confirmation */
+        }
+    }
+    if (pad >= LED_COLS * PAD_ROWS || col < 10 || col > 15)
+        return 0;
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return 0;
+    u32 k = (col - 10) * 8 + pad / LED_COLS;
+    u32 bit = 1u << (k & 31);
+    if (action != IN_PRESS && ((k < 32 ? j->held : j->loop_down) & bit)) {
+        if (action == IN_RELEASE) {
+            if (k < 32)
+                j->held &= ~bit;
+            else
+                j->loop_down &= (u16)~bit;
+            if ((j->request & 255) == k + 1)
+                j->request = 0;
+        }
+        return 1;
+    }
+    u8 *ctrl = (u8 *)l - APP_LISTENER + APP_CTRL, *sel = ctrl + CTRL_SEL;
+    u32 rows = U32(sel, SEL_TRACKS) >> 8 & 255;
+    if (j->classic || action != IN_PRESS || !rows || !performing(ctrl) || keyboard(ctrl) || !U8(sel, SEL_SYNTH_BANK) || U8(l, LISTENER_SHIFT))
+        return 0;
+    if (k < 32)
+        j->held |= bit;
+    else
+        j->loop_down |= (u16)bit;
+    j->request = (++j->serial << 16) | (rows << 8) | (k + 1);
+    cfw_toast(k >= 32 ? cfw_loop_name(k - 32) : k < 16 ? echo[k].label :
+              routes(j, rows << 8) ? motion[k - 16].label : "No MIDI route");
+    return 1;
+}
+
+void cfw_jam_stop(void)
+{
+    struct jam *j = cfw_jam_state();
+    if (j) {
+        j->request = 0;
+        j->drop_latch = j->cancel = j->reset_history = 1;
+    }
+}
+
+static void release(struct jam_voice *v)
+{
+    if (v->on)
+        cfw_jam_send(v->ch, 5, v->note, 0);
+    v->on = v->left = 0;
+}
+
+void cfw_jam_audio(u32 now, u32 beat)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return;
+    if (j->cancel) {
+        j->last_target = 0;
+        j->known = j->passed = 0;
+        j->last_line = 0;
+    }
+    cfw_art_tick(j, now, beat);
+    u32 req = j->request;
+    cfw_loop_tick(j, req, now, beat);
+    if (req != j->active) {
+        for (u32 i = 0; i < JAM_VOICES; i++)
+            release(j->voice + i);
+        restore_cc(j, 0);
+        j->start = j->next = now;
+        j->active = req;
+    }
+    if (!req)
+        return;
+    u32 k = (req & 255) - 1;
+    if (k >= 32)
+        return;
+    if (k >= 16) {
+        move_cc(j, k - 16, now, beat);
+        return;
+    }
+    const struct echo_pad *e = &echo[k];
+    u32 gap = beat * e->ticks / 96;
+    for (u32 i = 0; i < JAM_VOICES; i++) {
+        struct jam_voice *v = j->voice + i;
+        if (v->on && (s32)(now - v->off) >= 0) {
+            cfw_jam_send(v->ch, 5, v->note, 0);
+            v->on = 0;
+        }
+        if (!v->left || v->on || (s32)(now - v->due) < 0)
+            continue;
+        s32 n = v->note + (k == 11 && (v->left & 1) ? -e->pitch : e->pitch);
+        if (n < 0 || n > 127) {
+            v->left = 0;
+            continue;
+        }
+        u32 vel = v->vel * e->gain / 100;
+        v->vel = (u8)(vel > 127 ? 127 : vel ? vel : 1);
+        v->note = (u8)n;
+        v->off = now + gap / 2;
+        v->due += gap;
+        v->on = 1;
+        v->left--;
+        cfw_jam_send(v->ch, 4, v->note, v->vel);
+    }
+}
+
+/* No channel inference. Only a synchronous note from the sequencer can
+ * establish a route. Live keyboard notes and delayed sends have no source. */
+void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
+{
+    struct jam *j = cfw_jam_state();
+    if (j && j->source > 8 && j->source <= NUM_TRACKS)
+        j->dest[j->source - 9] = (u8)(ch + 1);
+    else
+        return;
+    if (vel)
+        cfw_loop_record(j, ch, note, vel, now);
+    u32 req = j->active;
+    if (!vel || (req & 255u) - 1u >= 16u || req != j->request || !(req & (1u << (j->source - 1))))
+        return;
+    const struct echo_pad *e = &echo[(req & 255) - 1];
+    for (u32 i = 0; i < JAM_VOICES; i++) {
+        struct jam_voice *v = j->voice + i;
+        if (!v->on && !v->left) {
+            v->ch = (u8)ch;
+            v->note = (u8)note;
+            v->vel = (u8)vel;
+            v->left = e->repeats;
+            v->due = now + beat * e->ticks / 96;
+            break;
+        }
+    }
+}
+
+/* A Rnd action always sounds, even when its modulation loses the roll. */
+void cfw_jam_decision(void *step, u32 pass)
+{
+    struct jam *j = cfw_jam_state();
+    if (j && j->source && !pass && !(U8(step, STEP_MASK + 2) & 8 && U8(step, STEP_ACT)))
+        j->decision = 0;
+}
+
+void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
+{
+    struct jam *j = cfw_jam_state();
+    u32 off = j ? (u32)ctx - (u32)j->buf - BUF_CTX : ~0u;
+    if (!j || !j->buf || off >= NUM_TRACKS * BUF_TRACK_STRIDE || off % BUF_TRACK_STRIDE || !cfw_step_on(step)) {
+        fw_trigger_step(step, ctx, event);
+        return;
+    }
+    u32 t = off / BUF_TRACK_STRIDE;
+    if (t >= 8 && (j->loop_rows >> (t - 8) & 1))
+        return; /* only replace rows that have notes in this exact cut */
+    u32 gate = cfw_gate_of(step);
+    u32 bit = 1u << t, prev = t % 8 ? bit >> 1 : 0;
+    int allow = gate <= 2 ? !gate || !prev || ((j->known & prev) && (!!(j->passed & prev) == (gate == 1)))
+                          : !!j->fill == (gate == 3);
+    j->known |= bit;
+    j->passed &= ~bit;
+    if (!allow)
+        return;
+    j->decision = !(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) &&
+                  !(cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step));
+    u32 key = j->line + 16 * j->advance;
+    if (j->last_line != key) {
+        cfw_zero(j->phase_line, sizeof j->phase_line);
+        j->last_line = (u8)key;
+    }
+    j->line_step = step;
+    j->attacked = 0;
+    j->key_line = t >= 8 && (j->line == 9 || j->line + 7 == t);
+    if (j->key_line)
+        j->index_line = j->advance ? j->phase_line[t - 8] :
+            (u8)(((u32)grid_step - (u32)j->buf - BUF_STEP0 - off) / BUF_STEP_SIZE);
+    j->art = t >= 8 ? (u8)cfw_art_of(step) : 0;
+    j->first = 1;
+    j->source = (u8)(t + 1);
+    fw_trigger_step(step, ctx, event);
+    j->line_step = 0;
+    j->source = j->art = 0;
+    if (j->key_line && j->attacked && j->advance && t >= 8)
+        j->phase_line[t - 8] = (j->phase_line[t - 8] + 1) % 210;
+    if (j->decision) {
+        j->passed |= bit;
+        j->hit[t] = fw_millis | 1u;
+    }
+}
+
+const u8 *cfw_jam_led(void *ctrl, u32 row)
+{
+    static const u8 flash[2][3] = {{106, 255, 93}, {255, 185, 255}};
+    struct jam *j = cfw_jam_state();
+    static const u8 dim[2][3] = {{26, 64, 23}, {64, 46, 64}};
+    if (!j || !performing(ctrl) || keyboard(ctrl) || !(j->lit & (1u << row)))
+        return 0;
+    u32 muted = U32(PTR(ctrl, CTRL_STEP_MODE), MODE_MUTE) >> (row + 8 * j->bank);
+    return (muted & 1 ? dim : flash)[j->bank];
+}
+
+void cfw_jam_main(struct jam *j, void *app, void *buf)
+{
+    u8 *ctrl = (u8 *)app + APP_CTRL;
+    void *grid = PTR(ctrl, CTRL_STEP_MODE);
+    if (cfw_ptr_ok(grid)) {
+        u32 solo = U32(grid, MODE_MUTE + 4);
+        j->mute = (u8)((U32(grid, MODE_MUTE) | (solo ? ~solo : 0)) >> 8);
+    }
+    if (j->request && (j->classic || buf != j->buf || !performing(ctrl) || keyboard(ctrl) || !U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) ||
+                       ((j->request ^ U32(ctrl + CTRL_SEL, SEL_TRACKS)) & 0xff00)))
+        j->request = 0;
+    if (j->pulse.state && cfw_ptr_ok(grid) && U8(grid, MODE_LIVE_REC)) {
+        j->pulse.state = 0;
+        cfw_toast("Pulses off");
+        cfw_colors_refresh_pads();
+    }
+    if (buf != j->buf || !j->pulse_on)
+        j->pulse.state = 0;
+    if (buf != j->buf) {
+        cfw_edit_lock();
+        j->drop_latch = j->cancel = j->reset_history = 1;
+        cfw_zero(j->dest, sizeof j->dest);
+        j->buf = buf;
+        cfw_edit_unlock();
+    }
+    cfw_iso_watch(j);
+    if (!performing(ctrl) || keyboard(ctrl)) {
+        j->lit = 0;
+        return;
+    }
+    void *mode = PTR(ctrl, CTRL_MODE);
+    u32 bank = !!U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK), mask = 0;
+    for (u32 row = 0; row < PAD_ROWS; row++) {
+        u32 at = j->hit[bank * 8 + row];
+        if (at && (fw_millis | 1u) - at < 70)
+            mask |= 1u << row;
+    }
+    u32 change = bank != j->bank ? j->lit | mask : j->lit ^ mask;
+    j->bank = (u8)bank;
+    j->lit = (u16)mask;
+    for (u32 r = 0; r < PAD_ROWS; r++)
+        if (change >> r & 1)
+            VFN(mode, MODE_VT_SIDE_REFRESH, void, int, int, int)(mode, r, 0, 0);
+}
+
+/* Session settings. Menu-owned rows point into the lifetime of the mod arena. */
+extern void *fw_menu_option_init(void *, void *, const char *, u32 *, u32, const char *const *, const std_function *);
+extern int fw_fn_manager_word(void *, const void *, int);
+extern const volatile u32 fw_jam_prof[];
+
+static void option_changed(void *const *f)
+{
+    (void)f;
+    struct jam *j = cfw_jam_state();
+    if (j && !j->pulse_on)
+        j->pulse.state = 0;
+    if (j && j->classic)
+        j->request = 0;
+    cfw_colors_refresh_pads();
+}
+
+static void option(void *ctx, void *menu, const char *label, u32 *val, u32 max, const char *const *names)
+{
+    std_function fn = {ctx, 0, fw_fn_manager_word, option_changed};
+    fw_menu_option_init(fw_operator_new(OPTION_SIZE), menu, label, val, max, names, &fn);
+}
+
+void cfw_jam_menu(void *ctx, void *menu)
+{
+    static const char *const fx[] = {"Creative", "Classic"};
+    static const char *const keep[] = {"On", "Off"};
+    static const char *const toggle[] = {"Off", "On"};
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return;
+    option(ctx, menu, "Perform FX", &j->classic, 1, fx);
+    option(ctx, menu, "Keep Selection", &j->clear_selection, 1, keep);
+    option(ctx, menu, "Audio CPU", &j->meter, 1, toggle);
+    static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
+    static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
+    option(ctx, menu, "Random Steps", &j->span, 15, lengths);
+    option(ctx, menu, "Gate Pattern", &j->gates, 15, seeds);
+    option(ctx, menu, "Vel Pattern", &j->accents, 15, seeds);
+    option(ctx, menu, "ARP Latch", &j->latch, 1, toggle);
+    static const char *const rows[] = {"Off","MIDI 1","MIDI 2","MIDI 3","MIDI 4","MIDI 5","MIDI 6","MIDI 7","MIDI 8","All MIDI"};
+    static const char *const styles[] = {"Base","Short","Long","Soft","Loud","Short Soft","Long Loud","Short Loud","Long Soft"};
+    static const char *const slots[] = {"Cycle 1","Cycle 2","Cycle 3","Cycle 4"};
+    option(ctx, menu, "Cycles", &j->cycle_track, 9, rows);
+    for (u32 i = 0; i < 4; i++)
+        option(ctx, menu, slots[i], j->cycle_style + i, 8, styles);
+    static const char *const clocks[] = {"Grid","Hits"};
+    static const char *const grooves[] = {"Off","Push 3","Skip 5","Sway 7"};
+    static const char *const phrases[] = {"Off","Rise 5","Fall 3","Arch 7"};
+    option(ctx, menu, "Line", &j->line, 9, rows);
+    option(ctx, menu, "Advance", &j->advance, 1, clocks);
+    option(ctx, menu, "Groove", &j->groove, 3, grooves);
+    option(ctx, menu, "Phrase", &j->phrase, 3, phrases);
+    option(ctx, menu, "Pulse Tools", &j->pulse_on, 1, toggle);
+}
+
+/* Read the stock profiler from the UI only. Never reset shared counters.
+ * One retry-free sample per second. Overflow of either u32 is intentional. */
+void cfw_jam_meter(char *pattern)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j || !j->meter)
+        return;
+    u32 now = fw_millis;
+    if (!j->sampling || now - j->stamp >= 1000) {
+        u32 n = fw_jam_prof[3], total = fw_jam_prof[2];
+        if (n == fw_jam_prof[3]) {
+            u32 blocks = n - j->blocks, dt = total - j->sum;
+            j->load = 0;
+            if (j->sampling && blocks && blocks <= 1000 && dt <= blocks * 5804)
+                j->load = 1 + (dt * 100 + blocks * 1451) / (blocks * 2902);
+            j->stamp = now;
+            j->blocks = n;
+            j->sum = total;
+            j->sampling = 1;
+        }
+    }
+    char *p = cfw_put_str(pattern, "CPU ");
+    if (j->load)
+        *cfw_put_str(cfw_put_uint(p, j->load - 1), "%") = 0;
+    else
+        *cfw_put_str(p, "--") = 0;
+}
+
+/* Advance on the physical first step, even a rest. Each row owns its phase. */
+void cfw_cycle_step(void *step, void *ctx)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return;
+    u32 target = j->cycle_track;
+    if (j->last_target != target) {
+        cfw_zero(j->turn, sizeof j->turn);
+        j->last_target = (u8)target;
+    }
+    if (!target || !j->buf)
+        return;
+    u32 off = (u32)ctx - (u32)j->buf - BUF_CTX;
+    if (off >= NUM_TRACKS * BUF_TRACK_STRIDE || off % BUF_TRACK_STRIDE)
+        return;
+    u32 t = off / BUF_TRACK_STRIDE;
+    if (t >= 8 && (u32)step == (u32)j->buf + BUF_STEP0 + off)
+        j->turn[t - 8] = (j->turn[t - 8] & 3) + 1;
+}
+
+/* Only inside a playing MIDI trig, after Chance and Randomize. */
+s32 cfw_cycle_param(u32 id, s32 value)
+{
+    enum { MIDI_GATE = 1 };
+    struct jam *j = cfw_jam_state();
+    if (!j || !j->cycle_track || value <= 0 || j->source < 9 || j->source > 16)
+        return value;
+    u32 row = j->source - 9, turn = j->turn[row];
+    if (!turn || turn > 4 || (j->cycle_track != 9 && j->cycle_track != row + 1))
+        return value;
+    u32 style = j->cycle_style[turn - 1];
+    if (id == SP_VOLUME && value <= 127) {
+        if (style == 3 || style == 5 || style == 8)
+            return value > 24 ? value - 24 : 1;
+        if (style == 4 || style == 6 || style == 7)
+            return value < 103 ? value + 24 : 127;
+    } else if (id == MIDI_GATE && value <= 3840) {
+        if (style == 1 || style == 5 || style == 7)
+            return value > 1 ? value / 2 : 1;
+        if (style == 2 || style == 6 || style == 8)
+            return value < 1920 ? value * 2 : 3840;
+    }
+    return value;
+}
+
+/* The first byte is the length. The combined phases repeat within 3*5*7. */
+static const s8 accents[][8] = {{1}, {3,24,-12,0}, {5,22,0,-16,14,-8}, {7,24,-8,0,16,-14,8,-6}};
+static const s8 contours[][8] = {{1}, {5,0,1,2,-1,0}, {3,0,-1,-2}, {7,0,1,2,3,2,1,-1}};
+
+static s32 line_value(const s8 table[][8], u32 preset, u32 pos)
+{
+    const s8 *p = table[preset & 3];
+    return p[1 + pos % (u32)p[0]];
+}
+
+const u8 *cfw_line_led(u32 row, u32 pos)
+{
+    static const u8 up[] = {255,24,128}, down[] = {72,8,90}, pitch[] = {0,175,144};
+    struct jam *j = cfw_jam_state();
+    if (!j || j->advance || (j->line != 9 && j->line != row + 1))
+        return 0;
+    s32 g = line_value(accents, j->groove, pos);
+    return g > 0 ? up : g < 0 ? down : line_value(contours, j->phrase, pos) ? pitch : 0;
+}
+
+extern const u16 fw_scale_masks[];
+s32 cfw_line_param(void *step, u32 id, s32 value)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j || step != j->line_step || !j->key_line || j->source < 9 || j->source > 16)
+        return value;
+    if (id == SP_VOLUME && value > 0 && value <= 127) {
+        value += line_value(accents, j->groove, j->index_line);
+        return value > 127 ? 127 : value < 1 ? 1 : value;
+    }
+    if (id != SP_NOTE || value < 12 || value > 127)
+        return value;
+    s32 delta = line_value(contours, j->phrase, j->index_line);
+    if (!delta)
+        return value;
+    u32 sc[2];
+    cfw_scale_of(j->source - 1, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    s32 sign = delta < 0 ? -1 : 1, n = value;
+    for (u32 i = 0; i < 36; i++) {
+        n += sign;
+        if (n < 12 || n > 127)
+            break;
+        if ((mask >> ((n + 12 - (s32)(sc[1] % 12)) % 12)) & 1) {
+            delta -= sign;
+            if (!delta)
+                return n;
+        }
+    }
+    return value;
+}
+
+/* Live Euclidean distribution. The foreground publishes one bounded lookup
+ * table. The sequencer never writes a step, allocates memory or runs a search. */
+extern char fw_app_obj[];
+
+static u8 *pulse_step(struct jam *j, u32 i)
+{
+    return (u8 *)j->buf + BUF_STEP0 + j->pulse.track * BUF_TRACK_STRIDE + i * BUF_STEP_SIZE;
+}
+
+void *cfw_pulse_source(void *step)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j || j->pulse.state != 1)
+        return step;
+    u32 off = (u32)step - (u32)pulse_step(j, 0);
+    if (off >= j->pulse.length * BUF_STEP_SIZE || off % BUF_STEP_SIZE)
+        return step;
+    u32 from = j->pulse.map[off / BUF_STEP_SIZE];
+    if (from)
+        return pulse_step(j, from - 1);
+    /* Preserve stock processing of an originally empty slot. */
+    return cfw_step_on(step) ? 0 : step;
+}
+
+const u8 *cfw_pulse_led(u32 t, u32 s)
+{
+    static const u8 cursor[] = {255,255,255}, hit[] = {0,175,145}, gap[] = {0,0,0};
+    static const u8 pinned[] = {255,32,115}, rest[] = {50,5,24};
+    struct jam *j = cfw_jam_state();
+    if (!j || j->pulse.state != 1 || t != j->pulse.track || s >= j->pulse.length)
+        return 0;
+    struct pulses *p = &j->pulse;
+    if (s == p->cursor)
+        return cursor;
+    if (p->keep[s])
+        return p->map[s] ? pinned : rest;
+    return p->map[s] ? hit : gap;
+}
+
+static void pulse_number(const char *label, u32 n)
+{
+    char msg[28];
+    *cfw_put_uint(cfw_put_str(msg, label), n) = 0;
+    cfw_toast(msg);
+}
+
+static void distribute(struct jam *j, u32 id, s32 delta)
+{
+    struct pulses *p = &j->pulse;
+    u32 n = p->length, free = 0, fixed = 0, seed = 0, rank = 0;
+    u8 map[NUM_STEPS];
+    s32 d = delta > 64 ? 64 : delta < -64 ? -64 : delta;
+    if (id < 12)
+        p->changed = 1;
+    if (id == 12)
+        p->cursor = (p->cursor + n * 64 + d) % n;
+    if (id == 13)
+        p->keep[p->cursor] = d > 0;
+    for (u32 i = 0; i < n; i++) {
+        u8 *st = pulse_step(j, i);
+        s16 note;
+        map[i] = cfw_step_on(st) ? i + 1 : 0;
+        if (map[i]) {
+            if ((st[STEP_MASK + 3] & (MASK_CXTL >> 24)) ||
+                (p->track >= MOD_TRACKS && (!cfw_param(st, SP_NOTE, &note) || note < 12)))
+                p->keep[i] = 1;
+            else if (!seed)
+                seed = i + 1;
+        }
+        if (!p->keep[i])
+            free++;
+        else if (map[i])
+            fixed++;
+    }
+    if (!seed) {
+        p->state = 0;
+        cfw_toast("Need a note");
+        return;
+    }
+    s32 count = p->count + (id == 10 ? d : 0);
+    p->count = count < (s32)fixed ? fixed : count > (s32)(fixed + free) ? fixed + free : (u32)count;
+    p->rotate = free ? (p->rotate + free * 64 + (id == 11 ? d : 0)) % free : 0;
+    for (u32 i = 0; i < n; i++) {
+        if (!p->changed || p->keep[i])
+            continue;
+        u32 at = (rank++ + free - p->rotate) % free, hits = p->count - fixed;
+        map[i] = (at * hits) % free < hits ? (map[i] ? map[i] : seed) : 0;
+    }
+    cfw_edit_lock();
+    cfw_copy(p->map, map, n);
+    p->state = 1;
+    cfw_edit_unlock();
+    if (id == 13)
+        pulse_number(p->keep[p->cursor] ? "Pinned " : "Free ", p->cursor + 1);
+    else if (id == 12)
+        pulse_number("Step ", p->cursor + 1);
+    else if (id == 11)
+        pulse_number("Rotate ", p->rotate);
+    else
+        pulse_number("Pulses ", p->count);
+}
+
+static void pulse_store(struct jam *j, u8 *ctrl, u32 id, s32 delta)
+{
+    struct pulses *p = &j->pulse;
+    if (cfw_seq_playing(fw_app_obj)) {
+        cfw_toast("Stop first");
+        return;
+    }
+    if (p->state == 1) {
+        if (!p->count) {
+            cfw_toast("No pulses");
+            return;
+        }
+        for (u32 i = 0; i < p->length; i++)
+            if (p->map[i])
+                cfw_copy(p->body[i], pulse_step(j, p->map[i] - 1) + 4, BUF_STEP_SIZE - 4);
+        p->state = 2;
+        cfw_toast("Pick empty var");
+        return;
+    }
+    for (u32 i = 0; i < NUM_STEPS; i++)
+        if (!cfw_step_ok(pulse_step(j, i)) || cfw_step_on(pulse_step(j, i))) {
+            p->state = 2;
+            cfw_toast("Need empty var");
+            return;
+        }
+    if (p->state == 2 && id == 14 && delta > 0)
+        p->state = 3;
+    else if (p->state == 3 && id == 13 && delta > 0) {
+        cfw_edit_begin(ctrl, "Pulses");
+        cfw_edit_lock();
+        for (u32 i = 0; i < p->length; i++)
+            if (p->map[i])
+                cfw_copy(pulse_step(j, i) + 4, p->body[i], BUF_STEP_SIZE - 4);
+        p->state = 0;
+        cfw_edit_unlock();
+        cfw_toast("Pulses saved");
+        return;
+    }
+    cfw_toast(p->state == 3 ? "4 Repeat + Save" : "5 Move + Arm");
+}
+
+int cfw_pulse_input(u32 slot, u32 id, u32 val)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return 0;
+    u32 bit = 1u << (id - 10);
+    if (slot == IN_TOUCH && val != IN_PRESS) {
+        int ours = !!(j->pulse.touched & bit);
+        if (val == IN_RELEASE)
+            j->pulse.touched &= (u8)~bit;
+        return ours;
+    }
+    if (!j->pulse_on || !(cfw_ram.view.shift & 1))
+        return 0;
+    u8 *ctrl = (u8 *)fw_app_obj + APP_CTRL, *mode = PTR(ctrl, CTRL_MODE), *sel = ctrl + CTRL_SEL;
+    if (!cfw_is_step_grid(mode) || U8(mode, 0x18) || U32(mode, MODE_VARIATION_ROWS) || U8(mode, MODE_LIVE_REC) ||
+        U32(mode, MODE_PRESSED) || U32(mode, MODE_PRESSED + 4) || U32(mode, MODE_PRESSED + 8) ||
+        U32(mode, MODE_PRESSED + 12))
+        return 0;
+    struct pulses *p = &j->pulse;
+    u32 rows = U32(sel, SEL_TRACKS) & 0xffff;
+    if (!p->state && !rows)
+        return 0;
+    if (slot == IN_TOUCH) {
+        p->touched |= bit;
+        cfw_ram.view.shift |= 2;
+        return 1;
+    }
+    if (!val)
+        return 1;
+    if (id == 14 && (s32)val < 0) {
+        p->state = 0;
+        cfw_toast("Pulses off");
+    } else {
+        if (!rows || (rows & (rows - 1)) || !cfw_ptr_ok(j->buf) || PTR(sel, SEL_PVIEW) != j->buf) {
+            cfw_toast("Select one track");
+            return 1;
+        }
+        u32 t = __builtin_ctz(rows);
+        if ((t >= 8) != !!U8(mode, MODE_BANK) || (p->state && p->track != t)) {
+            cfw_toast("Select same row");
+            return 1;
+        }
+        void *trk = VFN(j->buf, PV_VT_TRACK, void *, int)(j->buf, (int)t);
+        u32 n = cfw_step_ok(trk) ? VFN(trk, TRACK_VT_LEN, u32)(trk) : 0;
+        if (!n || n > NUM_STEPS || (p->state && n != p->length)) {
+            if (p->state == 1) {
+                p->state = 0;
+                cfw_colors_refresh_pads();
+            }
+            cfw_toast("Check length");
+            return 1;
+        }
+        if (!p->state) {
+            if (id == 14) {
+                cfw_toast("Set pulses first");
+                return 1;
+            }
+            p->length = n;
+            p->track = t;
+            p->count = p->cursor = p->rotate = p->changed = 0;
+            cfw_zero(p->keep, sizeof p->keep);
+            for (u32 i = 0; i < n; i++)
+                p->count += !!cfw_step_on(pulse_step(j, i));
+        }
+        if (id == 14 || p->state > 1)
+            pulse_store(j, ctrl, id, (s32)val);
+        else
+            distribute(j, id, (s32)val);
+    }
+    cfw_colors_refresh_pads();
+    return 1;
+}

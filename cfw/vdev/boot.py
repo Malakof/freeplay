@@ -57,9 +57,15 @@ def make(ppf, verbose=False, sd_image=None, fresh=True, sd_files=None, profile=N
 
 def fnnames():
     import bisect
-    F = [l.split('\t') for l in open(os.path.join(HERE, '..', '..', 'rebuild', 'export', 'functions.tsv')).read()
-         .splitlines()[1:]]
-    st = sorted((int(p[0], 16), p[5]) for p in F)
+    # The public repo omits the private symbol export. Only diagnostic labels need it.
+    path = os.path.join(HERE, '..', '..', 'rebuild', 'export', 'functions.tsv')
+    if not os.path.isfile(path):
+        return hex
+    with open(path) as symbols:
+        rows = (line.split('\t') for line in symbols.read().splitlines()[1:])
+        st = sorted((int(row[0], 16), row[5]) for row in rows)
+    if not st:
+        return hex
     keys = [a for a, _ in st]
     return lambda a: st[bisect.bisect_right(keys, a) - 1][1] if a >= keys[0] else hex(a)
 

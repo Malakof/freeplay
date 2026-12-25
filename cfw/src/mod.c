@@ -19,6 +19,7 @@
  * Settings are per project: /Projects/cfwMod.<name>, written a moment after the last change. No file = all
  * off. Heap state, allocated once per boot, its pointer on the knob pages' state (cfw_ram is full). */
 #include "slice.h"
+#include "jam.h"
 #include "dlw.h"
 #include "ui.h" /* (TRACK_PAL) */
 
@@ -120,6 +121,8 @@ struct cfw_mod {
     /* what each target's value would be without the LFO, and what it wrote last */
     u8 active[MT_START]; /* bit = track (the live targets: mod_set, lfo_write) */
     s16 base[MT_START][MOD_TRACKS], last[MT_START][MOD_TRACKS];
+    struct thin_state thin;
+    struct jam jam;
     u32 crush_st[MOD_TRACKS][2][4]; /* the decimator, per channel: phase, hold step, held sample, noise (svf.c) */
 };
 
@@ -128,6 +131,18 @@ static inline struct cfw_mod *peek(void)
     void **slot = cfw_pages_mod(0);
     struct cfw_mod *m = slot ? *slot : 0;
     return m && m->magic == MOD_MAGIC ? m : 0;
+}
+
+struct jam *cfw_jam_state(void)
+{
+    struct cfw_mod *m = peek();
+    return m ? &m->jam : 0;
+}
+
+struct thin_state *cfw_thin_state(void)
+{
+    struct cfw_mod *m = peek();
+    return m ? &m->thin : 0;
 }
 
 struct mod_save *cfw_mod_save_data(void)
@@ -849,12 +864,14 @@ void cfw_mod_tick(void *app)
         defaults(&m->s);
         m->ms = fw_millis;
     }
+    cfw_thin_tick(&m->thin, (char *)app + APP_CTRL + CTRL_RND);
     /* the voices */
     void *seq = PTR(app, APP_SEQ_PTR);
     int sq = cfw_ptr_ok(seq) && cfw_ptr_ok(*(void **)seq);
     char *buf = sq ? VFN(seq, SEQ_VT_PLAY_BUF, char *)(seq) : 0;
     if (!cfw_ptr_ok(buf))
         buf = 0;
+    cfw_jam_main(&m->jam, app, buf);
     for (u32 t = 0; t < MOD_TRACKS; t++) {
         void **ctx = buf ? (void **)(buf + BUF_CTX + t * BUF_TRACK_STRIDE) : 0;
         void *inst = ctx ? ctx[0] : 0, *mix = ctx ? ctx[1] : 0;
@@ -875,6 +892,8 @@ void cfw_mod_tick(void *app)
                     m->phase[l] = 0;
                     m->cyc[l] = 0;
                 }
+        if (!pl && m->playing)
+            cfw_jam_stop();
         m->playing = pl;
     }
     /* the track of the last step pad touched */

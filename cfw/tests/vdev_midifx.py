@@ -65,12 +65,14 @@ def main():
         p = ln.split()
         if len(p) == 2 and p[0].startswith('0x'):
             sym[p[1]] = int(p[0], 16)
-    sent = []
+    sent, jack_cc = [], []
 
     def handler(vp):
         mx = vp.r32(ram + MFX_PTR)
         m = bytes(vp.mu.mem_read(vp.mu.reg_read(UC_ARM_REG_R1), 8))
         t = m[0]
+        if t == 6 and m[6] == 123:
+            jack_cc.append((m[4], len(sent)))
         if t in (4, 5):
             sent.append((vp.r32(mx + 4) if mx else 0, t if m[7] or t == 5 else 5, m[4], m[6], m[7]))
     vp.hook_addr(STOCK_HANDLER, handler)
@@ -221,6 +223,66 @@ def main():
     on = [x for x in sent if x[1] == 4]
     check('a trig on a MIDI track is echoed', len(on) >= 2 and len({x[3] for x in on}) >= 2, str(on[:5]))
 
+    if not PLAY:
+        # Stop via the actual transport, before the first repeat. Observe past the last
+        # scheduled Off, including the case where a new note would share its pitch.
+        s.run_ms(1700)
+        sent.clear()
+        jack_cc.clear()
+        s.tap(BTN_PLAY, hold_ms=40, after_ms=100)
+        s.tap(BTN_PLAY, hold_ms=40, after_ms=1850)
+        end = next((i for ch, i in jack_cc if not ch), None)
+        check('Stop forwards Jack CC123 after the original note', end is not None and
+              any(x[1] == 4 for x in sent[:end]), str((jack_cc, sent)))
+        check('Stop cancels the four pending Ons and their Offs', end is not None and
+              not [x for x in sent[end:] if x[2] == 0], str(sent[end:]))
+
+        # Same channel on two outputs, and a second channel on the first output.
+        usb = next((r0 + i for i in range(0, len(m) - 3, 4)
+                    if struct.unpack_from('<I', m, i)[0] == USB_VT), None)
+        check('stock USB MIDI device found', usb is not None)
+        if usb is not None:
+            ms = vp.call_fn(sym['cfw_mod_save_data'] | 1)
+            vp.w32(ms + 592, vp.r32(ms + 588))  # channel 2 echoes too
+            usb_out = []
+            vp.hook_addr(0x600ad8f0, lambda v: usb_out.append(bytes(v.mu.mem_read(v.mu.reg_read(UC_ARM_REG_R1), 8))))
+
+            def msg(dest, obj, t, n, val):
+                vp.mu.mem_write(SCRATCH, struct.pack('<IBBBB', t, 0, 0, n, val))
+                vp.call_fn(sym[dest] | 1, obj, SCRATCH)
+
+            sent.clear()
+            for ch in [0, 1]:
+                note(ch, 60, 100)
+                note(ch, 60, 0, False)
+            msg('cfw_midi_usb', usb, 4, 60, 100)
+            msg('cfw_midi_usb', usb, 5, 60, 0)
+            s.run_ms(400)  # first repeat sounds, three pairs pending
+            sent.clear()
+            msg('cfw_midi_jack', dev, 6, 123, 0)
+            check('CC123 immediately ends just the sounding Jack repeat',
+                  [(x[1], x[2], x[3]) for x in sent] == [(5, 0, 62)], str(sent))
+            vp.w32(ms + 588, 0)
+            note(0, 62, 100)  # replay the same pitch immediately
+            s.run_ms(1600)
+            check('no orphan Off cuts the restarted note', [(x[1], x[3]) for x in sent if not x[2]] ==
+                  [(5, 62), (4, 62)], str(sent))
+            note(0, 62, 0, False)
+            check('Jack channel 2 keeps its three upcoming repeats', [x[3] for x in sent if x[2] == 1 and
+                  x[1] == 4] == [64, 66, 68], str(sent))
+            check('USB on the same channel keeps all repeats', [x[6] for x in usb_out if x[0] == 4 and
+                  x[7]] == [60, 62, 64, 66, 68], str(usb_out[:12]))
+            msg('cfw_midi_usb', usb, 4, 60, 100)  # off with effect disabled
+            msg('cfw_midi_usb', usb, 5, 60, 0)
+            vp.w32(ms + 588, arp_on_cfg)
+            msg('cfw_midi_usb', usb, 4, 67, 100)
+            s.run_ms(25)
+            usb_out.clear()
+            msg('cfw_midi_usb', usb, 6, 123, 0)
+            s.run_ms(300)
+            check('USB CC123 ends the sounding arp and clears held notes',
+                  [(x[0], x[6]) for x in usb_out if x[0] in (4, 5, 6)] == [(5, 67), (6, 123)], str(usb_out[:8]))
+
     if not PLAY and not K66:  # the Play+'s synths: their input (`.data` vtable 0x200022c4 slot 3, the secondary's slot 0)
         SYN_OBJ, SYN_VT, SYN_VT2, SYN_STOCK, O_MFX, O_SMFX = 0x20042390, 0x200022c4, 0x200022e0, 0x600ddf44, 588, 1332
         check('the synths\' input points at FreePlay', vp.r32(SYN_VT + 12) == sym['cfw_synth_in'] and
@@ -248,6 +310,14 @@ def main():
         check('Synth 1\'s ARP: C E G C ... in order on the synth', son[:4] == [60, 64, 67, 60], str(son[:6]))
         check('Synth 1: every arp note let go', len(son) >= 4 and soff >= len(son), f'{len(son)} on, {soff} off')
         check('Synth 1\'s notes stay off the Jack (its own settings)', not [x for x in sent if x[1] == 4], str(sent[:3]))
+        syn.clear()
+        snote(64, 100)
+        s.run_ms(30)
+        vp.mu.mem_write(SCRATCH, struct.pack('<IBBBB', 6, 0, 0, 123, 0))
+        vp.call_fn(sym['cfw_synth_in'] | 1, SYN_OBJ, SCRATCH)
+        s.run_ms(350)
+        check('Synth CC123 releases and stops the held arp', [(x[0], x[6]) for x in syn
+              if x[0] in (4, 5, 6)] == [(4, 64), (5, 64), (6, 123)], str(syn[:8]))
     print(f'{sum(results)}/{len(results)} passed')
     sys.exit(0 if all(results) else 1)
 

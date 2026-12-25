@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'vdev'))
 sys.path.insert(0, HERE)
 from vdev_slice import Device  # noqa: E402
-from vdev_sliceview import BOOT_MS, WAVES, make_wavs  # noqa: E402
+from vdev_sliceview import BOOT_MS, WAVES, make_wavs, link_symbol  # noqa: E402
 import boards  # noqa: E402
 
 VIEW = 0x08
@@ -125,6 +125,42 @@ def main():
     s.run_ms(300)
     check('trig pads now red (a0 08 04)', leds.get(0) == 'a00804' and leds.get(2) == 'a00804', f'{leds.get(0)} {leds.get(2)}')
     check('an empty step stays stock (000000)', leds.get(4) == '000000', str(leds.get(4)))
+    # Randomize must override a folder colour for the preview only.
+    rnd = d.ctrl + 0x160
+    choose = link_symbol(a.ppf, 'cfw_rnd_step')
+    vp.call_fn(choose, rnd, -40)
+    vp.call_fn(choose, rnd, 9 + 10)
+    pairs = vp.r32(d.sel + 4)
+    vp.mu.mem_write(pairs, bytes([0, 0, 0, 1, 0, 2, 0, 3]))
+    vp.w32(pairs + 0x800, 4)
+    # Query the same two hooks as cfw_led_set for ordinary (unselected)
+    # cells. Selected cells use the blue selection palette instead of red.
+    folder = link_symbol(a.ppf, 'cfw_colors_pad')
+    track = link_symbol(a.ppf, 'cfw_track_pad')
+    tick = link_symbol(a.ppf, 'cfw_thin_tick')
+    state = vp.call_fn(link_symbol(a.ppf, 'cfw_thin_state'))
+    trig = {'playplus-1.3.0': 0x60078dac, 'play-1.6.0-rt': 0x600c3394, 'play-1.6.0-k66': 0x9dca4}[vp.profile['name']]
+    dark = d.out_word
+    vp.w32(dark, 0)
+    def plain_row():
+        vp.call_fn(tick, state, rnd)
+        result = []
+        for i in range(4):
+            rgb = (vp.call_fn(folder, i) or trig) if d.is_on(0, i) else dark
+            col = vp.call_fn(track, i, rgb) or rgb
+            result.append(bytes(vp.mu.mem_read(col, 3)).hex())
+        return result
+
+    for name, want in [('Swap', ['00cbad', '000000'] * 2), ('Scatter', ['000000', '00cbad'] * 2)]:
+        if name == 'Scatter':
+            vp.call_fn(choose, rnd, 1)
+        vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 1))
+        actual = plain_row()
+        check(name + ' overrides red only on the moved sample steps', actual == want, actual)
+    vp.w32(rnd + 0x30, 0)
+    actual = plain_row()
+    check('zero restores the red sample pads and gaps', actual == ['a00804', '000000'] * 2, actual)
+    vp.w32(pairs + 0x800, 0)
     # the top bar (chrome.c): a held trig's sample chip in its folder colour (Red = ff4a3d on screen)
     vp.inputs.pad(0, 0, 0)
     s.run_ms(400)

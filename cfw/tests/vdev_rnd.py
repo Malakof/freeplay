@@ -40,7 +40,7 @@ vp.eve.cmd_log.clear()
 s.touch(9)
 s.run_ms(500)
 names = ["Melodic Walk", "Octave Jump", "Mirror", "Humanize", "Accent", "Ratchet", "Chance Dice", "Action Dice",
-         "Start Scatter"]
+         "In Scale", "Call & Response", "Start Scatter"]
 # the Type row: bottom key left of the screen, then the same knob
 s.tap(3, after_ms=250)
 knob, t0 = 9, vp.r32(rnd + 0xc)
@@ -56,7 +56,7 @@ check('back to stock types', vp.r32(rnd + 0xc) < 9, str(vp.r32(rnd + 0xc)))
 
 apply, step = link_symbol(ppf, 'cfw_rnd_apply'), link_symbol(ppf, 'cfw_rnd_step')
 pv = vp.r32(d.sel + 0x5c)
-PIDS = {0: [6], 1: [6], 2: [6], 3: [20, 0], 4: [0], 5: [16], 6: [18], 7: [19], 8: [10, 11]}  # layout.h SP_*
+PIDS = {0: [6], 1: [6], 2: [6], 3: [20, 0], 4: [0], 5: [16], 6: [18], 7: [19], 8: [6], 9: [6], 10: [10, 11]}  # layout.h SP_*
 
 
 def snapshot(ids):
@@ -82,13 +82,13 @@ def as_read(c, pid):
 ALL = [0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 18, 19, 20]
 for x, nm in enumerate(names):
     vp.call_fn(step, rnd, -40)
-    vp.call_fn(step, rnd, 9 + x + 1)
+    vp.call_fn(step, rnd, 9 + x + 1 + 7 * int(x >= 8))  # step maps and In Scale+ have dedicated tests
     sel = vp.r32(rnd + 4)
     pairs = vp.r32(sel + 4)
     for j, c in enumerate(STEPS):
         vp.mu.mem_write(pairs + 2 * j, bytes([0, c]))
     vp.w32(pairs + 0x800, len(STEPS))
-    if x in (0, 2):  # notes going up, so a walk / mirror shows
+    if x in (0, 2, 8, 9):  # notes going up, so a walk / mirror shows
         for j, c in enumerate(STEPS):
             st = d.step(0, c)
             vp.call_fn(d.vfn(st, 0x10), st, 6, 48 + j)
@@ -134,5 +134,21 @@ while presses < 4 and snapshot(PIDS[1]) != before:
     s.run_ms(100)
     presses += 1
 check('Shift + Back undoes it', snapshot(PIDS[1]) == before, f'{snapshot(PIDS[1])} (before {before}), {presses} presses')
+# Thin Out changes trig activation rather than a parameter. Use a sample from the card.
+vp.call_fn(step, rnd, -40)
+vp.call_fn(step, rnd, 9 + 9)
+muted = link_symbol(ppf, 'cfw_thin_muted')
+for j, c in enumerate(STEPS):
+    vp.mu.mem_write(pairs + 2 * j, bytes([0, c]))
+vp.w32(pairs + 0x800, len(STEPS))
+for pct, n in [(50, 2), (100, 7)]:
+    vp.mu.mem_write(rnd + 0x30, struct.pack('<f', pct / 100))
+    s.run_ms(110)
+    silent = [c for c in STEPS if vp.call_fn(muted, d.step(0, c))]
+    check(f'Thin Out {pct}% on samples', len(silent) == n and (pct == 100 or all(c % 4 for c in silent))
+          and all(d.is_on(0, c) for c in STEPS), str(silent))
+vp.call_fn(apply, rnd, pv)
+after = [c for c in STEPS if not d.is_on(0, c)]
+check('sample Apply matches the last preview', after == silent, str(after))
 print(f'{sum(res)}/{len(res)} passed')
 sys.exit(0 if all(res) else 1)

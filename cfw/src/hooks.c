@@ -10,6 +10,7 @@
  *   - the pads' LEDs: folder, track and LFO colours; each frame sent once
  *   - Save Project's folder (a new project's: always under /Projects) */
 #include "slice.h"
+#include "jam.h"
 #include "ui.h"
 
 extern void fw_app_update(void *app);
@@ -184,6 +185,8 @@ u32 cfw_seq_param(void *step, u32 i, void *trk, void *data)
     u32 v = fw_param_get(step, i, trk, data);
     if (!cfw_live()) /* (the audio interrupt) */
         return v;
+    if ((i == SP_CHANCE || i == SP_ACTION) && cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step))
+        return i == SP_CHANCE ? THIN_SKIP : 0;
     if (i == SP_CHANCE)
         return !(v & 0xff) && cfw_chance_tl(step) ? CX_MARK : v;
     if (i == SP_ACTION) /* (read after the decision: pair 1's action only when pair 1 passed; chance.c) */
@@ -199,8 +202,16 @@ u32 cfw_seq_param(void *step, u32 i, void *trk, void *data)
 extern u32 fw_chance(void *st, u32 c, void *data);
 u32 cfw_chance_dec(void *st, u32 c, void *data)
 {
+    if (c == THIN_SKIP && cfw_live()) {
+        cfw_ram.view.cx_st = 0;
+        return 0; /* skip all action pairs too */
+    }
     u32 r = c == CX_MARK ? 1 : fw_chance(st, c, data) & 0xff;
-    return cfw_live() ? cfw_chance_more(st, data, r) : r;
+    if (cfw_live()) {
+        r = cfw_chance_more(st, data, r);
+        cfw_jam_decision(st, r);
+    }
+    return r;
 }
 /* the randomizer modulator's two slots (stock's Rnd actions: a playing trig's parameters as read): each passing pair's
  * action (chance.c), stock's alone without the appended block (the audio interrupt: cfw_live) */
@@ -221,8 +232,12 @@ static s32 rnd_own(void *mod, void *st, u32 idx, s32 v, u32 passed, int val)
 }
 s32 cfw_rnd_mod(void *mod, void *st, u32 idx, s32 v, u32 passed)
 {
-    return !cfw_live() ? fw_rnd_mod(mod, st, idx, v, passed) : cfw_rnd_own(mod) ? rnd_own(mod, st, idx, v, passed, 1)
-           : cfw_chance_rmod(mod, st, idx, v, passed);
+    if (!cfw_live())
+        return fw_rnd_mod(mod, st, idx, v, passed);
+    v = cfw_rnd_own(mod) ? rnd_own(mod, st, idx, v, passed, 1) : cfw_chance_rmod(mod, st, idx, v, passed);
+    if (idx <= 1)
+        v = cfw_cycle_param(idx, v);
+    return idx == SP_VOLUME || idx == SP_NOTE ? cfw_line_param(st, idx, v) : v;
 }
 u32 cfw_rnd_aff(void *mod, void *st, u32 idx)
 {
@@ -608,7 +623,7 @@ __attribute__((noinline)) static int taken(int ok, u32 slot, u32 a, u32 b)
 {
     if (!ok || !(cfw_lfo_input(slot, a, b) || cfw_tcol_input(slot, a, b) || cfw_about_input(slot, a, b) ||
                  cfw_colors_input(slot, a, b) || cfw_usb_input(slot, a, b) || PATCH_INPUT(slot, a, b) ||
-                 cfw_pages_input(slot, a, b)))
+                 cfw_art_input(slot, a, b) || cfw_pages_input(slot, a, b)))
         return 0;
     /* a step pad held while FreePlay took a knob / the encoder / a key press: the hold was used, its trig stays (stock
      * deletes a held trig on its release unless it was edited) */
@@ -626,7 +641,10 @@ __attribute__((noinline)) static int taken(int ok, u32 slot, u32 a, u32 b)
 
 void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
 {
-    if (activity(IN_PAD, a, b) || taken(cfw_ext_ok(), IN_PAD, a, b))
+    if (activity(IN_PAD, a, b))
+        return;
+    int ok = cfw_ext_ok();
+    if ((ok && (cfw_jam_select(l, a, b) || cfw_jam_pad(l, a, b))) || taken(ok, IN_PAD, a, b))
         return;
     fw_in_pad(l, a, b, c);
 }
@@ -663,7 +681,10 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
         v->shift |= v->shift & 1 ? 2 : 0; /* (a FreePlay Shift combo: Shift's release no lone tap, the tracks kept) */
         return;
     }
-    fw_in_button(l, a, b, c);
+    if (ok && a == BTN_PERFORM)
+        cfw_jam_button(l, a, b, c);
+    else
+        fw_in_button(l, a, b, c);
 }
 void cfw_in_knob(void *l, u32 a, u32 b, u32 c)
 {
@@ -682,7 +703,7 @@ void cfw_in_track(void *l, u32 a, u32 b, u32 c)
     if (activity(IN_TOUCH, a, b))
         return;
     int ok = cfw_ext_ok();
-    if (ok && (cfw_lfo_input(IN_TOUCH, a, b) || cfw_pages_input(IN_TOUCH, a, b))) /* Map held + touch a knob; the synth editor */
+    if (ok && (cfw_lfo_input(IN_TOUCH, a, b) || cfw_art_input(IN_TOUCH, a, b) || cfw_pages_input(IN_TOUCH, a, b))) /* Map held + touch a knob; the synth editor */
         return;
     struct cfw_screen *sc = cfw_settings();
     u32 m = a < NUM_KNOBS ? 1u << a : 0; /* (knob bits only: WAKE_PAD etc. above) */

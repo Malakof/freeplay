@@ -7,11 +7,18 @@ stock_firmware/
 # Build output
 cfw/build/
 cfw/release/
+/FreePlay-build/
+PlayPlus-J18*.zip
+FreePlay-SD-card*.zip
+*.patch.json
+!patches/*.patch.json
 *.o
 *.elf
 *.snap
 *.img
 link.map
+link_k66.map
+link_rt1062.map
 
 # Python
 .venv/

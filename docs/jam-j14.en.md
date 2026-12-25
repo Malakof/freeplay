@@ -1,0 +1,18 @@
+# J14 · Cycles
+
+[Français](jam-j14.fr.md) · [Jam menu](jam-j11.en.md)
+
+To vary a bass line without copying steps, open **Menu → Jam → Cycles** and select **MIDI 1** to **MIDI 8** or **All MIDI**. Set **Cycle 1** through **Cycle 4**. Try **Base → Short → Base → Long Loud**. The fourth pass accents and extends each note. The fifth returns to the starting phrase.
+
+| Setting | Playback |
+| --- | --- |
+| Base | Step values after variations |
+| Short / Long | Half or double the gate, within 1–3,840 ticks for regular lengths |
+| Soft / Loud | Subtract or add 24 velocity units, within 1–127 |
+| Short Soft / Long Loud / Short Loud / Long Soft | Both changes together |
+
+Each track advances when it reaches its first step, even a rest. Tracks of 15 and 16 steps drift apart naturally. Stop, pattern and target changes reset the phase. With random playback, every visit to the first step counts. **Off** at startup. Settings last for the session and leave steps intact. CC modulation is outside this version.
+
+On Play+, the eight MIDI bank tracks include internal synths. During a live pattern change, if the first step has already played when the new pattern is detected, the track stays in Base until the next first step.
+
+On repeated notes, **Long** can put a release on the next attack. Shorten the original gate if the note is cut off. With a chain of single-pass patterns, each pattern change can prevent the next cycle from starting.

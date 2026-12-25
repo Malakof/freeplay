@@ -172,6 +172,9 @@ fw_sc_chk              = 0x0004aae9; /* (sc *, note, chord): 1 = the chord's not
 fw_note_filter         = 0x0003bccd; /* a step's vtable slot: (a, step, idx, value) -> value snapped (Scale Filter) */
 fw_fill_apply          = 0x0003f17d; /* stock fill generator (fill obj ctrl+0x2320, pattern view): the second Fill press */
 fw_fill_default        = 0x0002c645; /* (sel) -> what a new trig gets (stock Random fill: step vt+0x38) */
+fw_sel_track           = 0x0002e77d; /* (selection, track, on), one track including all step pairs */
+fw_sel_footer          = 0x00020bb1; /* (controller), after a selection change */
+fw_trigger_step        = 0x0004904d; /* (step, context, event), including empty steps */
 fw_chance              = 0x00048c69; /* (step, chance option, play data) -> the trig plays (FUN_6010b22c on the Play+) */
 fw_rnd_mod             = 0x00038c11; /* the randomizer modulator vt[0]: (mod, step, idx, value, u8 passed) -> value (Rnd actions from the step's param 19; the live amount at mod + 0x30) */
 fw_rnd_aff             = 0x00038699; /* its vt[4]: (mod, step, idx) -> the step's action touches idx (bank 2) */
@@ -182,3 +185,5 @@ fw_kb_note             = 0x00023335; /* Notes mode keyboard (nm + 0x14): (kb, no
 fw_clip_store          = 0x0002da09; /* = RT 0x600535b8(?, step, entry, ?): a step into a clipboard entry (params 0..20) */
 fw_clip_load           = 0x0002dac1; /* = RT 0x60053670(sel, entry, step): a clipboard entry into a step */
 fw_mode_param          = 0x0003b089; /* = RT 0x60060cc4(mode, param, delta): the step mode's parameter edit (fw_step_mode_vt +0x1c) */
+
+fw_jam_prof = 0x1fff43b8; /* fw_audio_enter argument, +8 accumulated microseconds, +12 count */
