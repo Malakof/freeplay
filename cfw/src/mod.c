@@ -30,6 +30,7 @@ extern const char fw_inst_vt_sample[]; /* the sample instrument's vtable */
                       * the same on all three images): 0 Open (FUN_600cd1fc), 1 Save (FUN_600cd09c, Save As's too), 2 the
                       * workspace's load (boot, New Project), 3 .. 5 sample imports and pool edits */
 #define OP_SAVE 1
+#define OP_WORKSPACE 2
 #define NAME_MARK 0xa5  /* our mark in the name buffer's last byte */
 #define INST_VT_TARGET 0x18 /* (inst, id) -> live target */
 #define MIX_VT_TARGET 0x10  /* (mixer, slot, id) -> live target */
@@ -104,9 +105,9 @@ struct cfw_mod {
     u8 cur;      /* the track of the last step pad touched */
     u8 playing;
     u8 loaded;   /* s holds this project's settings */
-    u8 ondisk;   /* that project is saved on the card (its path is /Projects, not "/"): only then is a settings file kept */
-    u8 dirty;
-    u8 ws_read;  /* the workspace copy was read this boot */
+    u8 ondisk;   /* 0 unsaved project, 1 saved project, 2 its settings were validated or created by us */
+    u8 dirty;    /* 1 pending, 2..4 retries (warn on the third failure, then keep retrying) */
+    u8 ws_read;  /* the initial workspace restore was attempted, even if its file was missing */
     u8 unread;   /* rejected project file: 1..254 warning attempts, 255 done. Only update the workspace. */
     u32 dirty_ms;
     char name[PROJ_NAME_LEN];
@@ -869,6 +870,7 @@ static void settings_set(struct cfw_mod *m, const struct mod_save *src)
     j->request = j->line = j->cycle_track = j->latch = j->pulse_on = 0;
     j->loop_rows = j->fill = j->pulse.state = j->last_line = j->last_target = 0;
     j->drop_latch = j->cancel = j->reset_history = 1;
+    cfw_zero(j->dest, sizeof j->dest);
     cfw_edit_unlock();
 }
 
@@ -888,8 +890,12 @@ static __attribute__((noinline)) int load_ws(struct cfw_mod *m, const char *name
     return ok;
 }
 
+/* A restart may recover edits made after a failed read. A different valid
+ * project file must survive until an explicit Open or Save As to a new name. */
+enum load_mode { OPEN_PROJECT, SAVE_PROJECT, RESTORE_WORKSPACE };
+
 /* a settings file (an older one widened; the two-LFO one: LFO 3 and 4 get the defaults); anything out of range = none */
-static void load(struct cfw_mod *m, int apply)
+static void load(struct cfw_mod *m, enum load_mode mode)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
     char path[64];
@@ -910,17 +916,32 @@ static void load(struct cfw_mod *m, int apply)
         }
         ok = n == (int)sizeof r && valid(&r);
         fw_file_close(f);
+        if (ok && mode == RESTORE_WORKSPACE)
+            for (u32 i = 0; i < sizeof r; i++)
+                if (((const u8 *)&r)[i] != ((const u8 *)&m->s)[i]) {
+                    ok = 0;
+                    break;
+                }
     }
+    m->ondisk = ok ? 2 : 1;
     m->unread = (u8)(there && !ok);
-    if (apply)
+    if (mode == OPEN_PROJECT)
         settings_set(m, ok ? &r : 0);
 }
+
+#define FA_CREATE_NEW 0x04 /* FatFs, verified on all three profiles by vdev_j44_file.py */
 
 /* a settings file opened to be written over in place when it is there: no truncation and new clusters, so one data
  * write and the directory entry instead of ~10 card writes (FAT, both copies, FSInfo; hardware 2026-12-12: each save
  * held the screen ~100 ms). Its size only grows (an older, shorter file grows; bytes past ours are never read: the
  * readers ask for sizeof); else made new. */
-static int open_w(void *f, const char *path) { return cfw_fopen(f, path, FA_WRITE) || cfw_fopen(f, path, FA_WRITE_NEW); }
+static int open_w(void *f, const char *path, int update)
+{
+    /* A failed read-open can mean a card error as well as a missing file.
+     * FA_CREATE_NEW fails on an existing path, even after a transient fault.
+     * Never fall back to CREATE_ALWAYS, which could truncate an unknown tail. */
+    return (update && cfw_fopen(f, path, FA_WRITE)) || cfw_fopen(f, path, FA_WRITE | FA_CREATE_NEW);
+}
 
 /* the project's own file when it is saved on the card, and always the workspace copy */
 static int save(struct cfw_mod *m) /* 0: a write failed (a card error): saved again later */
@@ -929,13 +950,17 @@ static int save(struct cfw_mod *m) /* 0: a write failed (a card error): saved ag
     char path[64];
     int ok = 1;
     if (m->ondisk && !m->unread) {
-        ok = open_w(f, cfw_mod_file_path(path, m->name));
-        if (ok) {
+        int update = m->ondisk == 2;
+        if (open_w(f, cfw_mod_file_path(path, m->name), update)) {
+            m->ondisk = 2; /* a short first write or a failed close can be retried in place */
             ok = fw_file_write(f, &m->s, sizeof m->s) == (int)sizeof m->s;
             ok = fw_file_close(f) && ok;
-        }
+        } else if (update)
+            ok = 0;
+        else
+            m->unread = 1; /* lock this name, warn and keep edits in the workspace */
     }
-    if (!open_w(f, WS_PATH))
+    if (!open_w(f, WS_PATH, 1))
         return 0;
     ok = fw_file_write(f, m->name, PROJ_NAME_LEN) == (int)PROJ_NAME_LEN && ok;
     ok = fw_file_write(f, &m->s, sizeof m->s) == (int)sizeof m->s && ok;
@@ -1074,52 +1099,66 @@ void cfw_mod_tick(void *app)
         int ondisk = path[0] == '/' && path[1] != 0;
         if (!same) {
             cfw_slicer_unlatch(); /* includes active pad readers, even on a project-wide pool reset */
-            if (!ondisk) /* "/": a new project, or the last one reopened from the workspace after a restart: saved if its
-                          * folder is on the card (user, 2026-11-20: the LFOs were lost after a restart) */
-                ondisk = project_saved(name);
             if (m->dirty && m->loaded)
                 save(m); /* the project left behind keeps its settings */
             /* the first project seen after a boot (the boot may name a placeholder first): read the workspace copy */
             int boot = !m->ws_read && now < WS_BOOT_MS;
             int carry = m->loaded && ondisk && U32(proj, PROJ_OP) == OP_SAVE; /* Save As (or a new project's first save) */
+            int create_only = carry && m->ondisk == 1;
+            int blocked = create_only && m->unread && same_name(m->name, name);
             for (u32 i = 0; i < PROJ_NAME_LEN; i++)
                 m->name[i] = i + 1 < PROJ_NAME_LEN ? name[i] : 0;
-            m->ondisk = (u8)ondisk;
-            m->dirty = m->unread = 0; /* (load() sets it again) */
-            if (boot && load_ws(m, m->name)) {
+            m->ondisk = m->dirty = m->unread = 0; /* load() sets the new project's file state */
+            int restored = boot && !carry && load_ws(m, m->name);
+            /* New also reports OP_WORKSPACE. Consume the boot opportunity on
+             * the first named workspace, even if the settings did not load. */
+            if (restored || (name[0] && U32(proj, PROJ_OP) == OP_WORKSPACE))
                 m->ws_read = 1;
-                if (ondisk)
-                    load(m, 0); /* a valid workspace cannot vouch for the file on disk */
+            if (restored) {
+                /* Saved projects normally restore with /Projects. Support older
+                 * root-path workspaces only after a matching, valid restore.
+                 * "Project" at / can be an unrelated unsaved New. */
+                if (ondisk || (!cfw_str_eq(m->name, "Project") && project_saved(m->name)))
+                    load(m, RESTORE_WORKSPACE);
                 /* the restart reopened the workspace: its copy is the newest (saved project or not) */
             } else if (carry) { /* Save As: the settings go with the project, written under the new name (over a file
                                  * already there: protect unrecognised settings even on a same-name save) */
-                load(m, 0);
+                if (create_only) {
+                    /* Different spellings can address the same FAT entry. From an
+                     * uncertain source, only a new name can receive these settings. */
+                    m->ondisk = 1;
+                    m->unread = (u8)blocked;
+                } else
+                    load(m, SAVE_PROJECT);
                 m->dirty = 1;
                 m->dirty_ms = now;
             } else if (ondisk) { /* Open: its own file, none = everything off */
-                load(m, 1);
+                load(m, OPEN_PROJECT);
             } else { /* a new project: everything off */
                 settings_set(m, 0);
             }
             m->loaded = 1;
-            if (!boot || m->ws_read) { /* the workspace copy follows the open project */
+            if (!boot || restored) { /* the workspace copy follows the open project */
                 m->dirty = 1;
                 m->dirty_ms = now;
             }
             if (len < PROJ_NAME_LEN - 1)
                 name[PROJ_NAME_LEN - 1] = (char)NAME_MARK;
         } else {
-            if (ondisk && !m->ondisk) {
-                load(m, 0);
-                m->ondisk = 1;
-            }
+            if (ondisk && !m->ondisk)
+                load(m, SAVE_PROJECT);
             if (m->unread && m->unread < 255)
                 m->unread = cfw_toast("Settings unsaved") ? 255 : (u8)(m->unread + 1);
             /* not while playing: a card write holds the main loop, the playheads stall (written once stopped) */
             if (m->dirty && !m->playing && now - m->dirty_ms >= SAVE_MS) {
+                u8 attempt = m->dirty;
                 m->dirty = 0;
-                if (!save(m))
-                    m->dirty = 1, m->dirty_ms = now;
+                if (!save(m)) {
+                    if (attempt == 3)
+                        cfw_toast("Save failed");
+                    m->dirty = attempt < 4 ? (u8)(attempt + 1) : 4;
+                    m->dirty_ms = now;
+                }
             }
         }
     }
