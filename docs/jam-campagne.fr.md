@@ -15,8 +15,8 @@ La branche de développement part de `ed6a426`, avec les galeries corrigées apr
 | J22 | Repeat et Follow | Implémenté | Un contact, une écriture. Source précédente jouable, y compris si sa frappe est déplacée |
 | J23 | LFO unipolaire et profondeur signée | Implémenté | Sinus, Drift, MAP et Retrig. Relire les anciennes affectations |
 | J24 | Palettes accessibles | Prototype | Sélection, mute, moteurs, protections et préécoute. Contrôle physique des intensités |
-| J31 | Préécoute et placement, prérequis de J25 | Conception validée | Initialiser les pads avant Play et après rechargement. Annuler PLACE, puis vérifier Undo |
-| J25 | Slice Shuffle | Conception validée | Préécoute stable et Undo unique des affectations, sans changer les pas ni les coupes |
+| J31 | Préécoute et placement, prérequis de J25 | Prototype | Initialiser les pads avant Play et après rechargement. Annuler PLACE, puis vérifier Undo |
+| J25 | Slice Shuffle | Prototype | Préécoute stable et Undo unique des affectations, sans changer les pas ni les coupes |
 | J26 | Fixed Sample | À étudier | Pas existants et futurs, exceptions, préécoute, Undo et rappel |
 | J27 | LFO TRG | À étudier | Deux pistes, une source, une seule phase relancée |
 | J28 | Temporary Control | À étudier | Sortie, Stop, page, motif et sauvegarde. Capture explicite sur variation libre |
@@ -69,8 +69,9 @@ Les compilations release utilisent Clang et les images officielles vérifiées p
 | J23 | `9f0f404` | 30,8 / 72,8 | 6700 / 5728 / 10332 | `633c1ae1d054b0fd78448b767463849f961d2a0a11bc1f3435ac2f2d82105e16`<br>`4be5cedc6cd34b9840f16f5ec180d69929be2ab2d6974fa89bd7b8bd58b228d3` |
 | J24 | `d17e16f` | 40,5 / 93,0 | 6708 / 5744 / 10332 | `424bd27d288b2e28f571f5ab6b000376af1c1a93003379d8b671ddcfe6504120`<br>`7ac8eeb0beb51d0d71aa5affa8cbe40aea5c58cf4470dde005f6826ed339089c` |
 | J24M | `3280afd` | 42,1 / 86,5 | 6676 / 5712 / 10244 | `8f082854adfde5318068b09431c4faf6d9700e02604cd93e84a13f545ba2d447`<br>`d7ebd984172488b368b8956a12cecee5c436a78f1aea14fb6e6a84d2218e20c9` |
+| J25 | `fa12e67` | 26,6 / 63,6 | 4072 / 3428 / 10212 | `ccf881daed6811117dec85bdc503ad018baa9b29d22f5eb5ffbbc0952e943ce9`<br>`df908eca2a3ed34fd6a67ee46ad79d9c1e94ddd8adacec0eed10315e5c031529` |
 
-Pour chaque paire J20 à J24M, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
+Pour chaque paire J20 à J25, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
 
 - **J20.** Le test `--stale` échoue sur la première image Play+ et passe sur la seconde pour le verrou et la note invalide. Après relecture, Fable high a levé sa réserve principale. Un changement de protection pendant un Fill déjà tenu reste pris en compte au prochain geste. La vérification se fait hors interruption.
 - **J21.** La seconde revue Fable high confirme la phase commune aux deux variantes Hits. Le test de façade associe chaque note émise à sa fin, y compris si le Fill est relâché entre les deux.
@@ -96,4 +97,15 @@ Les valeurs de pile concernent une fonction à la fois. Il reste à relever le m
 
 ## Réserves de validation
 
-La copie avec Repeat a résisté aux crans supplémentaires sur RT. Après une nouvelle prise de Repeat suivie d’une annulation de la préécoute, le premier Shift + Back a laissé la copie en place sur ce profil. Vérifier la pile Undo et l’ordre des gestes avant de qualifier J22. Les essais de préécoute à froid et d’annulation des coupes sont isolés des images J24M. [Kit privé J24M](jam-j24m-install.fr.md) réservé au contrôle hors ligne.
+Repeat ignore les crans supplémentaires d’un même contact. Sur RT, deux traces avec et sans nouvelle prise confirment une seule entrée Pulses. Le premier Back a fermé le panneau DEVICE et le Shift + Back suivant a annulé la copie. Le test révisé distingue la navigation et la pile Undo. Il exige un seul geste d’annulation depuis l’accueil. Le rejeu J22 passe sur les trois profils, tout comme Follow et Fill Follow. L’ensemble des neuf parcours de façade J24M (polarité, palettes et options) passe également. Les essais de préécoute à froid et d’annulation des coupes sont isolés des images J24M. [Kit privé J24M](jam-j24m-install.fr.md) réservé au contrôle hors ligne.
+
+## Intégration du Slicer
+
+Le premier candidat J25 réunit les prérequis J31 à J33. Les contrôles suivants concernent les images de la ligne J25. Les parcours complets de façade et la campagne d’endurance sont en cours.
+
+- **[J25](jam-j25.fr.md).** Une première implantation débordait de 191 octets sur K66. Le déplacement de `slicer.c` dans la région des polices a suffi sans repousser les limites. Un tirage de trois frappes contenant deux tranches identiques pouvait se répéter indéfiniment. Après correction, le [test ARM](../cfw/tests/test_j25_shuffle.py) passe 18 groupes sur 18. Fable high a confirmé l’alternance des deux seules permutations admissibles dans ce cas. L’aperçu reste provisoire.
+- **[J31](jam-j31.fr.md).** Le pad avant Play restait muet sur J19. Après revue, le lecteur est initialisé uniquement pour les samples courts entièrement en mémoire, y compris si une voix était déjà affectée. Les [six contrôles directs](../cfw/tests/slicer_audition.py) passent. Le niveau du premier déclenchement diffère de 0,15 dB au plus dans la simulation. La note suivante donne les mêmes données après Stop et après la fin naturelle. Le maximum observé entre les commutations d’interruption est de 371, 374 et 376 instructions émulées. Le désassemblage des fonctions appelées et de leurs seize destinations directes ne montre ni boucle, ni allocation, ni attente.
+- **[J32](jam-j32.fr.md).** Le [banc de coupes](../cfw/tests/test_j32_cuts.py) passe 34 groupes sur 34. Les premières variantes ont révélé un verrou manquant, un placement vide et une erreur au débordement de l’horloge. La revue de correction vérifie le changement de source et les pas tenus. La restauration locale et le Redo global utilisent deux historiques différents.
+- **[J33](jam-j33.fr.md).** Revue favorable au parcours borné des sensibilités. Sur le prototype isolé `22aa2f0`, la Play+ virtuelle passe 26 contrôles stéréo et 18 contrôles mono. Le réglage conserve ses 16 positions. Les essais combinés sont distincts.
+
+**Réserve matérielle J31.** Après la suppression du sample de la voix active sur la façade virtuelle de référence, le lecteur reste actif et lit encore l’ancien plan PCM pendant les trois blocs observés. Le banc compte 768 lectures sur chaque profil. Cette observation ne démontre pas une lecture hors de la mémoire physique. Elle empêche toute recommandation d’installation. La revue demande aussi une indication visible pour les fichiers trop longs et la fermeture de PLACE si sa source disparaît.

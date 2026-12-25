@@ -11,6 +11,14 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [progress lo
 - [J24 · Jam LED palettes](docs/jam-j24.en.md) adds two session options for Pulses, Groove, Phrase, Perform flashes and Randomize previews. Physical LED contrast remains unverified. [Guide français](docs/jam-j24.fr.md)
 - [Audio CPU in development](docs/jam-audio-cpu.en.md) adds average and peak block load, overruns and rejected MIDI channel echo pairs. Hardware timing remains unverified. [Guide français](docs/jam-audio-cpu.fr.md)
 
+### Slicer prototypes
+
+- [J25 · Slice Shuffle](docs/jam-j25.en.md) previews a new order for slices already assigned to steps. **REROLL** changes the proposal. Confirm once to update assignments while keeping timing, accents and cuts intact. [Guide français](docs/jam-j25.fr.md)
+- [J31 · Pad audition before Play](docs/jam-j31.en.md) lets Play and Play+ preview slices before the first track playback. The sample must be fully in RAM with less than 256 KiB of PCM. [Guide français](docs/jam-j31.fr.md)
+
+- [J32 · Cut undo](docs/jam-j32.en.md) restores the last cut edit and the affected steps’ Sample Start and End locks with **Shift + Back** on Play and Play+. This also covers Beat **APPLY** on Play+ until another edit or placement. [Guide français](docs/jam-j32.fr.md)
+- [J33 · Beat preview on Play+](docs/jam-j33.en.md) lets **Sample Start** jump between distinct cut layouts in either direction. The encoder keeps all 16 sensitivity levels. All 26 stereo checks passed on a virtual Play+. [Guide français](docs/jam-j33.fr.md)
+
 ## FreePlay Jam J19 · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
 Source release for Play+ 1.3.0 and Play 1.6.0 (RT and K66). The tag identifies the same firmware as the [J19 verification record](docs/jam-j19.en.md). No hardware validation yet. The source archives exclude the legacy 1.0.2 patches. [Guide français](README.fr.md) · [Known Step ARP overlap](https://github.com/Malakof/freeplay/issues/2)

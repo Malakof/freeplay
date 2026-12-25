@@ -2,7 +2,7 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20–J24 are in development. See the [progress log in French](jam-campagne.fr.md) for individual test status. Later stages are planned. Hardware validation is still pending.
+**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20–J24 are in development. See the [progress log in French](jam-campagne.fr.md) for individual test status. Slicer prototypes cover J25 and J31–J33. Hardware validation is still pending.
 
 ## Suggested order
 
@@ -15,7 +15,7 @@ Start with reversible performance gestures in J20–J25. Follow with sound chang
 | [J22](jam-j22.en.md) | **Repeat and Pulses Follow**. Confirm a copy once per touch. Follow and Fill Follow let new hits inherit the most recent unpinned playable step. | Low to medium | Two fast turns produce one copy. A fresh touch rearms Repeat. Check pinned rests, locks and Undo. |
 | [J23](jam-j23.en.md) | **Unipolar LFO** inspired by [envyu][lfo]. Open a filter from its base setting or close it with negative depth. | Low | Check both directions with Drift and a sine wave. An older project keeps its bipolar modulation. |
 | [J24](jam-j24.en.md) | **Jam LED palettes** inspired by [envyu][settings]. Distinguish pinned hits and rests, previews and Perform flashes. Selection and engine colours remain open. | Low to medium | Test red/green and blue/yellow variants on physical LEDs, including Groove and Pulses indicators. |
-| J25 | **Slice Shuffle** inspired by [Circuit Rhythm][mutate]. Redistribute slice numbers across active steps in PLACE. | Low to medium | Before J25, check preview and Undo on existing placements. Keep timing, rests, accents and cuts intact. Undo the shuffle in one gesture. |
+| [J25](jam-j25.en.md) | **Slice Shuffle** inspired by [Circuit Rhythm][mutate]. Redistribute slice numbers across active steps in PLACE. | Low to medium | Compare proposals with REROLL. Check that rests, accents and cuts stay intact. Undo in one gesture, then redo the same draw. |
 | J26 | **[Fixed Sample][fixed]**. Replace the snare on existing and future steps of one track. | Medium | Preview changes, flag sample overrides and preserve velocity and microtiming. Check Undo and reload. |
 | J27 | **[LFO TRG][trg]** inspired by Digitakt. Restart filter movement on every kick. | Medium to high | Isolate track phase so a kick leaves a bass line sharing the same LFO untouched. Retain Off and Play modes. |
 | J28 | **[Temporary Control][temp]** inspired by Torso T‑1. Shorten notes and raise velocity across several tracks while holding a control. | Medium | Restore track differences and intentional edits on release, Stop or a page or pattern change. Saving while held keeps the base. Only an explicit copy to a free variation retains the effect. |
@@ -37,8 +37,8 @@ Start with reversible performance gestures in J20–J25. Follow with sound chang
 
 | Order | Current limitation | Next improvement and check |
 |---|---|---|
-| 1 | A slice pad needs the track to play first. Moving a cut and using APPLY lack Undo. | **Before J25**, test preview before Play and after reload, then initialise pads on load. Handle undoing cuts and related steps separately. Shuffle only changes assignments. |
-| 2 | Several of Beat’s 16 sensitivity settings can yield identical cuts. | Let Sample Start jump to the next distinct result in either direction. Keep all 16 encoder levels, zoom and the guard before APPLY. |
+| 1 | In J19 a slice pad needs the track to play first. Moving a cut and using APPLY lack Undo. | [J31](jam-j31.en.md) enables audition before Play only for samples fully in RAM. Repeat the test after reloading. [J32](jam-j32.en.md) uses **Shift + Back** to restore the last cut edit and affected step boundaries. Check APPLY on Play+ too. Shuffle only changes assignments. |
+| 2 | Several of Beat’s 16 sensitivity settings can yield identical cuts. | [J33 on Play+](jam-j33.en.md) lets **Sample Start** jump to the next distinct result in either direction. All 26 stereo checks passed on a virtual Play+. Check wraparound from 16 to 1, zoom and the delay before APPLY on hardware. |
 | 3 | [Beat on Play+](beat-slicer.md) accepts up to 32 slices and less than 256 KiB of resident PCM, about 1.49 seconds of stereo at 44.1 kHz. Manual slicing allows 64 slices. | Analyse in blocks with bounded memory and immediate cancellation. Try a two-second stereo loop, then longer files during playback. Evaluate RT and K66 ports afterwards. |
 | 4 | Long stereo samples pitched above roughly note 105 can drop out on Play+. | Measure SD reads and underruns with effects and MIDI active. Compare cards before adjusting buffering. |
 | 5 | [Long samples](../README.md#known-limits) lack adjustable loop points. | Add Loop Start and Loop End, then consider a short crossfade. Listen for clicks and check project recall. |
