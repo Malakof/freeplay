@@ -211,8 +211,10 @@ int cfw_jam_pad(void *l, u32 pad, u32 action)
 void cfw_jam_stop(void)
 {
     struct jam *j = cfw_jam_state();
-    if (j)
+    if (j) {
         j->request = 0;
+        j->cancel = 1;
+    }
 }
 
 static void release(struct jam_voice *v)
@@ -227,6 +229,7 @@ void cfw_jam_audio(u32 now, u32 beat)
     struct jam *j = cfw_jam_state();
     if (!j)
         return;
+    cfw_art_tick(j, now, beat);
     u32 req = j->request;
     if (req != j->active) {
         for (u32 i = 0; i < JAM_VOICES; i++)
@@ -303,9 +306,11 @@ void cfw_jam_trigger(void *step, void *ctx, void *event)
         return;
     }
     u32 t = off / BUF_TRACK_STRIDE;
+    j->art = t >= 8 ? (u8)cfw_art_of(step) : 0;
+    j->first = 1;
     j->source = (u8)(t + 1);
     fw_trigger_step(step, ctx, event);
-    j->source = 0;
+    j->source = j->art = 0;
     if (!(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) && !(cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step)))
         j->hit[t] = fw_millis | 1u;
 }
@@ -329,6 +334,7 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         j->request = 0;
     if (buf != j->buf) {
         cfw_edit_lock();
+        j->cancel = 1;
         cfw_zero(j->dest, sizeof j->dest);
         j->buf = buf;
         cfw_edit_unlock();

@@ -615,7 +615,7 @@ __attribute__((noinline)) static int taken(int ok, u32 slot, u32 a, u32 b)
 {
     if (!ok || !(cfw_lfo_input(slot, a, b) || cfw_tcol_input(slot, a, b) || cfw_about_input(slot, a, b) ||
                  cfw_colors_input(slot, a, b) || cfw_usb_input(slot, a, b) || PATCH_INPUT(slot, a, b) ||
-                 cfw_pages_input(slot, a, b)))
+                 cfw_art_input(slot, a, b) || cfw_pages_input(slot, a, b)))
         return 0;
     /* a step pad held while FreePlay took a knob / the encoder / a key press: the hold was used, its trig stays (stock
      * deletes a held trig on its release unless it was edited) */
@@ -695,7 +695,7 @@ void cfw_in_track(void *l, u32 a, u32 b, u32 c)
     if (activity(IN_TOUCH, a, b))
         return;
     int ok = cfw_ext_ok();
-    if (ok && (cfw_lfo_input(IN_TOUCH, a, b) || cfw_pages_input(IN_TOUCH, a, b))) /* Map held + touch a knob; the synth editor */
+    if (ok && (cfw_lfo_input(IN_TOUCH, a, b) || cfw_art_input(IN_TOUCH, a, b) || cfw_pages_input(IN_TOUCH, a, b))) /* Map held + touch a knob; the synth editor */
         return;
     struct cfw_screen *sc = cfw_settings();
     u32 m = a < NUM_KNOBS ? 1u << a : 0; /* (knob bits only: WAKE_PAD etc. above) */

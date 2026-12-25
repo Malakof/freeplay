@@ -138,7 +138,7 @@ class MidiInterrupt(unittest.TestCase):
             pinky = [note for i in range(size - 1) for note in (i, size - 1)] or [0]
             for mode, cycle in enumerate((up, up[::-1], up + up[-2:0:-1], None, conv, div, pinky)):
                 for pos in (*range(size * 2 + 1), 255, 0xffffffff):
-                    got = self.e.call(self.sym['arp_at'], mode, pos, size, 13)
+                    got = self.e.call(self.sym.get('cfw_arp_at') or self.sym['arp_at'], mode, pos, size, 13)
                     want = cycle[pos % len(cycle)] if cycle else 13 % size
                     self.assertEqual(got, want, (mode, size, pos))
 

@@ -130,7 +130,7 @@ static s32 echo_delta(u32 pitch, u32 k)
 }
 
 /* Index for step k, over the whole held chord and its octave copies. */
-static u32 arp_at(u32 mode, u32 k, u32 tot, u32 r)
+u32 cfw_arp_at(u32 mode, u32 k, u32 tot, u32 r)
 {
     if (tot <= 1)
         return 0;
@@ -225,7 +225,7 @@ static void step(struct mfx *x, struct arp *a)
     stop_note(x, a);
     if (mode == ARPM_RANDOM)
         x->rnd = x->rnd * 1664525u + 1013904223u;
-    i = arp_at(mode, k, tot, x->rnd >> 16);
+    i = cfw_arp_at(mode, k, tot, x->rnd >> 16);
     u32 note = a->note[i % a->n] + 12 * (i / a->n);
     if (note > 127)
         note = 127;
@@ -293,6 +293,8 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
     x->dev[p] = dev, x->send[p] = send;
     if (type == MSG_ON && !vel)
         type = MSG_OFF;
+    if (cfw_art_msg(ch, note, type == MSG_ON ? vel : 0, x->now))
+        return 1;
     if (type == MSG_ON)
         cfw_jam_route(ch, note, c & F_ARP ? 0 : vel, x->now, x->beat);
     struct arp *a = 0, *f = 0;
@@ -530,7 +532,7 @@ static void roll(const struct mfx *x, u32 ch, u32 c, u32 fx, int x0, int y0, int
             note = (u32)echo;
             ht = 2 + vel / 12;
         } else {
-            u32 tot = n * (fld(c, ARP_OCT) + 1), i = arp_at(fld(c, ARP_MODE), k, tot, k * 7 + 3);
+            u32 tot = n * (fld(c, ARP_OCT) + 1), i = cfw_arp_at(fld(c, ARP_MODE), k, tot, k * 7 + 3);
             note = (a ? a->note[i % n] : 60 + demo[i % n]) + 12 * (i / n);
         }
         int y = ROLL_Y(note);
