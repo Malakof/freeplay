@@ -40,7 +40,13 @@ class Shuffle(Slicer):
         self.levels = []
         # Warm reader bound to the fixture. Verify only the pad-to-slice
         # assignment and frame limits, not the PCM, gain or transport.
-        self.reader = e.alloc(256)
+        self.reader = e.alloc(512)
+        pitch = self.reader + b.INST_PITCH - b.INST_READER
+        e.w32(pitch + 12, self.reader)
+        e.write(pitch + 16, struct.pack('<f', 44100))
+        e.w32(self.reader + b.RD_START - 8, 1)
+        e.w32(self.reader + b.RD_START - 4, 128)
+        e.write(self.reader + b.RD_STEP, struct.pack('<f', 1))
         e.w32(self.reader + b.RD_DATA, e.r32(self.chans))
         e.stub(self.cfw['cfw_mod_reader'], lambda *_: self.reader)
 
@@ -194,12 +200,16 @@ def check_confirm(d):
 
 
 def check_stale(d):
-    for reason in ('sample', 'other_sample', 'pattern', 'length', 'cut', 'held'):
+    for reason in ('sample', 'other_sample', 'pattern', 'length', 'cut', 'held', 'edges', 'trig_off', 'trig_on'):
         d.pattern(SPARSE, extras=True)
         d.open()
         d.preview(SPARSE)
         if reason == 'held':
             d.held = 1
+        elif reason == 'edges':
+            d.set_param(0, d.b.SP_END, 2000)
+        elif reason in ('trig_off', 'trig_on'):
+            d.set_trig(0, 0 if reason == 'trig_off' else 1, reason == 'trig_on')
         elif reason == 'cut':
             d.e.write(d.save + CUT + 2, struct.pack('<H', POINTS[1] + 1))
         elif reason == 'pattern':

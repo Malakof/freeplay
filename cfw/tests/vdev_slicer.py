@@ -38,6 +38,7 @@ from vdev_sliceview import BOOT_MS, WAVES, link_symbol, make_wavs  # noqa: E402
 
 BTN_TOP, BTN_BOT, BTN_CLICK, BTN_BACK, BTN_PLAY, BTN_SHIFT = 0, 3, 6, 7, 8, 10
 SE_WX0, SE_WX1, SE_WY0 = 30, 310, 43                   # the waveform's box (ui.h SE_WX0 / SE_WX1 / SE_WY0)
+BTN_PERFORM = 9
 SE_KNOB, MAX = 7, 32767
 TRIGS = [0, 4, 8, 12]
 O_LPS, O_LPE, O_LPON, O_CUT = 500, 516, 532, 1344     # struct mod_save (slice.h)
@@ -60,6 +61,7 @@ def main():
     ap.add_argument('--out', default=None)
     ap.add_argument('--cold', action='store_true', help='require audition before the first Play, then exit')
     ap.add_argument('--cut-undo', action='store_true', help='check the local Undo of the last cut gesture')
+    ap.add_argument('--shuffle', action='store_true', help='preview, reroll, cancel, apply and Undo Shuffle')
     a = ap.parse_args()
     work = os.path.join(os.environ.setdefault('VPLAY_DIR', os.path.join('/tmp', 'vplay-' + str(os.getuid()))), 'slicer')
     os.makedirs(work, exist_ok=True)
@@ -325,11 +327,37 @@ def main():
     check('click: the four trigs get slices 1-4', on_steps(d) == TRIGS and se(d, TRIGS) == want and d.tiles() == ['SLICES', 'CUT'],
           f'{se(d, TRIGS)} vs {want}')
     check('boxes: 4/8 placed', '4/8' in texts(d), str(texts(d)[-8:]))
-    presses = 0
-    while presses < 4 and se(d, [0]) != before[:1]:  # Undo (Shift + Back; the first ones leave the knob screen)
+    if a.shuffle:
+        def shuffle_preview():
+            shift_tap(d, BTN_BOT)
+            s.turn(3, after_ms=350)
+            check('Shuffle is the last PLACE option', 'Shuffle' in texts(d) and 'REROLL' in d.tiles(), str(d.tiles()))
+
+        shuffle_preview()
+        s.tap(BTN_TOP, after_ms=250)
+        s.shot(os.path.join(out, 'slicer-shuffle.png'))
+        s.pad(0, 4, hold_ms=35, after_ms=50)
+        rd = vp.call_fn(sym_rd, 0)
+        check('pad auditions without changing the pattern', rd and vp.mu.mem_read(rd + RD_ACTIVE, 1)[0] and
+              se(d, TRIGS) == want)
+        s.tap(BTN_BACK, after_ms=300)
+        check('Back leaves trigs and cuts untouched', se(d, TRIGS) == want and cutlist(d) == equal(8))
+        shuffle_preview()
+        s.tap(BTN_CLICK, after_ms=400)
+        assigned = se(d, TRIGS)
+        check('Shuffle changes only slice assignments', on_steps(d) == TRIGS and assigned != want and
+              sorted(assigned) == sorted(want) and cutlist(d) == equal(8), str(assigned))
+        s.tap(BTN_BACK, after_ms=400)
         shift_tap(d, BTN_BACK)
-        presses += 1
-    check('one undo: all four trigs back as they were', se(d, TRIGS) == before, f'{se(d, TRIGS)} ({presses} presses)')
+        check('one stock Undo restores original slices', se(d, TRIGS) == want)
+        shift_tap(d, BTN_PERFORM)
+        check('one Redo recalls the same draw', se(d, TRIGS) == assigned and cutlist(d) == equal(8))
+        raise SystemExit(0 if all(results) and not vp.stopped else 1)
+
+    s.tap(BTN_BACK, after_ms=400)  # close the Slicer before invoking stock Undo
+    check('Back closes the Slicer without editing', d.tiles() != ['SLICES', 'CUT'] and se(d, TRIGS) == want)
+    shift_tap(d, BTN_BACK)
+    check('one Undo from home restores all four trigs', se(d, TRIGS) == before, str(se(d, TRIGS)))
 
     # --- 7. after placing: a cut move updates only the trigs playing its two slices ------------------
     page(d, SE_KNOB)
