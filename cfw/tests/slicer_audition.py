@@ -50,6 +50,8 @@ class Audition(World):
         self.set_trig(0, 3)
         self.vcall(self.step(0, 3), 0x10, 9, 2)
         assert self.get_param(0, 3, 9) == 2
+        self.messages = []
+        e.stub(self.cfw['cfw_toast'], lambda emu, msg, *_: self.messages.append(bytes(emu.mu.mem_read(msg, 22)).split(b'\0')[0]) or 1)
         self.resident = None
         self.reader = self.rd
         self.race = None
@@ -361,7 +363,9 @@ class Audition(World):
         # The stream registry may be missing. A large sample never binds a cold voice.
         e.w8(self.rd + 0x18, 0)
         self.load(frames=131072)
+        self.messages.clear()
         self.reject(0)
+        assert self.messages == [b'Short samples only'], self.messages
         self.resident = 32768
         self.reject(0)
         # Even a previously bound stream must not play until streaming audition is validated.

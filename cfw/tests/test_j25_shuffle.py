@@ -240,6 +240,19 @@ def check_reroll(d):
         d.untouched()
 
 
+def check_missing(d):
+    d.pattern(SPARSE)
+    d.tap(d.b.BTN_BOT, True)
+    assert d.e.call(d.cfw['cfw_slicer_state']) & 1
+    d.e.w32(d.entries + d.b.ENT_FRAMES, 0)
+    try:
+        d.turn(3)
+        d.untouched()
+        assert not d.e.call(d.cfw['cfw_slicer_state']) & 1, 'sample gone while PLACE open'
+    finally:
+        d.e.w32(d.entries + d.b.ENT_FRAMES, 128)
+
+
 def check_inert(d):
     for slices in ({0: 1}, {0: 2, 4: 2, 63: 2}):
         d.pattern(slices, extras=True)
@@ -259,7 +272,7 @@ def main():
     failures = 0
     for profile in (PLUS, RT, K66):
         d = Shuffle(args.images, profile)
-        for check in (check_cancel, check_pads, check_confirm, check_stale, check_inert, check_reroll):
+        for check in (check_cancel, check_pads, check_confirm, check_stale, check_inert, check_reroll, check_missing):
             try:
                 check(d)
             except AssertionError as error:

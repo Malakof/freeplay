@@ -619,9 +619,12 @@ static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
     /* The pool can advertise a whole file when only its prefix is resident. A missing stream entry
      * is not proof of residency, including on a previously bound voice. */
     if (!rd || !sm->channels || sm->channels > ST_MAXCH || !sm->ch[0] ||
-        (sm->channels == 2 && (!sm->ch[1] || sm->ch[1] == sm->ch[0])) || !valid_rate(sm) ||
-        sm->frames >= ST_MIN / (2 * sm->channels) || ST_IN_RAM(sm->ch[0], sm->frames) != sm->frames)
+        (sm->channels == 2 && (!sm->ch[1] || sm->ch[1] == sm->ch[0])) || !valid_rate(sm))
         return;
+    if (sm->frames >= ST_MIN / (2 * sm->channels) || ST_IN_RAM(sm->ch[0], sm->frames) != sm->frames) {
+        cfw_toast("Short samples only");
+        return;
+    }
     u32 a = frame_of(sm, lo(c, k)), b = frame_of(sm, hi(c, k));
     if (a >= b || b > sm->frames)
         return;
@@ -920,6 +923,11 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
     }
 #endif
     if (l->place) { /* PLACE: click commits, top redraws only in Shuffle. */
+        if (!have) {
+            l->place = 0;
+            cfw_toast("Sample missing");
+            return kind == IN_ENC || knob || (kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT));
+        }
         if (kind == IN_ENC || knob) {
             u32 old = l->place;
             s32 w = (s32)l->place - 1 + step;
@@ -930,7 +938,7 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         }
         if (kind != IN_KEY || (id != BTN_TOP && id != BTN_BOT && id != BTN_CLICK))
             return 0;
-        if (val == IN_PRESS && have) {
+        if (val == IN_PRESS) {
             if (l->place == PL_SHUFFLE + 1) {
                 if (id == BTN_TOP && current_plan(l, app, t, c, sample))
                     shuffle(l, app, t, c, sample);
