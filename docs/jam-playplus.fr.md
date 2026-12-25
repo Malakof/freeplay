@@ -1,6 +1,17 @@
 # Quels ports d’envyu pour jouer en direct sur Play+ ?
 
-Ce classement concerne la branche expérimentale Beat, basée sur [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) et [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f). **Seul le détecteur Beat est porté dans cette branche.** Les fonctions ci-dessous sont des propositions. Elles existent dans les sources d’envyu. Il reste à les adapter à la Play+.
+Ce classement concerne la branche expérimentale Beat, basée sur [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) et [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f). **Seul le détecteur Beat est porté dans cette branche.** Les 13 fonctions du classement existent dans les sources d’envyu. Les idées inspirées d’autres machines figurent à part.
+
+## Plan de travail
+
+| Étape | Résultat attendu | Comment le vérifier |
+|---|---|---|
+| 1. Fiabiliser le MIDI | Corriger séparément l’affichage ARP et l’arrêt de l’écho. | Relâcher la dernière note pendant le dessin. Arrêter puis rejouer aussitôt la même note. Aucun départ tardif, aucune coupure de la nouvelle note, aucune note bloquée. |
+| 2. Varier une phrase | Porter Call & Response, puis Thin Out avec aperçu. | Sur 16 pas, conserver la question, écouter plusieurs réponses et alléger la relance. Vérifier la concordance entre aperçu et résultat, puis le retour au motif initial avec Undo. |
+| 3. Faire évoluer un accord | Ajouter la cadence 1/2 puis les trois modes ARP. | Recharger un ancien projet, tenir un accord, changer de vitesse et de mode en lecture, puis relâcher toutes les notes. |
+| 4. Jouer les effets MIDI | Porter CC-Motion, puis Loop MIDI si l’arrêt reste fiable sous charge. | Relâcher le pad en plein changement de motif. Retrouver la valeur de CC initiale et couper la boucle sans perturber un second port. |
+
+Chaque étape conserve les commandes FreePlay existantes autant que possible. Mesurer la place restante après compilation, tester sur Play+ virtuelle et soumettre le code et les captures à Fable high. La latence, les décrochages audio et la récupération après un échec au démarrage restent à vérifier sur matériel.
 
 ## Ce que je jouerais en premier
 
@@ -12,7 +23,7 @@ Pour un jam avec les deux mains sur la grille, **CC-Motion** et **Loop MIDI** so
 
 ## Comparaison des deux classements indépendants
 
-Le tableau suit l’ordre d’implémentation que je propose. Les deux dernières colonnes donnent les rangs de difficulté attribués séparément par Fable high et le sous-agent Codex. Un tiret signifie que l’évaluateur n’a pas classé cette fonction séparément. Les estimations restent qualitatives jusqu’à la compilation.
+Le tableau va du port estimé le plus simple au plus difficile. Le plan de travail tient aussi compte de l’intérêt en jeu et des dépendances MIDI. Les deux dernières colonnes donnent les rangs de difficulté attribués séparément par Fable high et le sous-agent Codex. Un tiret signifie que l’évaluateur n’a pas classé cette fonction séparément. Les estimations restent qualitatives jusqu’à la compilation.
 
 | Ordre | Fonction présente dans envyu | Difficulté estimée et test décisif | Fable | Codex |
 |---|---|---|---:|---:|
@@ -31,6 +42,18 @@ Le tableau suit l’ordre d’implémentation que je propose. Les deux dernière
 | 13 | [Loop MIDI de Perform](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/fx.c#L263-L305) | Très élevée. Rejouer des fragments des quatre derniers pas. Vérifier boucle longue, courte, longue, puis arrêt sans note résiduelle. | 10 | 11 |
 
 Fable privilégie musicalement Loop MIDI, CC-Motion et les nouveaux modes d’arpège. Codex recommande Call & Response, Thin Out puis CC-Motion. Mon ordre de départ privilégie une variation audible, réversible et exploitable sans ajouter une nouvelle file de messages MIDI.
+
+## Idées d’autres machines à essayer au passage
+
+La priorité reste aux ports d’envyu. Ces trois idées sont des pistes à chiffrer quand on touche déjà au module concerné. Aucune n’est incluse dans B1.
+
+| Idée et inspiration | Adaptation proposée pour FreePlay | Coût et limite |
+|---|---|---|
+| **PLACE → Shuffle** inspiré de [Mutate sur Circuit Rhythm](https://userguides.novationmusic.com/hc/en-gb/articles/25494352385810-Using-Circuit-Rhythm-s-patterns) | Garder les pas de batterie en place et redistribuer les tranches de Beat entre eux. Prévoir un aperçu numéroté stable, Back pour abandonner et un seul Undo après validation. | Première piste à essayer. Réutiliser [le placement sur les pas existants](../cfw/src/slicer.c#L307-L349). Vérifier que les silences, les accents et les coupes restent intacts. |
+| **ARP Latch** inspiré du [Novation SL MkIII](https://userguides.novationmusic.com/hc/en-gb/articles/25626813121298-Using-the-SL-MkIII-s-Arpeggiators-Arp) | Jouer un accord, lâcher les pads pour tourner les contrôleurs, puis remplacer l’accord au prochain appui. | Après la correction de Stop uniquement. [L’arpège reçoit aussi les notes du séquenceur](../cfw/src/midifx.c#L176-L222). Différer si on ne peut pas isoler le jeu aux pads. |
+| **LFO TRG** inspiré du [Digitakt, § 11.7.7](https://www.elektron.se/media/2026/10/Digitakt-User-Manual_ENG_OS1.54_260930.pdf#page=49) | Relancer le mouvement du filtre à chaque frappe sur une piste de samples. | [La phase du LFO est partagée](../cfw/src/mod.c#L211-L226). Différer si une frappe de caisse claire déplace aussi le filtre de la basse. |
+
+Pour la modulation, essayer d’abord le [mode unipolaire d’envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/lfo.c#L319-L325). Avec une profondeur positive, le filtre peut s’ouvrir à partir de sa valeur de départ sans redescendre en dessous. Vérifier que les projets existants conservent leur modulation bipolaire.
 
 ## Ce que FreePlay fait déjà
 
