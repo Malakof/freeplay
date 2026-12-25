@@ -8,6 +8,8 @@ Une seule frappe de grosse caisse suffit pour essayer **Pulses**. Sur une piste 
 
 ## Avant un essai
 
+Sur Play+ et RT, [Audio CPU](docs/jam-j19.fr.md#cpu) peut afficher une valeur erronée dans J19. Sur K66, la moyenne peut masquer les pics.
+
 **J19 est un firmware expérimental testé en émulation.** La mise à jour, la récupération et les délais audio sur la machine restent à vérifier. Sauvegarde la carte complète et tes projets. Garde une carte de secours séparée avec le seul fichier officiel dans `/Firmware`. Une perte de données ou une machine inutilisable restent possibles. J19 protège les échos et les notes transposées de l’arpégiateur après Stop. Consulte les [limites de la correction MIDI](docs/jam-j19.fr.md#midi).
 
 | Machine | Version officielle nécessaire | Fichier produit sur ton ordinateur |

@@ -70,7 +70,7 @@ The fork adapts all thirteen entries on the [original shortlist](jam-playplus.en
 
 ## Before installing or expanding
 
-**Measure on Play+.** [Audio CPU](jam-j11.en.md) shows a roughly one-second average. Before signing off J27, J29 and J30 on hardware, measure the longest block processing time and count overruns. Before J29, also measure cable throughput and Note Off latency under load. Repeat these checks before rolling out eight LFOs, new filters or Granular. Emulator instruction counts cannot establish hardware CPU headroom. On a project copy, check restarts, SD recall, Stop and restart, pattern changes, CCs, Jack and USB together. The K66 probe with UART interrupts transmitted 831 bytes in emulation. Cable throughput remains unmeasured.
+**Measure on Play+.** [J19 Audio CPU](jam-j19.en.md#cpu) needs fixing on both M7 boards. Before signing off J27, J29 and J30 on hardware, measure the longest block processing time and count overruns. Before J29, also measure cable throughput and Note Off latency under load. Repeat these checks before rolling out eight LFOs, new filters or Granular. Emulator instruction counts cannot establish hardware CPU headroom. On a project copy, check restarts, SD recall, Stop and restart, pattern changes, CCs, Jack and USB together. The K66 probe with UART interrupts transmitted 831 bytes in emulation. Cable throughput remains unmeasured.
 
 | Profile | Appended block free on [J18](jam-size.en.md) | Appended block free on the J19 beta |
 |---|---:|---:|
