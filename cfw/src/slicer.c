@@ -716,7 +716,12 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
 #ifdef BEAT_SLICER
     if (BEATING(l)) {
         struct beat_preview *b = &l->beat;
-        if (kind == IN_ENC || knob) {
+        if (knob) {
+            if (b->done == 1)
+                b->level = (u8)beat_distinct(&b->scan, b->level, step, b->cuts);
+            return 1;
+        }
+        if (kind == IN_ENC) {
             if (b->done == 2)
                 return 1;
             s32 level = (s32)b->level + step;

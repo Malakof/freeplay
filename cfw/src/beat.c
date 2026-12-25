@@ -100,3 +100,18 @@ void beat_pick(const struct beat_scan *s, uint32_t level, uint16_t *cuts)
             cuts[n++] = s->pos[i];
     cuts[0] = n > 1 ? (uint16_t)n : 0;
 }
+
+uint32_t beat_distinct(const struct beat_scan *s, uint32_t level, int direction, uint16_t *cuts)
+{
+    /* Thresholds are nested. At equal count the accepted positions are
+     * identical, so there is no need to compare or copy the whole list. */
+    uint32_t start = level, n = cuts[0];
+    if (direction)
+        for (unsigned i = 1; i < 16; i++) {
+            level = ((level + (direction > 0 ? 0u : 14u)) & 15u) + 1;
+            beat_pick(s, level, cuts);
+            if (cuts[0] != n)
+                return level;
+        }
+    return start;
+}
