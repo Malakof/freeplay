@@ -245,6 +245,92 @@ static void release(struct jam_voice *v)
     v->on = v->left = 0;
 }
 
+/* The first physical step starts a take. Live pads and Repeat can use the
+ * very same step address. Only the stock grid call advances each row. */
+#define AUTO_READY 255
+_Static_assert(BUF_STEP0 == 0x144 || BUF_STEP0 == 0x138, "Check the track header before step zero");
+extern char fw_app_obj[];
+
+static void auto_cancel(struct jam *j)
+{
+    j->auto_len = 0;
+    j->auto_warn = 1;
+}
+
+/* Once per block while active. Compare all lengths, even when two rows
+ * change by opposite amounts. Stock keeps the headers before step zero.
+ * Offset from track start to length: 0xcc on Play+, 0xc0 on Play. */
+static int auto_headers(struct jam *j, int first)
+{
+    if (!j->buf)
+        return 0;
+    for (u32 t = 0; t < NUM_TRACKS; t++) {
+        const u8 *track = (const u8 *)j->buf + 0x10 + t * BUF_TRACK_STRIDE;
+        const u8 *length = track + (BUF_STEP0 - 0x78);
+        const void *mode = PTR(length, -12);
+        u32 n = U32(length, 0);
+        if (!n || n > NUM_STEPS || (!first && j->auto_lengths[t] != n) ||
+            U32(length, 16) != 1 || U32(length, 20) != 1 || U8(length, 28) ||
+            U32(track, 0x5c) != 0x3f800000 || U8(track, 0x60) ||
+            !cfw_ptr_ok(mode) || U8(mode, 0x164) || U8(length, 0x58) || U32(length, 0x64))
+            return 0;
+        if (first)
+            j->auto_lengths[t] = (u8)n;
+    }
+    return 1;
+}
+
+void cfw_auto_grid(void *step, void *ctx)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j || !j->auto_len)
+        return;
+    u32 off = (u32)ctx - (u32)j->buf - BUF_CTX;
+    if (off >= NUM_TRACKS * BUF_TRACK_STRIDE || off % BUF_TRACK_STRIDE)
+        return auto_cancel(j);
+    u32 t = off / BUF_TRACK_STRIDE, bit = 1u << t;
+    if (j->auto_len == AUTO_READY) {
+        u32 ref = j->auto_ref - 1;
+        if (ref >= NUM_TRACKS || !auto_headers(j, 1))
+            return auto_cancel(j);
+        j->auto_mask = j->auto_started = 0;
+        j->auto_len = j->auto_lengths[ref];
+    }
+    u32 len = j->auto_len, pos = j->auto_pos[t];
+    if (!(j->auto_started & bit)) {
+        if ((u32)step != (u32)j->buf + BUF_STEP0 + off)
+            return auto_cancel(j);
+        j->auto_started |= bit;
+        pos = 0;
+    }
+    if (pos >= 3 * len)
+        j->auto_mask |= bit;
+    else
+        j->auto_mask &= ~bit;
+    j->auto_pos[t] = pos + 1 == 4 * len ? 0 : (u8)(pos + 1);
+}
+
+static void auto_main(struct jam *j, void *app, void *grid)
+{
+    if (!j->auto_ref)
+        return;
+    if (!cfw_ptr_ok(grid) || U8(grid, MODE_LIVE_REC)) {
+        if (j->auto_len)
+            auto_cancel(j);
+    } else if (j->auto_len != AUTO_READY && !cfw_seq_playing(app)) {
+        /* Only the stopped foreground can arm. CC123 and a buffer change
+         * also request cancel, neither is proof of a new transport start. */
+        cfw_edit_lock();
+        if (!cfw_seq_playing(app)) {
+            j->auto_warn = 0;
+            j->auto_len = AUTO_READY;
+        }
+        cfw_edit_unlock();
+    }
+    if (j->auto_warn && cfw_toast("Manual Fill only"))
+        j->auto_warn = 0;
+}
+
 void cfw_jam_audio(u32 now, u32 beat)
 {
     struct jam *j = cfw_jam_state();
@@ -255,6 +341,10 @@ void cfw_jam_audio(u32 now, u32 beat)
         j->known = j->passed = 0;
         j->last_line = 0;
     }
+    /* CC123 can arrive during playback, even exactly on step one. Only
+     * an observed stop arms a new cycle, never the cancellation alone. */
+    if (j->auto_len && j->auto_len != AUTO_READY && (j->cancel || !auto_headers(j, 0)))
+        auto_cancel(j);
     cfw_art_tick(j, now, beat);
     u32 req = j->request;
     cfw_loop_tick(j, req, now, beat);
@@ -336,7 +426,7 @@ void cfw_jam_decision(void *step, u32 pass)
         j->decision = 0;
 }
 
-void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
+void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int sequenced)
 {
     struct jam *j = cfw_jam_state();
     u32 off = j ? (u32)ctx - (u32)j->buf - BUF_CTX : ~0u;
@@ -348,6 +438,11 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
     if (t >= 8 && (j->loop_rows >> (t - 8) & 1))
         return; /* only replace rows that have notes in this exact cut */
     u32 gate = cfw_gate_of(step), fill = j->fill;
+    /* An On Fill pulse map is still strictly manual. Keep the same gate
+     * and direction as its source lookup on the previewed row. */
+    if (sequenced && j->auto_len - 1u < NUM_STEPS &&
+        !(j->pulse.state == 1 && j->pulse.track == t && (j->pulse_on == 2 || j->pulse_on == 4)))
+        fill |= (j->auto_mask >> t) & 1;
     u32 bit = 1u << t, prev = t % 8 ? bit >> 1 : 0;
     int allow = gate <= 2 ? !gate || !prev || ((j->known & prev) && (!!(j->passed & prev) == (gate == 1)))
                           : !!fill == (gate == 3);
@@ -444,9 +539,11 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         cfw_edit_lock();
         j->drop_latch = j->cancel = j->reset_history = 1;
         cfw_zero(j->dest, sizeof j->dest);
+        j->auto_len = 0;
         j->buf = buf;
         cfw_edit_unlock();
     }
+    auto_main(j, app, grid);
     cfw_iso_watch(j);
     if (!performing(ctrl) || keyboard(ctrl)) {
         j->lit = 0;
@@ -551,12 +648,16 @@ static void meter_mode(struct jam *j)
 #define PULSE_REMAP 15u
 static void distribute(struct jam *j, u32 id, s32 delta);
 
-extern char fw_app_obj[];
 /* A snapshot on edit, never polled by the audio callback. A new target or
  * clock resets its counters at the next step, so don't show the old phase. */
 static void option_context(struct jam *j, u32 offset)
 {
 #define MEMBER(name) __builtin_offsetof(struct jam, name)
+    if (offset == MEMBER(auto_ref)) {
+        j->auto_len = j->auto_warn = 0;
+        cfw_toast(!j->auto_ref ? "Auto Fill Off" : cfw_seq_playing(fw_app_obj) ? "Stop to arm" : "Fill on turn 4");
+        return;
+    }
     int cycles = offset >= MEMBER(cycle_track) && offset <= MEMBER(cycle_style[3]);
     if (!cycles && (offset < MEMBER(line) || offset > MEMBER(phrase)))
         return;
@@ -630,6 +731,9 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const styles[] = {"Base","Short","Long","Soft","Loud","Short Soft","Long Loud","Short Loud","Long Soft"};
     static const char *const clocks[] = {"Grid","Hits","Hits Mirror"};
     static const char *const grooves[] = {"Off","Push 3","Skip 5","Sway 7"};
+    static const char *const references[] = {
+        "Off", "Sample 1", "Sample 2", "Sample 3", "Sample 4", "Sample 5", "Sample 6", "Sample 7", "Sample 8",
+        "MIDI 1", "MIDI 2", "MIDI 3", "MIDI 4", "MIDI 5", "MIDI 6", "MIDI 7", "MIDI 8"};
     static const char *const phrases[] = {"Off","Rise 5","Fall 3","Arch 7"};
     struct jam *j = cfw_jam_state();
     if (!j)
@@ -660,6 +764,7 @@ void cfw_jam_menu(void *ctx, void *menu)
         ROW("Pulse Tools", pulse_on, pulse_modes),
         ROW("Audio CPU", meter, meters),
         ROW("LED palette", palette, palettes),
+        ROW("Auto Fill", auto_ref, references),
 #undef ROW
     };
     (void)ctx;

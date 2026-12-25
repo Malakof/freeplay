@@ -53,13 +53,18 @@ struct jam {
     u8 turn[8], last_target;
     u16 known, passed;
     u8 decision, fill_key;
-    volatile u8 fill;
+    volatile u8 fill, auto_len;
+    u16 auto_mask;
     const void *line_step;
     u32 line, advance, groove, phrase;
     u32 pulse_on;
     struct pulses pulse;
     u8 phase_line[8], last_line, key_line, attacked, index_line;
     u32 palette; /* LED session preference, never saved in a project */
+    u32 auto_ref; /* 0 disabled, 1..16 reference row, never persisted */
+    u16 auto_started;
+    u8 auto_pos[NUM_TRACKS], auto_lengths[NUM_TRACKS];
+    volatile u8 auto_warn;
 };
 struct jam *cfw_jam_state(void);
 void cfw_meter_start(void);
@@ -77,11 +82,12 @@ int cfw_repeat_guard(u32 slot, u32 val);
 int cfw_pulse_input(u32 slot, u32 id, u32 val);
 void *cfw_pulse_source(void *step);
 const u8 *cfw_pulse_led(u32 t, u32 s);
+void cfw_auto_grid(void *step, void *ctx);
 void cfw_cycle_step(void *step, void *ctx);
 s32 cfw_line_param(void *step, u32 id, s32 value);
 const u8 *cfw_line_led(u32 row, u32 pos);
 s32 cfw_cycle_param(u32 id, s32 value);
-void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step);
+void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int sequenced);
 int cfw_jam_pad(void *l, u32 pad, u32 action);
 void cfw_jam_stop(void);
 void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat);
@@ -104,4 +110,7 @@ void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat);
 /* Virtual MIDI fixtures inject only the transient source and articulation. */
 _Static_assert(__builtin_offsetof(struct jam, source) == 71 && __builtin_offsetof(struct jam, art) == 465 &&
                __builtin_offsetof(struct jam, first) == 466, "Update the Step ARP and inversion probes");
+_Static_assert(__builtin_offsetof(struct jam, auto_len) == 1465 &&
+               __builtin_offsetof(struct jam, auto_ref) == 4076 &&
+               __builtin_offsetof(struct jam, auto_pos) == 4082, "Update the grid phase probe");
 _Static_assert(sizeof(struct jam) <= 4120, "Perform state budget");

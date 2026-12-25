@@ -162,10 +162,12 @@ int cfw_thin_muted(void *step) { return step && !cfw_step_source(step); }
 
 /* Substitute the entire object before stock tests its on bit. This also lets
  * a moved note sound on an originally empty step. No edits in the interrupt. */
-void cfw_trigger_step(void *step, void *ctx, void *event)
+static void trigger(void *step, void *ctx, void *event, int site)
 {
     void *grid_step = step;
     if (cfw_live()) {
+        if (site == 2)
+            cfw_auto_grid(step, ctx);
         cfw_cycle_step(step, ctx);
         step = cfw_pulse_source(step);
         if (!step)
@@ -174,10 +176,16 @@ void cfw_trigger_step(void *step, void *ctx, void *event)
     if ((cfw_ram.rnd_x == RND_SWAP || cfw_ram.rnd_x == RND_SCAT) && cfw_live())
         step = cfw_step_source(step);
     if (cfw_live())
-        cfw_jam_trigger(step, ctx, event, grid_step);
+        cfw_jam_trigger(step, ctx, event, grid_step, site != 0);
     else
         fw_trigger_step(step, ctx, event);
 }
+
+/* The middle call also serves the keyboard and Live Rec. An event flag
+ * or a pointer into the step array alone cannot distinguish these sites. */
+void cfw_trigger_step(void *step, void *ctx, void *event) { trigger(step, ctx, event, 0); }
+void cfw_trigger_repeat(void *step, void *ctx, void *event) { trigger(step, ctx, event, 1); }
+void cfw_trigger_grid(void *step, void *ctx, void *event) { trigger(step, ctx, event, 2); }
 
 /* Check the complete permutation before writing the first byte. */
 static int valid(const u8 *map)
