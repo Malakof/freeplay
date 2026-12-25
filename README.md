@@ -419,7 +419,7 @@ The figures below come from the upstream guide. They do not measure J19 audio he
 - Slicer: a slice's pad only plays once its track has played (press Play once), and undo doesn't bring back a moved cut (the trigs' undo works).
 - Long samples are experimental. On the Play+, a long stereo sample pitched up a lot (above about note 105) can have short gaps: the card can't keep up.
 - Long samples have no adjustable sample loop points.
-- **Menu → Jam → Audio CPU** shows the average audio load. It can miss short spikes. See the [CPU notes](docs/jam-j19.en.md#cpu).
+- **Menu → Jam → Audio CPU** can display invalid load on Play+ and RT in J19. The K66 average can hide spikes. See the [CPU notes](docs/jam-j19.en.md#cpu).
 
 ## Make your own version
 

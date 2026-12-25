@@ -1,5 +1,7 @@
 # J11 · Options de jam et charge audio
 
+> **J19 · Sur Play+ et Play RT, ne te fie pas à Audio CPU.** En émulation, le compteur du moteur additionne les horodatages de début des blocs. Le bandeau peut afficher `CPU --` ou un pourcentage trompeur. Sur K66, la moyenne masque les pics. [J19](jam-j19.fr.md#cpu)
+
 [English](jam-j11.en.md) · [Feuille de route](jam-roadmap.fr.md)
 
 Ouvre **Menu → Jam**. Clique sur la ligne à modifier, tourne l’encodeur, puis clique de nouveau. Ces réglages restent actifs pendant la session. Un redémarrage rétablit les valeurs par défaut.

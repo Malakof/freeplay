@@ -1,5 +1,7 @@
 # J18 · Audio workload and optimization priorities
 
+> **J19 · Do not rely on Audio CPU on Play+ or Play RT.** In emulation the engine counter adds block start timestamps. The header may show `CPU --` or a misleading percentage. On K66 the average hides peaks. [J19](jam-j19.en.md#cpu)
+
 > These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
 
 [Français](jam-performance.fr.md) · [Functional tests](jam-tests.en.md) · [Preparing the Play+](jam-j18-install.en.md)

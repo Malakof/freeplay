@@ -39,7 +39,7 @@ Both echo slots are checked again with interrupts masked. If either has been tak
 
 Play+ used 43% fewer callbacks for an unassigned LFO update, 21% fewer for USB with meters and 25% fewer for the MIDI block after the first note. Scheduling and stopping notes take more work. In this measurement, each pair takes 50 callbacks under the interrupt mask, with no driver calls inside. The J18/J19 comparison covers 1,792 LFO combinations and 1,536 USB blocks per profile, checking the mix, state and recording buffer.
 
-On hardware enable **Menu → Jam → Audio CPU** and compare the same project with USB off and with meters open. Record any clicks or delays. The average can hide spikes.
+**J19 · Do not rely on Audio CPU on Play+ or Play RT.** In emulation the engine counter adds block start timestamps. The header may show `CPU --` or a misleading percentage. On K66 the average hides peaks. At 10,000 ms a simulated 1 ms block adds 10,000,000 to the sum on both M7 boards and 1,000 on K66. The J11 test injected counters directly. It checked the percentage calculation without testing how the counters were produced. These checks do not measure physical timing.
 
 ## Space
 

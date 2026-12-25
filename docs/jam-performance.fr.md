@@ -1,5 +1,7 @@
 # J18 · Charge audio et priorités d’optimisation
 
+> **J19 · Sur Play+ et Play RT, ne te fie pas à Audio CPU.** En émulation, le compteur du moteur additionne les horodatages de début des blocs. Le bandeau peut afficher `CPU --` ou un pourcentage trompeur. Sur K66, la moyenne masque les pics. [J19](jam-j19.fr.md#cpu)
+
 > Ces résultats et propositions concernent J18. [Correction MIDI, mesures et essais de J19](jam-j19.fr.md).
 
 [English](jam-performance.en.md) · [Essais fonctionnels](jam-tests.fr.md) · [Préparer la Play+](jam-j18-install.fr.md)

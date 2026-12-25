@@ -70,7 +70,7 @@ Les treize entrées de la [première sélection](jam-playplus.fr.md) ont une ada
 
 ## Avant d’installer ou d’élargir le périmètre
 
-**Mesurer sur la Play+.** [Audio CPU](jam-j11.fr.md) indique une moyenne sur environ une seconde. Avant de valider J27, J29 et J30 sur machine, relever le temps maximal de traitement d’un bloc et compter les dépassements. Avant J29, mesurer aussi le débit sur câble et la latence des Note Off sous charge. Répéter ces mesures avant de généraliser huit LFO, de nouveaux filtres ou Granular. Les comptages d’instructions en émulation ne mesurent pas la marge CPU réelle. Sur une copie de projet, contrôler redémarrage, rappel SD, Stop et reprise, changement de motif, CC, Jack et USB simultanés. La sonde K66 avec interruptions UART a transmis 831 octets en émulation. Le débit réel reste à mesurer.
+**Mesurer sur la Play+.** [Audio CPU sur J19](jam-j19.fr.md#cpu) est à corriger sur les deux M7. Avant de valider J27, J29 et J30 sur machine, relever le temps maximal de traitement d’un bloc et compter les dépassements. Avant J29, mesurer aussi le débit sur câble et la latence des Note Off sous charge. Répéter ces mesures avant de généraliser huit LFO, de nouveaux filtres ou Granular. Les comptages d’instructions en émulation ne mesurent pas la marge CPU réelle. Sur une copie de projet, contrôler redémarrage, rappel SD, Stop et reprise, changement de motif, CC, Jack et USB simultanés. La sonde K66 avec interruptions UART a transmis 831 octets en émulation. Le débit réel reste à mesurer.
 
 | Profil | Bloc ajouté libre sur [J18](jam-size.fr.md) | Bloc ajouté libre sur la bêta J19 |
 |---|---:|---:|

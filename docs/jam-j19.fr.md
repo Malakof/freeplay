@@ -39,7 +39,7 @@ L’inscription de la paire d’écho revérifie les deux places sous masque d�
 
 Sur Play+, les trois baisses les plus utiles sont de 43 % pour la recherche LFO sans affectation, 21 % pour les indicateurs USB actifs et 25 % pour le bloc MIDI après la première note. La publication des événements et l’arrêt coûtent davantage. Le contrôle de chaque paire d’écho masque les interruptions pendant 50 passages dans cette mesure. Aucun envoi au pilote dans cette fenêtre. Les comparaisons J18/J19 couvrent 1 792 combinaisons LFO et 1 536 blocs USB par profil, avec contrôle du mixage, de l’état et du tampon d’enregistrement.
 
-Sur la machine, active **Menu → Jam → Audio CPU** et compare un même projet, d’abord sans USB puis avec les indicateurs ouverts. Note les craquements et retards éventuels. La moyenne peut masquer un pic.
+**J19 · Sur Play+ et Play RT, ne te fie pas à Audio CPU.** En émulation, le compteur du moteur additionne les horodatages de début des blocs. Le bandeau peut afficher `CPU --` ou un pourcentage trompeur. Sur K66, la moyenne masque les pics. À 10 000 ms, un bloc simulé de 1 ms ajoute 10 000 000 au cumul sur les deux M7 et 1 000 sur K66. Le test de J11 injectait les compteurs directement. Il vérifiait le calcul du pourcentage sans tester la production de ces valeurs. Ces essais ne mesurent aucune durée physique.
 
 ## Place disponible
 

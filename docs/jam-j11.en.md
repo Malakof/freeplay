@@ -1,5 +1,7 @@
 # J11 · Jam options and audio load
 
+> **J19 · Do not rely on Audio CPU on Play+ or Play RT.** In emulation the engine counter adds block start timestamps. The header may show `CPU --` or a misleading percentage. On K66 the average hides peaks. [J19](jam-j19.en.md#cpu)
+
 [Français](jam-j11.fr.md) · [Roadmap](jam-roadmap.en.md)
 
 Open **Menu → Jam**. Click a row, turn the encoder and click again. Settings last for the session and return to defaults at startup.
