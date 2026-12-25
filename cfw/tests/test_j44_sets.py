@@ -42,12 +42,16 @@ class Sets(Probe):
         super().__init__(root, profile)
         self.jam_fields = jam_layout(profile)
         self.warnings = []
+        self.shown = []
         self.ui_ready = True
         self.e.stub(self.sym['cfw_toast'], self.toast)
 
     def toast(self, cpu, msg, *_):
         self.warnings.append(cpu.cstr(msg))
-        return self.ui_ready and len(self.warnings) > 1  # UI unavailable on first try
+        if not self.ui_ready or len(self.warnings) == 1:  # UI unavailable on first try
+            return False
+        self.shown.append(self.warnings[-1])
+        return True
 
     def tick(self, ms=1600):
         self.clock += ms
@@ -57,6 +61,7 @@ class Sets(Probe):
     def start(self, files, boot, op=0, name='Probe'):
         self.playing = False
         self.warnings.clear()
+        self.shown.clear()
         self.files = dict(files)
         self.e.write(self.mod, bytes(16384))
         self.e.w32(self.mod, 0x4d4f4432)
@@ -143,7 +148,7 @@ def exercise(p, reference):
     print('PASS missing marker, first TRG assignment, unknown tail preserved')
     invalid_depth = bytearray(current)
     invalid_depth[LFO + 4] = 101
-    invalid = [b'NEW!' + current[4:], current[:-1], bytes(invalid_depth),
+    invalid = [b'NEW!' + current[4:], current[:-1], current[:SIZE // 2], bytes(invalid_depth),
                struct.pack('<I', 0x4d4f4635) + bytes(491), b'', b'X']
     for data in invalid:
         for restart in (False, True):
@@ -246,6 +251,7 @@ def failed_opens(p):
             p.tick()
             p.tick()
             assert p.warnings == ['Settings unsaved'] * 2, (case, p.warnings)
+            assert p.shown == ['Settings unsaved']
             assert p.files[path] == data and p.files[WORKSPACE][32:] == p.live()
             assert [mode for name, mode in p.opens if name == path] == [read, create], case
             count = len(p.opens)
@@ -260,6 +266,28 @@ def failed_opens(p):
             p.edit(70)
             assert p.files[COPY][4] == 70 and p.files[path] == data
     print('PASS transient read-open fault, restart, same-name Save, Save As, first Save and bounded retries')
+
+    # Absent on a clean boot. Just leaving the factory set must not create
+    # settings. An explicit Save As can first establish the source was absent.
+    p.start({foreign: valid}, True)
+    p.switch('Other')
+    assert PROJECT not in p.files and p.files[foreign] == valid
+    p.start({foreign: valid}, True)
+    p.opens.clear()
+    p.switch('Other', SAVE_AS)
+    assert p.files[PROJECT] == defaults and p.files[foreign] == defaults
+    assert [(path, mode) for path, mode in p.opens if path != WORKSPACE] == [
+        (PROJECT, create), (foreign, read), (foreign, update)]
+    p.start({foreign: valid}, True)
+    p.fault = ('open', PROJECT, create)
+    p.switch('Other', SAVE_AS)
+    assert p.fault is None and PROJECT not in p.files and p.files[foreign] == valid
+    p.e.write(p.project + p.b.PROJ_DIR, b'/\0')
+    p.start({foreign: valid}, True, LOAD_WORKSPACE)
+    p.e.write(p.project + p.b.PROJ_DIR, b'/Projects\0')
+    p.switch('Other', SAVE_AS)
+    assert PROJECT not in p.files and p.files[foreign] == defaults
+    print('PASS clean boot Save As, refused source creation, plain Open and unsaved source')
 
     # No workspace and no edit yet. Saving under another name immediately
     # after boot must not require a failed exclusive create to arm protection.
@@ -330,23 +358,27 @@ def failed_opens(p):
     p.tick()
     assert not p.warnings
     p.tick()
-    assert p.warnings == ['Save failed']
-    for _ in range(18):
+    assert p.warnings == ['Save failed'] and not p.shown
+    p.tick()
+    assert p.shown == ['Save failed']
+    for _ in range(17):
         p.tick()
     assert p.opens.count((PROJECT, update)) == 20
-    assert p.warnings == ['Save failed'] and len(p.files[PROJECT]) == SIZE // 2
+    assert p.warnings == ['Save failed'] * 2 and p.shown == ['Save failed']
+    assert len(p.files[PROJECT]) == SIZE // 2
     p.full = False
     p.tick()
     assert p.files[PROJECT] == defaults
     p.full = True
     p.edit(41)
-    p.tick()
-    p.tick()
-    assert p.warnings == ['Save failed'] * 2
+    p.edit(42)
+    assert p.shown == ['Save failed']
+    p.edit(43)
+    assert p.shown == ['Save failed'] * 2
     p.full = False
     p.tick()
-    assert p.files[PROJECT][4] == 41 and p.files[WORKSPACE][32:] == p.files[PROJECT]
-    print('PASS one warning on third failed save, 20 retries, recovery and rearming')
+    assert p.files[PROJECT][4] == 43 and p.files[WORKSPACE][32:] == p.files[PROJECT]
+    print('PASS third failure, refused toast, one accepted warning, 20 retries, edits and rearming')
 
 
 def new_project(p):

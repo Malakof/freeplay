@@ -163,7 +163,8 @@ void cfw_mod_touch(void)
 {
     struct cfw_mod *m = peek();
     if (m) {
-        m->dirty = 1;
+        if (!m->dirty)
+            m->dirty = 1; /* more edits must not clear a persistent write failure */
         m->dirty_ms = fw_millis;
     }
 }
@@ -1099,11 +1100,14 @@ void cfw_mod_tick(void *app)
         int ondisk = path[0] == '/' && path[1] != 0;
         if (!same) {
             cfw_slicer_unlatch(); /* includes active pad readers, even on a project-wide pool reset */
-            if (m->dirty && m->loaded)
+            int carry = m->loaded && ondisk && U32(proj, PROJ_OP) == OP_SAVE; /* Save As (or a new project's first save) */
+            /* A saved project without settings may still be clean after boot.
+             * Only Save As needs to resolve that uncertainty before choosing
+             * whether to allow an update of an existing destination. */
+            if ((m->dirty && m->loaded) || (carry && m->ondisk == 1 && !m->unread))
                 save(m); /* the project left behind keeps its settings */
             /* the first project seen after a boot (the boot may name a placeholder first): read the workspace copy */
             int boot = !m->ws_read && now < WS_BOOT_MS;
-            int carry = m->loaded && ondisk && U32(proj, PROJ_OP) == OP_SAVE; /* Save As (or a new project's first save) */
             int create_only = carry && m->ondisk == 1;
             int blocked = create_only && m->unread && same_name(m->name, name);
             for (u32 i = 0; i < PROJ_NAME_LEN; i++)
@@ -1154,9 +1158,9 @@ void cfw_mod_tick(void *app)
                 u8 attempt = m->dirty;
                 m->dirty = 0;
                 if (!save(m)) {
-                    if (attempt == 3)
-                        cfw_toast("Save failed");
-                    m->dirty = attempt < 4 ? (u8)(attempt + 1) : 4;
+                    if (attempt < 3 || (attempt == 3 && cfw_toast("Save failed")))
+                        attempt++;
+                    m->dirty = attempt;
                     m->dirty_ms = now;
                 }
             }
