@@ -10,7 +10,7 @@ in place, and checks that the result is byte-identical to the build the FreePlay
 SD card files, for a version that has any, come from ../sd (each file checked).
 It never contains or downloads Polyend firmware. Python 3.8+, no other packages.
 
-The bundled patches produce upstream 1.0.2. Build Jam J18 from source (docs/DEVELOPING.md).
+The bundled patches produce upstream 1.0.2. Build Jam J19 from source (docs/DEVELOPING.md).
 Keep a separate recovery card with just the official file under /Firmware.
 Follow the device manual for recovery. Reset may select a file at random on Play+.
 """
@@ -43,7 +43,7 @@ def main():
 
     bundled = os.path.realpath(a.patches) == os.path.realpath(os.path.join(HERE, '..', 'patches'))
     if bundled:
-        print('Bundled patches build FreePlay 1.0.2. For Jam J18 see docs/DEVELOPING.md.')
+        print('Bundled patches build FreePlay 1.0.2. For Jam J19 see docs/DEVELOPING.md.')
     data = open(a.ppf, 'rb').read()
     if zipfile.is_zipfile(a.ppf):   # Polyend's download: the .ppf inside (not macOS's __MACOSX / ._ copies)
         z = zipfile.ZipFile(a.ppf)

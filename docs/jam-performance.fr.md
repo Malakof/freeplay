@@ -1,5 +1,7 @@
 # J18 · Charge audio et priorités d’optimisation
 
+> Ces résultats et propositions concernent J18. [Correction MIDI, mesures et essais de J19](jam-j19.fr.md).
+
 [English](jam-performance.en.md) · [Essais fonctionnels](jam-tests.fr.md) · [Préparer la Play+](jam-j18-install.fr.md)
 
 **Garde l’image J18 testée pour le premier essai.** Les mesures ci-dessous permettent de choisir quoi optimiser. Elles ne démontrent ni la tenue des délais sur la machine, ni la fiabilité d’une mise à jour. Aucun essai physique n’a été réalisé dans cette étude.

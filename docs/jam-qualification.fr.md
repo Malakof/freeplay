@@ -1,5 +1,7 @@
 # J18 · Bilan avant tout essai sur machine
 
+> Ces résultats et propositions concernent J18. [Correction MIDI, mesures et essais de J19](jam-j19.fr.md).
+
 [English](jam-qualification.en.md) · [Guide](../README.fr.md) · [Essais antérieurs](jam-tests.fr.md) · [CPU](jam-performance.fr.md) · [Taille du code](jam-size.fr.md) · [Retour sur Play+](jam-j18-install.fr.md)
 
 **Résultats en émulation uniquement.** Aucun gel observé sur les parcours ci-dessous. Un défaut de fin de note reste reproductible. Les échéances audio, les prises physiques, la carte réelle, la mise à jour et la récupération restent à vérifier. Ces résultats ne valent pas autorisation de flasher.
@@ -84,4 +86,4 @@ Pour isoler le défaut connu, exécute la commande suivante avec un dossier neuf
 VPLAY_PROFILE=playplus-1.3.0 VPLAY_DIR=$(mktemp -d) python3 cfw/tests/trace_midi_collision.py "$plus"
 ```
 
-Pour préparer **uniquement le kit local de référence**, utilise `python3 cfw/tools/jam_kit.py cfw/build/j18-plus`. Le script refuse toute autre empreinte, y compris si un autre compilateur produit un fichier différent. Il crée `cfw/build/PlayPlus-J18` et son ZIP, sans remplacer un kit existant. `--name` permet de choisir un nom neuf. Garde ces fichiers sur ton ordinateur. Lis les [précautions de récupération](jam-j18-install.fr.md) avant toute décision.
+Pour préparer **uniquement le kit local de référence**, utilise `python3 cfw/tools/jam_kit.py cfw/build/j18-plus --version J18`. Le script refuse toute autre empreinte, y compris si un autre compilateur produit un fichier différent. Il crée `cfw/build/PlayPlus-J18` et son ZIP, sans remplacer un kit existant. `--name` permet de choisir un nom neuf. Garde ces fichiers sur ton ordinateur. Lis les [précautions de récupération](jam-j18-install.fr.md) avant toute décision.

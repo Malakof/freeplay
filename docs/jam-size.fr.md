@@ -1,5 +1,7 @@
 # J18 · Place disponible dans le firmware
 
+> Ces résultats et propositions concernent J18. [Correction MIDI, mesures et essais de J19](jam-j19.fr.md).
+
 [English](jam-size.en.md) · [Charge audio](jam-performance.fr.md) · [Essais fonctionnels](jam-tests.fr.md)
 
 **Commencer par le menu Jam sur les trois profils, puis par le code d’affichage sur Play.** Avec la compression des polices, ces trois essais combinés libèrent 614 octets sur Play+ et 2 515 sur chacune des deux cartes Play. Sur Play+, tout le gain se trouve dans la zone des polices. Auto Name reste à 261 octets libres.

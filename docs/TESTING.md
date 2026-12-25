@@ -1,6 +1,6 @@
 # Testing checklist
 
-**J18 is experimental.** [Current results and test commands](jam-qualification.en.md) · [CPU](jam-performance.en.md) · [Play+ precautions](jam-j18-install.en.md). This is a checklist for future hardware observations. A checked build report or a pass in emulation cannot establish that the flash, recovery or audio timing works on your board.
+**J19 is experimental.** [Current results and test commands](jam-j19.en.md) · [CPU](jam-j19.en.md#cpu) · [Play+ precautions](jam-j19-install.en.md). This is a checklist for future hardware observations. A checked build report or a pass in emulation cannot establish that the flash, recovery or audio timing works on your board.
 
 If you've installed FreePlay, try these and [tell me what happened](https://github.com/Malakof/freeplay/issues/new/choose). You don't need to do all of them. If you have an original Play, especially a K66 one, even "it booted and the menu looks right" is really useful.
 
@@ -9,10 +9,11 @@ Start with a project you don't mind losing, and load a loop or break into it.
 ## Basics
 
 - [ ] It updates, restarts and works as normal.
-- [ ] Check the digest before updating and look for **Menu → Jam → Pulse Tools** afterwards. The version row may truncate the `-J18` suffix.
+- [ ] Check the digest before updating and look for **Menu → Jam → Pulse Tools** afterwards. The version row may truncate the `-J19` suffix.
 - [ ] Start with a blank project on a spare card. Check quiet Start and Stop before adding synths, CC and USB. Record the tempo, port, channel, effects and average Audio CPU seen before any dropout.
 - [ ] Try Pulses with one kick, rotate it one step, cancel and confirm the original pattern is intact. Reopen a copy after saving.
-- [ ] Capture actual MIDI output during repeated Stop and restart. In the [known echo case](jam-qualification.en.md), check for a shortened octave repeat. Stop if a note hangs, the device resets or the audio breaks up.
+- [ ] Capture actual MIDI output during repeated Stop and restart. Check [the two octave cases](jam-j19.en.md#midi) with the same destination, with a different channel and with a second Stop. Check for early or missing releases. Stop if a note hangs, the device resets or the audio breaks up.
+- [ ] Check the [separate Step ARP overlap](https://github.com/Malakof/freeplay/issues/2) with two consecutive chords, then a short first chord. Record each gate and the receiver model.
 - [ ] Your existing projects load and sound the same.
 - [ ] The Menu has LFO and Matrix rows.
 

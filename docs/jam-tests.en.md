@@ -1,5 +1,7 @@
 # J5 through J18 checks
 
+> These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
+
 > **Historical results.** See the [final checks](jam-qualification.en.md) for J18-labelled files, extended MIDI tests and hardware limitations. Earlier digests below identify the images used at each stage.
 
 [Français](jam-tests.fr.md)
