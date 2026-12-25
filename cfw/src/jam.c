@@ -357,7 +357,8 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
         return;
     j->decision = !(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) &&
                   !(cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step));
-    u32 key = j->line + 16 * !!j->advance;
+    u32 advance = j->advance;
+    u32 key = j->line + 16 * !!advance;
     if (j->last_line != key) {
         cfw_zero(j->phase_line, sizeof j->phase_line);
         j->last_line = (u8)key;
@@ -366,10 +367,10 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
     j->attacked = 0;
     j->key_line = t >= 8 && (j->line == 9 || j->line + 7 == t);
     /* Latch the direction for every voice of this attack. */
-    if (j->key_line && j->advance == 2 && fill)
+    if (j->key_line && advance == 2 && fill)
         j->key_line = 2;
     if (j->key_line)
-        j->index_line = j->advance ? j->phase_line[t - 8] :
+        j->index_line = advance ? j->phase_line[t - 8] :
             (u8)(((u32)grid_step - (u32)j->buf - BUF_STEP0 - off) / BUF_STEP_SIZE);
     j->art = t >= 8 ? (u8)cfw_art_of(step) : 0;
     j->first = 1;
@@ -377,7 +378,7 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
     fw_trigger_step(step, ctx, event);
     j->line_step = 0;
     j->source = j->art = 0;
-    if (j->key_line && j->attacked && j->advance && t >= 8)
+    if (j->key_line && j->attacked && advance && t >= 8)
         j->phase_line[t - 8] = (j->phase_line[t - 8] + 1) % 210;
     if (j->decision) {
         j->passed |= bit;
