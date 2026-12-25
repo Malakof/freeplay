@@ -1,6 +1,8 @@
 # J1 · Jouer avec Call & Response
 
-Cette branche expérimentale ajoute **Call & Response** et deux correctifs MIDI à la Play+ 1.3.0 et aux deux révisions de la Play 1.6.0. [Beat Slicer](beat-slicer.md) reste réservé à la Play+. Les images J1 ont été testées en émulation. Aucun appareil physique n’a été flashé et les fichiers d’installation 1.0.2 du dépôt ne contiennent pas J1.
+La [révision J1](https://github.com/Malakof/freeplay/tree/33ec72fdde344f2e27f33a63fc2377f086f465ba) ajoute **Call & Response** et deux correctifs MIDI à la Play+ 1.3.0 et aux deux révisions de la Play 1.6.0. [Beat Slicer](beat-slicer.md) reste réservé à la Play+. Les images J1 ont été testées en émulation. Aucun appareil physique n’a été flashé et les fichiers d’installation 1.0.2 du dépôt ne contiennent pas J1.
+
+Les chiffres ci-dessous correspondent à J1. La [révision J2](jam-j2.fr.md) reprend ces fonctions et ajoute les variations de gamme et de durée ainsi que trois arpèges et la cadence 1/2.
 
 | Sélectionner le type | Écouter la réponse |
 |---|---|

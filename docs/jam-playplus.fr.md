@@ -1,14 +1,14 @@
-# Quels ports d’envyu pour jouer en direct sur Play+ ?
+# Quels ports d’envyu pour jouer en direct sur Play et Play+ ?
 
-Ce classement concerne la branche expérimentale J1, basée sur [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) et [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f). **[J1](jam-j1.fr.md) inclut les correctifs MIDI et Call & Response sur les trois profils, ainsi que Beat sur Play+.** Les 13 fonctions du classement existent dans les sources d’envyu. Les idées inspirées d’autres machines figurent à part.
+Ce classement concerne la branche expérimentale J2, basée sur [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) et [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f). **[J2](jam-j2.fr.md) inclut les cinq premières entrées du classement sur les trois profils** et conserve les [correctifs MIDI de J1](jam-j1.fr.md#correctifs-midi). Beat Slicer reste propre à la Play+. Les 13 fonctions du classement existent dans les sources d’envyu. Les idées inspirées d’autres machines figurent à part.
 
 ## Plan de travail
 
 | Étape | Résultat attendu | Comment le vérifier |
 |---|---|---|
 | 1. Fiabiliser le MIDI | J1 corrige l’affichage ARP et l’arrêt de l’écho en émulation. | Relâcher la dernière note pendant le dessin. Arrêter puis rejouer aussitôt la même note. Aucun départ tardif, aucune coupure de la nouvelle note, aucune note bloquée. |
-| 2. Varier une phrase | Call & Response est disponible dans J1. Prochaine étape proposée, Thin Out avec aperçu. | Sur 16 pas, conserver la question, écouter plusieurs réponses et alléger la relance. Vérifier la concordance entre aperçu et résultat, puis le retour au motif initial avec Undo. |
-| 3. Faire évoluer un accord | Ajouter la cadence 1/2 puis les trois modes ARP. | Recharger un ancien projet, tenir un accord, changer de vitesse et de mode en lecture, puis relâcher toutes les notes. |
+| 2. Varier une phrase | Call & Response, In Scale et Note Length sont disponibles dans J2. | Sur 16 pas, conserver la question, écouter plusieurs réponses puis faire varier la durée de la relance. Vérifier la concordance entre aperçu et résultat, puis le retour au motif initial avec Undo. |
+| 3. Faire évoluer un accord | J2 ajoute la cadence 1/2 et les modes Converge, Diverge et Pinky. | Recharger un ancien projet, tenir un accord, changer de vitesse et de mode en lecture, puis relâcher toutes les notes. |
 | 4. Jouer les effets MIDI | Porter CC-Motion, puis Loop MIDI si l’arrêt reste fiable sous charge. | Relâcher le pad en plein changement de motif. Retrouver la valeur de CC initiale et couper la boucle sans perturber un second port. |
 
 Chaque étape conserve les commandes FreePlay existantes autant que possible. Mesurer la place restante après compilation, tester sur Play+ virtuelle et soumettre le code et les captures à Fable high. La latence, les décrochages audio et la récupération après un échec au démarrage restent à vérifier sur matériel.
@@ -16,8 +16,10 @@ Chaque étape conserve les commandes FreePlay existantes autant que possible. Me
 ## Ce que je jouerais en premier après les essais matériels
 
 1. **Call & Response** pour varier une phrase en conservant sa première moitié. Sur une sélection, Randomize règle la proportion de réponses. La dernière note peut changer d’un ou deux degrés. La réponse doit être identique entre la préécoute et la validation.
-2. **Thin Out** pour dégager de la place avant une relance. Dans ce port envisagé, les pads montreraient les pas qui disparaîtraient. Un geste permettrait de revenir à la densité initiale.
+2. **In Scale** à faible dose pour varier une ligne mélodique dans sa gamme. Appliquer le résultat, puis essayer **Note Length** sur une piste MIDI pour faire varier le phrasé sans changer les hauteurs.
 3. **Arp Converge, Diverge et Pinky** avec la vitesse 1/2 pour transformer des accords tenus sur un synthé externe. Avant tout essai en concert, vérifier que Stop interrompt la génération sur le bon port et le bon canal.
+
+**Thin Out** reste à étudier. Il faudrait préécouter les suppressions de pas tout en gardant la grille et l’annulation cohérentes. La synthèse de batterie en direct est également différée. Le [générateur de kit DS](jam-j1.fr.md#batterie-ds-sans-changer-de-firmware) fonctionne déjà sur ordinateur.
 
 Pour un jam avec les deux mains sur la grille, **CC-Motion** et **Loop MIDI** sont les objectifs les plus intéressants à plus long terme. Les deux dépendent d’une gestion fiable de l’arrêt et du relâchement des pads.
 
@@ -64,10 +66,11 @@ Pour la modulation, essayer d’abord le [mode unipolaire d’envyu](https://git
 
 ## Limites et anomalies à traiter
 
-Sur Play+, J1 laisse 10 476 octets dans le bloc ajouté, contre 1 808 pour B1. [Consulter les trois budgets et la piste DS](jam-j1.fr.md#espace-disponible). Le tableau ne promet pas que tous les ports tiendront ensemble. Il faudra mesurer chaque modification, y compris les ressources d’affichage et les données de sauvegarde. Les adresses utilisées par le firmware de la Play d’origine ne sont pas transposables à la Play+.
+Sur Play+, [J2 laisse 10 260 octets](jam-j2.fr.md#essais-et-capacité) dans le bloc ajouté, contre 10 476 pour J1 et 1 808 pour B1. [Voir aussi les mesures sur le moteur DS](jam-j1.fr.md#espace-disponible). Le tableau ne promet pas que tous les ports tiendront ensemble. Il faudra mesurer chaque modification, y compris les ressources d’affichage et les données de sauvegarde. Les adresses utilisées par le firmware de la Play d’origine ne sont pas transposables à la Play+.
 
 - [FreePlay #5](https://github.com/sloppyjoo/freeplay/issues/5) décrit une division par zéro dans l’affichage ARP en simulant le relâchement de la dernière note pendant le dessin. Le gel physique reste à confirmer.
 - [FreePlay #7](https://github.com/sloppyjoo/freeplay/issues/7) documente quatre nouveaux départs de notes après Stop sur la sortie Jack virtuelle. Les corrections MIDI sont intégrées et testées dans J1 avec le slicer. La validation matérielle reste à faire.
+- [FreePlay #9](https://github.com/sloppyjoo/freeplay/issues/9) et [FreePlay #10](https://github.com/sloppyjoo/freeplay/issues/10) décrivent les sauts d’octave qui altéraient les silences et les durées erronées sur l’accueil. Les deux correctifs sont dans J2.
 - [envyu #6](https://github.com/envyuu/play-envyu/issues/6) et [envyu #7](https://github.com/envyuu/play-envyu/issues/7) documentent la restauration des CC sous charge et une note déjà prête à partir au moment de Stop.
 
 Avant les essais de jam, tester séparément Jack, USB et synthés internes, puis deux ports actifs sur le même numéro de canal. Contrôler le relâchement pendant un changement de motif, l’arrêt suivi d’une reprise immédiate et la restauration des contrôleurs. L’émulateur ne mesure pas la latence du matériel.
