@@ -1,5 +1,34 @@
 # FreePlay
 
+## Play and Play+ · J5–J10
+
+**After J10** · [What comes next, including Torso T‑1 and Elektron](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.fr.md)
+
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Tests and limits](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.en.md) · [Essais et limites](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.fr.md)
+
+To try the MIDI effects, put four notes on consecutive steps and select the track with its rightmost pad. Start playback and press **Perform**. Hold a **Delay** pad for echoes, a **Reverb** pad to sweep an external synth’s CC or a **Loop** pad to repeat the last beat. Release the pad to finish.
+
+| Generate a line | Brush a chord | Reverse the last beat |
+|---|---|---|
+| [![Scale Walk in Randomize](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/scale-walk.png) | [![Strum on MIDI step 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/step-strum.png) | [![Reverse loop on MIDI track 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@44efa8bdfd0e284c986c0f28ef1df6930addaf3e/screens/jam/perform-reverse.png) |
+| Turn **Randomize → Type** past Scatter Steps. | Hold one MIDI step, press **Shift** and turn **Chord**. | Hold the top right **Loop** pad in Perform. |
+
+**Emulation only.** Play+ 1.3.0 and both Play 1.6.0 profiles have been tested. A saved Strum step reopens on a virtual SD card. Installation, SD reload and sustained MIDI traffic still need testing on hardware. No experimental firmware or installer is published. The upstream downloads below do not include these changes.
+
+| Jam guides | English | Français |
+|---|---|---|
+| J10 | [MIDI Loop and reverse](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j10.en.md) | [Boucle MIDI et lecture inversée](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j10.fr.md) |
+| J9 | [Strum and per-step arpeggios](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j9.en.md) | [Strum et arpèges par pas](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j9.fr.md) |
+| J8 | [CC Motion on Reverb pads](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j8.en.md) | [CC-Motion sur les pads Reverb](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j8.fr.md) |
+| J7 | [Momentary MIDI echo](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j7.en.md) | [Écho MIDI momentané](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j7.fr.md) |
+| J6 | [Perform track selection and mute lights](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j6.en.md) | [Sélection des pistes et témoins de Perform](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j6.fr.md) |
+| J5 | [Beat Accent, Loose Timing and Scale Walk](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j5.en.md) | [Beat Accent, Loose Timing et Scale Walk](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j5.fr.md) |
+| J4 | [Swap Steps, Scatter Steps and In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.en.md) | [Swap Steps, Scatter Steps et In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.fr.md) |
+| J3 | [Echo and Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.en.md) | [Echo et Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md) |
+| J2 | [Scale, note length and arpeggios](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.en.md) | [Gamme, durée et arpèges](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) |
+| J1 | [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.en.md) | [Call & Response et correctifs MIDI](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) |
+| MIDI | [Original ranking and trade-offs](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.en.md) | [Classement initial pour le jam](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md) |
+
 ## Play and Play+ · J4 generative variations
 
 [Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [English guide and tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.en.md) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.fr.md)
@@ -12,16 +41,6 @@ On a 16-step track, enter a note on every odd step. Tap the rightmost pad to res
 | Trade notes while keeping the rhythm. | At 100% in this example, the notes move to the eight even steps. | Above 50%, some notes can fall outside the scale if Scale Filter is off. |
 
 Turn back to **0%** to discard the preview. Press the physical **Save** key to apply it. To undo, press **Back**, then **Shift + Back**.
-
-**Tested in emulation only.** The Play+ 1.3.0 and both Play 1.6.0 profiles run J4. No experimental firmware or installer is published. The upstream downloads below do not include these changes.
-
-| Jam guides | English | Français |
-|---|---|---|
-| J4 | [Swap Steps, Scatter Steps and In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.en.md) | [Swap Steps, Scatter Steps et In Scale+](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j4.fr.md) |
-| J3 | [Echo and Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.en.md) | [Echo et Thin Out](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md) |
-| J2 | [Scale, note length and arpeggios](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.en.md) | [Gamme, durée et arpèges](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) |
-| J1 | [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.en.md) | [Call & Response et correctifs MIDI](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) |
-| MIDI | [Roadmap and trade-offs](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.en.md) | [Priorités pour le jam](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md) |
 
 ## Play and Play+ · J3 Echo and Thin Out
 
