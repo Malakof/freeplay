@@ -269,6 +269,10 @@ Les 23 contrôles de construction, le banc des onze formats et des dix reprises 
 
 Les tests [anciens formats](../cfw/tests/test_j44_sets.py), [erreurs sur FAT](../cfw/tests/vdev_j44_file.py) et [New par la façade](../cfw/tests/vdev_j44_new.py) séparent l’injection d’erreurs, les fichiers de carte virtuelle et le geste de l’utilisateur. Le firmware d’origine n’a pas à lire les créations spécifiques à Jam.
 
+**Premier enregistrement.** Le [test au clavier virtuel](../cfw/tests/vdev_j44_first_save.py) passe sur les trois profils A01. Après une édition puis une attente simulée de 1,6 seconde, seule la copie de travail existe. Valider le nom proposé `Project`, sans seconde édition, crée le fichier de réglages du projet. Les 2 376 octets coïncident avec la copie de travail. Le clavier réécrit le nom même sans le changer. Une injection qui omet cette réécriture, ou impose un nom de 31 octets, perd le premier enregistrement. Le clavier testé s’arrête à 19 chiffres. Ne pas extrapoler à un outil tiers qui imposerait un nom plus long.
+
+Les douze contrôles FAT et les six créations de projet par la façade passent sur ces mêmes images. Trois transitions supplémentaires par profil ont été injectées au gestionnaire sur une carte virtuelle sans défaillance préalable. Une source absente est créée en mode exclusif lors de la sauvegarde sous un nouveau nom, sans création lors d’un simple changement de projet. Une erreur de lecture simulée préserve les deux fichiers. Une carte pleine pendant l’écriture peut laisser un fichier incomplet, ensuite protégé. Reprendre sous un autre nom après avoir libéré de la place.
+
 ### Jeu et fins de notes
 
 Les essais avant correction ont perdu le relâchement à vélocité 77 d’un pad en direct pendant un renversement. La [sonde MIDI](../cfw/tests/vdev_j42_limits.py) exerce les quatre styles. Le [banc d’expiration](../cfw/tests/vdev_step_octave.py) contrôle la rangée, l’alignement, la hauteur, le canal et le port. Le scénario physique du séquenceur passe par Jack. Les appels directs sur USB et sur le synthé de la Play+ utilisent le véritable gestionnaire d’expiration et un enregistrement de test.
