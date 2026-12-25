@@ -1,8 +1,20 @@
 # FreePlay
 
+## Play and Play+ · J1 MIDI jam
+
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Guide en français, mesures et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) · [DS drum kit generator](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/cfw/tools/ds_kit.py)
+
+Select a track after entering your notes. In **Randomize → Type**, choose **Call & Response**, then turn up the amount to hear an answer in the second half of the phrase. J1 also guards the ARP display on note release and cancels pending echoes on All Notes Off.
+
+| Choose the type | Preview at 100% |
+|---|---|
+| [![Call and Response on MIDI 1](https://raw.githubusercontent.com/Malakof/freeplay/b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/response.png)](https://github.com/Malakof/freeplay/blob/b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/response.png) | [![Randomize at 100 percent](https://raw.githubusercontent.com/Malakof/freeplay/b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/amount.png)](https://github.com/Malakof/freeplay/blob/b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/amount.png) |
+
+**Source preview, tested in emulation only.** No J1 firmware or installer is published. The separate host tool renders 24 ordinary WAVs from a local envyu checkout. It requires no firmware change.
+
 ## Play+ · Beat Slicer preview
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/jam-playplus.fr.md)
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
 
 Tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **APPLY** keeps the cuts and opens **CUT**. **PLACE** writes the steps separately.
 
