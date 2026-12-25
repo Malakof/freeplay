@@ -18,6 +18,38 @@ from vdev_midifx import BTN_PLAY, PLAY, BTN_SHIFT
 import hle
 
 
+# The physical caller is an independent oracle for J57's three entry points.
+# Rows follow the call order in target.json: Repeat, direct play, grid.
+SITES = {
+    'playplus-1.3.0': (0x6010c39a, 0x6010c45e, 0x6010c562),
+    'play-1.6.0-rt': (0x6006fa12, 0x6006fad6, 0x6006fbda),
+    'play-1.6.0-k66': (0x49d64, 0x49eae, 0x49fbe),
+}
+
+
+def hook_triggers(vp, ppf, callback, require_split=False):
+    """Call callback(cpu, site, caller) on the split J57 or single older entry."""
+    names = ('repeat', 'step', 'grid')
+    roles = dict(zip(SITES[vp.profile['name']], names))
+    entries = {}
+    for name in names:
+        try:
+            entries[name] = link_symbol(ppf, 'cfw_trigger_' + name) & ~1
+        except KeyError:
+            if name == 'step' or require_split:
+                raise
+    assert len(entries) in (1, 3) and len(set(entries.values())) == len(entries), entries
+
+    def observe(cpu, entry):
+        caller = (cpu.mu.reg_read(UC_ARM_REG_LR) & ~1) - 4
+        site = roles[caller]
+        assert len(entries) == 1 or site == entry, (hex(caller), site, entry)
+        callback(cpu, site, caller)
+
+    for name, address in entries.items():
+        vp.hook_addr(address, lambda cpu, entry=name: observe(cpu, entry))
+
+
 def run(ppf, work):
     d = device(ppf, work)
     s, v = d.s, d.vp
@@ -59,13 +91,13 @@ def run(ppf, work):
     def mark(kind, *args):
         trace.append((phase, getattr(v, 'audio_blocks', 0), kind, *args))
 
-    def trigger(cpu):
+    def trigger(cpu, site, caller):
         st = cpu.mu.reg_read(UC_ARM_REG_R0)
         ctx = cpu.mu.reg_read(UC_ARM_REG_R1)
         t, i = locate(st)
         assert ctx == buf + b.BUF_CTX + (t - 1) * stride, (t, i, hex(st), hex(ctx))
         on = bool(cpu.mu.mem_read(st + b.STEP_MASK + 3, 1)[0] & 128)
-        pc = hex((cpu.mu.reg_read(UC_ARM_REG_LR) & ~1) - 4)
+        pc = hex(caller)
         row = [phase, v.audio_blocks, t, i, on, pc, positions(), [], serial]
         hits.append(row)
         active[:] = [row]
@@ -88,7 +120,7 @@ def run(ppf, work):
         if m[0] in (4, 5):
             mark('jack', m[0], m[6], m[7])
 
-    v.hook_addr(sym('trigger_step') & ~1, trigger)
+    hook_triggers(v, ppf, trigger)
     for name in ['cycle_step', 'pulse_source', 'jam_trigger']:
         v.hook_addr(sym(name) & ~1, lambda cpu, k=name: hook(cpu, k))
     v.hook_addr(b.code('fw_trigger_step'), lambda cpu: hook(cpu, 'stock'))
@@ -171,8 +203,8 @@ def check_trace(trace):
     # Independent reference: consecutive physical steps within each row,
     # including silences. Derive a common ordinal at equal forward speed.
     # Do not use the stock turn at event+10: Micro Move can suppress it.
-    grid = {'0x6010c562', '0x6006fbda', '0x49fbe'}
-    repeated = {'0x6010c39a', '0x6006fa12', '0x49d64'}
+    grid = {hex(s[2]) for s in SITES.values()}
+    repeated = {hex(s[0]) for s in SITES.values()}
     phases = list(dict.fromkeys(t[0] for t in trace if t[2] == 'step'))
     for phase in phases:
         events = [t for t in trace if t[0] == phase and t[2] == 'step']
