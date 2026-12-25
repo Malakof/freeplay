@@ -82,7 +82,7 @@ def as_read(c, pid):
 ALL = [0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 18, 19, 20]
 for x, nm in enumerate(names):
     vp.call_fn(step, rnd, -40)
-    vp.call_fn(step, rnd, 9 + x + 1 + 4 * int(x >= 8))  # step maps and In Scale+ have dedicated tests
+    vp.call_fn(step, rnd, 9 + x + 1 + 7 * int(x >= 8))  # step maps and In Scale+ have dedicated tests
     sel = vp.r32(rnd + 4)
     pairs = vp.r32(sel + 4)
     for j, c in enumerate(STEPS):

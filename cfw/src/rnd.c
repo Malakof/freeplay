@@ -15,10 +15,11 @@ extern u32 fw_rnd_samples[], fw_rnd_synths[]; /* stock type records: 0x64 B, +0 
 
 #define RND_TYPE 0x0c
 enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_THIN,
-       T_SWAP, T_SCAT, T_SCALE_PLUS, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
+       T_SWAP, T_SCAT, T_BEAT, T_LOOSE, T_DEGREES, T_SCALE_PLUS, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
 _Static_assert(T_THIN + 1 == RND_THIN && T_SWAP + 1 == RND_SWAP && T_SCAT + 1 == RND_SCAT, "step modes");
 static const char names[] = "Melodic Walk\0Octave Jump\0Mirror\0Humanize\0Accent\0Ratchet\0Chance Dice\0Action Dice\0"
-                            "Thin Out\0Swap Steps\0Scatter Steps\0In Scale+\0In Scale\0Note Length\0Call & Response\0Start Scatter";
+                            "Thin Out\0Swap Steps\0Scatter Steps\0Beat Accent\0Loose Timing\0Scale Walk\0"
+                            "In Scale+\0In Scale\0Note Length\0Call & Response\0Start Scatter";
 
 static int bank(void *rnd) { return U8(PTR(rnd, RND_SEL), SEL_SYNTH_BANK) != 0; }
 static int smax(void *rnd) { return bank(rnd) ? 3 : 9; }
@@ -68,6 +69,7 @@ void cfw_rnd_text(void *rnd, void *w)
 static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},
                                {SP_MICROMOVE, SP_VOLUME}, {SP_VOLUME, SP_VOLUME}, {SP_REPEAT_TYPE, SP_REPEAT_TYPE},
                                {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {255, 255}, {255, 255}, {255, 255},
+                               {SP_VOLUME, SP_VOLUME}, {SP_MICROMOVE, SP_MICROMOVE}, {SP_NOTE, SP_NOTE},
                                {SP_NOTE, SP_NOTE}, {SP_NOTE, SP_NOTE},
                                {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}};
 
@@ -195,6 +197,57 @@ static s32 in_scale(u32 t, s32 v, s32 lo, s32 hi, u32 draw, int outside)
     return n ? notes[below(draw, n)] : v;
 }
 
+/* The first sounding note anchors the line. Do one pass per track on Apply
+ * and replay only the requested prefix on preview. No mutable audio state. */
+static int sounding(const struct sel1 *q, void *p, s16 *note)
+{
+    return p && !(U8(p, STEP_MASK + 3) & (MASK_CXTL >> 24)) && get(q->trk, p, SP_NOTE, note) &&
+           (q->t < MOD_TRACKS || *note >= 12);
+}
+
+static void degrees(void *rnd, const struct sel1 *q, u32 a, u32 last, s32 *preview)
+{
+    if (!a || !CFW_EXT_CHECKED)
+        return;
+    u32 sc[2], d[3];
+    cfw_scale_of(q->t, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    s32 cur = -1;
+    s16 lo = 0, hi = 0;
+    for (u32 s = 0; s <= last; s++) {
+        void *st = trig(q, s);
+        s16 v;
+        if (!sounding(q, st, &v))
+            continue;
+        if (cur < 0) {
+            VFN(st, STEP_VT_RANGE, void, int, s16 *, s16 *)(st, SP_NOTE, &lo, &hi);
+            if (q->t >= MOD_TRACKS && lo < 12)
+                lo = 12;
+            if (v < lo || v > hi)
+                continue;
+            cur = v;
+            if (lo < v - 7) lo = v - 7;
+            if (hi > v + 7) hi = v + 7;
+            continue;
+        }
+        draws(rnd, q->t, s, d);
+        int dir = d[2] >> 31 ? 1 : -1;
+        for (u32 count = (below(d[1], 4) + 1) / 2; count; count--) {
+            s32 n = cur;
+            do n += dir; while (n >= lo && n <= hi && !(mask & (1u << ((n + 12 - sc[1] % 12) % 12))));
+            if (n < lo || n > hi)
+                break;
+            cur = n;
+        }
+        if (below(d[0], 100) < a && cur != v) {
+            if (!preview)
+                VFN(st, STEP_VT_SET_PARAM, void, int, int)(st, SP_NOTE, cur);
+            else if (s == last)
+                *preview = cur;
+        }
+    }
+}
+
 /* trig s's new value of parameter id (v: now) at a %: its own three draws, so the others don't move it */
 static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32 v)
 {
@@ -230,6 +283,17 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
     draws(rnd, q->t, s, d);
     VFN(st, STEP_VT_RANGE, void, int, s16 *, s16 *)(st, (int)id, &lo, &hi);
     int hit = below(d[0], 100) < a;
+    if (x == T_BEAT || x == T_LOOSE) {
+        if (!a || v < lo || v > hi || !sounding(q, st, &w))
+            return v;
+        if (x == T_BEAT)
+            return !(s & 3) || below(d[1], 400) < a ? v + (hi - v) * (s32)a / 100 : v - (v - lo) * (s32)a / 200;
+        if (!hit)
+            return v;
+        n = (s32)below(d[1], 8);
+        n = v + (n < 4 ? n - 4 : n - 3);
+        return n < lo ? lo : n > hi ? hi : n;
+    }
     if (x == T_SCALE || x == T_SCALE_PLUS || x == T_LENGTH || x == T_OCT) {
         if (!a || (U8(st, STEP_MASK + 3) & (MASK_CXTL >> 24)))
             return v;
@@ -289,9 +353,11 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
         return 0;
     off = (u32)((u8 *)st - pv - BUF_STEP0), t = off / BUF_TRACK_STRIDE, off = off % BUF_TRACK_STRIDE / BUF_STEP_SIZE;
     if (t >= NUM_TRACKS || off >= NUM_STEPS ||
-        !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR || x == T_REPLY ? NUM_STEPS : off, &q) || trig(&q, off) != st)
+        !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR || x == T_DEGREES || x == T_REPLY ? NUM_STEPS : off, &q) || trig(&q, off) != st)
         return 0; /* (another pattern's, or not selected) */
-    if (v && x == T_REPLY)
+    if (v && x == T_DEGREES)
+        degrees(rnd, &q, percent(rnd), off, v);
+    else if (v && x == T_REPLY)
         respond(rnd, &q, percent(rnd), off, v);
     else if (v)
         *v = val(rnd, &q, x, percent(rnd), off, id, *v);
@@ -331,6 +397,10 @@ void cfw_rnd_apply(void *rnd, void *pattern)
         u32 set[2][2] = {{0, 0}, {0, 0}};
         if (!pick(rnd, pattern, t, NUM_STEPS, &q))
             continue;
+        if (x == T_DEGREES) {
+            degrees(rnd, &q, a, NUM_STEPS - 1, 0);
+            continue;
+        }
         if (x == T_REPLY) {
             respond(rnd, &q, a, 0, 0);
             continue;

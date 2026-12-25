@@ -45,7 +45,7 @@ def run(ppf, work):
     s.run_ms(320)
     s.tap(3, after_ms=200)
     s.knob(9, 40, after_ms=250)
-    s.knob(9, -5, after_ms=320)
+    s.knob(9, -8, after_ms=320)
     vp.hook_addr(STOCK_HANDLER, jack)
     hle.enable_audio(vp)
     for name in ('Swap', 'Scatter'):

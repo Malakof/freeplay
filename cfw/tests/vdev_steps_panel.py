@@ -32,7 +32,7 @@ def run(ppf, work):
     print('PASS the rightmost select pad includes all hits and gaps on the track')
     s.tap(3, after_ms=180)
     s.knob(9, 40, after_ms=240)
-    s.knob(9, -4, after_ms=260)
+    s.knob(9, -7, after_ms=260)
     s.tap(0, after_ms=180)
     s.knob(9, 100, after_ms=300)
     leds = viewer.leds(vp)[:16]
