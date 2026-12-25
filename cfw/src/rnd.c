@@ -236,7 +236,7 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
                 delta = -delta;
             return v + delta < lo || v + delta > hi ? v : v + delta;
         }
-        /* Note Length: a step = 240 ticks. Scale the signed delta, not the
+        /* Note Length: a quarter note = 240 ticks. Scale the signed delta, not the
          * probability. Leave controller-only steps and the other bank alone. */
         if (q->t < MOD_TRACKS || !get(q->trk, st, SP_NOTE, &w) || w < 12)
             return v;
