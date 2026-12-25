@@ -171,7 +171,7 @@ def run(root, profile):
     # Accelerate to the last block of a 16-bit Drift counter. Preserve the
     # actual phase increment from the ARM binary and compare both neighbours.
     fresh_hit(b'Long run')
-    local = p.mod + 9508  # start of local[0], validated below
+    local = p.mod + 9548  # start of local[0], validated below
     assert e.r32(local) == 0 and e.r32(local + 32) == 1
     block()
     step = e.r32(local)

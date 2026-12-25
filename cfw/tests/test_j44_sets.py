@@ -21,7 +21,7 @@ EXTRA = slice(580, 588)
 
 def jam_layout(profile):
     """Ask the target compiler for field offsets, without adding test APIs to the firmware."""
-    fields = ('latch cycle_track line pulse_on pulse.state fill palette request cancel drop_latch '
+    fields = ('latch cycle_track line pulse_on auto_ref auto_len auto_warn pulse.state fill palette request cancel drop_latch '
               'reset_history loop_rows frozen dest hist[0].on hist[0].note hist[0].ch chord[0].held '
               'chord[0].n chord[0].sound chord[0].ch span gates accents').split()
     src = Path(__file__).resolve().parents[1]
@@ -106,10 +106,10 @@ def exercise(p, reference):
 
     p.e.stub(p.sym['cfw_jam_send'], sent)
     p.call('cfw_jam_audio', 900, 24000)  # consume reset from the preceding Open
-    targets = ['request', 'latch', 'cycle_track', 'line', 'pulse_on']
+    targets = ['request', 'latch', 'cycle_track', 'line', 'pulse_on', 'auto_ref']
     for key in targets:
         p.e.w32(at[key], 1)
-    for key in ('pulse.state', 'fill', 'loop_rows', 'frozen', 'hist[0].on', 'chord[0].held', 'chord[0].n'):
+    for key in ('pulse.state', 'fill', 'auto_len', 'auto_warn', 'loop_rows', 'frozen', 'hist[0].on', 'chord[0].held', 'chord[0].n'):
         p.e.w8(at[key], 1)
     for key, value in [('hist[0].note', 55), ('hist[0].ch', 2), ('chord[0].sound', 73), ('chord[0].ch', 3)]:
         p.e.w8(at[key], value)
@@ -121,7 +121,7 @@ def exercise(p, reference):
     p.switch('Factory')
     assert p.live() == defaults and p.call('cfw_fixed_mask', p.save) == 0
     assert all(not p.e.r32(at[key]) for key in targets), 'session transform leaked into factory set'
-    assert all(not p.e.r8(at[key]) for key in ('pulse.state', 'fill', 'loop_rows'))
+    assert all(not p.e.r8(at[key]) for key in ('pulse.state', 'fill', 'auto_len', 'auto_warn', 'loop_rows'))
     assert all(p.e.r8(at[key]) for key in ('cancel', 'drop_latch', 'reset_history'))
     assert all(p.e.r32(at[key]) == value for key, value in preferences.items())
     assert not any(p.e.mu.mem_read(at['dest'], 8)), 'MIDI destination leaked into new display'
