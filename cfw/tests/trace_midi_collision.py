@@ -2,10 +2,11 @@
 """Diagnostic for a short live octave echo following Stop (known limitation).
 
 Exit 1 when an old step release reaches the driver before the scheduled echo
-release, 0 when it does not, and 2 for an inconclusive trace. The real receiver
-determines whether the extra release actually shortens a voice.
+release, 0 when it does not, 2 for an inconclusive trace, and 3 for a test error.
+The real receiver determines whether the extra release actually shortens a voice.
 """
 import os
+import traceback
 
 import boards
 from unicorn.arm_const import UC_ARM_REG_R1
@@ -17,6 +18,9 @@ import hle
 
 
 def run(ppf, work):
+    pad_ms = int(os.environ.get('PAD_MS', '330' if PLAY else '355'))
+    if not 200 <= pad_ms <= 900:
+        raise ValueError('PAD_MS must be between 200 and 900')
     d = jack_track(ppf, work)
     s, v = d.s, d.vp
     driver = 'midi_jack' if PLAY else 'synth_in'
@@ -45,8 +49,6 @@ def run(ppf, work):
     if not PLAY:
         v.w32(save + 1332, 0x98000a23)
     events.clear()
-    pad_ms = int(os.environ.get('PAD_MS', '330' if PLAY else '355'))
-    assert 200 <= pad_ms <= 900
     s.tap(BTN_PLAY, hold_ms=35, after_ms=130)
     s.tap(BTN_PLAY, hold_ms=35, after_ms=pad_ms - 200)
     pad = v.audio_blocks
@@ -85,4 +87,9 @@ def run(ppf, work):
 
 
 if __name__ == '__main__':
-    main(run)
+    try:
+        main(run)
+    except Exception:
+        # Keep a broken harness, emulator stop or bad input distinct from the known collision.
+        traceback.print_exc()
+        raise SystemExit(3)
