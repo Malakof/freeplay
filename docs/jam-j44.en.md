@@ -34,4 +34,4 @@ The name determines the file path `/Projects/cfwMod.<name>`. Two projects with t
 
 Compatibility was checked **from older formats into Jam**. J19 and earlier versions may ignore recent settings or overwrite a future format. To go back, use your pre-test backup on a separate card.
 
-The [in-memory ARM test](../cfw/tests/test_j44_sets.py) passed on all three profiles for 11 project settings formats and 10 workspace formats. The old two-LFO format loads from the project file only. Demo and virtual panel checks are in progress. No hardware results yet.
+The [in-memory ARM test](../cfw/tests/test_j44_sets.py) passed on all three profiles for 11 project settings formats and 10 workspace formats. The old two-LFO format loads from the project file only. The [factory project test](../cfw/tests/vdev_factory_projects.py) opened 27 demos on virtual Play+ and the 18 shared demos on each virtual Play. Project folders, patterns, variations and samples passed the integrity checks. The firmware updated some workspace copies of `settings`. See [results and limits in French](jam-campagne.fr.md#j44a). Sound and hardware behaviour are unverified.

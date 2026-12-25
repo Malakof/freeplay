@@ -218,13 +218,33 @@ Sur 1 536 origines par profil, la section masquée de `cfw_art_defer` sans col
 
 **[Lecture des projets](jam-j44.fr.md).** Le prototype `55b0a03` incorpore J42a. Le [banc ARM](../cfw/tests/test_j44_sets.py) compare les réglages absents à J19. Les onze formats de projet et les dix de reprise passent sur les trois profils. Les options Fixed et TRG reconnues survivent au changement de projet. Une boucle gelée cesse de masquer sa rangée dès le chargement. Les deux notes actives de Loop et Step ARP reçoivent chacune une seule fin au bloc audio suivant. Les préférences du menu restent en mémoire, les transformations actives reviennent au repos. Aucun champ ajouté.
 
+### Projets d’usine et transitions
+
+Le [banc de façade](../cfw/tests/vdev_factory_projects.py) charge chaque démo par **File → Open Project**, sur une copie de carte virtuelle vierge sans fichier auxiliaire homonyme. Chaque profil utilise son propre démarrage, lié à l’empreinte de l’image J44. Les démos, les cartes et leurs données restent privées.
+
+| Profil | Ouvertures réussies | `settings` modifié dans la copie de travail | Durées cumulées des cas |
+|---|---:|---:|---:|
+| Play+ 1.3.0 | 27/27 | 20 | 849,1 s |
+| Play RT 1.6.0 | 18/18 | 18 | 527,5 s |
+| Play K66 1.6.0 | 18/18 | 18 | 711,3 s |
+
+Les 18 démos communes figurent aussi dans les 27 de la Play+. Les neuf exclusives Play+ restent sur leur modèle. Les contrôles portent sur 352 motifs, 402 variantes et 3 313 WAV des dossiers `samples/` distincts. Les huit WAV annexes de House sont contrôlés dans l’arborescence d’origine et exclus du décompte de son pool. Les empreintes des fichiers sources, des dossiers copiés, des motifs, des variantes et des WAV de travail concordent. Les 2 376 octets de réglages Jam restent identiques aux défauts du démarrage propre. La copie de travail de `settings` change dans 56 cas. Son équivalence fonctionnelle et sonore reste à vérifier. Le test ouvre les projets sans lancer la lecture.
+
+**Façade et MIDI.** Sur les trois profils, le [test de transition](../cfw/tests/vdev_j44_transition.py) affiche le menu pendant un accord maintenu. La fin de la note 38 arrive au pilote au bloc 319 pour une attaque à 318. Les huit attaques ont chacune une fin. Après **New Project** et séparément **Open Project**, Latch est désactivé et aucune reprise ne survient pendant les 620 ms observées. Le test prépare le réglage ARP en mémoire puis joue les touches par la façade. Sur Play+, la route indiquée vaut 0 mais le clavier joue sur le synthé interne, route 32. Le banc suit le pilote effectif. La libération vient de Menu. Le chemin de secours `drop_latch` reste à exercer sans cet appui.
+
+**Loop.** Les trois rejeux `--loop` maintiennent la boucle gelée jusqu’à la sélection du projet. Les quatre émissions de la note 60 ont leur fin. La même rangée rejoue uniquement la note 69 sauvegardée. Au total, les trois variantes du banc de transition passent sur les trois profils.
+
+**Régressions.** Le rejeu des 24 scénarios ciblés de notes et de relâchement passe sur J44, tout comme les 31 003 paires Jack et USB par profil en une heure simulée. La ligne de version en mémoire contient le suffixe complet mais le dessin le coupe, y compris après sélection. L’avertissement de fichier refusé a été [capturé sur Play+ virtuelle](../screens/jam/j44-settings-unsaved.png).
+
+### Sauvegarde et ressources
+
 **Protection.** J19 et J42a remplaçaient un fichier de signature inconnue à la première édition. J44a garde le fichier ouvert puis refusé après deux éditions, un redémarrage avec copie de travail valide et un enregistrement sous le même nom. Même règle si une autre destination contient des réglages non reconnus. Une destination neuve récupère les valeurs courantes. `Settings unsaved` est proposé jusqu’à ce que l’interface soit prête, dans la limite de 254 tentatives. Un fichier valide plus long conserve sa fin lors d’une écriture en place. [Cas non garantis](jam-integration.fr.md#compatibilité-des-sets) dont échec d’ouverture, collision de noms et changement de génération.
 
 **Coût mesuré par rapport à J42a.** Dans l’ordre Play+, Play RT, Play K66, le bloc ajouté consomme 144 / 416 / 224 octets de plus. K66 récupère aussi un octet dans les noms automatiques. Les marges des autres régions du tableau J42a sont inchangées. Les 149 objets de mesure sont identiques aux objets de production locale. `struct jam` reste à 4 076 octets, `cfw_mod` à 9 844 et le fichier à 2 376. Aucun stockage permanent supplémentaire.
 
 **Pile.** Une première compilation imbriquait les deux zones de lecture avec 5 208 / 5 216 / 5 216 octets pour le chemin `cfw_mod_tick → load`. En isolant `load_ws`, la boucle principale requiert 304 / 312 / 312 octets. Les deux lectures successives utilisent respectivement 2 536 / 2 544 / 2 544 et 2 576 octets. Le plus grand sous-total est donc de 2 880 / 2 888 / 2 888 octets. Comparer ces cadres compilés à chaque modification des options d’optimisation. Restent les appels du système de fichiers, l’interruption audio et le pic réel sur appareil. Aucune lecture de carte ajoutée en interruption.
 
-**Revue du code.** Fable high accepte le prototype en émulation sous réserve de la façade d’usine et du relâchement Latch. Le code confirme que `mute` reflète les mutes et solos de la grille pour Loop, `write` désigne la prochaine entrée de son historique vidé et `classic` rend les pads Perform à leur comportement d’origine. Aucun de ces champs n’active un effet sur un projet neuf. Avant diffusion, traiter l’erreur d’ouverture, mesurer le délai réel de l’avertissement et revérifier la pile. L’édition d’un nouveau format attend une protection contre les copies de reprise d’ancienne génération.
+**Revue du code.** Après lecture des résultats, Fable high lève les réserves sur le chargement des démos et la libération par Menu. Le verdict est favorable en émulation. Les rejeux de Loop et d’Open avec Latch ont été vérifiés séparément après cet avis. Le code confirme que `mute` reflète les mutes et solos de la grille pour Loop, `write` désigne la prochaine entrée de son historique vidé et `classic` rend les pads Perform à leur comportement d’origine. Aucun de ces champs n’active un effet sur un projet neuf. Avant diffusion, traiter l’erreur d’ouverture, mesurer le délai réel de l’avertissement et revérifier la pile. L’édition d’un nouveau format attend une protection contre les copies de reprise d’ancienne génération.
 
 ### Sortie de la vague A
 

@@ -8,7 +8,7 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - [Opening older projects and factory sets](docs/jam-j44.en.md) clears active Jam transformations while keeping session preferences. Missing settings get neutral defaults. The firmware menu label contains the **J44** suffix but clips it on screen. This build includes J42a. [Guide français](docs/jam-j44.fr.md)
 - **Settings unsaved** warns that Jam rejected the project settings file and will skip writing it. Use **Save Project As** with an unused name. Older firmware may overwrite newer formats.
-- In-memory ARM checks passed for 11 project formats and 10 workspace formats on Play+, RT and K66. Demo and virtual panel checks are in progress. Hardware testing is pending.
+- In-memory ARM checks passed for 11 project formats and 10 workspace formats on Play+, RT and K66. All 63 factory demo and board combinations loaded in emulation. The project directories stayed intact. The firmware updated some workspace settings. Listening and hardware checks are pending.
 
 ### J42a · Step ARP and Slicer
 
