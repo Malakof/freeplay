@@ -11,7 +11,7 @@ from unicorn.arm_const import UC_ARM_REG_R1, UC_ARM_REG_SP
 import hle
 
 
-def run(ppf, work):
+def jack_track(ppf, work):
     sha = hashlib.sha256(Path(ppf).read_bytes()).hexdigest()
     snap = str(work / f'{Path(ppf).name}.{sha[:10]}.boot.snap')
     if not os.path.exists(snap):
@@ -19,7 +19,6 @@ def run(ppf, work):
     d = Device(ppf, snap)
     s, vp = d.s, d.vp
     print(vp.profile['name'], sha)
-    rnd = d.ctrl + 0x160
     s.run_ms(300)
     vp.inputs.button(BTN_SHIFT, 0)
     s.run_ms(70)
@@ -32,6 +31,12 @@ def run(ppf, work):
     s.knob(2, -40, after_ms=250)
     vp.inputs.pad(0, 0, 1)
     s.run_ms(250)
+    return d
+
+
+def run(ppf, work):
+    d = jack_track(ppf, work)
+    s, vp, rnd = d.s, d.vp, d.ctrl + 0x160
     st = d.step(8, 0)
     vp.call_fn(d.vfn(st, 0x10), st, 1, 240)  # one beat
     vp.call_fn(d.vfn(st, 0x10), st, 6, 60)

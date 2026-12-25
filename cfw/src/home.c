@@ -686,10 +686,10 @@ static void pct(char *b, s32 lo, s32 hi, s32 div)
     ui_put_s(p, "%");
 }
 
-/* a bank-2 trig's Note Length (240 a step) as "1.00" steps */
+/* a bank-2 trig's Note Length (60 a step) as "1.00" steps */
 void cfw_len_text(char *b, s32 v)
 {
-    u32 q = (u32)(v < 0 ? 0 : v) * 100u / 240u;
+    u32 q = ((u32)(v < 0 ? 0 : v) * 100u + 30u) / 60u;
     char *p = ui_put_s(ui_put_u(b, q / 100), ".");
     *p++ = (char)('0' + q / 10 % 10), *p++ = (char)('0' + q % 10), *p = 0;
 }
