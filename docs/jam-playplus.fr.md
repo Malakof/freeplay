@@ -1,5 +1,7 @@
 # Quels ports d’envyu pour jouer en direct sur Play et Play+ ?
 
+[English](jam-playplus.en.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.fr.md)
+
 Ce classement concerne la branche expérimentale J2, basée sur [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) et [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f). **[J2](jam-j2.fr.md) inclut les cinq premières entrées du classement sur les trois profils** et conserve les [correctifs MIDI de J1](jam-j1.fr.md#correctifs-midi). Beat Slicer reste propre à la Play+. Les 13 fonctions du classement existent dans les sources d’envyu. Les idées inspirées d’autres machines figurent à part.
 
 ## Plan de travail
@@ -19,7 +21,7 @@ Chaque étape conserve les commandes FreePlay existantes autant que possible. Me
 2. **In Scale** à faible dose pour varier une ligne mélodique dans sa gamme. Appliquer le résultat, puis essayer **Note Length** sur une piste MIDI pour faire varier le phrasé sans changer les hauteurs.
 3. **Arp Converge, Diverge et Pinky** avec la vitesse 1/2 pour transformer des accords tenus sur un synthé externe. Avant tout essai en concert, vérifier que Stop interrompt la génération sur le bon port et le bon canal.
 
-**Thin Out** reste à étudier. Il faudrait préécouter les suppressions de pas tout en gardant la grille et l’annulation cohérentes. La synthèse de batterie en direct est également différée. Le [générateur de kit DS](jam-j1.fr.md#batterie-ds-sans-changer-de-firmware) fonctionne déjà sur ordinateur.
+Lors du classement J2, **Thin Out** restait à étudier. [J3](jam-j3.fr.md) l’a ajouté avec préécoute, affichage sur les pads et annulation. [J4](jam-j4.fr.md) y ajoute les variations de placement et les notes hors gamme. La synthèse de batterie en direct est également différée. Le [générateur de kit DS](jam-j1.fr.md#batterie-ds-sans-changer-de-firmware) fonctionne déjà sur ordinateur.
 
 Pour un jam avec les deux mains sur la grille, **CC-Motion** et **Loop MIDI** sont les objectifs les plus intéressants à plus long terme. Les deux dépendent d’une gestion fiable de l’arrêt et du relâchement des pads.
 
@@ -51,9 +53,9 @@ La priorité reste aux ports d’envyu. Ces trois idées sont des pistes à chif
 
 | Idée et inspiration | Adaptation proposée pour FreePlay | Coût et limite |
 |---|---|---|
-| **PLACE → Shuffle** inspiré de [Mutate sur Circuit Rhythm](https://userguides.novationmusic.com/hc/en-gb/articles/25494352385810-Using-Circuit-Rhythm-s-patterns) | Garder les pas de batterie en place et redistribuer les tranches de Beat entre eux. Prévoir un aperçu numéroté stable, Back pour abandonner et un seul Undo après validation. | Première piste à essayer. Réutiliser [le placement sur les pas existants](../cfw/src/slicer.c#L307-L349). Vérifier que les silences, les accents et les coupes restent intacts. |
-| **ARP Latch** inspiré du [Novation SL MkIII](https://userguides.novationmusic.com/hc/en-gb/articles/25626813121298-Using-the-SL-MkIII-s-Arpeggiators-Arp) | Jouer un accord, lâcher les pads pour tourner les contrôleurs, puis remplacer l’accord au prochain appui. | Après la correction de Stop uniquement. [L’arpège reçoit aussi les notes du séquenceur](../cfw/src/midifx.c#L176-L222). Différer si on ne peut pas isoler le jeu aux pads. |
-| **LFO TRG** inspiré du [Digitakt, § 11.7.7](https://www.elektron.se/media/2026/10/Digitakt-User-Manual_ENG_OS1.54_260930.pdf#page=49) | Relancer le mouvement du filtre à chaque frappe sur une piste de samples. | [La phase du LFO est partagée](../cfw/src/mod.c#L211-L226). Différer si une frappe de caisse claire déplace aussi le filtre de la basse. |
+| **PLACE → Shuffle** inspiré de [Mutate sur Circuit Rhythm](https://userguides.novationmusic.com/hc/en-gb/articles/25494352385810-Using-Circuit-Rhythm-s-patterns) | Garder les pas de batterie en place et redistribuer les tranches de Beat entre eux. Prévoir un aperçu numéroté stable, Back pour abandonner et un seul Undo après validation. | Première piste à essayer. Réutiliser [le placement sur les pas existants](https://github.com/Malakof/freeplay/blob/2be8c758aca6957e501f587a70bf29f9824b8ec2/cfw/src/slicer.c#L307-L349). Vérifier que les silences, les accents et les coupes restent intacts. |
+| **ARP Latch** inspiré du [Novation SL MkIII](https://userguides.novationmusic.com/hc/en-gb/articles/25626813121298-Using-the-SL-MkIII-s-Arpeggiators-Arp) | Jouer un accord, lâcher les pads pour tourner les contrôleurs, puis remplacer l’accord au prochain appui. | Après la correction de Stop uniquement. [L’arpège reçoit aussi les notes du séquenceur](https://github.com/Malakof/freeplay/blob/2be8c758aca6957e501f587a70bf29f9824b8ec2/cfw/src/midifx.c#L223-L279). Différer si on ne peut pas isoler le jeu aux pads. |
+| **LFO TRG** inspiré du [Digitakt, § 11.7.7](https://www.elektron.se/media/2026/10/Digitakt-User-Manual_ENG_OS1.54_260930.pdf#page=49) | Relancer le mouvement du filtre à chaque frappe sur une piste de samples. | [La phase du LFO est partagée](https://github.com/Malakof/freeplay/blob/2be8c758aca6957e501f587a70bf29f9824b8ec2/cfw/src/mod.c#L211-L226). Différer si une frappe de caisse claire déplace aussi le filtre de la basse. |
 
 Pour la modulation, essayer d’abord le [mode unipolaire d’envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/lfo.c#L319-L325). Avec une profondeur positive, le filtre peut s’ouvrir à partir de sa valeur de départ sans redescendre en dessous. Vérifier que les projets existants conservent leur modulation bipolaire.
 

@@ -1,5 +1,7 @@
 # J3 · Echo et Thin Out
 
+[English](jam-j3.en.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.fr.md)
+
 Sur **Play+ 1.3.0** et **Play 1.6.0** (RT et K66), cette [révision expérimentale](https://github.com/Malakof/freeplay/tree/357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e) reprend deux échos et un générateur rythmique de [play-envyu](https://github.com/envyuu/play-envyu/tree/f82b95f). Les captures viennent du panneau virtuel de la Play+. Les essais sur machine restent à faire.
 
 ## Faire rebondir une note ou monter la vélocité
@@ -33,7 +35,7 @@ Sur une piste MIDI ou de samples, programmer huit pas consécutifs puis resélec
 
 - Jusqu’à 74 %, les pas 1, 5, 9, 13 et leurs équivalents sur les pages suivantes restent protégés. À 50 % sur les huit pas de l’exemple, trois des six autres pas sont écartés. Il en reste cinq.
 - À partir de 75 %, tous les déclenchements éligibles participent au tirage. Le résultat peut donc changer en franchissant ce seuil. À 100 %, au moins un déclenchement éligible reste sur chaque piste qui en avait un.
-- Les pads des pas écartés s’assombrissent. Revenir à 0 % pour retrouver la phrase, ou appuyer sur **Apply** pour désactiver les déclenchements écartés et remettre le montant à zéro. Pour annuler après Apply, quitter la page avec **Back**, puis utiliser **Shift + Back**.
+- Les pads des pas écartés s’assombrissent. Revenir à 0 % pour retrouver la phrase, ou appuyer sur **Save** pour désactiver les déclenchements écartés et remettre le montant à zéro. Pour annuler après validation, quitter la page avec **Back**, puis utiliser **Shift + Back**.
 
 Le tirage porte sur les pas sélectionnés dans la longueur de la piste. Il ignore les trous, les pas de verrouillage seuls et les pas MIDI **No Note**. Un pas qui porte une note et des contrôleurs peut être écarté avec ses contrôleurs. La protection d’un pas ne garantit pas un son à chaque tour si une condition de lecture s’applique.
 

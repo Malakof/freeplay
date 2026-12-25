@@ -1,10 +1,12 @@
 # J2 · Variations mélodiques et rythmiques
 
+[English](jam-j2.en.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.fr.md)
+
 La [révision J2](https://github.com/Malakof/freeplay/tree/2be8c758aca6957e501f587a70bf29f9824b8ec2) ajoute six fonctions d’[envyu](https://github.com/envyuu/play-envyu/tree/f82b95f) sur **Play+ 1.3.0 et Play 1.6.0**, révisions RT1062 et K66. Elle inclut aussi [Call & Response et les correctifs MIDI de J1](jam-j1.fr.md). Beat Slicer reste propre à la Play+. Les essais sont faits sur les firmwares émulés. Il n’existe pas de version J2 publiée pour installation.
 
 ## Essayer sur une phrase
 
-Programmer quelques notes espacées, resélectionner la piste après la saisie des pas, puis lancer la lecture. Sur la page **Randomize**, la rangée du bas choisit le type et celle du haut règle son effet. Ramener le réglage à zéro pour retrouver la phrase initiale. **Apply** conserve la préécoute. Quitter la page avec **Back**, puis faire **Shift + Back** une fois pour annuler.
+Programmer quelques notes espacées, resélectionner la piste après la saisie des pas, puis lancer la lecture. Sur la page **Randomize**, la rangée du bas choisit le type et celle du haut règle son effet. Ramener le réglage à zéro pour retrouver la phrase initiale. La touche **Save** applique la variation au motif. Quitter la page avec **Back**, puis faire **Shift + Back** une fois pour annuler.
 
 | In Scale | Note Length |
 |---|---|

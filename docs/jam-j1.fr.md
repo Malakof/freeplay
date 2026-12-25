@@ -1,5 +1,7 @@
 # J1 · Jouer avec Call & Response
 
+[English](jam-j1.en.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.fr.md)
+
 La [révision J1](https://github.com/Malakof/freeplay/tree/33ec72fdde344f2e27f33a63fc2377f086f465ba) ajoute **Call & Response** et deux correctifs MIDI à la Play+ 1.3.0 et aux deux révisions de la Play 1.6.0. [Beat Slicer](beat-slicer.md) reste réservé à la Play+. Les images J1 ont été testées en émulation. Aucun appareil physique n’a été flashé et les fichiers d’installation 1.0.2 du dépôt ne contiennent pas J1.
 
 Les chiffres ci-dessous correspondent à J1. La [révision J2](jam-j2.fr.md) reprend ces fonctions et ajoute les variations de gamme et de durée ainsi que trois arpèges et la cadence 1/2.
@@ -11,7 +13,7 @@ Les chiffres ci-dessous correspondent à J1. La [révision J2](jam-j2.fr.md) rep
 1. Programmer quatre ou huit notes sur une piste MIDI ou de samples. **Resélectionner la piste après la saisie des pas**. En l’absence de sélection, les valeurs restent vides.
 2. Ouvrir **Randomize**, choisir la rangée **Type** et tourner jusqu’à **Call & Response**. Sur les pistes de samples, le type suivant est Start Scatter.
 3. Revenir à la rangée du haut et écouter en lecture. À 100 %, sur huit notes, les notes 5 à 7 reprennent les hauteurs 1 à 3. La huitième reprend la quatrième avec une variation d’un ou deux degrés dans la gamme de la piste. Le rythme, les vélocités et les contrôleurs restent en place.
-4. Redescendre à 0 % pour réentendre la phrase intacte. Utiliser la commande Apply habituelle de Randomize pour écrire la préécoute, puis **Back** pour quitter la page et **Shift + Back** pour annuler.
+4. Redescendre à 0 % pour réentendre la phrase intacte. Appuyer sur **Save** dans Randomize pour écrire la préécoute, puis **Back** pour quitter la page et **Shift + Back** pour annuler.
 
 Chaque piste est traitée séparément dans l’ordre des pas sélectionnés. Les silences, les pas de verrouillage seuls et les pas MIDI « No Note » sont exclus. Sur cinq notes, la troisième reste intacte. Le pourcentage règle la probabilité de remplacer chaque note de réponse, y compris la dernière. La graine reste fixe entre préécoute et application. Aux limites de hauteur, le moteur peut repartir dans l’autre sens. [Algorithme d’origine dans envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c#L403-L416).
 
