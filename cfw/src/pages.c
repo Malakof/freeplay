@@ -1198,6 +1198,7 @@ static float flog2(float x)
 void cfw_v3_boxes(const char *const *lab, const char *const *val, const char *const *unit, s32 active, u32 acc, int n)
 {
     const int gx0 = V3_X0, gx1 = V3_X1, bw = (gx1 - gx0 - 3 * (n - 1)) / n, by0 = 150, by1 = UI_KEYS_Y - 3;
+    const int pad = n == 6 ? V3_SIX_PAD : 6;
     if (active < 0) /* none active (-1: every flag bit set, V3_SMALL too) */
         active = 0xff;
     const u32 f0 = active & V3_SMALL ? UI_L : UI_XL; /* each value its own size (user, 2026-11-29: one long value
@@ -1209,9 +1210,9 @@ void cfw_v3_boxes(const char *const *lab, const char *const *val, const char *co
         ui_rect(on ? ui_shade(acc, 210) : UI_CARD, bx, by0, bx + bw, by1, 5);
         if (on)
             ui_rect(acc, bx, by0, bx + bw, by0 + 3, 0);
-        ui_text(bx + 6, by0 + 8, UI_S, on ? acc : UI_SUB, 0, lab[k]);
+        ui_text(bx + pad, by0 + 8, UI_S, on ? acc : UI_SUB, 0, lab[k]);
         const char *u = unit ? unit[k] : 0;
-        int uw = u && u[0] ? ui_text_w(UI_S, u) + 2 : 0, room = bw - 12 - uw;
+        int uw = u && u[0] ? ui_text_w(UI_S, u) + 2 : 0, room = bw - 2 * pad - uw;
         char v[24];
         u32 f = f0;
         while (f > UI_S && ui_text_w(f, val[k] ? val[k] : "") > room) /* (down to 12 px before it is cut: user, 2026-12-07) */
@@ -1219,9 +1220,9 @@ void cfw_v3_boxes(const char *const *lab, const char *const *val, const char *co
         ui_fit(v, sizeof v, val[k], f, room); /* still too long: shortened, "Chromatic" -> "Chrom." */
         static const u8 vh[UI_FONTS] = {12, 16, 20, 26}, uy[UI_FONTS] = {0, 3, 7, 12}; /* the value's height, its unit's drop */
         int vy = by1 - 8 - vh[f];
-        ui_text(bx + 6, vy, f, on ? UI_TEXT : 0xd8d8de, 0, v);
+        ui_text(bx + pad, vy, f, on ? UI_TEXT : 0xd8d8de, 0, v);
         if (uw)
-            ui_text(bx + 6 + ui_text_w(f, v) + 2, vy + uy[f], UI_S, UI_SUB, 0, u);
+            ui_text(bx + pad + ui_text_w(f, v) + 2, vy + uy[f], UI_S, UI_SUB, 0, u);
     }
 }
 

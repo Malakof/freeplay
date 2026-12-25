@@ -28,6 +28,7 @@ def run(ppf, work):
     edit(1)
     uni = old[:6] + b'\x55\xaa' + old[8:]
     assert settings() == uni, settings().hex()
+    assert str(uni[4]) in d.texts(), d.texts()[-14:]
     s.shot(str(work / 'lfo-uni.png'))
     s.tap(BTN_TOP, after_ms=200)
     assert d.tiles() == ['LFO 2', 'MAP'] and settings() == uni
@@ -45,7 +46,7 @@ def run(ppf, work):
     assert settings()[1] == 1
     s.turn(-3, after_ms=150)
     edit(1 if old[3] < 11 else -1)
-    assert settings()[3] != old[3] and settings()[4:] == old[4:]
+    assert settings()[2] == old[2] and settings()[3] != old[3] and settings()[4:] == old[4:]
     print('PASS POL Bi -> Uni -> Bi, independent LFO 2, original sync divider')
     return not v.stopped
 
