@@ -978,7 +978,7 @@ void cfw_mod_tick(void *app)
         int same = m->loaded && (len >= PROJ_NAME_LEN - 1 || (u8)name[PROJ_NAME_LEN - 1] == NAME_MARK) && same_name(m->name, name);
         int ondisk = path[0] == '/' && path[1] != 0;
         if (!same) {
-            cfw_slicer_unlatch();
+            cfw_slicer_unlatch(); /* includes active pad readers, even on a project-wide pool reset */
             if (!ondisk) /* "/": a new project, or the last one reopened from the workspace after a restart: saved if its
                           * folder is on the card (user, 2026-11-20: the LFOs were lost after a restart) */
                 ondisk = project_saved(name);

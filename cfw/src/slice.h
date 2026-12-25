@@ -24,7 +24,9 @@ struct cfw_view {
     u8 cx_a[2];   /* actions 2 / 3 as stock values (0 none) */
     u8 pe_back;   /* Edit patch: Shift + Back's press was ours, so its hold and release are too (patchedit.c) */
     u8 booted;    /* this boot's first main-loop pass done (hooks.c cfw_app_update) */
-    u8 spare[3];  /* (free) */
+    volatile u8 audition; /* track bits owned by Slicer pads until stock's next note (audio interrupt) */
+    volatile u8 pool_busy; /* a pool operation may dispatch input from its progress callback */
+    u8 spare;
     u8 mode;      /* the dialog card (WMODE_DIALOG): 1 = stock's question screen shows a file list (menu.c) */
     u8 wmode;     /* what the widget was created for: 0 none, WMODE_* below */
     u8 shift;     /* bit 0: Shift (button 10) held; bit 1: a FreePlay Shift combo was used in this hold (hooks.c) */
@@ -206,6 +208,8 @@ enum { US_THRU, US_REVERB, US_DELAY, US_OPT }; /* cfw_state.usb_set: THROUGH, th
 void cfw_ram_check(void);
 extern struct cfw_state cfw_ram;
 _Static_assert(sizeof(struct cfw_state) <= 256, "cfw_state must fit the 256-byte scratch RAM window");
+_Static_assert(__builtin_offsetof(struct cfw_state, view.audition) == 45 &&
+                   __builtin_offsetof(struct cfw_state, view.pool_busy) == 46, "tests/slicer_audition.py: pad ownership");
 _Static_assert(__builtin_offsetof(struct cfw_state, view.ext) == 51 && __builtin_offsetof(struct cfw_state, mfx) == 156 &&
                    __builtin_offsetof(struct cfw_state, meter) == 168 && sizeof(struct cfw_meter) == 64,
                "tests/jam_meter.py: ext, MIDI FX and meter snapshot");
@@ -251,6 +255,7 @@ const char *cfw_psw_name(u32 slot, u32 idx); /* a held trig's PATCH box: the nam
 /* Audio-IRQ edit lock, nested like the stock code's (counter fw_edit_lock_depth). */
 void cfw_edit_lock(void);
 void cfw_edit_unlock(void);
+void cfw_stop_auditions(u32 from); /* hooks.c: stop pad readers on moving PCM (0: all pad readers) */
 
 /* Append an action item whose std::function captures ctx and calls inv(&capture). */
 void cfw_add_action(void *ctx, void *menu, const char *label, void (*inv)(void *const *));
