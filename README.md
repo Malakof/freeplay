@@ -1,10 +1,16 @@
 # FreePlay
 
-## Play and Play+ · J5–J10
+## Play and Play+ · J11–J15
 
-**After J10** · [What comes next, including Torso T‑1 and Elektron](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.fr.md)
+**After J15** · [What comes next, including Torso T‑1 and Elektron](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.en.md) · [Feuille de route détaillée en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-roadmap.fr.md)
 
 [Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Tests and limits](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.en.md) · [Essais et limites](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-tests.fr.md)
+
+**Try a four-pass bass line.** Open **Menu → Jam**, select a MIDI row in **Cycles** and set the four passes to Base, Short, Base and Long Loud. To keep an arpeggio going while you turn knobs, enable **ARP Latch** and use the isometric keyboard. On Play+, the [patch LFO guide](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j11.en.md) shows how to modulate a synth filter.
+
+| Hold an arpeggio | Vary the gate and velocity | Invert a chord |
+|---|---|---|
+| [![ARP Latch enabled](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/latch-menu.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/latch-menu.png) | [![Four cycles on the virtual Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/cycles.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/cycles.png) | [![Inv Up Strum on MIDI step 1](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/voicing.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@56d2ec3ef6d35c8590bd3c12518b65be8e2c689d/screens/jam/voicing.png) |
 
 To try the MIDI effects, put four notes on consecutive steps and select the track with its rightmost pad. Start playback and press **Perform**. Hold a **Delay** pad for echoes, a **Reverb** pad to sweep an external synth’s CC or a **Loop** pad to repeat the last beat. Release the pad to finish.
 
@@ -17,6 +23,11 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 | Jam guides | English | Français |
 |---|---|---|
+| J15 | [Chord inversions and Strum](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j15.en.md) | [Renversements et Strum](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j15.fr.md) |
+| J14 | [Four cycles per track](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j14.en.md) | [Quatre cycles par piste](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j14.fr.md) |
+| J13 | [ARP Latch](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j13.en.md) | [Maintien d’arpège](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j13.fr.md) |
+| J12 | [Loop Gate and Loop Velocity](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j12.en.md) | [Durée et vélocité en boucle](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j12.fr.md) |
+| J11 | [Jam options, audio load and synth LFOs](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j11.en.md) | [Menu Jam, charge audio et LFO des synthés](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j11.fr.md) |
 | J10 | [MIDI Loop and reverse](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j10.en.md) | [Boucle MIDI et lecture inversée](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j10.fr.md) |
 | J9 | [Strum and per-step arpeggios](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j9.en.md) | [Strum et arpèges par pas](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j9.fr.md) |
 | J8 | [CC Motion on Reverb pads](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j8.en.md) | [CC-Motion sur les pads Reverb](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j8.fr.md) |
