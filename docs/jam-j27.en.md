@@ -4,6 +4,8 @@
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** With **TRG**, a kick filter can restart at the same point on each hit while a bass follows the same LFO uninterrupted. Choose this separately for each LFO and sample track. The J19 beta and J24M kit lack this feature.
 
+[![LFO TRG on track 1 · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/lfo-trg.png)](../screens/jam/lfo-trg.png)
+
 ## Try it with two tracks
 
 1. In a project copy, put a kick with a long tail on steps 1, 6 and 12 of track 1. Put a sustained bass sample on track 2. Set both low-pass filters halfway.

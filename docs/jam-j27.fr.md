@@ -4,6 +4,8 @@
 
 **Prototype pour Play+ 1.3.0 et Play 1.6.0 (RT et K66).** Avec **TRG**, le filtre d’une grosse caisse peut repartir au même point à chaque frappe pendant qu’une basse suit le même LFO sans interruption. Le choix se fait par LFO et par piste de samples. La bêta J19 et le kit J24M ne proposent pas cette fonction.
 
+[![LFO TRG sur la piste 1 · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/lfo-trg.png)](../screens/jam/lfo-trg.png)
+
 ## Essayer avec deux pistes
 
 1. Dans une copie du projet, place une grosse caisse avec une longue résonance aux pas 1, 6 et 12 de la piste 1. Sur la piste 2, place une basse tenue. Règle leurs filtres passe-bas à mi-course.

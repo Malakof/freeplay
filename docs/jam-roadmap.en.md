@@ -2,7 +2,7 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20–J24 are in development. See the [progress log in French](jam-campagne.fr.md) for individual test status. Slicer prototypes cover J25 and J31–J33. Hardware validation is still pending.
+**Live performance on Play+ and MIDI come first.** The J19 beta addresses late note releases after Stop and reduces work in selected audio and MIDI routines. J20–J24 are in development. See the [progress log in French](jam-campagne.fr.md) for individual test status. Prototypes cover J25–J27 and J31–J33. Hardware validation is still pending.
 
 ## Suggested order
 
@@ -16,8 +16,8 @@ Start with reversible performance gestures in J20–J25. Follow with sound chang
 | [J23](jam-j23.en.md) | **Unipolar LFO** inspired by [envyu][lfo]. Open a filter from its base setting or close it with negative depth. | Low | Check both directions with Drift and a sine wave. An older project keeps its bipolar modulation. |
 | [J24](jam-j24.en.md) | **Jam LED palettes** inspired by [envyu][settings]. Distinguish pinned hits and rests, previews and Perform flashes. Selection and engine colours remain open. | Low to medium | Test red/green and blue/yellow variants on physical LEDs, including Groove and Pulses indicators. |
 | [J25](jam-j25.en.md) | **Slice Shuffle** inspired by [Circuit Rhythm][mutate]. Redistribute slice numbers across active steps in PLACE. | Low to medium | Compare proposals with REROLL. Check that rests, accents and cuts stay intact. Undo in one gesture, then redo the same draw. |
-| J26 | **[Fixed Sample][fixed]**. Replace the snare on existing and future steps of one track. | Medium | Preview changes, flag sample overrides and preserve velocity and microtiming. Check Undo and reload. |
-| J27 | **[LFO TRG][trg]** inspired by Digitakt. Restart filter movement on every kick. | Medium to high | Isolate track phase so a kick leaves a bass line sharing the same LFO untouched. Retain Off and Play modes. |
+| [J26](jam-j26.en.md) | **[Fixed Sample][fixed]**. Replace the snare on existing and future steps of one track. | Medium | Preview changes, flag sample overrides and preserve velocity and microtiming. Check Undo and reload. |
+| [J27](jam-j27.en.md) | **[LFO TRG][trg]** inspired by Digitakt. Restart filter movement on every kick. | Medium to high | Isolate track phase so a kick leaves a bass line sharing the same LFO untouched. Retain Off and Play modes. |
 | J28 | **[Temporary Control][temp]** inspired by Torso T‑1. Shorten notes and raise velocity across several tracks while holding a control. | Medium | Restore track differences and intentional edits on release, Stop or a page or pattern change. Saving while held keeps the base. Only an explicit copy to a free variation retains the effect. |
 | J29 | **LFO to MIDI CC**. Continuously modulate an external synth’s filter. Start with one CC on one output. | Medium to high | Cap messages per second, remove duplicates, prioritise Note Off and restore the last known value. Check Jack and USB on the same channel number. |
 | J30 | **LFO to Play+ synth macros**. Route one global source to a first internal destination. | High | Check step locks, manual value restoration, patch changes and audio load. Check both original Play profiles for regressions. |

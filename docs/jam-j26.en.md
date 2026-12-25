@@ -4,6 +4,10 @@
 
 **Prototype `29ef868` for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Fixed Sample replaces the most common sound on a sample track while keeping hits that use other samples. New hits added with a pad can then follow the track’s most common sound. The J19 beta and J24M kit lack this feature.
 
+[![Fixed Sample shortcut · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-shift.png)](../screens/jam/fixed-shift.png)
+
+[![Fixed Sample · three changes, one exception · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-preview.png)](../screens/jam/fixed-preview.png)
+
 ## Change a snare and keep a clap
 
 1. Load three samples in a project copy. On one track, put the snare from slot 1 on steps 1, 5 and 13 and the clap from slot 2 on step 9.

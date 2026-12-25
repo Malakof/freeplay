@@ -4,6 +4,10 @@
 
 **Prototype `29ef868` pour Play+ 1.3.0 et Play 1.6.0 (RT et K66).** Fixed Sample remplace le son le plus fréquent d’une piste audio en conservant les frappes qui utilisent un autre sample. Tu peux ensuite ajouter des frappes au pad avec le son dominant de la piste. La bêta J19 et le kit J24M ne proposent pas cette fonction.
 
+[![Raccourci Fixed Sample · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-shift.png)](../screens/jam/fixed-shift.png)
+
+[![Fixed Sample · trois remplacements, une exception · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-preview.png)](../screens/jam/fixed-preview.png)
+
 ## Changer une caisse claire en gardant un clap
 
 1. Dans une copie du projet, charge trois samples. Sur une même piste, place la caisse claire du premier emplacement aux pas 1, 5 et 13 et le clap du deuxième au pas 9.

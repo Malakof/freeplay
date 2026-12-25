@@ -41,6 +41,8 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 | J32 | [Undo the last cut edit](docs/jam-j32.en.md) | [Annuler la dernière modification des coupes](docs/jam-j32.fr.md) |
 | J31 | [Audition a slice before Play](docs/jam-j31.en.md) | [Écouter une tranche avant Play](docs/jam-j31.fr.md) |
 | J25 | [Shuffle assigned slices](docs/jam-j25.en.md) | [Mélanger les tranches avec Shuffle](docs/jam-j25.fr.md) |
+| J26 | [Fixed Sample](docs/jam-j26.en.md) | [Changer le sample commun](docs/jam-j26.fr.md) |
+| J27 | [LFO retrigger per track](docs/jam-j27.en.md) | [Relancer le LFO à chaque frappe](docs/jam-j27.fr.md) |
 | J24 | [Jam LED palettes](docs/jam-j24.en.md) | [Palettes des LED Jam](docs/jam-j24.fr.md) |
 | J23 | [Unipolar LFO and signed routes](docs/jam-j23.en.md) | [LFO unipolaire et profondeurs signées](docs/jam-j23.fr.md) |
 | Audio CPU | [Peak, overruns and lost echoes](docs/jam-audio-cpu.en.md) | [Pic, dépassements et pertes d’écho](docs/jam-audio-cpu.fr.md) |

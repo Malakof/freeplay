@@ -14,6 +14,8 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [progress lo
 ### Slicer prototypes
 
 - [J25 · Slice Shuffle](docs/jam-j25.en.md) previews a new order for slices already assigned to steps. **REROLL** changes the proposal. Confirm once to update assignments while keeping timing, accents and cuts intact. [Guide français](docs/jam-j25.fr.md)
+- [J26 · Fixed Sample](docs/jam-j26.en.md) previews replacements and keeps hits with other samples. Enable follow for new pads on this track. [Guide français](docs/jam-j26.fr.md)
+- [J27 · LFO TRG](docs/jam-j27.en.md) restarts continuous sample modulation on each hit of a chosen track. Other tracks keep their own phase. [Guide français](docs/jam-j27.fr.md)
 - [J31 · Pad audition before Play](docs/jam-j31.en.md) lets Play and Play+ preview slices before the first track playback. The sample must be fully in RAM with less than 256 KiB of PCM. [Guide français](docs/jam-j31.fr.md)
 
 - [J32 · Cut undo](docs/jam-j32.en.md) restores the last cut edit and the affected steps’ Sample Start and End locks with **Shift + Back** on Play and Play+. This also covers Beat **APPLY** on Play+ until another edit or placement. [Guide français](docs/jam-j32.fr.md)

@@ -17,8 +17,8 @@ La branche de développement part de `ed6a426`, avec les galeries corrigées apr
 | J24 | Palettes accessibles | Prototype | Sélection, mute, moteurs, protections et préécoute. Contrôle physique des intensités |
 | J31 | Préécoute et placement, prérequis de J25 | Prototype | Initialiser les pads avant Play et après rechargement. Annuler PLACE, puis vérifier Undo |
 | J25 | Slice Shuffle | Prototype | Préécoute stable et Undo unique des affectations, sans changer les pas ni les coupes |
-| J26 | Fixed Sample | À étudier | Pas existants et futurs, exceptions, préécoute, Undo et rappel |
-| J27 | LFO TRG | À étudier | Deux pistes, une source, une seule phase relancée |
+| J26 | [Fixed Sample](jam-j26.fr.md) | Prototype | Pas existants et futurs, exceptions, préécoute, Undo et rappel |
+| J27 | [LFO TRG](jam-j27.fr.md) | Prototype | Deux pistes, une source, une seule phase relancée |
 | J28 | Temporary Control | À étudier | Sortie, Stop, page, motif et sauvegarde. Capture explicite sur variation libre |
 | J29 | LFO vers CC | À étudier | Port, canal, CC, profondeur et polarité. Limiter le débit et les doublons, mesurer la priorité des fins, restaurer les valeurs connues |
 | J30 | LFO vers macros internes Play+ | À étudier | Une destination, puis autres moteurs. Tester verrous, patch, modulation interne et retour manuel |
@@ -70,6 +70,11 @@ Les compilations release utilisent Clang et les images officielles vérifiées p
 | J24 | `d17e16f` | 40,5 / 93,0 | 6708 / 5744 / 10332 | `424bd27d288b2e28f571f5ab6b000376af1c1a93003379d8b671ddcfe6504120`<br>`7ac8eeb0beb51d0d71aa5affa8cbe40aea5c58cf4470dde005f6826ed339089c` |
 | J24M | `3280afd` | 42,1 / 86,5 | 6676 / 5712 / 10244 | `8f082854adfde5318068b09431c4faf6d9700e02604cd93e84a13f545ba2d447`<br>`d7ebd984172488b368b8956a12cecee5c436a78f1aea14fb6e6a84d2218e20c9` |
 | J25 | `fa12e67` | 26,6 / 63,6 | 4072 / 3428 / 10212 | `ccf881daed6811117dec85bdc503ad018baa9b29d22f5eb5ffbbc0952e943ce9`<br>`df908eca2a3ed34fd6a67ee46ad79d9c1e94ddd8adacec0eed10315e5c031529` |
+| J25 | `23f4a24` | 24,0 / 54,7 | 3384 / 2980 / 9580 | `eca1c2eee6aa4cc997249003941ce6d66b343756fdf488c1b9ae5859a6e65e0c`<br>`5ff74d365a89bbb1aff992687f55aa55fc87cc4659f970bb54707fc28a8ffb67` |
+| J26 | `29ef868` | 26,6 / 59,6 | 3616 / 3276 / 9836 | `dc9ca08deec49f23824b0eb054414a392d8b37156358f131d0b255de94cc2cc1`<br>`3331db85ffa66f7992f492569e105c373c4fec6a4883b55bfe6752ddd1657eb1` |
+| J26 | `2dc1a01` | 26,5 / 64,9 | 3048 / 2980 / 9132 | `30c2c503f6e27d5909226fab583565750825298e1cc1530871b44e3f0b3b91b1`<br>`0626da2aec4437f91d6526115a4cc9e292be0e4f3fd294a39b1c7430af7b4c50` |
+| J27 | `d71642b` | 26,3 / 58,5 | 2880 / 2532 / 9228 | `de81f4b1ae096a5448c7c3f3b9c1661350660128a572f643d7321c78002c1672`<br>`dd00caf53b9194bc0e8b3c3f55fd30032372df8ac4b72176e8ccf9c7859a2e85` |
+| J27 | `10b0009` | 31,0 / 71,6 | 2264 / 2148 / 8468 | `e07578c6e03a47694a51b44b795f3811b9dd8c1938ed3d0bfe10235c7734fc03`<br>`08bb2acfc3d1ac1af24a2031fdfdd1db730ddc3d9277993430758a51a75b5b51` |
 
 Pour chaque paire J20 à J25, le rapport donne zéro octet modifié hors zones autorisées et 7 + 7 + 9 contrôles ARM réussis. Chaque profil passe aussi la comparaison avec J19 sur 1 792 configurations LFO existantes et 1 536 blocs USB. Ces comparaisons ne mesurent ni la charge physique ni la musicalité. Les contrôles de façade, les essais d’endurance et les redémarrages ont leur propre verdict.
 
@@ -109,3 +114,10 @@ Le premier candidat J25 réunit les prérequis J31 à J33. Les contrôles suivan
 - **[J33](jam-j33.fr.md).** Revue favorable au parcours borné des sensibilités. Sur le prototype isolé `22aa2f0`, la Play+ virtuelle passe 26 contrôles stéréo et 18 contrôles mono. Le réglage conserve ses 16 positions. Les essais combinés sont distincts.
 
 **Réserve matérielle J31.** Après la suppression du sample de la voix active sur la façade virtuelle de référence, le lecteur reste actif et lit encore l’ancien plan PCM pendant les trois blocs observés. Le banc compte 768 lectures sur chaque profil. Cette observation ne démontre pas une lecture hors de la mémoire physique. Elle empêche toute recommandation d’installation. La revue demande aussi une indication visible pour les fichiers trop longs et la fermeture de PLACE si sa source disparaît.
+
+### Reprises et deuxième campagne
+
+- **J25 et J31, `23f4a24`.** Le lecteur de préécoute est désormais coupé avant un déplacement de sa zone PCM. La suppression ne provoque plus de lecture résiduelle sur le banc. Une note stock conserve sa voix. Les trois profils passent 28 rappels audio en façade avant Back. Les essais de retrait de voix et les 15 sites de modification du pool sont contrôlés séparément. La revue Fable high demande encore une insertion à capacité réduite. Les fichiers d’au moins 256 Kio sont signalés. Les tests de touches montrent que Shift peut rappeler le dernier panneau à l’accueil. Le routage de Back vers Undo a été corrigé. Un changement de page pendant le maintien de Back nécessite un contrôle supplémentaire.
+- **J26-b, `29ef868`, puis J26-c, `2dc1a01`.** Après les deux revues Fable high, le banc direct passe sur les trois profils des deux versions. La [façade J26-b](../cfw/tests/vdev_fixed.py) confirme trois remplacements, une exception, Cancel, Undo, Redo, le suivi des nouveaux pads et le collage sur un pad vide. La page SAMPLE garde la sélection stock. La prévisualisation est graphique. Le marqueur utilise trois octets anciennement réservés à ERODE. Les projets antérieurs à son retrait restent à tester.
+- **J27-b, `d71642b`, puis J27-c, `10b0009`.** Fable high a demandé de distinguer la relance globale de la phase locale. Les essais couvrent un front Play, une interruption de 100 ms et la disparition du marqueur. Dans J27-b, Nouveau reprenait le compteur Drift du projet précédent. Après la revue de correction, Nouveau et Ouvrir redonnent le cycle 1 et une valeur de filtre de 521 sur les trois profils. La remise à zéro porte sur 272 octets. Chaque piste et chaque LFO ont une graine distincte. [Mesures en émulation et protocole matériel](jam-j27.fr.md).
+- **J26-c et J27-c.** Chaque paire d’images passe les 23 contrôles de construction, les 15 tests d’interruption et la comparaison avec J19 sur 1 792 combinaisons LFO et 1 536 blocs USB par profil. Les parcours complets et le stress restent en cours. Aucun résultat matériel.

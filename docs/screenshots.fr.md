@@ -88,7 +88,10 @@
  href="../screens/jam/beat-distinct.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1e4b25edffa951674750f068219e079993997bc1/screens/jam/beat-distinct.png" width="25%" align="top" alt="Aperçu Beat · trois tranches · Play+" title="Aperçu Beat · trois tranches · Play+"></a><a
  href="../screens/jam/slicer-cold.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d98a8414434f47ad3aa8808454d25f8486fa5458/screens/jam/slicer-cold.png" width="25%" align="top" alt="Tranche 4 avant la première lecture · Play+" title="Tranche 4 avant la première lecture · Play+"></a><a
  href="../screens/jam/slicer-shuffle.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-shuffle.png" width="25%" align="top" alt="Shuffle · quatre frappes · Play+" title="Shuffle · quatre frappes · Play+"></a><a
- href="../screens/jam/slicer-undo.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-undo.png" width="25%" align="top" alt="Coupes restaurées · Play+" title="Coupes restaurées · Play+"></a>
+ href="../screens/jam/slicer-undo.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@22c4d5dfdac9bebaaec4c46a1c79478d047985a8/screens/jam/slicer-undo.png" width="25%" align="top" alt="Coupes restaurées · Play+" title="Coupes restaurées · Play+"></a><a
+ href="../screens/jam/fixed-shift.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-shift.png" width="25%" align="top" alt="Raccourci Fixed Sample · Play+" title="Raccourci Fixed Sample · Play+"></a><a
+ href="../screens/jam/fixed-preview.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-preview.png" width="25%" align="top" alt="Fixed Sample · trois remplacements, une exception · Play+" title="Fixed Sample · trois remplacements, une exception · Play+"></a><a
+ href="../screens/jam/lfo-trg.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/lfo-trg.png" width="25%" align="top" alt="LFO TRG sur la piste 1 · Play RT" title="LFO TRG sur la piste 1 · Play RT"></a>
 </p>
 
 [Retour au guide](../README.fr.md) · [English](screenshots.md)
