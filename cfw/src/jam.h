@@ -60,6 +60,7 @@ struct jam {
     u32 pulse_on;
     struct pulses pulse;
     u8 phase_line[8], last_line, key_line, attacked, index_line;
+    u32 palette; /* LED session preference, never saved in a project */
 };
 struct jam *cfw_jam_state(void);
 void cfw_iso_watch(struct jam *j);
@@ -67,6 +68,7 @@ int cfw_latch_route(void);
 int cfw_arp_enabled(u32 ch);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
 void cfw_jam_main(struct jam *j, void *app, void *buf);
+const u8 *cfw_preview_led(int locked);
 const u8 *cfw_jam_led(void *ctrl, u32 row);
 void cfw_pulse_validate(struct jam *j);
 int cfw_repeat_guard(u32 slot, u32 val);

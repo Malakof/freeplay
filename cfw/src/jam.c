@@ -386,15 +386,40 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
     }
 }
 
+/* RGB triplets are read by the foreground pad renderer only. Preserve the
+ * default across all roles, including the small differences between greens.
+ * Side selection stays stock blue. The cursor stays white in every palette. */
+enum jam_colour {
+    SAMPLE_FLASH, MIDI_FLASH, SAMPLE_MUTED, MIDI_MUTED, ACCENT_UP, ACCENT_DOWN,
+    PITCH, HIT, PIN, REST, MOVED, LOCKED, COLOURS
+};
+
+static const u8 *jam_colour(const struct jam *j, enum jam_colour role)
+{
+    static const u8 rgb[][COLOURS][3] = {
+        {{106,255,93},{255,185,255},{26,64,23},{64,46,64},{255,24,128},{72,8,90},
+         {0,175,144},{0,175,145},{255,32,115},{50,5,24},{0,203,173},{0,41,35}},
+        {{255,176,0},{80,210,255},{51,35,0},{16,42,51},{255,176,0},{51,35,0},
+         {0,196,255},{0,196,255},{255,176,0},{51,35,0},{0,196,255},{0,39,51}},
+        {{0,255,32},{255,100,100},{0,51,6},{51,20,20},{255,36,0},{51,7,0},
+         {0,230,24},{0,230,24},{255,36,0},{51,7,0},{0,230,24},{0,46,4}},
+    };
+    u32 p = j ? j->palette : 0;
+    return rgb[p < sizeof rgb / sizeof *rgb ? p : 0][role];
+}
+
+const u8 *cfw_preview_led(int locked)
+{
+    return jam_colour(cfw_jam_state(), locked ? LOCKED : MOVED);
+}
+
 const u8 *cfw_jam_led(void *ctrl, u32 row)
 {
-    static const u8 flash[2][3] = {{106, 255, 93}, {255, 185, 255}};
     struct jam *j = cfw_jam_state();
-    static const u8 dim[2][3] = {{26, 64, 23}, {64, 46, 64}};
     if (!j || !performing(ctrl) || keyboard(ctrl) || !(j->lit & (1u << row)))
         return 0;
     u32 muted = U32(PTR(ctrl, CTRL_STEP_MODE), MODE_MUTE) >> (row + 8 * j->bank);
-    return (muted & 1 ? dim : flash)[j->bank];
+    return jam_colour(j, (muted & 1 ? SAMPLE_MUTED : SAMPLE_FLASH) + !!j->bank);
 }
 
 void cfw_jam_main(struct jam *j, void *app, void *buf)
@@ -480,6 +505,7 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const fx[] = {"Creative", "Classic"};
     static const char *const keep[] = {"On", "Off"};
     static const char *const toggle[] = {"Off", "On"};
+    static const char *const palettes[] = {"Default", "Red-Green", "Blue-Yellow"};
     static const char *const pulse_modes[] = {"Off", "On", "On Fill", "Follow", "Fill Follow"};
     static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
@@ -516,6 +542,7 @@ void cfw_jam_menu(void *ctx, void *menu)
         ROW("Groove", groove, grooves),
         ROW("Phrase", phrase, phrases),
         ROW("Pulse Tools", pulse_on, pulse_modes),
+        ROW("LED palette", palette, palettes),
 #undef ROW
     };
     for (u32 i = 0; i < sizeof settings / sizeof *settings; i++)
@@ -608,12 +635,13 @@ static s32 line_value(const s8 table[][8], u32 preset, u32 pos)
 
 const u8 *cfw_line_led(u32 row, u32 pos)
 {
-    static const u8 up[] = {255,24,128}, down[] = {72,8,90}, pitch[] = {0,175,144};
     struct jam *j = cfw_jam_state();
     if (!j || j->advance || (j->line != 9 && j->line != row + 1))
         return 0;
     s32 g = line_value(accents, j->groove, pos);
-    return g > 0 ? up : g < 0 ? down : line_value(contours, j->phrase, pos) ? pitch : 0;
+    if (g)
+        return jam_colour(j, g > 0 ? ACCENT_UP : ACCENT_DOWN);
+    return line_value(contours, j->phrase, pos) ? jam_colour(j, PITCH) : 0;
 }
 
 extern const u16 fw_scale_masks[];
@@ -680,8 +708,7 @@ void *cfw_pulse_source(void *step)
 
 const u8 *cfw_pulse_led(u32 t, u32 s)
 {
-    static const u8 cursor[] = {255,255,255}, hit[] = {0,175,145}, gap[] = {0,0,0};
-    static const u8 pinned[] = {255,32,115}, rest[] = {50,5,24};
+    static const u8 cursor[] = {255,255,255}, gap[] = {0,0,0};
     struct jam *j = cfw_jam_state();
     if (!j || j->pulse.state != 1 || t != j->pulse.track || s >= j->pulse.length)
         return 0;
@@ -689,8 +716,8 @@ const u8 *cfw_pulse_led(u32 t, u32 s)
     if (s == p->cursor)
         return cursor;
     if (p->keep[s])
-        return p->map[s] ? pinned : rest;
-    return p->map[s] ? hit : gap;
+        return jam_colour(j, p->map[s] ? PIN : REST);
+    return p->map[s] ? jam_colour(j, HIT) : gap;
 }
 
 static void pulse_number(const char *label, u32 n)
