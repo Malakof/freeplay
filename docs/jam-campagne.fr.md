@@ -296,8 +296,21 @@ Les 149 objets de mesure sont identiques aux objets des images. Sur RT, la fonct
 
 ### Sortie de la vague A
 
-**1a en émulation.** J24M et J42b couvrent les autres cas J19, la pression cumulée des émetteurs, les commandes pendant lecture, les 300 gestes, les protections de démarrage et le rejeu intégral des parcours sur les images finales. Distinguer les rapports antérieurs, le test ciblé local et la qualification sur carte. Ne pas étendre le nombre de voix tant que la tenue des fins, le budget de sortie et la pile en charge restent inconnus. Le jugement musical exige une écoute séparée.
+**1a en émulation.** Les 141 exécutions du plan de régression sont passées sur les images A01 de `9ae180b`. Chaque environnement virtuel a été associé au profil et à l’empreinte de son fichier. Le même fichier Play contient les images RT et K66. Les deux processeurs ont été exécutés séparément.
 
+| Vérification A01 | Play+ | Play RT | Play K66 |
+|---|---:|---:|---:|
+| Suites du plan, protections de démarrage comprises | 47/47 | 46/46 | 48/48 |
+| Gestes de façade, graine 1802 | 300 | 300 | 300 |
+| Paires MIDI, 3 600 secondes simulées | 31 003 | 31 003 | 31 003 |
+| Paires sur huit pistes, 72 s du séquenceur et trois transports | 4 608 | 4 632 | 4 608 |
+| Ouvertures de projets d’usine, hors décompte des suites | 27 | 18 | 18 |
+
+Les 63 ouvertures couvrent 18 projets communs et neuf propres à la Play+. Les contrôles supplémentaires portent sur onze formats de fichier projet et dix formats de travail, douze cas FAT, la création, le premier enregistrement sous le nom par défaut et le redémarrage. Le chargement ne garantit pas la restitution du contenu audio. Le test du séquenceur passe par Jack et USB, avec le synthé interne sur Play+. Les deux contrôles UART propres au K66 sont passés.
+
+**Sélection de Scatter et Swap.** Les anciens scénarios de façade comptaient depuis la fin de Randomize et atteignaient Loop Velocity et Loop Gate. Les [tests corrigés](../cfw/tests/vdev_steps.py) partent du premier type MIDI et vérifient le libellé, les pads, les messages MIDI, les octets écrits et Undo. Les tests de [lecture](../cfw/tests/vdev_steps_live.py) et de [façade](../cfw/tests/vdev_steps_panel.py) font partie des 141 exécutions.
+
+**Limite reproduite hors plan.** Avec Repeat sur le premier pas, [Cycles](jam-j14.fr.md) avance aussi sur chaque répétition. Pour 32 débuts de piste, la sonde a relevé 56 avances supplémentaires sur Play+ et 64 sur chaque Play. Même résultat sur B01. Le Fill automatique de B01 dispose de son propre compteur. La correction de Cycles reste séparée et précède la transposition J52. Elle doit conserver la remise à zéro après Stop, même sur une frappe directe.
 
 **1b sur cartes.** La bêta 1.0 exige la lecture des sets d’usine et des anciens projets avec les réglages absents neutralisés, puis les contrôles matériels et musicaux. Les créations Jam peuvent lui être spécifiques. Les mesures sur carte conditionnent la diffusion et J29, J41, J51 et J69. Les tranches 2 à 10 restent accessibles en émulation. La compatibilité des projets a avancé en parallèle du rang 1a. Le retour à J19 sert uniquement de diagnostic sur une copie. Voir le [protocole des sets](jam-integration.fr.md#compatibilité-des-sets).
 
