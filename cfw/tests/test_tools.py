@@ -88,7 +88,8 @@ class TestThumbFields(unittest.TestCase):
             self.assertEqual(decode_movw(buf, 0) & 0xFFFF, v)
 
 
-@unittest.skipUnless(shutil.which('clang') and shutil.which('ld.lld'), 'needs clang and ld.lld')
+@unittest.skipUnless(all(shutil.which(x) for x in ('clang', 'ld.lld', 'llvm-objcopy')),
+                     'needs clang, ld.lld and llvm-objcopy')
 class TestLinkerAgainstLld(unittest.TestCase):
     def test_slice_objects_match_lld(self):
         src = os.path.join(HERE, '..', 'src', 'slice.c')
@@ -97,13 +98,24 @@ class TestLinkerAgainstLld(unittest.TestCase):
                                ('play-1.6.0/k66', 'cortex-m4', '0xb0700')):
             with tempfile.TemporaryDirectory() as d:
                 o = os.path.join(d, 'x.o')
-                subprocess.run(['clang', '-target', 'thumbv7em-none-eabihf', f'-mcpu={cpu}', '-mfloat-abi=hard',
-                                '-mthumb', '-Os', '-ffreestanding', '-fno-builtin', '-ffunction-sections',
-                                '-fdata-sections', '-I', os.path.join(HERE, '..', 'src'), '-I',
-                                os.path.join(HERE, '..', 'targets', inc), '-c', src, '-o', o], check=True)
+                cc = ['clang', '-target', 'thumbv7em-none-eabihf', f'-mcpu={cpu}', '-mfloat-abi=hard',
+                      '-mthumb', '-Os', '-ffreestanding', '-fno-builtin', '-ffunction-sections',
+                      '-fdata-sections', '-I', os.path.join(HERE, '..', 'src'), '-I',
+                      os.path.join(HERE, '..', 'targets', inc), '-c']
+                subprocess.run(cc + [src, '-o', o], check=True)
+                # Resolve slice.o's external calls and menu function pointers across objects.
+                # This fixture is linked for byte comparison only, never executed.
+                externs = ('cfw_str_is', 'cfw_ext_ok', 'cfw_menu_build_lfo', 'cfw_menu_build_matrix',
+                           'cfw_menu_build_usb', 'cfw_cc_append', 'cfw_jam_menu')
+                stub = os.path.join(d, 'stub.c')
+                obj = os.path.join(d, 'stub.o')
+                with open(stub, 'w') as f:
+                    for name in externs:
+                        f.write(f'void {name}(void) {{}}\n')
+                subprocess.run(cc + [stub, '-o', obj], check=True)
                 syms = os.path.join(HERE, '..', 'targets', inc, 'symbols.ld')
                 r = subprocess.run([sys.executable, os.path.join(HERE, 'lld_crosscheck.py'), '--base', base,
-                                    '--syms', syms, o], capture_output=True, text=True)
+                                    '--syms', syms, o, obj], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
