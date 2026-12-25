@@ -1,5 +1,19 @@
 # FreePlay
 
+## Play and Play+ · J3 Echo and Thin Out
+
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j3.fr.md)
+
+On a MIDI track, open **Repeat**, hold **Shift** and press the lower left screen key. Turn **Echo** on. From ON, turn the encoder five steps to the preset name. Click, turn to browse, then click to load or press **Back** to cancel. **Oct PingPong** alternates between the octave above and the original note. **Swell** makes each repeat louder.
+
+For a sparser groove, reselect the track and choose **Thin Out** in **Randomize** on a sample or MIDI track. The pads dim as you turn the knob. Below 75%, the first step of every group of four is protected. Press **Apply** to keep the result or turn the amount back to zero to restore the full phrase.
+
+| Oct PingPong | Swell | Thin Out |
+|---|---|---|
+| [![Four alternating octave echoes](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/oct-pingpong.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/oct-pingpong.png) | [![Four repeats with rising velocity](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/swell.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/swell.png) | [![Thin Out preview at 50 percent](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/thin-preview.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e/screens/jam/thin-preview.png) |
+
+**Tested in emulation only.** No J3 installer or firmware is published. The upstream download below does not include these features. Select any picture to open the full-size PNG.
+
 ## Play and Play+ · J2 generative jam
 
 [Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) · [Roadmap](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
@@ -20,7 +34,7 @@ On a MIDI track, open **Repeat**, hold **Shift** and press the top left key. Try
 
 ## Play+ · Beat Slicer preview
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
 
 Tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **APPLY** keeps the cuts and opens **CUT**. **PLACE** writes the steps separately.
 
