@@ -46,6 +46,8 @@ struct cfw_view {
 #define WMODE_PATCH 16   /* Edit patch (patchedit.c); ctx = stock's patch editor screen */
 #define WMODE_ABOUT 17   /* Settings > Firmware > Version: FreePlay's page (firmware.c, bootanim.c); cursor = its start */
 #define ABOUT_ANIM_MS 1600 /* the page asks for frames this long (bootanim.c: up to its whole logo at 12 a second) */
+void cfw_jam_menu(void *ctx, void *menu);
+void cfw_jam_meter(char *pattern);
 void cfw_menu_build_root(void *ctx, void *menu); /* slice.c: the Menu's root (menu.c: its categories) */
 void cfw_menu_build_tcol(void *ctx, void *menu); /* tcol.c */
 void cfw_tcol_enter(void);

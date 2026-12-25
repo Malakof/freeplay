@@ -185,3 +185,5 @@ fw_kb_note             = 0x00023335; /* Notes mode keyboard (nm + 0x14): (kb, no
 fw_clip_store          = 0x0002da09; /* = RT 0x600535b8(?, step, entry, ?): a step into a clipboard entry (params 0..20) */
 fw_clip_load           = 0x0002dac1; /* = RT 0x60053670(sel, entry, step): a clipboard entry into a step */
 fw_mode_param          = 0x0003b089; /* = RT 0x60060cc4(mode, param, delta): the step mode's parameter edit (fw_step_mode_vt +0x1c) */
+
+fw_jam_prof = 0x1fff43b8; /* fw_audio_enter argument, +8 accumulated microseconds, +12 count */

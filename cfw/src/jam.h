@@ -38,6 +38,9 @@ struct jam {
     u8 write, frozen, loop_len, loop_rows;
     volatile u8 reset_history, mute;
     struct loop_note hist[JAM_HISTORY];
+    u32 classic, clear_selection, meter;
+    u32 sum, blocks, stamp, load;
+    u8 sampling;
 };
 struct jam *cfw_jam_state(void);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
@@ -60,4 +63,4 @@ const char *cfw_loop_name(u32 k);
 void cfw_loop_record(struct jam *j, u32 ch, u32 note, u32 vel, u32 now);
 void cfw_loop_off(struct jam *j, u32 ch, u32 note, u32 now);
 void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat);
-_Static_assert(sizeof(struct jam) <= 1408, "Perform state budget");
+_Static_assert(sizeof(struct jam) <= 1440, "Perform state budget");

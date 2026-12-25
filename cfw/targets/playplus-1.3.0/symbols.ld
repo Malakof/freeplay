@@ -192,3 +192,5 @@ fw_impure              = 0x200015e8; /* void *: newlib's _impure_ptr (operator d
 fw_clip_store          = 0x600dfca1; /* FUN_600dfca0(?, step, entry, ?): a step into a clipboard entry (params 0..20) */
 fw_clip_load           = 0x600dfd59; /* FUN_600dfd58(sel, entry, step): a clipboard entry into a step */
 fw_mode_param          = 0x600f0199; /* FUN_600f0198(mode, param, delta): the step mode's parameter edit (fw_step_mode_vt +0x1c) */
+
+fw_jam_prof = 0x200058d8; /* fw_audio_enter argument, +8 accumulated microseconds, +12 count */

@@ -364,6 +364,9 @@ static void bar_view(u32 set, struct bar_view *b)
                 cfw_put_strn(e, "Favourites", sizeof b->title - (u32)(e - b->title));
         }
     }
+    _Static_assert(sizeof b->pattern >= sizeof "CPU 200%", "audio load label");
+    if (b->pattern[0] && !b->right[0] && cfw_ext_ok())
+        cfw_jam_meter(b->pattern);
     b->playing = app && cfw_seq_playing(app);
     void *grid = app ? PTR((char *)app + APP_CTRL, CTRL_STEP_MODE) : 0;
     if (cfw_ptr_ok(grid))

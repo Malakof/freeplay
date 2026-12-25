@@ -39,7 +39,7 @@ PROFILES = {
         track_size=0xBB4, step_base=0x134, step_size=0x2A,
         param_offsets=0x20035ca0, param_desc=0x20001bb8, n_params=22,
         n_tracks=16, n_steps=64, sample_tracks=range(0, 8),
-        root_labels=['File', 'Samples', 'LFO', 'Matrix', 'Synths', 'Scales', 'MIDI', 'Settings', 'USB Audio'],
+        root_labels=['File', 'Samples', 'LFO', 'Matrix', 'Synths', 'Scales', 'MIDI', 'Settings', 'USB Audio', 'Jam'],
         samples_labels=['View Sample Pool', 'Load Sample Pack', 'Load Files or Folders',
                         'Delete Unused Samples'],
         version=(0x600c83ed, '1.3.0-cfw1'),
@@ -57,7 +57,7 @@ PROFILES = {
         track_size=0xBB4, step_base=0x128, step_size=0x2A,
         param_offsets=0x20026330, param_desc=0x600cf800, n_params=22,
         n_tracks=16, n_steps=64, sample_tracks=range(0, 8),
-        root_labels=['File', 'Samples', 'LFO', 'Matrix', 'Scales', 'MIDI', 'Settings', 'USB Audio'],  # extras run (gapless file)
+        root_labels=['File', 'Samples', 'LFO', 'Matrix', 'Scales', 'MIDI', 'Settings', 'USB Audio', 'Jam'],  # extras run (gapless file)
         samples_labels=['View Sample Pool', 'Load Sample Pack', 'Load Files or Folders',
                         'Delete Unused Samples'],
         version=(0x6003fa41, '1.6.0-cfw1'),
@@ -76,7 +76,7 @@ PROFILES = {
         track_size=0xBB4, step_base=0x128, step_size=0x2A,
         param_offsets=0x20019dc4, param_desc=0xaa114, n_params=22,
         n_tracks=16, n_steps=64, sample_tracks=range(0, 8),
-        root_labels=['File', 'Samples', 'LFO', 'Matrix', 'Scales', 'MIDI', 'Settings', 'USB Audio'],   # the full port
+        root_labels=['File', 'Samples', 'LFO', 'Matrix', 'Scales', 'MIDI', 'Settings', 'USB Audio', 'Jam'],   # the full port
         stock_root_labels=['File', 'Samples', 'Scales', 'MIDI', 'Settings'],
         samples_labels=['View Sample Pool', 'Load Sample Pack', 'Load Files or Folders',
                         'Delete Unused Samples'],

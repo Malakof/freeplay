@@ -56,7 +56,8 @@ void cfw_jam_button(void *l, u32 a, u32 b, u32 c)
     u32 bank = !!U8(sel, SEL_SYNTH_BANK), rows = U32(sel, SEL_TRACKS) >> (8 * bank) & 255;
     int was = performing(ctrl);
     fw_in_button(l, a, b, c);
-    if (!rows || bank != !!U8(sel, SEL_SYNTH_BANK) || U32(sel, SEL_TRACKS) || U8(l, LISTENER_SHIFT))
+    struct jam *j = cfw_jam_state();
+    if (!j || j->clear_selection || !rows || bank != !!U8(sel, SEL_SYNTH_BANK) || U32(sel, SEL_TRACKS) || U8(l, LISTENER_SHIFT))
         return;
     if (!(was && PTR(ctrl, CTRL_MODE) == PTR(ctrl, CTRL_STEP_MODE)) &&
         !(before == PTR(ctrl, CTRL_STEP_MODE) && performing(ctrl)))
@@ -203,7 +204,7 @@ int cfw_jam_pad(void *l, u32 pad, u32 action)
     }
     u8 *ctrl = (u8 *)l - APP_LISTENER + APP_CTRL, *sel = ctrl + CTRL_SEL;
     u32 rows = U32(sel, SEL_TRACKS) >> 8 & 255;
-    if (action != IN_PRESS || !rows || !performing(ctrl) || keyboard(ctrl) || !U8(sel, SEL_SYNTH_BANK) || U8(l, LISTENER_SHIFT))
+    if (j->classic || action != IN_PRESS || !rows || !performing(ctrl) || keyboard(ctrl) || !U8(sel, SEL_SYNTH_BANK) || U8(l, LISTENER_SHIFT))
         return 0;
     if (k < 32)
         j->held |= bit;
@@ -348,7 +349,7 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         u32 solo = U32(grid, MODE_MUTE + 4);
         j->mute = (u8)((U32(grid, MODE_MUTE) | (solo ? ~solo : 0)) >> 8);
     }
-    if (j->request && (buf != j->buf || !performing(ctrl) || keyboard(ctrl) || !U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) ||
+    if (j->request && (j->classic || buf != j->buf || !performing(ctrl) || keyboard(ctrl) || !U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) ||
                        ((j->request ^ U32(ctrl + CTRL_SEL, SEL_TRACKS)) & 0xff00)))
         j->request = 0;
     if (buf != j->buf) {
@@ -375,4 +376,64 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
     for (u32 r = 0; r < PAD_ROWS; r++)
         if (change >> r & 1)
             VFN(mode, MODE_VT_SIDE_REFRESH, void, int, int, int)(mode, r, 0, 0);
+}
+
+/* Session settings. Menu-owned rows point into the lifetime of the mod arena. */
+extern void *fw_menu_option_init(void *, void *, const char *, u32 *, u32, const char *const *, const std_function *);
+extern int fw_fn_manager_word(void *, const void *, int);
+extern const volatile u32 fw_jam_prof[];
+
+static void option_changed(void *const *f)
+{
+    (void)f;
+    struct jam *j = cfw_jam_state();
+    if (j && j->classic)
+        j->request = 0;
+}
+
+static void option(void *ctx, void *menu, const char *label, u32 *val, u32 max, const char *const *names)
+{
+    std_function fn = {ctx, 0, fw_fn_manager_word, option_changed};
+    fw_menu_option_init(fw_operator_new(OPTION_SIZE), menu, label, val, max, names, &fn);
+}
+
+void cfw_jam_menu(void *ctx, void *menu)
+{
+    static const char *const fx[] = {"Creative", "Classic"};
+    static const char *const keep[] = {"On", "Off"};
+    static const char *const toggle[] = {"Off", "On"};
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return;
+    option(ctx, menu, "Perform FX", &j->classic, 1, fx);
+    option(ctx, menu, "Keep Selection", &j->clear_selection, 1, keep);
+    option(ctx, menu, "Audio CPU", &j->meter, 1, toggle);
+}
+
+/* Read the stock profiler from the UI only. Never reset shared counters.
+ * One retry-free sample per second. Overflow of either u32 is intentional. */
+void cfw_jam_meter(char *pattern)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j || !j->meter)
+        return;
+    u32 now = fw_millis;
+    if (!j->sampling || now - j->stamp >= 1000) {
+        u32 n = fw_jam_prof[3], total = fw_jam_prof[2];
+        if (n == fw_jam_prof[3]) {
+            u32 blocks = n - j->blocks, dt = total - j->sum;
+            j->load = 0;
+            if (j->sampling && blocks && blocks <= 1000 && dt <= blocks * 5804)
+                j->load = 1 + (dt * 100 + blocks * 1451) / (blocks * 2902);
+            j->stamp = now;
+            j->blocks = n;
+            j->sum = total;
+            j->sampling = 1;
+        }
+    }
+    char *p = cfw_put_str(pattern, "CPU ");
+    if (j->load)
+        *cfw_put_str(cfw_put_uint(p, j->load - 1), "%") = 0;
+    else
+        *cfw_put_str(p, "--") = 0;
 }
