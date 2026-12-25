@@ -68,7 +68,7 @@ enum { CUT_SINGLE, CUT_COUNT = MOD_SLICES };
 struct slicer {
     u32 magic;
     u8 track, sel, cut, eng; /* the track shown; the selected slice; CUT picked (else SLICES); ENGINE picked */
-    u8 place, up, eat, play; /* PLACE open (its way + 1); the pads are ours (ticks left); Back held after closing it;
+    u8 place, up, spare, play; /* PLACE open (its way + 1); the pads are ours (ticks left); reserved;
                               * the slice playing + 1 (sounding()) */
     u32 edit_ms;             /* the last trig edit (undo grouping) */
     u32 pads_key;            /* what the pads show */
@@ -793,7 +793,6 @@ int cfw_slicer_engine(void *app, u32 t, u32 kind, u32 id, u32 val)
     return 1;
 }
 
-/* bit 0: Back is the Slicer's (PLACE open, or the Back that closed it still down); bit 1: ENGINE latched (pages.c) */
 void cfw_slicer_unlatch(void) /* (pages.c: the page changed) */
 {
     struct slicer *l = state(0);
@@ -806,10 +805,11 @@ void cfw_slicer_unlatch(void) /* (pages.c: the page changed) */
     }
 }
 
+/* bit 0: PLACE or Beat preview; bit 1: ENGINE latched; bit 2: pad held */
 u32 cfw_slicer_state(void)
 {
     struct slicer *l = state(0);
-    return l ? (u32)(l->place || l->eat || BEATING(l)) | (u32)l->eng << 1 |
+    return l ? (u32)(l->place || BEATING(l)) | (u32)l->eng << 1 |
                    (u32)(l->up && (l->down[0] | l->down[1] | l->down[2] | l->down[3])) << 2 : 0;
 }
 
@@ -817,7 +817,7 @@ u32 cfw_slicer_state(void)
  * the stock Menu, including when a page switch intervenes. */
 int cfw_slicer_tail(u32 id, u32 val)
 {
-    if (id != BTN_CLICK && id != BTN_TOP && id != BTN_BOT)
+    if (id != BTN_CLICK && id != BTN_TOP && id != BTN_BOT && id != BTN_BACK)
         return 0;
     u32 bit = 1u << id;
     u32 held = cfw_ram.view.slicer_keys & bit;
@@ -831,8 +831,10 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
 {
     if (kind == IN_KEY && cfw_slicer_tail(id, val))
         return 1;
+    if (kind == IN_KEY && id == BTN_BACK && val != IN_PRESS)
+        return 0; /* a stock press keeps its release, even if PLACE has opened */
     int taken = handle_input(app, t, kind, id, val);
-    if (taken && kind == IN_KEY && val == IN_PRESS && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT))
+    if (taken && kind == IN_KEY && val == IN_PRESS && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT || id == BTN_BACK))
         cfw_ram.view.slicer_keys |= (u8)(1u << id);
     return taken;
 }
@@ -860,8 +862,6 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
     int preview = BEATING(l);
     c = beat_list(l, t, c, have ? &smp : 0, sample, 0);
     if (preview && !BEATING(l) && kind != IN_PAD) {
-        if (kind == IN_KEY && id == BTN_BACK)
-            l->eat = val != IN_RELEASE;
         return 1; /* stale APPLY or encoder event after the sample changed */
     }
     follow(l, pt, t, c);
@@ -889,7 +889,7 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         return 1;
     }
     if (kind == IN_KEY && id == BTN_BACK) { /* PLACE: Back cancels (its hold and release too) */
-        if (!l->place && !l->eat && !BEATING(l)) {
+        if (!l->place && !BEATING(l)) {
             if (!shift)
                 return 0;
             if (val == IN_PRESS)
@@ -899,7 +899,6 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         beat_cancel(l);
 #endif
         l->place = 0;
-        l->eat = val != IN_RELEASE;
         return 1;
     }
     int knob = kind == IN_KNOB && id == SE_KNOB;
@@ -1144,7 +1143,7 @@ void cfw_slicer_tick(void *app)
     beat_cancel(l);
 #endif
     l->editing = l->undo.live = 0;
-    l->place = l->eat = l->play = 0; /* (ENGINE stays latched across the switch to One Shot: a key, Back or a page change lets go) */
+    l->place = l->play = 0; /* (ENGINE stays latched across the switch to One Shot: a key, Back or a page change lets go) */
     cfw_zero(l->down, sizeof l->down); /* (a slice pad still down when the view went: no longer ours) */
     cfw_refresh_pads(ctrl_of(app));
 }

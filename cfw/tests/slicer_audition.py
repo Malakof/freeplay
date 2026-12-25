@@ -4,7 +4,9 @@
 Run with <Play+ build dir> <universal Play build dir>. Emulate the stock track
 and its actual trigs, pool lookup, CFW pad handler, edit lock and voice helpers.
 The runtime objects, stream registry, IRQ switches, audio block allocator and
-gain table are substitutes. The virtual panel test checks the full mixer.
+gain table are substitutes. Add --pool-sites to audit the original pool calls
+against local stock files in addition to exercising the linked firmware.
+The virtual panel test checks the full mixer.
 """
 import argparse
 import json
@@ -14,6 +16,8 @@ import struct
 
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, arm_const as arm
 from emu_slice import World
+from link import decode_bl
+from ppf import PPF
 
 TARGETS = Path(__file__).resolve().parents[1] / 'targets'
 
@@ -342,6 +346,58 @@ class Audition(World):
             raise AssertionError((self.name, 'missing PCM read guard'))
         print('PASS', self.name, 'cold/warm %.3f dB, identical next note after natural end and Stop' % db)
 
+    def pool_sites(self, target):
+        """Scan stock Thumb BL and tail B.W calls independently of the hook manifest."""
+        config = json.loads((TARGETS / target / 'target.json').read_text())
+        stock = PPF(TARGETS.parents[1] / config['input'])
+        assert stock.sha256() == config['input_sha256']
+        base = self.P['image_base']
+        buf = stock.image(base)
+        targets = {self.fw['fw_pool_' + name] & ~1: name for name in ('insert', 'delete')}
+
+        def linked(pc, kind):
+            data = self.e.mu.mem_read(pc, 4)
+            assert data[1] & 0xf8 == 0xf0 and data[3] & 0xd0 == kind, (self.name, hex(pc))
+            return pc + 4 + decode_bl(data, 0)
+
+        sites = []
+        for off in range(0, len(buf) - 3, 2):
+            if buf[off + 1] & 0xf8 != 0xf0 or buf[off + 3] & 0x90 != 0x90:
+                continue
+            pc = base + off
+            dest = pc + 4 + decode_bl(buf, off)
+            if dest not in targets:
+                continue
+            name, kind = targets[dest], buf[off + 3] & 0xd0
+            symbol = 'cfw_st_' + name
+            actual = linked(pc, kind)
+            if 'flash_end' in self.P:
+                # The K66 guard selects the wrapper if present, stock otherwise.
+                assert actual == self.cfw['cfw_g_' + symbol] & ~1, (self.name, hex(pc))
+                assert linked(actual + 2, 0xd0) == self.cfw['cfw_guard_common'] & ~1
+                assert linked(actual + 10, 0x90) == dest
+                actual = linked(actual + 6, 0x90)
+            assert actual == self.cfw[symbol] & ~1, (self.name, hex(pc), hex(actual), symbol)
+            sites.append((name, kind))
+        assert sorted(sites) == [('delete', 0x90)] + [('delete', 0xd0)] * 2 + [('insert', 0xd0)] * 2, sites
+        print('PASS', self.name, 'all 5 direct stock pool calls routed, including tail branch')
+
+    def boot_flags(self):
+        """Retained RAM must survive an ordinary check, but not a warm reset."""
+        e, ram = self.e, self.fw['cfw_ram']
+        e.stub(self.fw['fw_display_start'], lambda *_: 0)
+        e.call(self.cfw['cfw_ram_check'])
+        e.write(ram + 45, b'\xff\x01')
+        e.call(self.cfw['cfw_ram_check'])
+        assert e.r8(ram + 45) == 255 and e.r8(ram + 46) == 1
+        e.call(self.cfw['cfw_boot_display'], 0, 0, 0, 0, 0)
+        assert not e.r8(ram + 45) and not e.r8(ram + 46)
+        e.write(ram + 45, b'\xff\x01')
+        e.w32(ram + 4, e.r32(self.fw['fw_millis']) + 1000)
+        e.call(self.cfw['cfw_ram_check'])
+        assert not e.r8(ram + 45) and not e.r8(ram + 46)
+        print('PASS', self.name, 'warm reset and clock rollback clear pad ownership and pool_busy')
+
     def engine(self):
         """The app's first instrument, checked CFW state and a pool running without the stream registry."""
         e = self.e
@@ -442,6 +498,23 @@ class Audition(World):
         for idx, value in [(0, 7600), (7, 2), (9, 32767)]:
             target = self.vcall(self.inst, 0x18, idx)
             e.write(target, struct.pack('<4h2h4B', 0, value, 0, 0, 0, 32767, 2, 0, 0, 0))
+        # A stock note that finds no sample must not release the active pad.
+        lookups = []
+        addr = pool_lookup & ~1
+        e.mu.hook_add(UC_HOOK_CODE, lambda *_: lookups.append(1), begin=addr, end=addr)
+        sample_target = self.vcall(self.inst, 0x18, 7)
+        for slot in (0, 4, 255):
+            self.pad(1)
+            assert e.r8(ram + 45) == 1
+            e.write(sample_target + 2, struct.pack('<h', slot))
+            self.vcall(self.inst, 0x10, 72)
+            assert len(lookups) == 1 and e.r8(ram + 45) == 1, (self.name, slot)
+            lookups.clear()
+            self.check_voice(1)
+            change(2, 0)
+            assert not e.r8(ram + 45)
+        print('PASS', self.name, 'empty stock slots leave pad owned until pool deletion')
+        e.write(sample_target + 2, struct.pack('<h', 2))
         self.pad(1)
         assert e.r8(ram + 45) == 1
         self.vcall(self.inst, 0x10, 72)
@@ -620,6 +693,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plus', type=Path)
     parser.add_argument('play', type=Path)
+    parser.add_argument('--pool-sites', action='store_true', help='check the calls in both stock PPF files')
     args = parser.parse_args()
     # Stock pool vtable method and the slot holding the gain table pointer on each board.
     for build, target, image, lookup, gain in [
@@ -628,7 +702,11 @@ def main():
         (args.play, 'play-1.6.0-k66', 'k66', 0x0001bb95, 0x20001c28),
     ]:
         Audition(build, target, image).test()
-        Audition(build, target, image).lifecycle(lookup)
+        lifecycle = Audition(build, target, image)
+        if args.pool_sites:
+            lifecycle.pool_sites(target)
+        lifecycle.boot_flags()
+        lifecycle.lifecycle(lookup)
         Audition(build, target, image).render_test(lookup, gain)
 
 

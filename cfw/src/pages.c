@@ -1836,6 +1836,10 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
 {
     struct cfw_view *v = &cfw_ram.view;
     struct pg *g = pg_valid();
+    if (kind == IN_KEY && cfw_slicer_tail(id, val))
+        return 1;
+    if (g && kind == IN_KEY && id == BTN_BACK && val == IN_PRESS)
+        g->eat_back = 0;
     if (!(kind == IN_ENC && g && g->in_view) && cfw_iso_input(kind, id, val)) /* the isometric keyboard (iso.c); with a
                                        * knob's page open the encoder is the page's (a patch, a sample; GitHub issue 2) */
         return 1;
@@ -1843,8 +1847,6 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
         return 1; /* a slice pad held: no other knob edits the track behind it */
     if (!g || !g->app)
         return 0;
-    if (kind == IN_KEY && cfw_slicer_tail(id, val))
-        return 1;
     if (g->eat_back && kind == IN_KEY && id == BTN_BACK && val != IN_PRESS) /* the hold / release of a Back press
                                                                            * FreePlay took (stock's: Live Rec) */
         return g->eat_back = val != IN_RELEASE, 1;

@@ -224,7 +224,12 @@ def main():
               abs(got[0] - left * frames // MAX) <= 1 and abs(got[1] - right * frames // MAX) <= 1, str(got))
         pos = 0x48 if PLUS else 0x44
         start = vp.r32(rd + pos) if rd else 0
+        owner = vp.profile['cfw_ram'] + 45
+        before_dma = vp.audio_blocks
+        owned = vp.mu.mem_read(owner, 2) == b'\x01\x00'
         s.run_ms(40)
+        check('pad owns the reader across DMA callbacks', owned and vp.audio_blocks - before_dma >= 12 and
+              vp.mu.mem_read(owner, 2) == b'\x01\x00')
         now = vp.r32(rd + pos) if rd else 0
         check('reader actually advances inside the slice', got and got[0] <= start < now < got[1], str((start, now)))
         s.run_ms(300)
