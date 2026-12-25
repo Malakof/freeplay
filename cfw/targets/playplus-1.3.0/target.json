@@ -547,13 +547,12 @@
           "../../src/midifx.c", "../../src/scale.c", "../../src/fill.c", "../../src/chance.c", "../../src/iso.c",
           "../../src/patchedit.c",
           "../../src/synthed.c",
-          "../../src/stream.c",
-          "../../src/icon.c"
+          "../../src/stream.c"
         ]
       },
       "test": {"ext": {"sources": ["../../src/selftest.c"], "fill_to": "0x28000"}},
       "logo": {"what": "stock boot logo (100 x 100 L8, RAM_G 0x43238), sent by bmp.c from a compressed copy", "at": "0x6003b218", "len": 10000, "w": 100, "sha256": "c0315ffa9a57ae28ea941dc11df878b7571de14e06b4ec807ac347e642b2e9aa"},
-      "fonts": {"what": "stock's five display fonts (table {src, len, handle, RAM_G metrics, ...} x 5): each keeps its first 256 bytes where they were (the metric block stock reads its character widths from), the rest is sent by bmp.c from a compressed copy (inflate.c) and its flash holds FreePlay code and data (the pool: stock's range, so it runs with or without the appended block)", "table": "0x60076a18", "sha256": "62bbaf50d2f3eadcbfe096a59c911db17e856d9734421ed8adeef6a63843e62a", "sources": ["../../src/bmp.c", "../../src/inflate.c", "../../src/inter.c"]},
+      "fonts": {"what": "stock's five display fonts (table {src, len, handle, RAM_G metrics, ...} x 5): each keeps its first 256 bytes where they were (the metric block stock reads its character widths from), the rest is sent by bmp.c from a compressed copy (inflate.c) and its flash holds FreePlay code and data (the pool: stock's range, so it runs with or without the appended block)", "table": "0x60076a18", "sha256": "62bbaf50d2f3eadcbfe096a59c911db17e856d9734421ed8adeef6a63843e62a", "sources": ["../../src/bmp.c", "../../src/inflate.c", "../../src/inter.c", "../../src/icon.c"]},
       "freed": [
         {"what": "stock Polyend boot logo (100 x 100 L8, RAM_G 0x43238): its own upload is 0 bytes (hook); bmp.c sends it from a compressed copy", "at": "0x6003b218", "limit": "0x6003d928", "fill": "0xff",
          "stock_sha256": "c0315ffa9a57ae28ea941dc11df878b7571de14e06b4ec807ac347e642b2e9aa",
