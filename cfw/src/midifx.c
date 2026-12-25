@@ -279,6 +279,13 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
             all_notes_off(x, (m[1] & 15) | port << 4);
         return 0; /* pass the original CC through, without registering a new output */
     }
+    if (type == MSG_CC && !synth) {
+        u32 port = x->dev[0] && x->dev[0] != dev;
+        x->dev[port] = dev;
+        x->send[port] = send;
+        cfw_jam_cc((m[1] & 15) | port << 4, m[1] >> 16 & 127, m[1] >> 24 & 127);
+        return 0;
+    }
     if (type != MSG_ON && type != MSG_OFF)
         return 0;
     u32 p = synth ? 2u : x->dev[0] && x->dev[0] != dev, ch = (m[1] & 15) | p << 4, note = m[1] >> 16 & 0x7f,

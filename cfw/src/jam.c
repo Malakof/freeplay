@@ -84,10 +84,106 @@ static const struct echo_pad {
     {24,6,85,1,"Echo Rise"}, {24,6,85,-1,"Echo Fall"}, {48,4,125,0,"Echo Swell"}, {24,8,80,5,"Echo Fourth"}
 };
 
+/* A controller belongs to a port and channel. Skip ambiguous destinations
+ * if another track on that channel was heard outside the selection. */
+enum { TRI, RISE, FALL, SQUARE, HOLD, ONCE };
+static const u8 watch[] = {74, 1, 10, 71, 7};
+static const u8 neutral[] = {127, 0, 64, 0, 100};
+static const struct motion_pad {
+    u16 ticks;
+    u8 index, shape, lo, hi;
+    const char *label;
+} motion[16] = {
+    {24,0,TRI,20,120,"Cutoff 1/16"}, {48,0,TRI,20,120,"Cutoff 1/8"},
+    {96,0,TRI,10,127,"Cutoff 1/4"}, {192,0,TRI,10,127,"Cutoff 1/2"},
+    {384,0,RISE,0,127,"Cutoff Up"}, {384,0,FALL,0,127,"Cutoff Down"},
+    {24,0,HOLD,10,127,"Cutoff S&H 1/16"}, {48,0,HOLD,10,127,"Cutoff S&H 1/8"},
+    {96,1,TRI,0,127,"Mod Wheel 1/4"}, {768,1,ONCE,0,127,"Mod Swell"},
+    {48,2,SQUARE,0,127,"Pan PingPong"}, {384,2,TRI,0,127,"Auto Pan"},
+    {96,3,TRI,10,110,"Resonance 1/4"}, {12,0,SQUARE,15,127,"Filter Gate"},
+    {48,4,TRI,40,127,"Tremolo"}, {48,3,HOLD,10,110,"Resonance S&H"}
+};
+
+/* Keep external values even during a gesture. Generated CCs bypass this
+ * observer. Zero means unknown. MIDI value 127 is stored as 128. */
+void cfw_jam_cc(u32 ch, u32 cc, u32 value)
+{
+    struct jam *j = cfw_jam_state();
+    if (j && ch < 32)
+        for (u32 i = 0; i < sizeof watch; i++)
+            if (watch[i] == cc)
+                j->last[ch][i] = (u8)(value + 1);
+}
+
+static u32 motion_value(const struct motion_pad *p, u32 dt, u32 beat)
+{
+    u32 len = beat * p->ticks / 96;
+    if (!len)
+        return p->lo;
+    u32 phase = (dt % len) * 256 / len;
+    switch (p->shape) {
+    case TRI: phase = (phase < 128 ? phase : 255 - phase) * 2; break;
+    case FALL: phase = 255 - phase; break;
+    case SQUARE: phase = phase < 128 ? 0 : 255; break;
+    case HOLD: phase = ((dt / len + 1) * 2654435761u) >> 24; break;
+    case ONCE: if (dt >= len) phase = 255; break;
+    }
+    return p->lo + (phase * (p->hi - p->lo) + 127) / 255;
+}
+
+static void restore_cc(struct jam *j, u32 keep)
+{
+    if (!j->sent)
+        return;
+    u32 idx = motion[(j->active & 255) - 17].index;
+    for (u32 drop = j->sent & ~keep; drop; drop &= drop - 1) {
+        u32 ch = (u32)__builtin_ctz(drop), old = j->last[ch][idx];
+        cfw_jam_send(ch, 6, watch[idx], old ? old - 1 : neutral[idx]);
+    }
+    j->sent &= keep;
+}
+
+static u32 routes(const struct jam *j, u32 selection)
+{
+    u32 yes = 0, no = 0;
+    for (u32 r = 0; r < 8; r++) {
+        u32 ch = j->dest[r] - 1u;
+        if (ch >= 32)
+            continue;
+        if (selection >> (8 + r) & 1)
+            yes |= 1u << ch;
+        else
+            no |= 1u << ch;
+    }
+    return yes & ~no;
+}
+
+static void move_cc(struct jam *j, u32 k, u32 now, u32 beat)
+{
+    u32 yes = routes(j, j->active);
+    restore_cc(j, yes);
+    const struct motion_pad *p = motion + k;
+    if (!yes || (p->shape != SQUARE && p->shape != HOLD && (s32)(now - j->next) < 0))
+        return;
+    u32 value = motion_value(p, now - j->start, beat);
+    /* At most four MIDI controllers per port. Continuous curves update
+     * at most once per five blocks at 44.1 kHz. Restoration has no dependency on a note queue. */
+    u32 count[2] = {0, 0};
+    for (u32 left = yes; left; left &= left - 1) {
+        u32 ch = (u32)__builtin_ctz(left);
+        if (count[ch >> 4]++ >= 4 || ((j->sent >> ch & 1) && value == j->value))
+            continue;
+        cfw_jam_send(ch, 6, watch[p->index], value);
+        j->sent |= 1u << ch;
+    }
+    j->value = (u8)value;
+    j->next = now + (beat / 48 > 530 ? beat / 48 : 530);
+}
+
 int cfw_jam_pad(void *l, u32 pad, u32 action)
 {
     u32 col = pad % LED_COLS;
-    if (pad >= LED_COLS * PAD_ROWS || col < 10 || col > 11)
+    if (pad >= LED_COLS * PAD_ROWS || col < 10 || col > 13)
         return 0;
     struct jam *j = cfw_jam_state();
     if (!j)
@@ -108,7 +204,7 @@ int cfw_jam_pad(void *l, u32 pad, u32 action)
         return 0;
     j->held |= bit;
     j->request = (++j->serial << 16) | (rows << 8) | (k + 1);
-    cfw_toast(echo[k].label);
+    cfw_toast(k < 16 ? echo[k].label : routes(j, rows << 8) ? motion[k - 16].label : "No MIDI route");
     return 1;
 }
 
@@ -135,11 +231,17 @@ void cfw_jam_audio(u32 now, u32 beat)
     if (req != j->active) {
         for (u32 i = 0; i < JAM_VOICES; i++)
             release(j->voice + i);
+        restore_cc(j, 0);
+        j->start = j->next = now;
         j->active = req;
     }
     if (!req)
         return;
     u32 k = (req & 255) - 1;
+    if (k >= 16) {
+        move_cc(j, k - 16, now, beat);
+        return;
+    }
     const struct echo_pad *e = &echo[k];
     u32 gap = beat * e->ticks / 96;
     for (u32 i = 0; i < JAM_VOICES; i++) {
@@ -176,7 +278,7 @@ void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
     else
         return;
     u32 req = j->active;
-    if (!vel || req != j->request || !(req & (1u << (j->source - 1))))
+    if (!vel || (req & 255u) - 1u >= 16u || req != j->request || !(req & (1u << (j->source - 1))))
         return;
     const struct echo_pad *e = &echo[(req & 255) - 1];
     for (u32 i = 0; i < JAM_VOICES; i++) {
@@ -225,7 +327,12 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
     if (j->request && (buf != j->buf || !performing(ctrl) || keyboard(ctrl) || !U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) ||
                        ((j->request ^ U32(ctrl + CTRL_SEL, SEL_TRACKS)) & 0xff00)))
         j->request = 0;
-    j->buf = buf;
+    if (buf != j->buf) {
+        cfw_edit_lock();
+        cfw_zero(j->dest, sizeof j->dest);
+        j->buf = buf;
+        cfw_edit_unlock();
+    }
     if (!performing(ctrl) || keyboard(ctrl)) {
         j->lit = 0;
         return;

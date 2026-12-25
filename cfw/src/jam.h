@@ -17,6 +17,9 @@ struct jam {
     volatile u32 request;
     u32 active, serial, held;
     struct jam_voice voice[JAM_VOICES];
+    u32 sent, start, next;
+    volatile u8 last[32][5];
+    u8 value;
 };
 struct jam *cfw_jam_state(void);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
@@ -29,3 +32,4 @@ void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat);
 void cfw_jam_audio(u32 now, u32 beat);
 void cfw_jam_send(u32 ch, u32 type, u32 note, u32 vel);
 int cfw_jam_select(void *l, u32 pad, u32 action);
+void cfw_jam_cc(u32 ch, u32 cc, u32 value);

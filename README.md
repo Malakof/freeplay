@@ -17,6 +17,7 @@ Turn back to **0%** to discard the preview. Press the physical **Save** key to a
 
 | Jam guides | English | Français |
 |---|---|---|
+| J8 | [CC Motion on Reverb pads](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j8.en.md) | [CC-Motion sur les pads Reverb](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j8.fr.md) |
 | J7 | [Momentary MIDI echo](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j7.en.md) | [Écho MIDI momentané](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j7.fr.md) |
 | J6 | [Perform track selection and mute lights](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j6.en.md) | [Sélection des pistes et témoins de Perform](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j6.fr.md) |
 | J5 | [Beat Accent, Loose Timing and Scale Walk](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j5.en.md) | [Beat Accent, Loose Timing et Scale Walk](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j5.fr.md) |
