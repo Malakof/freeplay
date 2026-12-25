@@ -58,6 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ppf')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--cold', action='store_true', help='require audition before the first Play, then exit')
     a = ap.parse_args()
     work = os.path.join(os.environ.setdefault('VPLAY_DIR', os.path.join('/tmp', 'vplay-' + str(os.getuid()))), 'slicer')
     os.makedirs(work, exist_ok=True)
@@ -211,6 +212,23 @@ def main():
           f'{cutlist(d)} {[lit(c) for c in p]}')
     import hle
     hle.enable_audio(vp)                             # (the voices run on the audio clock)
+    if a.cold:
+        s.pad(0, 3, hold_ms=40, after_ms=40)
+        rd = vp.call_fn(sym_rd, 0)
+        left, right = edges(equal(8), 3)
+        got = (vp.r32(rd + RD_START), vp.r32(rd + RD_END), vp.mu.mem_read(rd + RD_ACTIVE, 1)[0]) if rd else None
+        check('before Play: active reader for slice 4', got and got[2] == 1 and
+              abs(got[0] - left * frames // MAX) <= 1 and abs(got[1] - right * frames // MAX) <= 1, str(got))
+        pos = 0x48 if PLUS else 0x44
+        start = vp.r32(rd + pos) if rd else 0
+        s.run_ms(40)
+        now = vp.r32(rd + pos) if rd else 0
+        check('reader actually advances inside the slice', got and got[0] <= start < now < got[1], str((start, now)))
+        s.run_ms(300)
+        check('reader stops at the end of the slice', rd and not vp.mu.mem_read(rd + RD_ACTIVE, 1)[0])
+        check('audition leaves all four triggers untouched', on_steps(d) == TRIGS and se(d, TRIGS) == before)
+        s.shot(os.path.join(out, 'slicer-cold.png'))
+        raise SystemExit(0 if all(results) and not vp.stopped else 1)
     s.tap(BTN_PLAY, hold_ms=40, after_ms=300)        # (the track's voice plays the sample once)
     s.tap(BTN_PLAY, hold_ms=40, after_ms=2300)
     s.pad(0, 3, hold_ms=40, after_ms=40)
