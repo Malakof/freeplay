@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeded random input (docs/DEBUG_PLAN.md step 5) on the virtual Play+ / Play RT / K66, real firmware end to end.
+"""Seeded random input (docs/TESTING.md) on the virtual Play+ / Play RT / K66, real firmware end to end.
 
 Boots with WAVs on the card, loads two of them into the pool, then runs --steps random actions from the seed: key
 taps (with and without Shift, every key id), pad taps and holds (a knob turned while held), knob turns and touches,
@@ -31,16 +31,32 @@ RAM_DL_LAST = DL_MAX - 4
 HANG_MS = 1000                        # the main loop passes at least once in this much device time
 
 
-def symbols(ppf):
+def symbols(ppf, profile):
     d, sym = os.path.dirname(os.path.abspath(ppf)), {}
-    for n in ('link.map', 'link_k66.map', 'link_rt1062.map'):
+    # The universal Play file has two maps with different code addresses.
+    maps = {'play-1.6.0-rt': 'link_rt1062.map', 'play-1.6.0-k66': 'link_k66.map'}
+    for n in (maps.get(profile, 'link.map'), 'link.map'):
         if os.path.exists(os.path.join(d, n)):
-            for ln in open(os.path.join(d, n)):
-                p = ln.split()
-                if len(p) == 2 and p[0].startswith('0x'):
-                    sym.setdefault(p[1], int(p[0], 16))
+            with open(os.path.join(d, n)) as f:
+                for ln in f:
+                    p = ln.split()
+                    if len(p) == 2 and p[0].startswith('0x'):
+                        sym.setdefault(p[1], int(p[0], 16))
             break
+    missing = [n for n in ('cfw_app_update', 'cfw_fault', 'cfw_boot_display') if n not in sym]
+    if missing:
+        raise ValueError(f'Provide the matching link.map, missing {missing}')
     return sym
+
+
+def check_loop(still, elapsed, progressed):
+    # Short gestures and --prof samples also consume device time.
+    if progressed:
+        return 0
+    still += elapsed
+    if still >= HANG_MS:
+        raise RuntimeError(f'main loop stopped ({still} ms without a pass)')
+    return still
 
 
 def actions(rng):
@@ -101,14 +117,14 @@ def main():
     shutil.copy(boot_card, card)
     d = Device(a.ppf, snap)
     s, vp = d.s, d.vp
-    sym = symbols(a.ppf)
+    sym = symbols(a.ppf, vp.profile['name'])
     seen = {'loop': 0, 'fault': 0, 'boot': 0}
     for name, key in (('cfw_app_update', 'loop'), ('cfw_fault', 'fault'), ('cfw_boot_display', 'boot')):
         if name in sym:
             vp.hook_addr(sym[name] & ~1, lambda *_, k=key: seen.__setitem__(k, seen[k] + 1))
     perf, step, prof, cur = {}, [0], {}, []
     from unicorn.arm_const import UC_ARM_REG_PC                             # --perf: wmode -> [longest pass (cycles), its step, passes, cycles]
-    if a.perf and 'cfw_app_update' in sym and hasattr(vp, 'cyc'):
+    if a.perf and hasattr(vp, 'cyc'):
         wm_at, last = vp.profile['cfw_ram'] + 0x08 + 0x29, [None]   # (cfw_ram.view.wmode, as vdev_browser reads it)
 
         def pass_(*_):                               # (one hook an address: this one counts the passes too)
@@ -128,7 +144,6 @@ def main():
                 e[3] += d
             last[0] = c
         vp.hook_addr(sym['cfw_app_update'] & ~1, pass_)
-    missing = [n for n in ('cfw_app_update', 'cfw_fault') if n not in sym]
     import boards
     try:                                             # stock's allocation came back empty (Play+ / RT; it then stops)
         vp.hook_addr(boards.of(vp).sym('fw_alloc_failed'), lambda *_: seen.__setitem__('oom', seen.get('oom', 0) + 1))
@@ -167,12 +182,9 @@ def main():
             s.run_ms(k)
             left -= k
             dl_max = frame['max'] if not frame['over'] else DL_MAX + 4 * frame['over']
-            if 'cfw_app_update' in sym and seen['loop'] == l0 and vp.ms - t0 >= 250:   # (no map: not watched)
-                run.still = getattr(run, 'still', 0) + (vp.ms - t0)
-                if run.still >= HANG_MS:
-                    raise RuntimeError(f'main loop stopped ({run.still} ms without a pass)')
-            else:
-                run.still = 0
+            run.still = check_loop(run.still, vp.ms - t0, seen['loop'] != l0)
+
+    run.still = 0
 
     def do(name, args):
         inp = vp.inputs
@@ -215,6 +227,8 @@ def main():
         except RuntimeError as e:
             err = f'step {n} {act}: {e}'
             break
+        if (n + 1) % 25 == 0:
+            print(f'{n+1}/{a.steps} actions, {vp.ms - t0} ms, {seen["loop"]} passes', flush=True)
         if seen['fault']:
             err = f'step {n} {act}: FreePlay\'s fault handler entered'
             break
@@ -237,7 +251,7 @@ def main():
         pass
     secs = (vp.ms - t0) / 1000
     print(f'seed {a.seed}: {len(log)} steps, {secs:.0f} s device time, {seen["loop"]} main-loop passes, '
-          f'largest display list {dl_max} bytes' + (f'; no {", ".join(missing)} in the map' if missing else ''))
+          f'largest display list {dl_max} bytes')
     for pc, c in sorted(prof.items(), key=lambda x: -x[1])[:25]:
         print(f'prof {pc:#010x} {c}' + ''.join(f' {nm}' for nm, v in sym.items() if v & ~0xf == pc)[:60])
     if perf:                                         # (cycles per ms: vp.clock()[0])
