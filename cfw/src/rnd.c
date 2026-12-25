@@ -16,9 +16,9 @@ extern u32 fw_rnd_samples[], fw_rnd_synths[]; /* stock type records: 0x64 B, +0 
 #define RND_SEL 0x04    /* the selection (layout.h SEL_*) */
 #define RND_TYPE 0x0c
 #define RND_SEED 0x10   /* u32: its first entry's */
-enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_START, T_N };
+enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_REPLY, T_START, T_N };
 static const char names[] = "Melodic Walk\0Octave Jump\0Mirror\0Humanize\0Accent\0Ratchet\0Chance Dice\0Action Dice\0"
-                            "Start Scatter";
+                            "Call & Response\0Start Scatter";
 
 static int bank(void *rnd) { return U8(PTR(rnd, RND_SEL), SEL_SYNTH_BANK) != 0; }
 static int smax(void *rnd) { return bank(rnd) ? 3 : 9; }
@@ -58,7 +58,7 @@ void cfw_rnd_text(void *rnd, void *w)
 /* the parameters each type sets */
 static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},
                                {SP_MICROMOVE, SP_VOLUME}, {SP_VOLUME, SP_VOLUME}, {SP_REPEAT_TYPE, SP_REPEAT_TYPE},
-                               {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {SP_START, SP_END}};
+                               {SP_CHANCE, SP_CHANCE}, {SP_ACTION, SP_ACTION}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}};
 
 struct sel1 { /* a track of the selection */
     void *trk;
@@ -96,6 +96,67 @@ static void draws(void *rnd, u32 t, u32 s, u32 *d)
         d[i] = x = x * 1664525u + 1013904223u;
 }
 static u32 below(u32 r, u32 n) { return (u32)(((u64)(r >> 8) * n) >> 24); } /* a draw -> 0..n-1 */
+
+/* Call & Response (play-envyu, fw/nis.c M_CR, MIT). Only the last floor(n/2)
+ * pitched trigs answer. A gap or a controller-only step never becomes a note.
+ * The scale affects the final variation, not the pitches copied from the call. */
+extern const u16 fw_scale_masks[];
+
+static s32 ending(u32 t, s32 pitch, s32 lo, s32 hi, u32 draw)
+{
+    u32 sc[2];
+    cfw_scale_of(t, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    s32 dir = draw & 1 ? 1 : -1;
+    for (u32 pass = 0; pass < 2; pass++, dir = -dir) {
+        u32 left = pass ? 1 : 1 + ((draw >> 1) & 1);
+        for (s32 p = pitch + dir; p >= lo && p <= hi; p += dir)
+            if ((mask & (1u << (((u32)p + 12 - sc[1] % 12) % 12))) && !--left)
+                return p;
+    }
+    return pitch;
+}
+
+/* Enumerate the selection once per track on Apply, once per requested note in
+ * the audio preview. Only read from the untouched first half, even on Apply. */
+static void respond(void *rnd, const struct sel1 *q, u32 amount, u32 only, s32 *preview)
+{
+    u8 steps[NUM_STEPS];
+    u32 n = 0, d[3];
+    s16 note;
+    if (!amount || !CFW_EXT_CHECKED) /* scale.c may be absent on safe start */
+        return;
+    for (u32 j = 0; j < NUM_STEPS; j++) {
+        u8 *p = trig(q, j);
+        if (!p || (p[STEP_MASK + 3] & (MASK_CXTL >> 24)))
+            continue;
+        if (q->t >= MOD_TRACKS && (!get(q->trk, p, SP_NOTE, &note) || note < 12)) /* MIDI No Note */
+            continue;
+        steps[n++] = (u8)j;
+    }
+    for (u32 i = 0; i < n / 2; i++) {
+        u32 s = steps[n - n / 2 + i];
+        if (preview && s != only)
+            continue;
+        draws(rnd, q->t, s, d);
+        if (below(d[0], 100) >= amount)
+            continue;
+        void *src = q->st0 + steps[i] * BUF_STEP_SIZE, *dst = q->st0 + s * BUF_STEP_SIZE;
+        s16 lo = 0, hi = 0, old;
+        if (!get(q->trk, src, SP_NOTE, &note) || !get(q->trk, dst, SP_NOTE, &old))
+            continue;
+        VFN(dst, STEP_VT_RANGE, void, int, s16 *, s16 *)(dst, SP_NOTE, &lo, &hi);
+        if (q->t >= MOD_TRACKS && lo < 12)
+            lo = 12;
+        if (note < lo || note > hi)
+            continue;
+        s32 next = i + 1 == n / 2 ? ending(q->t, note, lo, hi, d[1] >> 16) : note;
+        if (preview)
+            *preview = next;
+        else if (old != next)
+            VFN(dst, STEP_VT_SET_PARAM, void, int, int)(dst, SP_NOTE, next);
+    }
+}
 
 /* trig s's new value of parameter id (v: now) at a %: its own three draws, so the others don't move it */
 static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32 v)
@@ -161,9 +222,11 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
         return 0;
     off = (u32)((u8 *)st - pv - BUF_STEP0), t = off / BUF_TRACK_STRIDE, off = off % BUF_TRACK_STRIDE / BUF_STEP_SIZE;
     if (t >= NUM_TRACKS || off >= NUM_STEPS ||
-        !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR ? NUM_STEPS : off, &q) || trig(&q, off) != st)
+        !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR || x == T_REPLY ? NUM_STEPS : off, &q) || trig(&q, off) != st)
         return 0; /* (another pattern's, or not selected) */
-    if (v)
+    if (v && x == T_REPLY)
+        respond(rnd, &q, percent(rnd), off, v);
+    else if (v)
         *v = val(rnd, &q, x, percent(rnd), off, id, *v);
     return 1;
 }
@@ -194,6 +257,10 @@ void cfw_rnd_apply(void *rnd, void *pattern)
         u32 set[2][2] = {{0, 0}, {0, 0}};
         if (!pick(rnd, pattern, t, NUM_STEPS, &q))
             continue;
+        if (x == T_REPLY) {
+            respond(rnd, &q, a, 0, 0);
+            continue;
+        }
         for (u32 i = 0; i < 2 * NUM_STEPS; i++) { /* all worked out before any is set: Walk and Mirror read the others */
             u32 s = i / 2, id = ids[x][i & 1];
             void *p = trig(&q, s);

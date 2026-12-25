@@ -8,9 +8,10 @@ FreePlay's own code is under the MIT License (`LICENSE`). These parts come from 
 | Reverb written from Mutable Instruments' Elements reverb (Emilie Gillet) | `cfw/src/reverb.c` | MIT, `cfw/licenses/Elements-LICENSE.txt` |
 | Filter topology as in Mutable Instruments' stmlib SVF (Emilie Gillet) | `cfw/src/svf.c` | MIT, `cfw/licenses/Elements-LICENSE.txt` (same author and licence) |
 | Beat detection adapted from [play-envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/slview.c#L306-L402) (2026 play-envyu contributors) | `cfw/src/beat.c`, `cfw/src/beat.h` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
+| Call & Response adapted from [play-envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c#L403-L416) (2026 play-envyu contributors) | `cfw/src/rnd.c` | MIT, `cfw/licenses/play-envyu-LICENSE.txt` |
 | Ideas from play-envyu (envyuu), used with the author's permission | `cfw/src/midifx.c`, `cfw/src/usbaudio.c` | MIT |
 
-Include `cfw/licenses/play-envyu-LICENSE.txt` with any distribution of the experimental Beat port.
+Include `cfw/licenses/play-envyu-LICENSE.txt` with any distribution of Beat or Call & Response.
 
 The upstream installer saves `Inter-LICENSE.txt` and `Elements-LICENSE.txt` next to the firmware file.
 

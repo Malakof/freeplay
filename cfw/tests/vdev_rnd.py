@@ -40,7 +40,7 @@ vp.eve.cmd_log.clear()
 s.touch(9)
 s.run_ms(500)
 names = ["Melodic Walk", "Octave Jump", "Mirror", "Humanize", "Accent", "Ratchet", "Chance Dice", "Action Dice",
-         "Start Scatter"]
+         "Call & Response", "Start Scatter"]
 # the Type row: bottom key left of the screen, then the same knob
 s.tap(3, after_ms=250)
 knob, t0 = 9, vp.r32(rnd + 0xc)
@@ -56,7 +56,7 @@ check('back to stock types', vp.r32(rnd + 0xc) < 9, str(vp.r32(rnd + 0xc)))
 
 apply, step = link_symbol(ppf, 'cfw_rnd_apply'), link_symbol(ppf, 'cfw_rnd_step')
 pv = vp.r32(d.sel + 0x5c)
-PIDS = {0: [6], 1: [6], 2: [6], 3: [20, 0], 4: [0], 5: [16], 6: [18], 7: [19], 8: [10, 11]}  # layout.h SP_*
+PIDS = {0: [6], 1: [6], 2: [6], 3: [20, 0], 4: [0], 5: [16], 6: [18], 7: [19], 8: [6], 9: [10, 11]}  # layout.h SP_*
 
 
 def snapshot(ids):
@@ -88,7 +88,7 @@ for x, nm in enumerate(names):
     for j, c in enumerate(STEPS):
         vp.mu.mem_write(pairs + 2 * j, bytes([0, c]))
     vp.w32(pairs + 0x800, len(STEPS))
-    if x in (0, 2):  # notes going up, so a walk / mirror shows
+    if x in (0, 2, 8):  # notes going up, so a walk / mirror shows
         for j, c in enumerate(STEPS):
             st = d.step(0, c)
             vp.call_fn(d.vfn(st, 0x10), st, 6, 48 + j)
