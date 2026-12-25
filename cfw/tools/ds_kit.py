@@ -28,7 +28,7 @@ int main(int argc, char **argv) {
     unsigned id = atoi(argv[1]), amount = atoi(argv[2]);
     uint32_t seed = strtoul(argv[3], NULL, 10);
     if (id >= sizeof(models) / sizeof(*models)) return 1;
-    ds_par_t p;
+    ds_par_t p = {0};
     ds_defaults(models[id], &p);
     if (amount) ds_edit_mutate(&p, seed, amount);
     ds_voice_t v;
@@ -89,7 +89,10 @@ def main():
         files['Credits/NOTICE_DS.md'] = (fw / 'NOTICE_DS.md').read_bytes()
         with zipfile.ZipFile(args.output, 'x') as out:
             for name, data in files.items():
-                out.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED)
+                entry = zipfile.ZipInfo(name)
+                entry.create_system = 3  # Unix file mode
+                entry.external_attr = 0o100644 << 16
+                out.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
 
 
 if __name__ == '__main__':
