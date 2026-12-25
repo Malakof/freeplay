@@ -1,8 +1,26 @@
 # FreePlay
 
+## Play and Play+ · J2 generative jam
+
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-midi-jam) · [Guide en français et tests](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j1.fr.md) · [Roadmap](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
+
+Reselect the track after entering your notes. In **Randomize**, use **In Scale** to vary the melody within each track’s scale, **Note Length** to change how long MIDI notes play, or **Call & Response** to give the phrase a new ending. Listen as you turn the knob, then press **Apply** to keep the result. To undo, leave the page with **Back** and press **Shift + Back**.
+
+| In Scale | MIDI Note Length | Call & Response |
+|---|---|---|
+| [![In Scale on MIDI 1](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/in-scale.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/in-scale.png) | [![Note Length on MIDI 1](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/note-length.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/note-length.png) | [![Call and Response on MIDI 1](https://raw.githubusercontent.com/Malakof/freeplay/b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/response.png)](https://github.com/Malakof/freeplay/blob/b2817dc5f23b4ae5a04e53eb38cb43e0bdad272c/screens/jam/response.png) |
+
+On a MIDI track, open **Repeat**, hold **Shift** and press the top left key. Try the three new **ARP** orders with a held chord. Choose **1/2** to play one note every two beats.
+
+| Converge at 1/2 | Diverge | Pinky |
+|---|---|---|
+| [![Play a chord from the outside in at half-note speed](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/half-note.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/half-note.png) | [![Work from the centre out](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/diverge.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/diverge.png) | [![Return to the highest note on every other step](https://raw.githubusercontent.com/Malakof/freeplay/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/pinky.png)](https://github.com/Malakof/freeplay/blob/056f68e3db68e4e7977ad7ae08ff6a68a290d879/screens/jam/pinky.png) |
+
+**Source preview, tested in emulation only.** No J2 installer or firmware is published. The downloads in the upstream guide are for FreePlay 1.0.2. Save a separate project copy before switching versions. [Read the compatibility notes](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-j2.fr.md#revenir-à-un-firmware-antérieur).
+
 ## Play+ · Beat Slicer preview
 
-[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/jam-playplus.fr.md)
+[Experimental source branch](https://github.com/Malakof/freeplay/tree/feature/playplus-beat-slicer) · [Controls and virtual tests](https://github.com/Malakof/freeplay/blob/feature/playplus-beat-slicer/docs/beat-slicer.md) · [Priorités du jam MIDI en français](https://github.com/Malakof/freeplay/blob/feature/playplus-midi-jam/docs/jam-playplus.fr.md)
 
 Tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **APPLY** keeps the cuts and opens **CUT**. **PLACE** writes the steps separately.
 
