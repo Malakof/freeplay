@@ -2,7 +2,7 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). Local candidate J42a addresses [Step ARP #2](https://github.com/Malakof/freeplay/issues/2) and explains refused Slicer operations. Hardware qualification is outstanding. The [J44a prototype](jam-j44.en.md) includes those changes and tackles project loading alongside rank 1a. The [first J43 panel test](jam-j43.en.md) makes the name and revision legible. Control grouping is still planned.
+**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). [PR #9](https://github.com/Malakof/freeplay/pull/9) and then [PR #8](https://github.com/Malakof/freeplay/pull/8) brought J42a, J44a and J43 version identification to `main` (`ee5604a`). [A01](jam-a01.en.md) continues ranks 1–3 with inversions, the menu and project protection. The [test log](jam-campagne.fr.md#a01) separates emulation from hardware checks.
 
 [Priorities by lot](#priorities-by-lot) · [Architecture and walkthroughs in French](jam-integration.fr.md) · [Test record in French](jam-campagne.fr.md)
 
@@ -14,12 +14,12 @@ The proposed baseline includes J19, J20–27, J31–33 and wave A. Later musical
 
 ## Next ten slices
 
-Start after the local J42a fix. Numbers track use cases and letters identify testable increments. Each wave should leave a playable instrument with optional features. Hardware measurements gate release and increased load. Independent emulator work can proceed while preparing those tests.
+Work starts after J42a. Numbers track use cases and letters identify testable increments. Each wave should leave a playable instrument with optional features. Hardware measurements gate release and increased load. Independent emulator work can proceed while preparing those tests.
 
 | Order | Slice | Acceptance exercise |
 |---|---|---|
 | 1a / 1b | J24M with J42b | Replay J20–27 and J31–33 on the candidate and measure on hardware. Check chords, five groups, Echo alone, saturation and Stop without dropped releases. |
-| 2 | J43a | Group existing settings and show target, phase and exit. Get back to the playing grid without losing a release. |
+| 2 | J43a | Group existing settings and show target, phase and output. Get back to the playing grid without losing a release. |
 | 3 | J44a | Open factory and legacy sets and isolate unknown files. Separate session settings from future recall without writing any new field. |
 | 4 | J57a | One Fill every fourth return to the first step, with manual priority. A first musical gain for both banks. |
 | 5 | J58a + J79a | Compare two weighted Vary proposals on a MIDI bass or pitched sample, return to 0%, save one, undo and redo. |
@@ -35,16 +35,16 @@ Estimates in bytes, with no reservations. Measure stack and placement by region 
 
 | Rank | Requirement to verify | Cumulative Jam bytes |
 |---|---| ---: |
-| 1–3 | J42b measures behaviour. J43a targets zero permanent growth. Test a single temporary menu value. J44a adds code without growing structures. | 0 |
-| 4 | J57a · reference counter and state, 2–4 bytes plus 4 if a menu word is required. | 2–8 |
-| 5 | J58a and J79a · prove exclusive reuse of the Thin double plan. Otherwise fund two 64-byte maps outside Jam. One 4-byte seed plus context and invalidation to size. | 6–12 |
-| 6 | J52a · reuse pass counters, 0–4 bytes for the setting. | 6–16 |
-| 7 | J60a · about 4–8 bytes for period, generation and freeze if the second plan can be reused. | 10–24 |
-| 8 | J65a · 64-slice mask, 8 bytes inside Slicer subject to space checks. | 10–24 |
-| 9 | J28a · 4–8 bytes for target, owner and held offset. | 14–32 |
-| 10 | J59a and J72a · 16 values and 4–11 bytes for controls and phase. Check cumulative cost before admission. | 34–59 |
+| 1–3 | A01 preserves the sizes of Jam and project settings. The menu message uses a temporary 28-byte buffer. | 0 |
+| 4 | J57a · 16 track counters, latched phase, length and setting. Cost depends on alignment. | 20–24 |
+| 5 | J58a and J79a · prove exclusive reuse of the Thin double plan. Otherwise fund two 64-byte maps outside Jam. One 4-byte seed plus context and invalidation to size. | 24–28 |
+| 6 | J52a · reuse pass counters, 0–4 bytes for the setting. | 24–32 |
+| 7 | J60a · about 4–8 bytes for period, generation and freeze if the second plan can be reused. | 28–40 |
+| 8 | J65a · 64-slice mask, 8 bytes inside Slicer subject to space checks. | 28–40 |
+| 9 | J28a · 4–8 bytes for target, owner and held offset. | 32–48 |
+| 10 | J59a and J72a · 16 values and 4–11 bytes for controls and phase. Check cumulative cost before admission. | 52–75 |
 
-The total conservatively charges the full seed to Jam. It excludes the J79a context, any separate maps and the Slicer mask. At rank 10 the upper bound already exceeds headroom by 15 bytes. Before accepting both loops, measure menu binding savings or shorten the first loop. Check again at each build.
+The total conservatively charges the full seed to Jam. It excludes the J79a context, any separate maps and the Slicer mask. [Track timing measurements](jam-campagne.fr.md#j57a) rule out a shared counter. With this estimate, the upper bound exceeds headroom by 4 bytes at rank 9 and 31 bytes at rank 10. Before accepting both loops, measure menu binding savings or shorten the first loop. Check again at each build.
 
 ## Playable milestones
 
@@ -87,7 +87,7 @@ The total conservatively charges the full seed to Jam. It excludes the J79a cont
 | Matrix and editors | One manual source for A/B, two LFOs sampled at onset for J77. Play+ patch variations belong in the sound editor. | Manual takeover wins. Home or patch cancellation preserves the base. |
 | Variations | Follow Actions selects a section at a boundary. J70 weights the options. | Manual selection wins, empty destinations are skipped. |
 
-J43a groups existing settings by use. A text indicator identifies track, state and exit even without colour. Proposed controls still need panel tests. No new global shortcut.
+J43a groups existing settings by use. A text indicator identifies track, state and output even without colour. In A01, the message appears when editing and shows the last observed output. No new global shortcut.
 
 ## Priorities by lot
 

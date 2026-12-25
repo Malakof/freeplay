@@ -4,9 +4,9 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[Identify FreePlay Jam](docs/jam-j43.en.md).** In the J43 prototype, the second row in **Settings → Firmware** shows the name, work item and base version. This panel change includes the J44a project loader, developed first.
+**[FreePlay Jam A01](docs/jam-a01.en.md) in development.** Change a Cycles or Line setting in **Jam** to see the track, phase and last observed MIDI output. Live pad releases stay immediate during chord inversions. [Check your version](docs/jam-j43.en.md) · [Step ARP and Slicer](docs/jam-j42.en.md)
 
-**[J44a prototype](docs/jam-j44.en.md)** clears active Jam transformations when you open another project. If you see **Settings unsaved**, stop playback and use **Save Project As** with an unused name. Keep a backup before trying an older firmware. J44a includes [J42a’s Step ARP and Slicer changes](docs/jam-j42.en.md). Hardware checks are pending.
+**[Factory sets and older projects](docs/jam-j44.en.md).** Missing settings preserve the original behaviour. If **Settings unsaved** appears, stop playback and use **Save Project As** with an unused name. Keep a backup of your originals. Projects that use Jam features may require Jam.
 
 **In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log in French](docs/jam-campagne.fr.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
 

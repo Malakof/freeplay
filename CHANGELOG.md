@@ -4,6 +4,12 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md), [feuille de route 1.0](docs/jam-roadmap.fr.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+### A01 · Development build for wave A
+
+- [Jam controls](docs/jam-a01.en.md) group performance, pattern, variation and diagnostic settings. Editing Cycles or Line briefly shows the target, phase and last observed MIDI output. [Guide français](docs/jam-a01.fr.md)
+- Inversions preserve live pad releases and their velocity. Only a scheduled release from the same track can follow a displaced pitch. A full eight-input chord passes releases through.
+- A failed settings read can no longer authorise overwriting the file. A differing workspace is kept separate on restart. The project format, neutral defaults and backwards reader are unchanged.
+
 ### J43 · Display prototype
 
 - [Settings → Firmware](docs/jam-j43.en.md) now shows FreePlay Jam, the work item and the base version on a single row. The full system identifier retains the upstream FreePlay version. [Guide français](docs/jam-j43.fr.md)

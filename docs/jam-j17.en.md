@@ -14,6 +14,8 @@ In **Menu → Jam**, choose **Line → MIDI 1**, **Advance → Hits**, **Groove 
 
 These preset contours run alongside Cycles during playback. Stored steps stay intact. Set Line to Off to hear the original line. Session settings are not saved with the project.
 
+**A01 (J43a).** When you change one of these four settings, `Hit 3` means the next attack will use position three. `Grid` means the source step sets the position. `Restart` signals a pending reset after changing the target or switching between Grid and Hits. With Groove and Phrase both off, the message reads `No effect`. With Line off, it reads `Line Off`. [Read the track and output](jam-j43.en.md)
+
 Play+ MIDI rows include the internal synths. Unselected synth steps may retain their engine colours. Grid starts over on each track pass. Hits continues across passes. A starting velocity of 80 leaves room for accents. Each degree in a chromatic scale is a semitone.
 
 ## Virtual Play+ screens

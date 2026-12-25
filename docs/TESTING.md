@@ -6,6 +6,17 @@ If you've installed FreePlay, try these and [tell me what happened](https://gith
 
 Start with a project you don't mind losing, and load a loop or break into it.
 
+## Wave A hardware checks
+
+[A01](jam-a01.en.md) is a private development build. Keep the kit on the computer pending a separate hardware session. Record each model, base firmware, image digest, card, receiver and tempo. Use copies for all project tests.
+
+- [ ] Verify cold boot and recovery separately on Play+, Play RT and Play K66. Identify the complete A01 name in Settings → Firmware.
+- [ ] Open a factory set after an edited Jam project, then an older set. Confirm neutral defaults, remembered settings and sample assignments. Save under a fresh name and reopen after restart.
+- [ ] Verify that New Project starts clean next to a saved project named Project. Compare originals against backups. Reserve injected read and write failures for the virtual bench.
+- [ ] Change Cycles and Line while playing. Check the last observed output after swapping USB and Jack order. Return with Back and check every release.
+- [ ] Capture the actual notes on both ports, then the Play+ synth. Include Step ARP, inversions, overlapping unisons, Echo alone, four occupied groups followed by a fifth, saturation and rapid Stop/Play. Record how each receiver handles identical notes.
+- [ ] Measure interrupt duration and entry latency independently, stack high-water marks, MIDI throughput and LED legibility under load. Keep listening notes separate from timing data.
+
 ## Basics
 
 - [ ] It updates, restarts and works as normal.

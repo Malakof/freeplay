@@ -14,6 +14,8 @@ Dans **Menu → Jam**, choisis **Line → MIDI 1**, **Advance → Hits**, **Groo
 
 Les contours sont prédéfinis. Ils se superposent à Cycles pendant la lecture. Les pas restent intacts. Pour retrouver la ligne d’origine, remets Line sur Off. Ces réglages de session ne sont pas enregistrés dans le projet.
 
+**A01 (J43a).** Quand tu modifies l’un de ces quatre réglages, `Hit 3` indique que la prochaine attaque prendra la troisième position. `Grid` indique que le pas source donne la position. `Restart` annonce une remise à zéro après un changement de cible ou un passage entre Grid et Hits. Si Groove et Phrase sont désactivés, tu lis `No effect`. Si Line est désactivée, tu lis `Line Off`. [Lire la piste et la sortie](jam-j43.fr.md)
+
 Sur Play+, les lignes MIDI incluent les synthés internes. Les couleurs spécifiques du moteur peuvent rester visibles sur les pas de synthé non sélectionnés. En Grid, les motifs repartent au début de la piste à chaque tour. En Hits, la phase continue entre les tours. Une vélocité de départ de 80 laisse de la place aux accents. En gamme chromatique, chaque degré vaut un demi-ton.
 
 ## Captures de la Play+ virtuelle

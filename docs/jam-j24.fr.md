@@ -2,7 +2,7 @@
 
 [English](jam-j24.en.md) · [Guide](../README.fr.md) · [Pulses](jam-j20.fr.md) · [Perform](jam-j6.fr.md) · [Suivi](jam-campagne.fr.md)
 
-**En développement sur Play+, Play RT et Play K66.** Ouvre **Menu → Jam → LED palette**, juste après **Pulse Tools**. Clique, choisis une palette et clique de nouveau. Si tu confonds le rouge et le vert, essaie **Red-Green**. Si tu confonds le bleu et le jaune, essaie **Blue-Yellow**. Les noms désignent les couleurs difficiles à distinguer.
+**En développement sur Play+, Play RT et Play K66.** Ouvre **Menu → Jam → LED palette**. Sur les captures de J24, cette ligne suit **Pulse Tools**. Dans **A01 (J43a)**, elle suit **Audio CPU**. Clique, choisis une palette et clique de nouveau. Si tu confonds le rouge et le vert, essaie **Red-Green**. Si tu confonds le bleu et le jaune, essaie **Blue-Yellow**. Les noms désignent les couleurs difficiles à distinguer.
 
 [![Palette de LED · red-green](https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png)](../screens/jam/palette-red-green.png)
 

@@ -2,7 +2,7 @@
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Le candidat local J42a traite [Step ARP nº 2](https://github.com/Malakof/freeplay/issues/2) et explicite les refus du Slicer. Aucun de ces résultats ne qualifie une carte physique. Le [prototype J44a](jam-j44.fr.md) reprend ces changements et traite la lecture des sets en parallèle du rang 1a. Le [premier essai de façade J43](jam-j43.fr.md) rend le nom et le numéro lisibles. Le regroupement des commandes reste à faire.
+**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Les [PR nº 9](https://github.com/Malakof/freeplay/pull/9) puis [nº 8](https://github.com/Malakof/freeplay/pull/8) ont intégré J42a, J44a et l’identification J43 dans `main` (`ee5604a`). [A01](jam-a01.fr.md) poursuit les rangs 1 à 3 avec les renversements, le menu et la protection des projets. Le [suivi des mesures](jam-campagne.fr.md#a01) distingue émulation et essais sur carte.
 
 [Priorités par lot](#priorités-par-lot) · [Architecture et parcours](jam-integration.fr.md) · [Mesures et essais](jam-campagne.fr.md)
 
@@ -14,7 +14,7 @@ Le socle proposé comprend J19, J20 à J27, J31 à J33 et la vague A. Les tranch
 
 ## Dix prochaines étapes
 
-L’ordre commence après le correctif local J42a. Un numéro identifie un usage, une lettre une tranche testable. Chaque vague doit laisser un instrument jouable, toutes les nouveautés désactivables. Les mesures sur carte conditionnent la livraison et les extensions de charge. Les travaux indépendants en émulation peuvent avancer pendant leur préparation.
+L’ordre commence après J42a. Un numéro identifie un usage, une lettre une tranche testable. Chaque vague doit laisser un instrument jouable, toutes les nouveautés désactivables. Les mesures sur carte conditionnent la livraison et les extensions de charge. Les travaux indépendants en émulation peuvent avancer pendant leur préparation.
 
 | Rang | Tranche | À essayer avant de passer à la suite |
 |---|---|---|
@@ -35,16 +35,16 @@ Estimations en octets, sans réservation. Mesurer aussi la pile et le placement 
 
 | Rang | Besoin à vérifier | Cumul dans Jam (octets) |
 |---|---| ---: |
-| 1–3 | J42b mesure le comportement. J43a vise 0 octet permanent de plus. Tester une seule valeur temporaire pour le menu. J44a ajoute du code sans grossir les structures. | 0 |
-| 4 | J57a · un compteur et un état de référence, 2 à 4 octets plus 4 si le menu exige un mot. | 2–8 |
-| 5 | J58a et J79a · réemploi exclusif du double plan Thin à prouver. Sinon deux cartes de 64 octets hors Jam à financer. Une graine de 4 octets plus contexte et invalidation à chiffrer. | 6–12 |
-| 6 | J52a · réemploi des tours existants, 0 à 4 octets de réglage. | 6–16 |
-| 7 | J60a · environ 4 à 8 octets pour période, génération et gel si le second plan est réutilisable. | 10–24 |
-| 8 | J65a · masque de 64 tranches, 8 octets dans le Slicer si sa place est démontrée. | 10–24 |
-| 9 | J28a · 4 à 8 octets pour cible, propriétaire et écart tenu. | 14–32 |
-| 10 | J59a et J72a · 16 valeurs et 4 à 11 octets de commande et phase. Refaire le cumul avant admission. | 34–59 |
+| 1–3 | A01 conserve les tailles de Jam et des réglages. Le message du menu utilise un tampon temporaire de 28 octets. | 0 |
+| 4 | J57a · 16 compteurs de piste, phase, longueur et réglage. Le coût dépend de l’alignement. | 20–24 |
+| 5 | J58a et J79a · réemploi exclusif du double plan Thin à prouver. Sinon deux cartes de 64 octets hors Jam à financer. Une graine de 4 octets plus contexte et invalidation à chiffrer. | 24–28 |
+| 6 | J52a · réemploi des tours existants, 0 à 4 octets de réglage. | 24–32 |
+| 7 | J60a · environ 4 à 8 octets pour période, génération et gel si le second plan est réutilisable. | 28–40 |
+| 8 | J65a · masque de 64 tranches, 8 octets dans le Slicer si sa place est démontrée. | 28–40 |
+| 9 | J28a · 4 à 8 octets pour cible, propriétaire et écart tenu. | 32–48 |
+| 10 | J59a et J72a · 16 valeurs et 4 à 11 octets de commande et phase. Refaire le cumul avant admission. | 52–75 |
 
-Le cumul impute par prudence toute la graine à Jam. Il exclut le contexte J79a, les éventuelles cartes et le masque du Slicer. Au rang 10, la borne haute dépasse déjà la marge de 15 octets. Avant de retenir les deux boucles, mesurer le gain des liaisons de menu ou raccourcir la première boucle. Vérifier de nouveau à chaque compilation.
+Le cumul impute par prudence toute la graine à Jam. Il exclut le contexte J79a, les éventuelles cartes et le masque du Slicer. Les [mesures de décalage entre pistes](jam-campagne.fr.md#j57a) écartent le compteur partagé. Avec cette hypothèse, la borne haute dépasse la marge de 4 octets au rang 9 et de 31 au rang 10. Avant de retenir les deux boucles, mesurer le gain des liaisons de menu ou raccourcir la première boucle. Vérifier de nouveau à chaque compilation.
 
 ## Versions intermédiaires
 
@@ -87,7 +87,7 @@ Le cumul impute par prudence toute la graine à Jam. Il exclut le contexte J79a,
 | Matrix et éditeurs | Une source manuelle pour A/B, deux LFO lus à l’attaque pour J77. Sur Play+, variantes du patch courant dans son éditeur. | La reprise manuelle prime. Retour Home ou abandon du patch sans altérer la base. |
 | Variations | Follow Actions choisit une section à la frontière. J70 pondère les choix. | La sélection manuelle gagne, une destination vide est ignorée. |
 
-Le menu J43a regroupe les réglages existants par usage. Une indication textuelle associe piste, état et sortie, même sans couleur. Les contrôles proposés restent à essayer sur façade. Aucun nouveau raccourci global.
+Le menu J43a regroupe les réglages existants par usage. Une indication textuelle associe piste, état et sortie, même sans couleur. Dans A01, le message apparaît au réglage et indique la dernière sortie observée. Aucun nouveau raccourci global.
 
 ## Priorités par lot
 

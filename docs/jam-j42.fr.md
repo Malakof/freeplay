@@ -6,6 +6,8 @@
 
 [![Play+ virtuelle sous J42a · Step ARP Up 2 Oct, Jack 1 à 120 BPM](https://cdn.jsdelivr.net/gh/Malakof/freeplay@54093e8913a332d8e71eb8d0726698e92ddb3c33/screens/jam/j42-step-arp.png)](../screens/jam/j42-step-arp.png)
 
+**[J42b dans A01](jam-a01.fr.md).** Les renversements appliquent désormais le contrôle d’origine du séquenceur. Un pad en direct et une autre piste gardent leur fin immédiate. Pour éviter de masquer une éventuelle neuvième entrée, un accord plein de huit notes laisse passer les fins.
+
 ## Garder la note aiguë jusqu’au bout
 
 Dans le [cas nº 2](https://github.com/Malakof/freeplay/issues/2), la fin d’un accord long écourtait l’octave haute générée par le pas suivant, sans interruption de la lecture. J42a attend que la note aiguë se termine pour transmettre le relâchement du premier accord, s’il vise la même hauteur sur la même piste, la même sortie et le même canal.

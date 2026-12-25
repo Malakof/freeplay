@@ -13,6 +13,8 @@ To vary a bass line without copying steps, open **Menu → Jam → Cycles** and 
 
 Each track advances when it reaches its first step, even a rest. Tracks of 15 and 16 steps drift apart naturally. Stop, pattern and target changes reset the phase. With random playback, every visit to the first step counts. **Off** at startup. Settings last for the session and leave steps intact. CC modulation is outside this version.
 
+**A01 (J43a).** When you change a Cycles setting, `Turn 2` means the track is on its second pass. `Restart` signals a pending reset, for example after changing the target. `Wait` means the track is waiting for its first step. With all four styles set to **Base**, the message reads `No effect`. With the target set to **Off**, it reads `Cycles Off`. [Read the track and output](jam-j43.en.md)
+
 On Play+, the eight MIDI bank tracks include internal synths. During a live pattern change, if the first step has already played when the new pattern is detected, the track stays in Base until the next first step.
 
 On repeated notes, **Long** can put a release on the next attack. Shorten the original gate if the note is cut off. With a chain of single-pass patterns, each pattern change can prevent the next cycle from starting.

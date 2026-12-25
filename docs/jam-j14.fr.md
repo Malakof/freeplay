@@ -13,6 +13,8 @@ Pour faire respirer une basse sans copier la séquence, ouvre **Menu → Jam →
 
 Chaque piste avance d’un état quand elle revient au premier pas, même vide. Deux pistes de 15 et 16 pas se décalent donc naturellement. Stop, changement de motif ou de cible réinitialisent la phase. En lecture aléatoire, chaque visite du premier pas compte. **Off** au démarrage. Les réglages durent le temps de la session et laissent les pas intacts. Pas de modulation de CC dans cette version.
 
+**A01 (J43a).** Quand tu modifies un réglage de Cycles, `Turn 2` indique que la piste en est à son deuxième tour. `Restart` annonce une remise à zéro, par exemple après un changement de cible. `Wait` indique que la piste attend son premier pas. Si les quatre styles sont sur **Base**, le message indique `No effect`. Avec la cible **Off**, tu lis `Cycles Off`. [Lire la piste et la sortie](jam-j43.fr.md)
+
 Sur Play+, les huit pistes de la banque MIDI incluent les synthés internes. Lors d’un changement de motif en lecture, si le premier pas a déjà été joué à la prise en compte du motif, la piste reste en Base jusqu’au prochain premier pas.
 
 Sur une suite de notes identiques, **Long** peut faire coïncider une fin de note et l’attaque suivante. Si la note est coupée, raccourcis sa durée de départ. Dans une chaîne de motifs d’un seul tour, le changement de motif peut empêcher le passage au cycle suivant.
