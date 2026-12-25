@@ -88,7 +88,7 @@ class Callback:
         e.w32(ram + 0x80, pages)
         e.w32(pages, 0x50414732)  # PAG2, includes the Fixed Sample preview
         e.w32(pages + 268 + 4, self.mod)
-        e.w32(self.mod, 0x4d4f4431)
+        e.w32(self.mod, 0x4d4f4432 if 'cfw_lfo_trigger' in sym else 0x4d4f4431)
         self.jam = e.call(sym['cfw_jam_state'])
         assert self.mod < self.jam < self.mod + 16384
         rows = {}

@@ -102,7 +102,7 @@ def run(ppf, work):
 
     # All four LFO bits, including a negative amount, on the last track/target.
     any_amt = link_symbol(ppf, 'any_amt')
-    assert v.r32(settings - 4) == 0x4d4f4431  # cfw_mod.magic right before mod_save
+    assert v.r32(settings - 4) in (0x4d4f4431, 0x4d4f4432)  # cfw_mod.magic right before mod_save
     for mask in range(16):
         for lfo in range(4):
             addr = settings + 52 + (lfo * 8 + 7) * 14 + 13

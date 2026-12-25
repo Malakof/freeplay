@@ -540,6 +540,7 @@ s32 cfw_mod_note(void *target, s32 value); /* audio interrupt */
 s32 cfw_lfo_eval(u32 shape, u32 phase, u32 cyc);
 s32 cfw_lfo_sample(const struct mod_lfo *f, u32 phase, u32 cyc);
 s32 cfw_lfo_out(u32 l);
+void cfw_lfo_trigger(u32 l, u32 tracks);
 s32 cfw_mod_live(u32 i);           /* the LFOs' offset now, for the knob pages */
 s32 cfw_mod_live_t(u32 i, u32 t); /* what the LFOs add to target i of track t now */
 int cfw_mod_mapped(u32 i); /* which LFOs move target i on the current track: bit l = LFO l + 1 */
@@ -567,6 +568,11 @@ int cfw_slicer_on(u32 track);                    /* slicer.c: the track is a Sli
 static inline int cfw_extra(const struct mod_save *s)
 {
     return s && s->spare_er[0] == 0xfe && s->spare_er[1] == 0x93 && s->spare_er[2] == 0xe5;
+}
+enum { TRG_BASE = 4 };
+static inline u32 cfw_trg_mask(const struct mod_save *s, u32 l)
+{
+    return cfw_extra(s) && l < MOD_LFOS ? s->spare_er[TRG_BASE + l] : 0;
 }
 void cfw_extra_init(struct mod_save *s);
 u32 cfw_fixed_mask(const struct mod_save *m);

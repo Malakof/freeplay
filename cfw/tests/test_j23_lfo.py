@@ -92,7 +92,7 @@ class Probe:
         self.playing = False
         self.files = {} if data is None else {WORKSPACE: NAME + data} if workspace else {PROJECT: data}
         e.write(self.mod, bytes(16384))
-        e.w32(self.mod, 0x4d4f4431)
+        e.w32(self.mod, 0x4d4f4432 if 'cfw_lfo_trigger' in self.sym else 0x4d4f4431)
         e.write(self.project + b.PROJ_NAME, NAME)
         now = 1000 if workspace else 31000  # only the first 30 s look for /workspace
         for ms in (now, now + 1600):  # open, then allow the delayed save

@@ -102,6 +102,7 @@ static u32 panel_hash(const struct mod_ui *u, const struct mod_save *s)
     h = ui_fnv(h, &u->seen, 3 * sizeof u->seen); /* seen, pend, touched */
     h = ui_fnv(h, s->l, (u32)((const char *)(s->rmod + MOD_LFOS) - (const char *)s->l)) ^ /* l .. rmod: what it draws */
         (cfw_ram.view.shift & 1); /* (Shift: the top key's label) */
+    h ^= cfw_trg_mask(s, u->lfo) << 16;
     if (u->view == VIEW_MATRIX)
         return h | 1; /* (no scope there) */
     u32 l = u->lfo, phase, cyc;
@@ -353,6 +354,9 @@ int cfw_lfo_input(u32 kind, u32 id, u32 val)
             u->grab = !u->grab; /* take the cell / let go */
         else if (matrix_cell[u->touch_cell] >= 0)
             set_amt(u, s, (u32)matrix_cell[u->touch_cell], 0); /* back to 0 */
+    } else if (u->cell == 4 && (v->shift & 1)) {
+        cfw_lfo_trigger(u->lfo, u->focus);
+        u->grab = 0;
     } else {
         u->grab = !u->grab;
     }
@@ -782,7 +786,9 @@ static void draw_lfo(const struct mod_ui *u, const struct mod_save *s)
     ui_put_s(vb[1], shape_short[f->shape]);
     ui_put_u(vb[2], f->depth);
     ui_put_s(vb[3], f->sync ? "BPM" : "Free");
-    ui_put_s(vb[4], f->retrig ? "Play" : "Off");
+    u32 trg = cfw_trg_mask(s, u->lfo) & u->focus;
+    ui_put_s(vb[4], trg && !(u->grab && u->cell == 4) ?
+        (trg == u->focus ? (f->retrig ? "P+T" : "TRG") : "Mix") : f->retrig ? "Play" : "Off");
     ui_put_s(vb[5], f->polarity == LFO_UNI ? "Uni" : "Bi");
     /* the top key: the LFO shown (a press: the next); Shift held: "< LFO n", the one it steps back to (no hidden Shift
      * job: the control rules) */
