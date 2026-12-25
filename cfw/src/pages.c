@@ -15,7 +15,7 @@
  *   - the full views, one per page, and cfw_pages_render
  * Past the image end on the Play+ (ext), in freed flash on the Play RT, in the K66's appended block; reached only
  * after cfw_ext_ok(). */
-#include "slice.h"
+#include "jam.h"
 #include "dlw.h"
 #include "ui.h"
 #define V3_X0 (UI_LKEY_W + 4)
@@ -1274,6 +1274,20 @@ u32 cfw_pages_open(void)
              : 0;
 }
 #endif
+
+int cfw_latch_route(void)
+{
+    const struct pg *g = pg_valid();
+    if (!g || !g->home)
+        return -1;
+    int ch = cfw_home_midi(g->home);
+#ifdef SYNTH_MFX
+    int syn = cfw_home_synth(g->home);
+    if (ch < 0 && syn >= 0)
+        ch = 32 + syn;
+#endif
+    return ch >= 0 && cfw_arp_enabled((u32)ch) ? ch : -1;
+}
 
 u32 cfw_pages_track(void)
 {

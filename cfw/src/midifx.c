@@ -158,6 +158,20 @@ static const struct arp *arp_of(const struct mfx *x, u32 ch)
     return a;
 }
 
+int cfw_arp_enabled(u32 ch)
+{
+    struct mfx *x = mx();
+    if (x && ch < 35 && (cfg(ch) & F_ARP)) {
+        if (arp_of(x, ch))
+            return 1;
+        for (u32 i = 0; i < SLOTS; i++)
+            if (!x->a[i].n)
+                return 1;
+    }
+    return 0;
+}
+
+
 #if MFX_CORE
 static const u8 rate_t[7] = {3, 4, 6, 8, 12, 24, 48}; /* in 24ths of a beat */
 
@@ -310,7 +324,7 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), int s
                       * before it was on, or no slot was free) is stock's to end */
         u32 j = 0, n = a ? a->n : 0;
         for (u32 i = 0; i < n; i++)
-            if (a->note[i] != note)
+            if (i != j || a->note[i] != note) /* one Off per On, including unisons */
                 a->note[j] = a->note[i], a->v[j] = a->v[i], j++;
         if (j == n)
             return 0;

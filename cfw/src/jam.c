@@ -221,7 +221,7 @@ void cfw_jam_stop(void)
     struct jam *j = cfw_jam_state();
     if (j) {
         j->request = 0;
-        j->cancel = j->reset_history = 1;
+        j->drop_latch = j->cancel = j->reset_history = 1;
     }
 }
 
@@ -354,11 +354,12 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         j->request = 0;
     if (buf != j->buf) {
         cfw_edit_lock();
-        j->cancel = j->reset_history = 1;
+        j->drop_latch = j->cancel = j->reset_history = 1;
         cfw_zero(j->dest, sizeof j->dest);
         j->buf = buf;
         cfw_edit_unlock();
     }
+    cfw_iso_watch(j);
     if (!performing(ctrl) || keyboard(ctrl)) {
         j->lit = 0;
         return;
@@ -413,6 +414,7 @@ void cfw_jam_menu(void *ctx, void *menu)
     option(ctx, menu, "Random Steps", &j->span, 15, lengths);
     option(ctx, menu, "Gate Pattern", &j->gates, 15, seeds);
     option(ctx, menu, "Vel Pattern", &j->accents, 15, seeds);
+    option(ctx, menu, "ARP Latch", &j->latch, 1, toggle);
 }
 
 /* Read the stock profiler from the UI only. Never reset shared counters.

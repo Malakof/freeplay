@@ -41,9 +41,13 @@ struct jam {
     u32 classic, clear_selection, meter;
     u32 sum, blocks, stamp, load;
     u8 sampling;
-    u32 span, gates, accents;
+    u32 span, gates, accents, latch;
+    volatile u8 drop_latch;
 };
 struct jam *cfw_jam_state(void);
+void cfw_iso_watch(struct jam *j);
+int cfw_latch_route(void);
+int cfw_arp_enabled(u32 ch);
 void cfw_jam_button(void *listener, u32 a, u32 b, u32 c);
 void cfw_jam_main(struct jam *j, void *app, void *buf);
 const u8 *cfw_jam_led(void *ctrl, u32 row);
