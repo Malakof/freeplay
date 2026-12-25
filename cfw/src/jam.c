@@ -347,17 +347,17 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
     u32 t = off / BUF_TRACK_STRIDE;
     if (t >= 8 && (j->loop_rows >> (t - 8) & 1))
         return; /* only replace rows that have notes in this exact cut */
-    u32 gate = cfw_gate_of(step);
+    u32 gate = cfw_gate_of(step), fill = j->fill;
     u32 bit = 1u << t, prev = t % 8 ? bit >> 1 : 0;
     int allow = gate <= 2 ? !gate || !prev || ((j->known & prev) && (!!(j->passed & prev) == (gate == 1)))
-                          : !!j->fill == (gate == 3);
+                          : !!fill == (gate == 3);
     j->known |= bit;
     j->passed &= ~bit;
     if (!allow)
         return;
     j->decision = !(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) &&
                   !(cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step));
-    u32 key = j->line + 16 * j->advance;
+    u32 key = j->line + 16 * !!j->advance;
     if (j->last_line != key) {
         cfw_zero(j->phase_line, sizeof j->phase_line);
         j->last_line = (u8)key;
@@ -365,6 +365,9 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step)
     j->line_step = step;
     j->attacked = 0;
     j->key_line = t >= 8 && (j->line == 9 || j->line + 7 == t);
+    /* Latch the direction for every voice of this attack. */
+    if (j->key_line && j->advance == 2 && fill)
+        j->key_line = 2;
     if (j->key_line)
         j->index_line = j->advance ? j->phase_line[t - 8] :
             (u8)(((u32)grid_step - (u32)j->buf - BUF_STEP0 - off) / BUF_STEP_SIZE);
@@ -470,7 +473,7 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
     static const char *const rows[] = {"Off","MIDI 1","MIDI 2","MIDI 3","MIDI 4","MIDI 5","MIDI 6","MIDI 7","MIDI 8","All MIDI"};
     static const char *const styles[] = {"Base","Short","Long","Soft","Loud","Short Soft","Long Loud","Short Loud","Long Soft"};
-    static const char *const clocks[] = {"Grid","Hits"};
+    static const char *const clocks[] = {"Grid","Hits","Hits Mirror"};
     static const char *const grooves[] = {"Off","Push 3","Skip 5","Sway 7"};
     static const char *const phrases[] = {"Off","Rise 5","Fall 3","Arch 7"};
     struct jam *j = cfw_jam_state();
@@ -607,13 +610,14 @@ s32 cfw_line_param(void *step, u32 id, s32 value)
     struct jam *j = cfw_jam_state();
     if (!j || step != j->line_step || !j->key_line || j->source < 9 || j->source > 16)
         return value;
+    s32 direction = j->key_line == 2 ? -1 : 1;
     if (id == SP_VOLUME && value > 0 && value <= 127) {
-        value += line_value(accents, j->groove, j->index_line);
+        value += direction * line_value(accents, j->groove, j->index_line);
         return value > 127 ? 127 : value < 1 ? 1 : value;
     }
     if (id != SP_NOTE || value < 12 || value > 127)
         return value;
-    s32 delta = line_value(contours, j->phrase, j->index_line);
+    s32 delta = direction * line_value(contours, j->phrase, j->index_line);
     if (!delta)
         return value;
     u32 sc[2];
