@@ -15,6 +15,7 @@ import hle
 def run(ppf, work):
     data = Path(ppf).read_bytes()
     tag = hashlib.sha256(data).hexdigest()[:10]
+    print(f"{os.environ.get('VPLAY_PROFILE', 'playplus-1.3.0')} image SHA-256 {hashlib.sha256(data).hexdigest()}")
     snap = work / f'{Path(ppf).name}.{tag}.boot.snap'
     if not snap.exists():
         boot_snapshot(ppf, str(snap))
@@ -145,12 +146,11 @@ def run(ppf, work):
     s.tap(4, after_ms=280)
     check('page Apply writes the preview, resets amount', snapshot() == want and want != original and
           vp.r32(rnd + 0x30) == 0, (snapshot(), want))
-    for _ in range(4):
-        if snapshot() == original:
-            break
-        shift(True)
-        s.tap(BTN_BACK, after_ms=200)
-        shift(False)
+    s.tap(BTN_BACK, after_ms=400)  # close Randomize before using the global undo shortcut
+    check('Back leaves Apply in place', snapshot() == want, snapshot())
+    shift(True)
+    s.tap(BTN_BACK, after_ms=300)
+    shift(False)
     check('Shift + Back restores the original notes', snapshot() == original, snapshot())
     # A fresh project. Use the actual track selection and transport, intercept
     # notes as the sequencer hands them to the stock Jack output driver.

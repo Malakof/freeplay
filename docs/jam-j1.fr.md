@@ -9,7 +9,7 @@ Cette branche expérimentale ajoute **Call & Response** et deux correctifs MIDI 
 1. Programmer quatre ou huit notes sur une piste MIDI ou de samples. **Resélectionner la piste après la saisie des pas**. En l’absence de sélection, les valeurs restent vides.
 2. Ouvrir **Randomize**, choisir la rangée **Type** et tourner jusqu’à **Call & Response**. Sur les pistes de samples, le type suivant est Start Scatter.
 3. Revenir à la rangée du haut et écouter en lecture. À 100 %, sur huit notes, les notes 5 à 7 reprennent les hauteurs 1 à 3. La huitième reprend la quatrième avec une variation d’un ou deux degrés dans la gamme de la piste. Le rythme, les vélocités et les contrôleurs restent en place.
-4. Redescendre à 0 % pour réentendre la phrase intacte. Utiliser la commande Apply habituelle de Randomize pour écrire la préécoute, puis **Shift + Back** pour annuler.
+4. Redescendre à 0 % pour réentendre la phrase intacte. Utiliser la commande Apply habituelle de Randomize pour écrire la préécoute, puis **Back** pour quitter la page et **Shift + Back** pour annuler.
 
 Chaque piste est traitée séparément dans l’ordre des pas sélectionnés. Les silences, les pas de verrouillage seuls et les pas MIDI « No Note » sont exclus. Sur cinq notes, la troisième reste intacte. Le pourcentage règle la probabilité de remplacer chaque note de réponse, y compris la dernière. La graine reste fixe entre préécoute et application. Aux limites de hauteur, le moteur peut repartir dans l’autre sens. [Algorithme d’origine dans envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c#L403-L416).
 
@@ -25,7 +25,7 @@ python3 cfw/tools/ds_kit.py ../play-envyu DS-Jam.zip --seed 42
 
 Extraire l’archive et copier le dossier **DS Jam** dans **Samples** sur la carte SD. Charger les WAV comme des samples ordinaires. Chaque modèle produit trois versions. A conserve les paramètres initiaux, B applique une mutation légère (60/255), C une mutation plus marquée (160/255). Le rendu est en mono, 16 bits, 44,1 kHz. Une autre graine produit de nouvelles variations. Choisir un nouveau nom d’archive à chaque export.
 
-Les 24 sons couvrent Kick, Kick 2, Snare, Snare 2, Hat, Clap, Tom et Cowbell. Ils ne contiennent aucun en-tête de preset DS. On peut les séquencer, les filtrer et les découper avec le lecteur existant. L’édition du modèle, la mutation sur la machine, ses huit niveaux d’annulation et les modulations de synthèse restent à porter.
+Le premier kick a été chargé et joué sur une Play+ virtuelle avec le firmware officiel 1.3.0. Les 24 sons couvrent Kick, Kick 2, Snare, Snare 2, Hat, Clap, Tom et Cowbell. Ils ne contiennent aucun en-tête de preset DS. On peut les séquencer, les filtrer et les découper avec le lecteur existant. L’édition du modèle, la mutation sur la machine, ses huit niveaux d’annulation et les modulations de synthèse restent à porter.
 
 ## Correctifs MIDI
 
@@ -55,7 +55,7 @@ Sur Play+, B1 laissait 1 808 octets. J1 déplace les icônes dans les zones que 
 | Vérifications ARM de la construction | 7/7 | 7/7 | 9/9 |
 | MIDI FX | 33/33 | 20/20 | 20/20 |
 | Randomize, tous types | 26/26 | 26/26 | 26/26 |
-| Call & Response | 25/25 | 25/25 | 23/23 |
+| Call & Response | 26/26 | 26/26 | 24/24 |
 
 Deux contrôles de repli concernent uniquement les cartes avec une extension distincte. Les tests incluent une vraie séquence de commandes du panneau virtuel, la sortie du pilote Jack, les gammes par piste, les bornes, la préécoute, Apply et l’annulation. Le scénario MIDI FX étendu sur Play+ couvre aussi USB, les synthés internes et une reprise immédiate de la même hauteur.
 
