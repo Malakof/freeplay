@@ -41,13 +41,13 @@ In the hold test on all three profiles, releasing Shift alone, or with a frame k
 
 <a id="j58"></a>
 
-- **[J58 · Vary](slices/j58.en.md)** · P1 · Prototype B02. Save writes the pitches of the map that is sent out. At zero, the draw remains available and Redo can disappear.
+- **[J58 · Vary](slices/j58.en.md)** · P1 · [C05 can still lose Redo](jam-b2l.en.md). A [separate Save trial](jam-c0r.en.md) protects both rows at 0% with the editor open. Save at home remains a risk.
 <a id="j79"></a>
 
-- **[J79 · Previous](slices/j79.en.md)** · P1 · B02 deferred comparison until a gesture could preserve the selection. See the C79 prototype at the top of the design note for the later gesture.
+- **[J79 · Previous](slices/j79.en.md)** · P1 · [C02](jam-c02.en.md) includes [Vary A/B](jam-j79.en.md). Compare two draws at the upper stop without changing the saved steps.
 <a id="j60"></a>
 
-- **[J60 · Step Evolve](slices/j60.en.md)** · P1 · Design limited to Randomize. Autonomous evolution remains deferred.
+- **[J60 · Step Evolve](slices/j60.en.md)** · P1 · The separate [Vary Run trial](jam-j60.en.md) changes the draw every four loops. Verify Save and exit in the combined build.
 
 <a id="pulses"></a>
 
@@ -62,10 +62,10 @@ In the [B01 prototype](https://github.com/Malakof/freeplay/pull/11), a finger on
 - **[J57 · Auto Fill](slices/j57.en.md)** · P1 · Prototype B01. Manual Fill remains available on the fourth pass.
 <a id="j62"></a>
 
-- **[J62 · Density · Stack](slices/j62.en.md)** · P2 · Modified design. Add hits without moving those already proposed.
+- **[J62 · Density · Stack](slices/j62.en.md)** · P2 · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel.
 <a id="j61"></a>
 
-- **[J61 · Rhythmic relations · Avoid](slices/j61.en.md)** · P2 · Modified design, after Stack. Reserve a source's positions to clear space for the target.
+- **[J61 · Rhythmic relations · Avoid](slices/j61.en.md)** · P2 · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits.
 
 <a id="line"></a>
 
@@ -77,7 +77,7 @@ Line offers a single choice of Groove, Phrase and Advance. All MIDI gives each t
 
 <a id="j52"></a>
 
-- **[J52 · Cycles per scale degree](slices/j52.en.md)** · P1 · The separate prototype [B2D](jam-campagne.en.md#b2d) adds four styles per scale degree to the four existing passes. A unison can cut the previous note short. B2L keeps the B02 counter without these styles.
+- **[J52 · Cycles per scale degree](slices/j52.en.md)** · P1 · [C02](jam-c02.en.md) includes [four styles by degree](jam-j52.en.md). Check sustained unisons and scale transitions.
 <a id="j59"></a>
 
 - **[J59 · Déjà Vu in Phrase](slices/j59.en.md)** · P1 · Design reduced to reproducible sequences in Line. One configuration, separate positions per track.
@@ -104,7 +104,7 @@ Test on a resident loop first. The presence of a Beat result on Play+ establishe
 - **[J34 · Beat on a long loop](slices/j34.en.md)** · P2 · Extension deferred. Beat on a resident sample remains available on Play+.
 <a id="j65"></a>
 
-- **[J65 · Shuffle · pins](slices/j65.en.md)** · P1 · Prototype B1S, kept separate. Pinning an original slice in PLACE protects all its occurrences.
+- **[J65 · Shuffle · pins](slices/j65.en.md)** · P1 · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board.
 
 <a id="modulation"></a>
 
@@ -116,7 +116,7 @@ The first A/B scene trial sets the amount of a Matrix correction on Sample. A fu
 
 <a id="j28"></a>
 
-- **[J28 · Temporary Control](slices/j28.en.md)** · P1 · Under study. No gesture assigned for a hold of MIDI duration.
+- **[J28 · Temporary Control](slices/j28.en.md)** · P1 · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware.
 <a id="j29"></a>
 
 - **[J29 · Continuous MIDI modulation](slices/j29.en.md)** · P2 · Extension deferred. Motion remains momentary, on known controllers and destinations.

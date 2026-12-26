@@ -25,7 +25,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J25 | P0 | Slice Shuffle | Prototype | Stable preview and a single Undo of the assignments, without changing the steps or the cuts |
 | J26 | P0 | [Fixed Sample](jam-j26.en.md) | Prototype | Existing and future steps, exceptions, preview, Undo and recall |
 | J27 | P0 | [LFO TRG](jam-j27.en.md) | Prototype | Two tracks, one source, only one phase restarted |
-| J28 | P1 | Temporary Control | Under study | [J28 design note](slices/j28.en.md) · The preparation branch changes the version label. No duration factor tested. Access blocked by the Shift check. |
+| J28 | P1 | Temporary MIDI gate | Prototype | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
 | J29 | P2 | LFO to CC | Under study | [J29 design note](slices/j29.en.md) · Extension postponed. Motion stays momentary, on known controllers and destinations. |
 | J30 | P3 | LFO to internal Play+ macros | Under study | One destination, then other engines. Test locks, patch, internal modulation and manual return |
 | J32 | P0 | Undo for cuts and APPLY | Prototype | Restore the boundaries and the associated steps together |
@@ -48,20 +48,20 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J49 | P4 | Norns Mode | Under study | play-norns compatibility and restoring the pads and notes on exit |
 | J50 | P4 | On-board DS | Under study | Compare Kick and Snare with PERC before Kick 2, Snare 2, Hat, Clap, Cowbell and Tom. Mutation, Undo, saving and library |
 | J51 | P3 | Time, Pace, Repeats, Ramp | Under study | Six bounces that speed up or slow down independently of velocity. Cut the tail at the next step or on Stop |
-| J52 | P1 | Scale degree per pass then harmonisation | Prototype | [J52 design note](slices/j52.en.md) · [B2D](#b2d) tries four styles on the root. Unisons can shorten a sustained note. No style per scale degree in B2L. |
+| J52 | P1 | Cycles per scale degree | Prototype | [Design](slices/j52.en.md) · [C02](jam-c02.en.md) includes [four styles by degree](jam-j52.en.md). Check sustained unisons and scale transitions. |
 | J53 | P4 | Incoming MIDI transformation | Under study | Pulses without a feedback loop, stop on clock loss |
 | J54 | P3 | Per-step LFO | Under study | Temporary triggering and depth without moving the other phases |
 | J55 | P2 | A/B scenes | Under study | [J55 design note](slices/j55.en.md) · Study reduced to one manual Matrix source on a Sample track. |
 | J56 | P3 | Follow Actions | Under study | Weight after four passes, ignore anything empty, priority to manual changes |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Prototype | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
-| J58 | P1 | Vary · Randomize | Prototype | [J58 design note](slices/j58.en.md) · [Vary on B2L](#b2l) reports the loss of Redo even when no note has changed. On the home screen, Save can still write the proposal. |
+| J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C05 can still lose Redo](jam-b2l.en.md). A [separate Save trial](jam-c0r.en.md) protects both rows at 0% with the editor open. Save at home remains a risk. |
 | J59 | P1 | Déjà Vu in Line with J72 | Under study | [J59 design note](slices/j59.en.md) · Design reduced to reproducible sequences in Line. One configuration, separate positions per track. |
-| J60 | P1 | Step Evolve in Vary | Under study | [J60 design note](slices/j60.en.md) · Design limited to Randomize. Autonomous evolution remains postponed. |
-| J61 | P2 | Rhythmic links in Pulses | Under study | [J61 design note](slices/j61.en.md) · Design modified, after Stack. Reserve the positions of a source to clear the target. |
-| J62 | P2 | Density per drum role | Under study | [J62 design note](slices/j62.en.md) · Design modified. Add hits without moving those already proposed. |
+| J60 | P1 | Step Evolve in Vary | Prototype | [Design](slices/j60.en.md) · The separate [Vary Run trial](jam-j60.en.md) changes the draw every four loops. Verify Save and exit in the combined build. |
+| J61 | P2 | Rhythmic links in Pulses | Prototype | [Design](slices/j61.en.md) · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits. |
+| J62 | P2 | Stack and Fill Stack | Prototype | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
 | J63 | P4 | XY rhythm map | Under study | Check the four corners, the centre and the independent densities of kick, snare and hi-hat. With zero chaos, the reverse path returns to the pattern |
 | J64 | P3 | Markov · note transitions | Under study | Learn from a monophonic phrase. At maximum fidelity, follow the observed transitions. Define the end of the chain and the single-note case |
-| J65 | P1 | Shuffle per slice role | Prototype | [J65 design note](slices/j65.en.md) · The [PLACE pins](#b1s) were tried separately. [B2S](#b2s) checks coexistence with Vary through direct calls. Revisit the shared front panel. |
+| J65 | P1 | Shuffle per slice role | Prototype | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
 | J66 | P2 | Melodic response between tracks | Under study | [J66 design note](slices/j66.en.md) · Trial postponed. Distinguish a note that is heard from an occupied position in the grid. |
 | J67 | P2 | Energy · gradual entry of tracks | Under study | [J67 design note](slices/j67.en.md) · Postponed. First use Mute and Solo to bring tracks in and take them out. |
 | J68 | P3 | Wander · scene movement | Under study | Move bounded parameters then return with Home immediately or over 1, 2, 4 or 8 bars. Take back control mid-journey |
@@ -75,7 +75,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J76 | P3 | Ripple · response to an accent | Under study | A strong onset can produce a delayed response. Forbid any retrigger by this response, test a full queue and Stop |
 | J77 | P2 | Melody derived from an LFO | Under study | [J77 design note](slices/j77.en.md) · Study limited to one reading per onset. The rate in MIDI-only use remains to be qualified. |
 | J78 | P3 | Timbre variants on pads | Under study | Listen to variants, choose a parent and start again from it. Cancel without changing the patch, confirm a single edit |
-| J79 | P1 | Previous in Vary | Under study | [J79 design note](slices/j79.en.md) · Comparison postponed until there is proof of access without loss of selection. |
+| J79 | P1 | Previous in Vary | Prototype | [Design](slices/j79.en.md) · [C02](jam-c02.en.md) includes [Vary A/B](jam-j79.en.md). Compare two draws at the upper stop without changing the saved steps. |
 | J80 | P3 | Phrase transformations | Under study | Mirror at 100% covers the retrograde. Test interval inversion before the operations that cause collisions |
 
 ## Reviews and trials

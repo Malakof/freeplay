@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- The [C0R trial](docs/jam-c0r.en.md) preserves Redo when you press Save in the open Vary editor at 0%. The guide covers both rows and a missed key release.
 - The separate [Vary Run prototype](docs/jam-j60.en.md) changes the preview every four loops. The guide shows how to freeze a draw and what happens when a comparison is open.
 - [C04](docs/jam-j28.en.md) shortens upcoming sequenced notes while you hold the lower left key on the empty Perform preset. The base note length stays editable.
 - [C05](docs/jam-j61.en.md) previews one track in the gaps of another. Pulse Avoid defaults to Off when opening a project. The guide shows two refusals that display a green tick.
