@@ -14,7 +14,7 @@ import sys
 from unittest.mock import patch
 
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_PROT_ALL, UC_PROT_NONE
-from emu import Emu
+from emu_slice import Emu
 from test_j32_cuts import Slicer, PLUS, RT, K66, CUT
 
 FRAMES = 32768

@@ -717,6 +717,8 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 The virtual panels checked two MIDI tracks of different lengths, a Sample row, Copy in both orders and a press across a boundary. The direct tests checked 48 cancellations and 1,248 exclusions per profile. RAM layout 26 reserves six more bytes for this gesture. It adds no saved settings. Open and New clear the gesture.
 
+All 63 factory project openings passed on C13 using isolated virtual cards. This covers 27 projects on Play+, 18 on Play RT and 18 on Play K66. Playback on the instruments remains unchecked.
+
 The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,448 / 10,216 / 5,960.
 
 - Play+ SHA-256 `687ae45fff6a89a23958f9febee55fd89209e58507802a63d03efc0afd17e59f`
@@ -727,6 +729,8 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 [Source](https://github.com/Malakof/freeplay/commit/494b88339f7063d86c0cf0ec0a0b2859945166ba) · [Guide](jam-j71.en.md) · [Private Play+ kit](jam-c14-install.en.md)
 
 The linked field tests reproduced 429 changes to supplied fallback values in C13. The C14 callback declined all 432 probes for missing volume and duration. The original tap tempo code moved within resident flash on Play+. The file format and controls did not change.
+
+All 63 factory project openings passed on C14 using isolated virtual cards. This covers 27 projects on Play+, 18 on Play RT and 18 on Play K66. Playback on the instruments remains unchecked.
 
 The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,448 / 10,216 / 5,944.
 
