@@ -362,9 +362,22 @@ Le texte d’origine est conservé dans [2c72502](https://github.com/Malakof/fre
 
 **Seconde lecture globale.** Fable 5.2 a relu les 21 fiches et contesté trois points majeurs avant admission de cette documentation. Retaper un effet d’origine resté verrouillé en Perform. Ne pas attribuer Shift avec une touche de cadre sur J28, J55 ou J79 avant de prouver la sélection sur la page exacte. Distinguer les [budgets par structure](jam-roadmap.fr.md#vérification-de-la-ram-avant-chaque-tranche). Ces trois objections sont intégrées.
 
-Les autres corrections précisent la portée du banc de Live Rec, les interruptions silencieuses du Fill, les maquettes, la combinaison Arch 7 et Skip 5, l’invalidation de la graine au changement de Type et le test du repère de motif. Pour le Save périmé, conserver la graine et signaler le refus. Couper une carte devenue étrangère garde la priorité sur le maintien du dosage. Le banc de façade a également reproduit sur RT un écran à 100 % après coupure effective à zéro. Réessayer sur la prochaine image avec le texte affiché après disparition du message.
+Les autres corrections précisent la portée du banc de Live Rec, les interruptions silencieuses du Fill, les maquettes, la combinaison Arch 7 et Skip 5, l’invalidation de la graine au changement de Type et le test du repère de motif. Pour le Save périmé, conserver la graine et signaler le refus. Couper une carte devenue étrangère garde la priorité sur le maintien du dosage. Le banc de façade a également reproduit sur RT un écran à 100 % après coupure effective à zéro. Sur l’étude B02 p3, les trois profils affichent 0 % pendant le message et 1 550 ms plus tard. Le banc strict vérifie aussi la lecture de l’accord et la restauration des 1 024 pas par Undo.
 
 **Verdict après corrections.** La troisième lecture de Claude Fable 5.2 en effort élevé a repris les dix points de la seconde revue, les 21 fiches, les deux manuels et 17 captures. Les documents peuvent servir de référence pour développer. La règle de déverrouillage de Perform, les quatre réglages de J77 et la position du compteur avant le filtrage de Live Rec ont été alignés à la suite de cette lecture. Sur une source périmée, Fable retient finalement la coupure de la dose pour éviter de jouer une autre proposition.
 
-**Réserves avant diffusion.** Vérifier au bouton le double Save après refus, la reprise au premier cran, le repère du motif, la dose qui ne touche aucune note et la compréhension de la coche verte. Relever sur carte la pile et la durée du masquage audio. Les huit répétitions sont des scénarios à jouer. Le réarmement de Fill et la copie Pulses demandent encore Stop. Le réglage de Line et de Cycles passe par le menu. Les dix minutes de jeu continu restent à démontrer.
+**Réserves avant diffusion.** Vérifier au bouton le double Save après refus, la reprise au premier cran, la dose qui ne touche aucune note et la compréhension de la coche verte. Relever sur carte la pile et la durée du masquage audio. Les huit répétitions sont des scénarios à jouer. Le réarmement de Fill et la copie Pulses demandent encore Stop. Le réglage de Line et de Cycles passe par le menu. Les dix minutes de jeu continu restent à démontrer.
  La qualification physique et musicale et les huit sessions chronométrées restent ouvertes.
+
+<a id="retour-randomize"></a>
+
+### Rappeler le motif après Randomize
+
+Dans l’étude isolée B02 p3, les trois profils ont mémorisé quatre hauteurs (60, 62, 64, 66) par **Save** à l’accueil après Note. **Session saved** a confirmé le repère. Le Save de Vary a inscrit 60, 66, 62, 64. Avec la même sélection de 64 positions, deux gestes qui aboutissent à l’accueil produisent des résultats différents.
+
+| Après avoir inscrit la variation | Message après Shift + Save | Grille comparée aux 16 rangées initiales |
+|---|---|---|
+| Back | **Randomization reset** | Variation inscrite conservée, sur les trois profils |
+| Back, toucher Note sans tourner, Back | **Session recalled** | Motif initial retrouvé à l’octet près, sur les trois profils |
+
+Le libellé **Live Rec** est présent dans les deux cas. À l’accueil, le dernier paramètre touché compte encore. Pour annuler une seule édition, utiliser Undo. Refaire cet essai sur le lot intégré et sur les cartes avant d’en déduire une garantie pour d’autres versions.
