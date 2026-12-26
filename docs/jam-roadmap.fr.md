@@ -2,7 +2,7 @@
 
 [English](jam-roadmap.en.md) · [Guide du fork](../README.fr.md) · [Vérifications sur machine](TESTING.md) · [Prototypes](jam-refinements.fr.md) · [Comparaison avec envyu](jam-j18-envyu.fr.md)
 
-**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Les [PR nº 9](https://github.com/Malakof/freeplay/pull/9) puis [nº 8](https://github.com/Malakof/freeplay/pull/8) ont intégré J42a, J44a et l’identification J43 dans `main` (`ee5604a`). [A01](jam-a01.fr.md) poursuit les rangs 1 à 3 avec les renversements, le menu et la protection des projets. Le [suivi des mesures](jam-campagne.fr.md#a01) distingue émulation et essais sur carte. [B01](jam-b01.fr.md) expérimente le Fill tous les quatre tours sur les trois profils, dans une branche séparée.
+**Cap sur une variation que l’on peut entendre, comparer et abandonner pendant la lecture.** La bêta publique reste J19. J20 à J27, J24M et J31 à J33 sont sur `main` depuis la [PR nº 6](https://github.com/Malakof/freeplay/pull/6). Les [PR nº 9](https://github.com/Malakof/freeplay/pull/9) puis [nº 8](https://github.com/Malakof/freeplay/pull/8) ont intégré J42a, J44a et l’identification J43 dans `main` (`ee5604a`). [A01](jam-a01.fr.md) poursuit les rangs 1 à 3 avec les renversements, le menu et la protection des projets. Le [suivi des mesures](jam-campagne.fr.md#a01) distingue émulation et essais sur carte. [B01](jam-b01.fr.md) expérimente le Fill tous les quatre tours sur les trois profils.
 
 [Priorités par lot](#priorités-par-lot) · [Architecture et parcours](jam-integration.fr.md) · [Mesures et essais](jam-campagne.fr.md) · [21 fiches et carte de façade](jam-ergonomie-live.fr.md#tranches)
 
@@ -11,6 +11,8 @@
 **[Correction B2L](jam-b2l.fr.md).** Avant les nouvelles fonctions, rejouer les verrous, les actions de Chance et les retours de Save. La régression de la valeur finale du filtre sous Rnd Repeat bloque le kit p3. [Mesures](jam-campagne.fr.md#b2l).
 
 **[Essai B02](jam-b02.fr.md).** Vary ramène le dosage à zéro sur une source périmée. Le bouton Save à zéro préserve le tirage mais peut supprimer Redo. Cycles compte les visites du premier pas avant le filtrage de Live Rec. La variante B2D isole les degrés de J52. Previous reste à étudier. [Suivi du lot](jam-campagne.fr.md#b02).
+
+**Ce que contient B2R.** Depuis `ee5604a`, cinq lots ont quitté l’étude. Auto Fill (J57) et Vary (J58) sont réunis dans B2R. Le test de [Line sur 35 attaques](jam-j17.fr.md) (J72) passe en émulation. Les [degrés de Cycles](jam-campagne.fr.md#b2d) (J52) et les [épingles du Slicer](jam-campagne.fr.md#b2s) (J65) restent dans deux prototypes séparés. Les captures montrent aussi ces essais. Les anciens sets gardent leurs valeurs par défaut. Les 63 ouvertures de sets d’usine en émulation ne vérifient ni leur lecture complète ni le son.
 
 ## Critères de la bêta 1.0
 

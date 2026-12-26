@@ -2,7 +2,7 @@
 
 [Français](jam-roadmap.fr.md) · [Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
-**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). [PR #9](https://github.com/Malakof/freeplay/pull/9) and then [PR #8](https://github.com/Malakof/freeplay/pull/8) brought J42a, J44a and J43 version identification to `main` (`ee5604a`). [A01](jam-a01.en.md) continues ranks 1–3 with inversions, the menu and project protection. The [test log](jam-campagne.fr.md#a01) separates emulation from hardware checks. [B01](jam-b01.en.md) tests a fourth-pass Fill on all three profiles on a separate branch.
+**Make it easy to hear a change, compare it and return to the original during playback.** J19 remains the public beta. J20–27, J24M and J31–33 reached `main` in [PR #6](https://github.com/Malakof/freeplay/pull/6). [PR #9](https://github.com/Malakof/freeplay/pull/9) and then [PR #8](https://github.com/Malakof/freeplay/pull/8) brought J42a, J44a and J43 version identification to `main` (`ee5604a`). [A01](jam-a01.en.md) continues ranks 1–3 with inversions, the menu and project protection. The [test log](jam-campagne.fr.md#a01) separates emulation from hardware checks. [B01](jam-b01.en.md) tests a fourth-pass Fill on all three profiles.
 
 [Priorities by lot](#priorities-by-lot) · [Architecture and walkthroughs in French](jam-integration.fr.md) · [Test record in French](jam-campagne.fr.md) · [21 design notes and control map in French](jam-ergonomie-live.fr.md#tranches)
 
@@ -11,6 +11,8 @@
 **[B2L correction](jam-b2l.en.md).** Replay locks, Chance actions and Save feedback before adding features. A regression in the final cutoff value under Rnd Repeat blocks the p3 kit. [Measurements in French](jam-campagne.fr.md#b2l).
 
 **[B02 trial](jam-b02.en.md).** Vary clears its amount on a stale source. Save at zero keeps the draw but can discard Redo. Cycles counts first-step visits before Live Rec suppresses a hit. B2D isolates the J52 degree styles. Previous is still under study. [Test log](jam-campagne.fr.md#b02).
+
+**What is in B2R.** Five items have moved beyond study since `ee5604a`. Auto Fill (J57) and Vary (J58) are together in B2R. The [35-attack Line test](jam-j17.en.md) (J72) passes in emulation. [Cycles by degree](jam-campagne.fr.md#b2d) (J52) and [Slicer pins](jam-campagne.fr.md#b2s) (J65) are two separate prototypes, also shown in the gallery. Old sets keep their defaults. The 63 factory set openings in emulation establish neither complete playback nor sound quality.
 
 ## Criteria for the 1.0 beta
 
