@@ -4,7 +4,7 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[C02 · Development build](docs/jam-c02.en.md)** brings [Cycles by degree](docs/jam-j52.en.md), [Slicer pins](docs/jam-j65.en.md) and [Vary A/B](docs/jam-j79.en.md) together in the emulator. Hardware checks are pending.
+**[C03 · Development build](docs/jam-j62.en.md)** adds Stack and Fill Stack to [C02](docs/jam-c02.en.md). Try [Cycles by degree](docs/jam-j52.en.md), [Slicer pins](docs/jam-j65.en.md) and [Vary A/B](docs/jam-j79.en.md) in the emulator. Hardware checks are pending.
 
 **[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
 
@@ -14,7 +14,7 @@ To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), t
 
 **[Factory sets and older projects](docs/jam-j44.en.md).** Missing settings preserve the original behaviour. If **Settings unsaved** appears, stop playback and use **Save Project As** with an unused name. Keep a backup of your originals. Projects that use Jam features may require Jam.
 
-**In development.** [Add a hit without moving the others](docs/jam-j62.en.md) in the Stack experiment. Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log](docs/jam-campagne.en.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
+**In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log](docs/jam-campagne.en.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
 
 **Slicer prototypes.** On Play and Play+, [shuffle slices across existing hits](docs/jam-j25.en.md), [audition slices before Play](docs/jam-j31.en.md) with a sample fully in RAM, or [undo a cut edit](docs/jam-j32.en.md). On Play+, [skip identical Beat results](docs/jam-j33.en.md). These features are outside the J19 beta and J24M kit.
 

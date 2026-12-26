@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Beta progress](jam-roadmap.en.md#beta-progress) · [Pulse controls](jam-j20.en.md) · [Design and checks](slices/j62.en.md)
 
-**Experimental.** These screenshots come from the C62 Play+ emulator. The public J19 build has no Stack mode.
+**C03 · Emulator prototype.** These screenshots come from the earlier C62 Play+ trial. J19 has no Stack mode. [How to report a problem](TESTING.md#send-a-test-report).
 
 ## From four hits to five and back
 
@@ -22,6 +22,20 @@ Choose **Fill Stack** before preparing the same pattern. The pads show the draft
 
 Hold **Shift** and use **Sample Attack** to position the cursor. Turn **Repeat** right to pin the original hit or rest at that position, left to release it. **Filter** rotates the free steps. Changing the pins changes the available positions. With uneven lengths, some hits can be close together.
 
-Choose the mode before pinning. Turning through **Follow** with every source note pinned can reduce the count. Check it again before copying.
+If you turn through **Follow** with every source pinned, only the pinned notes play there. Keep turning to Stack and the extra hits return. Moving the cursor or editing the draft while still in Follow can lower the count. Check it before copying.
 
 **Shift + Move left** discards the draft. To keep it, stop and [copy to an empty variation](jam-j22.en.md#keep-a-copy). Use Undo from the home screen after a copy. Work on a duplicate project.
+
+## C03 measurements
+
+[Source f1f2ccf](https://github.com/Malakof/freeplay/tree/f1f2ccf2a400b37481ba242f226bb09e52a6982c) · [C02 reference](jam-c02.en.md) · [Local emulator kit](jam-c03-install.en.md)
+
+The first combined build lost the requested count when passing through Follow with all source notes pinned. The second keeps it during a mode change. Follow still plays only the pinned positions until another source is available.
+
+- The [menu and density test](../cfw/tests/test_j62_stack.py) invokes the ARM callback with a synthetic sample row. It checks both directions, a held confirmation, pending copies, pinned notes and rests. Each of Play+, Play RT and Play K66 passed 33,288 maps spanning lengths 1 through 64, two rotations and both new modes.
+- The [Fill test](../cfw/tests/test_j62_fill.py) checks the source and trigger independently. All 96 trigger decisions per profile matched the expected result for Fill and No Fill with the six active Pulse Tools modes. Manual and automatic Fill were each exercised on and off.
+- The release builds passed 7, 7 and 9 end-to-end checks respectively. All 149 recompiled objects matched. The code uses 184, 172 and 173 more bytes in the font regions than C02. The K66 third font region is full. The appended region still has 472, 508 and 7,368 bytes free.
+- The foreground distribution function uses a 152-byte stack frame, up from 136. Trigger frames stay at 56, 64 and 64 bytes. These are individual compiler frames. Interrupt stack peaks remain unmeasured.
+- No new saved settings or session bytes are allocated. The modulation block remains 9,892 bytes, including 4,116 bytes for Jam. Old projects keep their existing settings. Pulse Tools starts off.
+
+**Outstanding.** Repeat the [panel and copy exercise](../cfw/tests/vdev_pulses.py) with `--stack --repeat` and the [manual Fill exercise](../cfw/tests/vdev_fill_live.py) with `--stack` on each C03 profile. Check automatic protection on MIDI rows, transitions at nonzero rotation and the menu boundary. The earlier C62 runs do not qualify C03. Check musical balance, audio load and recovery on hardware separately.

@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C02 on main](https://github.com/Malakof/freeplay/commit/e4061bc03a478045b975bfc83f027169c45aa281) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C03 on main](https://github.com/Malakof/freeplay/commit/f1f2ccf2a400b37481ba242f226bb09e52a6982c) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -12,13 +12,12 @@
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
 | Tested on all three emulated profiles | 1 | [J72 · Line](jam-j17.en.md) | Listen through all 35 attacks on hardware. |
-| Prototypes on main | 15 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md) and [Vary A/B](jam-j79.en.md) | Finish long runs and joint playback checks on [C02](jam-c02.en.md). |
-| Separate prototype | 1 | [J62 · Stack](jam-j62.en.md) | Check mode changes on the panel with every source pinned, then test Fill, copies and playback on the combined build. |
+| Prototypes on main | 16 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md) and [Stack](jam-j62.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
 | Under study | 39 | J28 · temporary gate, J59 · Phrase presets, J60 · evolution, 10 P2, 15 P3 and 11 P4 items | Find a safe gesture for J28, verify J59 on a board and test J60 during playback. See every remaining feature [below](#priorities-by-lot). |
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C02](jam-c02.en.md) combines three prototypes and preserves the C01 Pulses checks. The separate [Stack trial](jam-j62.en.md) passed 49,932 map checks. A follow-up build restores the draft after passing through Follow with pinned notes. Its panel checks are pending. Long regression and factory runs are in progress. The public release remains J19.
+**Latest change.** [C03](jam-j62.en.md#c03-measurements) adds Stack and Fill Stack to [C02](jam-c02.en.md). All three emulator profiles passed the direct checks of the Pulse Tools menu, 99,864 density maps and 288 Fill decisions in total. Full panel exercises and factory trials remain open. The public release remains J19.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save at zero can discard Redo](jam-b2l.en.md). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -35,7 +34,7 @@
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
 | **Total** | **62** | **39** | **16** | **7** |
 
-**Reading progress.** Under study includes designs with decisions already made but no complete working feature yet. A prototype may be a separate experiment such as Stack. The [62-item table](#priorities-by-lot) gives the status, dependency and acceptance test for each item. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
+**Reading progress.** Under study includes designs with decisions already made but no complete working feature yet. A prototype still needs the checks in its acceptance column, even after integration. The [62-item table](#priorities-by-lot) gives the status, dependency and acceptance test for each item. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
 **To finish**, implement and integrate the features, test existing projects and neutral defaults on the combined build, then play the [eight live scenarios](jam-ergonomie-live.en.md#concerts). The live test is to evolve two tracks over ten minutes without reopening the menu, return to the original pattern and keep a usable idea. Identify the supported hardware and demonstrate each research feature before counting it as delivered.
 
@@ -62,12 +61,12 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 
 ### RAM check before each slice
 
-[C02 measurements](jam-c02.en.md) cover all three profiles. Requests may overlap. Never add nested structures together. Check each region, stack, M7 arena and K66 heap at first use.
+[C02 measurements](jam-c02.en.md) and the [C03 comparison](jam-j62.en.md#c03-measurements) cover all three profiles. Requests may overlap. Never add nested structures together. Check each region, stack, M7 arena and K66 heap at first use.
 
 | Measured structure | Available | Requests to resolve before development |
 |---|---|---|
 | `jam` · C02 4,116 of 4,120 | **56 reserved inside, 4 left outside** | J57 adds 40 bytes. [Track offsets](jam-campagne.en.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
-| Same `jam`, other requests | **The same 56-byte reserve** | J28a about 2 before gesture handling. J39 1, J41 at least 2, J66 2, J61 4, J62 zero in its separate trial, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 may also need an 8-byte mask. Assign each field once and check structure padding after each change. |
+| Same `jam`, other requests | **The same 56-byte reserve** | J28a about 2 before gesture handling. J39 1, J41 at least 2, J66 2, J61 4, J62 zero in C03, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 may also need an 8-byte mask. Assign each field once and check structure padding after each change. |
 | `thin_state` · 2,096 inside modulation | No extra room proven | B02 r1 gives J58a exclusive use of both plans. J79a uses eight bytes for a seed and comparison state in C02. J60a estimates 4 bytes for evolution outside Jam. Prove placement and coexistence before implementation. |
 | `cfw_mod` · 9,892 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
 | `cfw_state` · 232 of 256 | 24 raw bytes | The K66 boot guard leaves 20 usable bytes. No allocation. Check alignment before moving anything. |

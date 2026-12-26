@@ -2,7 +2,7 @@
 
 [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
-For the current combined build, see [C02 checks and outstanding tests](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
+For the current combined build, see [C03 Stack checks](jam-j62.en.md#c03-measurements), [C02 integration checks](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
 
 The development branch starts from `ed6a426`, with the galleries corrected after the publication of `f2da5de`. The J19 beta keeps the same code as `723df04`. Each lot remains experimental until the trials on the corresponding board. The musical verdict is recorded separately.
 
