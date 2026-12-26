@@ -37,6 +37,7 @@ The screenshots above come from the earlier isolated J61a build. ARM tests cover
 
 [Source revision](https://github.com/Malakof/freeplay/commit/eef7eaac76c1f0bb6fdbc4261c5cd2dbdae1eb97) · [Development kit identification](jam-c05-install.en.md) · [Test feedback](TESTING.md#send-a-test-report)
 
+- The [Stack regression test](../cfw/tests/test_j62_stack.py) checked 33,288 maps per profile, including pinned positions, menu transitions and the return to a previous density.
 - The [map test](../cfw/tests/test_j61_avoid.py) checks 1,584 maps per profile, the six modes, protected rests and hits, and refusal to copy. Gate and Avoid use separate session fields. The 16 new bytes leave 32 reserved inside Jam.
 - The [project test](../cfw/tests/test_j61_load.py) opens projects with and without Jam settings, starts a new project and checks Save As. The saved block stays at 2,376 bytes. All three profiles reset Avoid to Off on Open and New.
 - A refused pin or copy preserved the active preview in the tested cases. A failed start can change scratch fields for the track and length while leaving the preview inactive. No step was written.
