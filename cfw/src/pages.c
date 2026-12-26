@@ -1569,11 +1569,25 @@ static void x_turn(struct pg *g, u32 k, s32 d) /* k 0 the top key's value, 1 the
     cfw_mod_touch();
 }
 
+static int on_knob_page(void *app);
+
 /* encoder / knob clicks: the Filter page's cutoff kept on the track's type's side, Bit Depth turned round (hooks.c,
  * pages.c) */
 s32 cfw_pages_filter_clamp(s32 d, u32 knob)
 {
     struct pg *g = pg_valid();
+    /* An untouched first turn from Home reaches stock before the Slicer is visible.
+     * Edit the held hit while Start is intact, then let stock open the page with
+     * zero movement. A normal Start turn with no held hit still belongs to stock. */
+    if (knob == SE_KNOB && d && g && g->app && g->page == PG_HOME && g->in_view &&
+        !cfw_ram.view.shift && !cfw_ram.view.pool_busy && cfw_ram.view.wmode == WMODE_PAGE &&
+        cfw_view_alive(&cfw_ram.view) && on_knob_page(g->app)) {
+        void *hit;
+        u8 track;
+        if (cfw_held_steps(g->app, &hit, &track, 1) && cfw_slicer_on(track) &&
+            cfw_slicer_input(g->app, track, IN_KNOB, knob, (u32)d))
+            return 0;
+    }
     if (g && g->page == PG_DRIVE && g->active == 1 && (knob == 8 || knob == KNOB_ENC))
         return knob == KNOB_ENC ? -d : (d < 0) - (d > 0); /* Bit Depth is the decimator: turning right = more of it (16
                                                             * bits = off; hardware 2026-11-24); the knob one step a click

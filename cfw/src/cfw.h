@@ -6,7 +6,7 @@
 #ifndef CFW_H
 #define CFW_H
 
-#define CFW_JAM_REVISION "C24"
+#define CFW_JAM_REVISION "C25"
 #define CFW_VERSION_STRING CFW_BASE_VERSION "-FreePlay1.0.2-" CFW_JAM_REVISION
 
 typedef unsigned char u8;

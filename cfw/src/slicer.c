@@ -204,15 +204,19 @@ static s32 slice_of(const u16 *c, void *st)
     return -1;
 }
 
-/* the slice for a trig that plays none: the one it ends with if it starts about there too (the knob's first click, not
- * touched before, is stock's and moves its Start), else the selected one */
+/* For trigs with a slightly nudged Start, recover their slice by End and
+ * proximity to the cut. Unassigned trigs take the selected slice. */
 static s32 near_slice(const u16 *c, void *st, u32 sel)
 {
     u32 a, b;
-    if (edges(st, &a, &b) && a) /* a whole-sample trig always takes the selected slice */
-        for (u32 k = 0; k < c[0]; k++)
-            if (b == hi(c, k) && a + (b - lo(c, k)) / 2 >= lo(c, k))
+    if (edges(st, &a, &b) && a)
+        for (u32 k = 0; k < c[0]; k++) {
+            u32 start = lo(c, k);
+            /* A whole sample and the last slice share an End. If Start was nudged,
+             * prefer the selection if Start is closer to zero than to the cut. */
+            if (b == hi(c, k) && (b != SP_POS_MAX || 2 * a >= start) && a + (b - start) / 2 >= start)
                 return (s32)k;
+        }
     return (s32)sel;
 }
 
@@ -945,6 +949,7 @@ static int give_held(struct slicer *l, void *app, u32 t, const u16 *c, s32 pick,
     void *h[NUM_STEPS];
     u8 tt[NUM_STEPS];
     int nh = cfw_held_steps(app, h, tt, NUM_STEPS), on_t = 0;
+    u8 next_sel = l->sel;
     for (int i = 0; i < nh; i++) {
         if (tt[i] != t)
             continue;
@@ -955,9 +960,12 @@ static int give_held(struct slicer *l, void *app, u32 t, const u16 *c, s32 pick,
             edit(l, app);
             set_trig(h[i], lo(c, (u32)k), hi(c, (u32)k));
         }
-        l->sel = (u8)k;
+        /* Every unassigned hit uses the pre-turn selection. Follow a common
+         * result, but keep the selection if the held hits end on different slices. */
+        next_sel = on_t && next_sel != k ? l->sel : (u8)k;
         on_t = 1;
     }
+    l->sel = next_sel;
     if (on_t) /* (their release keeps them, as after a knob turn; else stock deletes them) */
         U8(PTR(ctrl_of(app), CTRL_MODE), MODE_HELD_EDITED) = 1;
     return on_t;

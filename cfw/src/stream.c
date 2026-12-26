@@ -890,16 +890,62 @@ static int rd_frames(struct st *s, struct st_ent *e, u32 f, u32 k)
     return 1;
 }
 
+/* Foreground only, distinct buffers. Peel a frame at odd ring positions.
+ * Constant-size inline copies avoid a libc call and any type punning. */
+static void copy_plane(s16 *d, const s16 *x, u32 n)
+{
+#if __has_builtin(__builtin_memcpy_inline)
+    if (((u32)d & 2) && n) {
+        *d++ = *x++;
+        n--;
+    }
+    if (!(((u32)d | (u32)x) & 3))
+        while (n >= 32) {
+            __builtin_memcpy_inline(__builtin_assume_aligned(d, 4), __builtin_assume_aligned(x, 4), 64);
+            d += 32;
+            x += 32;
+            n -= 32;
+        }
+#endif
+    put(d, x, n);
+}
+
+/* Unpack the card buffer once. Copy each plane in at most two runs from
+ * the first voice's private ring to any others waiting for this same chunk. */
+static void unpack(struct st *s, struct st_ent *e, struct st_voice *v, const struct st_voice *src, u32 f, u32 k)
+{
+    const s16 *x = (const s16 *)s->rdp;
+    while (k) {
+        u32 at = f % ST_RING, n = ST_RING - at < k ? ST_RING - at : k;
+        if (src) {
+            for (u32 c = 0; c < e->nch; c++)
+                copy_plane(v->d[c] + at, src->d[c] + at, n);
+        }
+#if ST_MAXCH > 1
+        else if (e->nch == 2) {
+            s16 *left = v->d[0] + at, *right = v->d[1] + at;
+            for (u32 j = n; j; j--) {
+                *left++ = *x++;
+                *right++ = *x++;
+            }
+        }
+#endif
+        else {
+            copy_plane(v->d[0] + at, x, n);
+            x += n;
+        }
+        f += n;
+        k -= n;
+    }
+}
+
 /* frames [f, f + k) of e into the ring at their places; 0 = the card failed */
 static int fill(struct st *s, struct st_ent *e, struct st_voice *v, u32 f, u32 k)
 {
     u32 t = fw_millis;
     if (!rd_frames(s, e, f, k))
         return 0;
-    const s16 *x = (const s16 *)s->rdp;
-    for (u32 i = 0; i < k; i++)
-        for (u32 c = 0; c < e->nch; c++)
-            v->d[c][(f + i) % ST_RING] = *x++;
+    unpack(s, e, v, 0, f, k);
     t = fw_millis - t;
     v->rd_ms = t < 255 ? (u8)t : 255;
     return 1;
@@ -1006,10 +1052,11 @@ static void peaks(struct st *s)
 static int pump(struct st *s) /* 1: read, for a voice with less than half its ring left */
 {
     void **inst = (void **)(fw_app_obj + APP_ENGINE + 4);
-    struct st_voice *best = 0;
-    struct st_ent *best_e = 0;
+    u32 slot = ST_SLOTS;
     float t_best = 3e38f;
-    for (u32 i = 0; i < ST_VOICES; i++) {
+    u32 eligible[2] = {0, 0}, edge = 0, rev = 0, first = 0;
+    for (u32 j = 0; j < ST_VOICES; j++) {
+        u32 i = (j + s->reads) % ST_VOICES; /* rotate equal deadlines after a successful read */
         struct st_voice *v = &s->v[i];
         v->rd = inst[i] ? (char *)inst[i] + INST_READER : 0;
         u8 g = v->gen; /* (the generation before the slot: a new sample between the two reads is not marked seen) */
@@ -1018,7 +1065,7 @@ static int pump(struct st *s) /* 1: read, for a voice with less than half its ri
         if (!v->rd || !U8(v->rd, RD_ACTIVE) || sl >= ST_SLOTS)
             continue;
         struct st_ent *e = &s->e[sl];
-        if (!e->full || e->bound != 1)
+        if (!e->full || e->bound != 1 || v->d0 != e->data0)
             continue;
         if (g != v->gen_seen) {           /* a new sample: an empty ring */
             ring_at(v, 0);
@@ -1030,7 +1077,8 @@ static int pump(struct st *s) /* 1: read, for a voice with less than half its ri
          * passing each one while it is read */
         float sp = AT(v->rd, RD_STEP, float);
         u32 pos = v->pos, lead, ahead = (u32)(sp * v->rd_ms * 44.1f); /* (44.1 frames a ms at step 1) */
-        if (!v->rev) {
+        u32 backwards = v->rev != 0;
+        if (!backwards) {
             u32 at = pos > e->res ? pos : e->res;
             if (at >= e->full)
                 continue;
@@ -1054,40 +1102,62 @@ static int pump(struct st *s) /* 1: read, for a voice with less than half its ri
                 __asm__ volatile("dmb" ::: "memory");
             }
             lead = pos >= v->lo ? pos - v->lo : 0; /* (just reset above pos: nothing buffered, the most urgent) */
-            if (v->lo <= e->res || lead + ST_CHUNK > ST_RING)
+            if (v->lo <= e->res || lead + 2 + ST_CHUNK > ST_RING)
                 continue;
         }
         float t = (float)lead / (sp > 0.0625f ? sp : 0.0625f); /* (the time it lasts) */
+        u32 next = backwards ? v->lo : v->hi;
+        if (v->gen != g)
+            continue;
+        eligible[backwards] |= 1u << i;
         if (t < t_best)
-            t_best = t, best = v, best_e = e;
+            t_best = t, slot = sl, edge = next, rev = backwards, first = i;
     }
-    if (!best) {
+    if (slot == ST_SLOTS) {
         if (!heads(s))
             peaks(s);
         return 0;
     }
-    struct st_voice *v = best;
-    struct st_ent *e = best_e;
-    if (!v->rev) {
-        u32 f = v->hi, k = e->full - f < ST_CHUNK ? e->full - f : ST_CHUNK;
-        if (v->hi - v->lo + k > ST_RING) { /* the oldest frames go first */
-            v->lo = v->hi + k - ST_RING;
-            __asm__ volatile("dmb" ::: "memory");
-        }
-        if (!fill(s, e, v, f, k))
-            return 0; /* (the card failed: not tried twice a pass) */
-        __asm__ volatile("dmb" ::: "memory");
-        v->hi = f + k;
-    } else {
-        u32 k = v->lo - e->res < ST_CHUNK ? v->lo - e->res : ST_CHUNK, f = v->lo - k;
+    /* Read once before retiring old frames. Failed reads leave every ring intact.
+     * Only voices with room on this pass may join, at the exact same sample and edge.
+     * No pointers are shared with the interrupt. Each reader still owns its ring. */
+    struct st_ent *e = &s->e[slot];
+    u32 k = rev ? edge - e->res : e->full - edge;
+    if (k > ST_CHUNK)
+        k = ST_CHUNK;
+    u32 f = rev ? edge - k : edge, start = fw_millis;
+    if (!rd_frames(s, e, f, k))
+        return 0;
+    struct st_voice *src = 0;
+    u32 elapsed = 0;
+    for (u32 j = 0; j < ST_VOICES; j++) {
+        u32 i = (first + j) % ST_VOICES; /* publish the most urgent voice first */
+        struct st_voice *v = &s->v[i];
+        if (!(eligible[rev] & (1u << i)) || v->slot != slot ||
+            (rev ? v->lo : v->hi) != edge || v->gen != v->gen_seen)
+            continue;
         if (v->hi - v->lo + k > ST_RING) {
-            v->hi = v->lo + ST_RING - k;
+            if ((v->rev != 0) != rev) /* avoid evicting ahead of a reader which reversed during the read */
+                continue;
+            if (rev)
+                v->hi = f + ST_RING;
+            else
+                v->lo = f + k - ST_RING;
             __asm__ volatile("dmb" ::: "memory");
         }
-        if (!fill(s, e, v, f, k))
-            return 0; /* (the card failed: not tried twice a pass) */
+        unpack(s, e, v, src, f, k);
+        if (!src) {
+            src = v;
+            elapsed = fw_millis - start; /* same read and unpack latency for all matching voices */
+        }
         __asm__ volatile("dmb" ::: "memory");
-        v->lo = f;
+        if (v->gen != v->gen_seen) /* the interrupt selected another sample during the copy */
+            continue;
+        if (rev)
+            v->lo = f;
+        else
+            v->hi = f + k;
+        v->rd_ms = elapsed < 255 ? (u8)elapsed : 255;
     }
     return t_best < ST_RING / 2;
 }

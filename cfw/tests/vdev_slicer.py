@@ -22,7 +22,7 @@ PLACE and held-step gestures assign slices to trigs.
  13. playing, each trig ending half way (a gap before the next step): the Slicer lights the slice playing and its pad
      is white, both held through the gaps; the home's chip names it all along, its picture not drawn again each step;
      Stop lets it go.
-usage: vdev_slicer.py <patched.ppf> [--out DIR]   (exit status 0 = all pass)
+usage: vdev_slicer.py <patched.ppf> [--out DIR] [--mixed]   (exit status 0 = all pass)
 """
 import argparse
 import os
@@ -59,10 +59,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ppf')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--mixed', action='store_true', help='run the C25 mixed-selection regression after setup')
     ap.add_argument('--cold', action='store_true', help='require audition before the first Play')
     ap.add_argument('--cut-undo', action='store_true', help='check the local Undo of the last cut gesture')
     ap.add_argument('--shuffle', action='store_true', help='preview, reroll, cancel, apply and Undo Shuffle')
     a = ap.parse_args()
+    if a.mixed and (a.cold or a.cut_undo or a.shuffle):
+        ap.error('--mixed is a standalone scenario')
     work = os.path.join(os.environ.setdefault('VPLAY_DIR', os.path.join('/tmp', 'vplay-' + str(os.getuid()))), 'slicer')
     os.makedirs(work, exist_ok=True)
     os.environ['VPLAY_DIR'] = work
@@ -196,6 +199,71 @@ def main():
           all(w in t for w in ('SLICES', 'CUT', 'ENGINE', 'PLACE', '16', '0/16')), str(t[-12:]))
     check('the cut list: 16 equal slices', cutlist(d) == equal(16), str(cutlist(d)))
     s.shot(os.path.join(out, 'slicer_2_slice.png'))
+    if a.mixed:
+        # Assign slice 3 to the first step, leave the second playing the entire sample.
+        cl = cutlist(d)
+        s.tap(BTN_BACK, after_ms=400)
+        vp.inputs.pad(0, TRIGS[0], 0)
+        s.run_ms(300)
+        page(d, SE_KNOB)
+        s.pad(0, 2, hold_ms=60, after_ms=300)
+        vp.inputs.pad(0, TRIGS[0], 1)
+        s.run_ms(300)
+        s.pad(0, 7, hold_ms=60, after_ms=300)
+        orig = se(d, TRIGS)
+        check('slice 3 assigned, slice 8 selected, second step still whole',
+              orig == [edges(cl, 2), (0, MAX), *before[2:]] and white(pads(d)[7]), str(orig))
+        s.tap(BTN_BACK, after_ms=400)
+        for c in TRIGS[:2]:
+            vp.inputs.pad(0, c, 0)
+        s.run_ms(300)
+        page(d, SE_KNOB)
+        s.turn(1, after_ms=400)
+        s.shot(os.path.join(out, 'slicer-mixed.png'))
+        for c in reversed(TRIGS[:2]):
+            vp.inputs.pad(0, c, 1)
+        s.run_ms(300)
+        got = se(d, TRIGS)
+        check('mixed turn advances slice 3 to 4 and assigns slice 8 to the whole hit',
+              got == [edges(cl, 3), edges(cl, 7), *before[2:]] and
+              cutlist(d) == cl and on_steps(d) == TRIGS, str(got))
+        s.tap(BTN_BACK, after_ms=400)
+        shift_tap(d, BTN_BACK)
+        check('one Undo restores both steps and keeps the cuts',
+              se(d, TRIGS) == orig and cutlist(d) == cl and on_steps(d) == TRIGS, str(se(d, TRIGS)))
+
+        # Both the whole hit and slice 2 end at MAX. An early cut must not
+        # attract the first Start knob movement when slice 1 is selected.
+        page(d, SE_KNOB)
+        s.turn(-6, after_ms=400)
+        s.pad(0, 1, hold_ms=60, after_ms=300)
+        s.tap(BTN_BOT, after_ms=400)
+        s.turn(-32, after_ms=400)
+        s.pad(0, 0, hold_ms=60, after_ms=300)
+        early = cutlist(d)
+        orig = se(d, TRIGS)
+        check('early final cut, slice 1 selected, step 9 still whole',
+              len(early) == 1 and 0 < early[0] < MAX // 3 and white(pads(d)[0]) and
+              orig[2] == (0, MAX), f'{early} {orig}')
+        s.tap(BTN_BACK, after_ms=400)
+        vp.inputs.pad(0, TRIGS[2], 0)
+        s.run_ms(300)
+        s.knob(SE_KNOB, 1, after_ms=400)
+        screen = texts(d)
+        s.shot(os.path.join(out, 'slicer-first.png'))
+        vp.inputs.pad(0, TRIGS[2], 1)
+        s.run_ms(300)
+        got = se(d, TRIGS)
+        check('untouched first turn from Home assigns slice 1 and opens TRIG',
+              'TRIG' in screen and got == [*orig[:2], edges(early, 0), orig[3]] and
+              cutlist(d) == early and on_steps(d) == TRIGS, f'{got} {screen[-8:]}')
+        s.tap(BTN_BACK, after_ms=400)
+        shift_tap(d, BTN_BACK)
+        check('one Undo restores the whole hit without moving the cut',
+              se(d, TRIGS) == orig and cutlist(d) == early and on_steps(d) == TRIGS, str(se(d, TRIGS)))
+        print(f'{sum(results)}/{len(results)} passed')
+        sys.exit(0 if all(results) else 1)
+
     s.turn(4, after_ms=400)                          # 16 -> 24 -> 32 -> 48 -> 64: the busiest picture
     t = texts(d)
     check('64 slices: every box still drawn (the display-list budget)',
@@ -503,15 +571,15 @@ def main():
     s.tap(BTN_BACK, after_ms=400)
     k0 = plays(TRIGS[2])
     held(TRIGS[2], True)
-    s.knob(SE_KNOB, 1, after_ms=300)                 # not touched first: stock's click, its Start moves
-    off = plays(TRIGS[2])
+    s.knob(SE_KNOB, 1, after_ms=300)                 # no touch before the turn from Home
+    first = plays(TRIGS[2])
     s.knob(SE_KNOB, 1, after_ms=300)
     k1 = plays(TRIGS[2])
     s.knob(SE_KNOB, 1, after_ms=300)
     k2 = plays(TRIGS[2])
     held(TRIGS[2], False)
-    check("knob 7 turned without a touch: back on the trig's own slice (not the selected one), then the next",
-          k0 > 1 and not off and (k1, k2) == (k0, k0 + 1), f'{k0} {off} {k1} {k2}')
+    check("knob 7 turned without a touch: one slice per turn, starting with the first detent",
+          k0 > 1 and (first, k1, k2) == (k0 + 1, k0 + 2, k0 + 3), f'{k0} {first} {k1} {k2}')
     s.pad(0, 5)                                      # slice 6 selected
     s.tap(BTN_BACK, after_ms=400)
     held(2, True)                                    # an empty step: its new trig
