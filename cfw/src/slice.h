@@ -181,7 +181,7 @@ struct cfw_meter {
  * (hooks.c) zero the whole block before first use after any reboot, and after a CFW update that
  * changed the layout. Bump CFW_RAM_VERSION whenever fields move. Heap pointers kept here (delproj,
  * randomize undo, slice points) are only valid within one boot. */
-#define CFW_RAM_VERSION 21u
+#define CFW_RAM_VERSION 22u
 #define CFW_RAM_LAYOUT (0xCF000000u | (CFW_RAM_VERSION << 16) | (u32)sizeof(struct cfw_state))
 struct cfw_state {
     u32 layout;              /* CFW_RAM_LAYOUT once checked in this boot */
@@ -466,14 +466,24 @@ struct thin_plan {
     /* 0 = unchanged, 1..64 = source + 1, 255 = mute */
     u8 map[NUM_TRACKS][NUM_STEPS];
 };
+enum { VARY_A = 1, VARY_B, VARY_RUN };
 struct thin_state {
     u32 ms, index;
     struct thin_plan plan[2];
-    u32 previous; /* Vary only, in RAM for the current page and source */
+    /* side tags this union. Run cannot start with a comparison open. */
+    union {
+        u32 previous;
+        struct { volatile u8 turns, ready, late, started; } run;
+    };
     u16 armed_ms;
-    u8 side, compare; /* 0 unpaired, 1 A, 2 B. One pending request. */
+    volatile u8 side;
+    u8 compare; /* 1 compares. Higher values hold the ordered chord. */
 };
 int cfw_vary_page(void);
+void *cfw_vary_editor(void *app);
+int cfw_vary_zero(void *rnd);
+u8 *cfw_vary_save_latch(void);
+int cfw_evolve_input(struct thin_state *x, u32 kind, u32 id, u32 val);
 struct thin_state *cfw_thin_state(void);
 int cfw_vary_live(void *rnd, void *st, s32 *value);
 u32 cfw_thin_amount(void *rnd);

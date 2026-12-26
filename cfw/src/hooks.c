@@ -744,12 +744,38 @@ void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
     if (empty && serial == cfw_ram.clip_serial)
         cfw_fixed_after(app, a, empty);
 }
+/* Input only. A stale page can still be cached under Fill or the menu.
+ * Check the actual owner before taking Save, Previous or the Run chord. */
+void *cfw_vary_editor(void *app)
+{
+    struct cfw_view *v = &cfw_ram.view;
+    if (v->shift || !cfw_vary_page() || !(U32(v->widget, WG_FLAGS) & WG_VISIBLE))
+        return 0;
+    void *ui = PTR((char *)app + APP_LISTENER, LISTENER_UI);
+    if (!cfw_ptr_ok(ui))
+        return 0;
+    void *menu = PTR(ui, UI_MENU_SCREEN), *one;
+    if (!cfw_ptr_ok(menu) || U8(menu, SCR_VISIBLE))
+        return 0;
+    void *scr = cfw_param_screen(ui);
+    return cfw_ptr_ok(scr) && !cfw_fill_screen(ui) && !cfw_held_steps(app, &one, 0, 1) ? scr : 0;
+}
+
 void cfw_in_button(void *l, u32 a, u32 b, u32 c)
 {
     struct cfw_view *v = &cfw_ram.view;
-    if (activity(IN_KEY, a, b))
-        return;
+    int consumed = activity(IN_KEY, a, b); /* checks this boot's RAM before following any page pointer */
     int ok = cfw_ext_ok();
+    u8 *save = ok && (a == BTN_SAVE || (a == BTN_SHIFT && b == IN_PRESS)) ? cfw_vary_save_latch() : 0;
+    if (save && a == BTN_SAVE && b == IN_PRESS)
+        *save = 0; /* even a wake or modal press retires ownership after a lost release */
+    if (consumed)
+        return;
+    if (save && a == BTN_SAVE && *save) {
+        if (b == IN_RELEASE)
+            *save = 0;
+        return;
+    }
     if (a == BTN_SHIFT && b == IN_RELEASE && (v->shift & 2)) { /* a FreePlay Shift combo was used in this hold: the screen sees the
                                                * release, the pad controller doesn't (to it a lone Shift tap clears the
                                                * selected tracks; hardware 2026-11-24: Filter TYPE lost the track) */
@@ -767,6 +793,8 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
     }
     if (a == BTN_SHIFT && b <= IN_RELEASE) /* Shift: tracked always (press / release), passed on */
         v->shift = b == IN_PRESS;
+    if (a == BTN_SHIFT && save && *save)
+        v->shift |= 2; /* a Shift tap entirely inside the refused Save must keep the selection */
     if (taken(ok, IN_KEY, a, b))
         return;
     if (ok && cfw_menu_input(IN_KEY, a, b)) /* Scales: ROOT / FILTER (menu.c) */
@@ -775,6 +803,14 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
         return;
     if (cfw_tap_key((char *)l - APP_LISTENER, a, b)) {
         v->shift |= v->shift & 1 ? 2 : 0; /* (a FreePlay Shift combo: Shift's release no lone tap, the tracks kept) */
+        return;
+    }
+    /* Stock pushes history before checking the dose on either Randomize row. */
+    void *app = (char *)l - APP_LISTENER;
+    if (save && a == BTN_SAVE && b == IN_PRESS && cfw_vary_editor(app) &&
+        cfw_vary_zero((char *)app + APP_CTRL + CTRL_RND)) {
+        *save = 1;
+        cfw_toast("Vary 0% - No edit");
         return;
     }
     if (ok && a == BTN_PERFORM)

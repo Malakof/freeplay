@@ -79,6 +79,7 @@
 /* ---- buttons: the listener's button ids ------------------------------------------------------------------- */
 #define BTN_TOP 0     /* the two keys left of the screen: top, bottom */
 #define BTN_BOT 3
+#define BTN_SAVE 4    /* Save / Reset */
 #define BTN_CLICK 6   /* encoder click (Menu) */
 #define BTN_BACK 7    /* left soft key */
 #define BTN_PLAY 8

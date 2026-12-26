@@ -2,6 +2,7 @@
  * main loop builds maps. The sequencer and the pads read the published one. */
 #include "slice.h"
 #include "jam.h"
+#include "ui.h"
 
 extern char fw_app_obj[];
 extern void fw_grid_visit(void *track, u32 index);
@@ -201,18 +202,114 @@ int cfw_vary_live(void *rnd, void *st, s32 *value)
     return 1;
 }
 
+/* The rounded percentage can be 100 before either amount reaches the
+ * stop. Require both at arm, release and every tick, including fast ones. */
+static int full_amount(const struct thin_plan *p, void *rnd)
+{
+    return p->amount == 0x3f800000u && U32(rnd, RND_AMOUNT) == p->amount;
+}
+
+enum { BOTTOM_DOWN = 2, BOTH_DOWN, ONE_CLICK, RELEASE_TOP, RELEASE_BOTTOM };
+
+/* 0 lets Previous observe the event. 1 still forwards it to stock.
+ * Only Save during a run is taken (2). Shift goes through before Save. */
+int cfw_evolve_input(struct thin_state *x, u32 kind, u32 id, u32 val)
+{
+    int running = x->side == VARY_RUN;
+    int key = kind == IN_KEY;
+    int first = key && id == BTN_BOT && val == IN_PRESS;
+    u32 stage = x->compare;
+    if (!first && stage < BOTTOM_DOWN && !running)
+        return 0;
+    x->compare = 0;
+    if (cfw_vary_editor(fw_app_obj)) {
+        void *rnd = fw_app_obj + APP_CTRL + CTRL_RND;
+        if (running && key && id == BTN_SAVE && val == IN_PRESS) {
+            x->side = x->armed_ms = 0;
+            return 2;
+        }
+        if (running && key && id == BTN_PLAY && (val != IN_PRESS || !cfw_seq_playing(fw_app_obj)))
+            return 1;
+        if (first) {
+            struct thin_plan *p = &x->plan[x->index];
+            if (full_amount(p, rnd) && current(p, rnd)) {
+                x->armed_ms = (u16)fw_millis | 1;
+                x->compare = BOTTOM_DOWN;
+                return 1;
+            }
+        } else if (stage >= BOTTOM_DOWN && x->armed_ms &&
+                   (u16)((fw_millis | 1) - x->armed_ms) <= 750) {
+            if (stage == BOTTOM_DOWN && key && id == BTN_TOP && val == IN_PRESS)
+                x->compare = BOTH_DOWN;
+            else if (stage == BOTH_DOWN && kind == IN_ENC && val == 1)
+                x->compare = ONE_CLICK;
+            else if (key && val == IN_RELEASE) {
+                if (stage == ONE_CLICK && (id == BTN_TOP || id == BTN_BOT))
+                    x->compare = id == BTN_TOP ? RELEASE_BOTTOM : RELEASE_TOP;
+                else if ((stage == RELEASE_TOP && id == BTN_TOP) || (stage == RELEASE_BOTTOM && id == BTN_BOT)) {
+                    x->armed_ms = 0;
+                    if (running)
+                        x->side = 0;
+                    else if (x->side)
+                        cfw_toast("Clear A/B at 0%"); /* keep the comparison and its active side */
+                    else if (full_amount(&x->plan[x->index], rnd) && current(&x->plan[x->index], rnd)) {
+                        x->previous = 0;
+                        __asm__ volatile ("" ::: "memory");
+                        x->side = VARY_RUN;
+                    }
+                    return 1;
+                }
+            }
+            if (x->compare)
+                return 1;
+        }
+    }
+    /* A different control leaves the current draw fixed before stock
+     * handles that action. A Type reroll can now create an A/B pair. */
+    if (running)
+        x->side = 0;
+    x->armed_ms = 0;
+    return 0;
+}
+
 void cfw_thin_tick(struct thin_state *x, void *rnd)
 {
-    struct thin_plan *old = &x->plan[x->index], *next = &x->plan[x->index ^ 1];
     u32 a = cfw_thin_amount(rnd);
     int page = a && cfw_ram.rnd_x > RND_SCAT && cfw_vary_page();
-    int swap = page && x->compare && x->side && current(old, rnd) &&
-               old->amount == 0x3f800000u && U32(rnd, RND_AMOUNT) == old->amount;
-    x->compare = 0;
+    if (!page || (u16)((fw_millis | 1) - x->armed_ms) > 750) {
+        x->armed_ms = 0;
+        if (x->compare >= BOTTOM_DOWN)
+            x->compare = 0;
+    }
+    if (x->side == VARY_RUN) {
+        int playing = cfw_seq_playing(fw_app_obj);
+        if (!page || !full_amount(&x->plan[x->index], rnd) || (!playing && x->run.started)) {
+            x->side = x->compare = x->armed_ms = 0;
+        } else {
+            if (playing)
+                x->run.started = 1;
+            if (x->run.late) {
+                x->run.late = 0;
+                cfw_toast("Vary late");
+            }
+            if (x->run.ready && fw_millis - x->ms < 32)
+                return;
+            /* Claim the inactive plan before reading the published index.
+             * The sequencer can no longer swap until validation finishes. */
+            x->run.ready = 0;
+        }
+        /* A visit could have published just before either disarm or claim. */
+        __asm__ volatile ("" ::: "memory");
+    }
+    struct thin_plan *old = &x->plan[x->index], *next = &x->plan[x->index ^ 1];
     if (!page || !old->amount || old->mode != cfw_ram.rnd_x)
         x->side = 0;
-    if (!page || (u16)((fw_millis | 1) - x->armed_ms) > 750)
-        x->armed_ms = 0;
+    if (x->side == VARY_RUN && !current(old, rnd))
+        x->side = x->compare = x->armed_ms = 0;
+    int running = x->side == VARY_RUN;
+    int swap = page && x->compare == 1 && x->side && !running && current(old, rnd) && full_amount(old, rnd);
+    if (x->compare == 1)
+        x->compare = 0;
     if (!a) {
         if (old->amount) {
             old->amount = 0;
@@ -220,22 +317,28 @@ void cfw_thin_tick(struct thin_state *x, void *rnd)
         }
         return;
     }
-    if (!swap && fw_millis - x->ms < 32 && U32(rnd, RND_AMOUNT) == old->amount && current(old, rnd))
+    if (!running && !swap && fw_millis - x->ms < 32 && U32(rnd, RND_AMOUNT) == old->amount && current(old, rnd))
         return;
     x->ms = fw_millis;
-    prepare(next, rnd, a, swap ? x->previous : U32(rnd, RND_SEED));
+    u32 seed = running ? old->seed * 1664525u + 1013904223u : swap ? x->previous : U32(rnd, RND_SEED);
+    prepare(next, rnd, a, seed);
     if (next->mode > RND_SCAT) {
         const char *why = !next->map[2][0] ? "Select one track" :
             old->amount && old->mode == next->mode && !same_source(old, next) ? "Source changed" :
             !next->map[2][VARY_CHOICES] ? "Need two pitches" : 0;
         if (why) {
-            x->side = x->armed_ms = 0;
+            x->side = x->compare = x->armed_ms = 0;
             U32(rnd, RND_AMOUNT) = 0;
             old->amount = 0;
             cfw_colors_refresh_pads();
             cfw_toast(why);
             return;
         }
+    }
+    if (running) {
+        __asm__ volatile ("" ::: "memory");
+        x->run.ready = 1;
+        return;
     }
     int refresh = !old->amount || old->pv != next->pv || old->mode != next->mode;
     for (u32 t = 0; t < NUM_TRACKS && !refresh; t++)
@@ -282,8 +385,33 @@ int cfw_thin_muted(void *step) { return step && !cfw_step_source(step); }
  * Live Rec key later suppresses the grid attack for that step. */
 void cfw_cycle_visit(void *track, u32 index)
 {
-    if (cfw_live())
+    if (cfw_live()) {
         cfw_cycle_step(track, index);
+        if (!index && cfw_ram.rnd_x > RND_SCAT) {
+            struct thin_state *x = cfw_thin_state();
+            if (x && x->side == VARY_RUN) {
+                struct thin_plan *p = &x->plan[x->index];
+                u32 row = p->map[2][0] - 1u;
+                if (row < NUM_TRACKS && track == p->pv + 0x10 + row * BUF_TRACK_STRIDE) {
+                    if (x->run.turns < 4)
+                        x->run.turns++;
+                    else if (x->run.ready) {
+                        /* This is the sequencer interrupt. Publish before
+                         * stock resolves the new loop's very first note. */
+                        __asm__ volatile ("" ::: "memory");
+                        void *rnd = fw_app_obj + APP_CTRL + CTRL_RND;
+                        if (current(p, rnd) && U32(rnd, RND_AMOUNT) == p->amount) {
+                            U32(rnd, RND_SEED) = x->plan[x->index ^ 1].seed;
+                            x->index ^= 1;
+                            x->run.turns = 1;
+                            x->run.ready = 0;
+                        }
+                    } else
+                        x->run.late = 1;
+                }
+            }
+        }
+    }
     fw_grid_visit(track, index);
 }
 
@@ -358,6 +486,10 @@ int cfw_thin_apply(void *rnd, void *pattern)
     u32 a = cfw_thin_amount(rnd);
     if (!x || !a || !cfw_ptr_ok(pattern))
         return 0;
+    if (x->side == VARY_RUN) {
+        x->side = x->compare = x->armed_ms = 0;
+        return 0;
+    }
     struct thin_plan *p = &x->plan[x->index ^ 1];
     prepare(p, rnd, a, U32(rnd, RND_SEED)); /* also works on the same tick as a knob change */
     if (p->mode > RND_SCAT) {

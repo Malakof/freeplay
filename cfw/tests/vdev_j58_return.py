@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""J58. Physical Save/Reset outside Vary, real refusals and a forced Save race."""
+"""J58. Physical Save/Reset, Redo at zero, real refusals and a forced Save race.
+
+--history --both-rows checks Type, Amount and both release orders for Shift
+inside a refused Save. Add --midi to exercise the other bank.
+"""
 import struct
 import sys
 import boards
 from unicorn.arm_const import UC_ARM_REG_SP
-from vdev_jam import device, link_symbol, main
+from vdev_jam import device, link_symbol, main, midi
 from vdev_midifx import BTN_SHIFT, BTN_BACK, BTN_BOT
 
 
@@ -14,6 +18,11 @@ def run(ppf, work):
     b = boards.of(v)
     rnd = d.ctrl + 0x160
     pairs = v.r32(d.sel + 4)
+
+    row = 8 if '--midi' in sys.argv else 0
+    if row:
+        midi(d)
+        s.knob(2, -40, after_ms=110)
 
     def shot(name):
         s.shot(str(work / (name + '.png')))
@@ -33,11 +42,11 @@ def run(ppf, work):
                      for t in range(16))
 
     def notes():
-        return tuple(d.param(0, i, 6) for i in range(4))
+        return tuple(d.param(row, i, 6) for i in range(4))
 
     def preview():
         v.w32((v.mu.reg_read(UC_ARM_REG_SP) - 0x80) & ~7, 0)
-        return tuple(v.call_fn(v.r32(v.r32(rnd)), rnd, d.step(0, i), 6, n)
+        return tuple(v.call_fn(v.r32(v.r32(rnd)), rnd, d.step(row, i), 6, n)
                      for i, n in enumerate(notes()))
 
     def shift(btn):
@@ -46,6 +55,15 @@ def run(ppf, work):
         s.tap(btn, hold_ms=55, after_ms=140)
         v.inputs.button(BTN_SHIFT, 1)
         s.run_ms(260)
+
+    def save_then_shift(release_shift_first):
+        first, last = (BTN_SHIFT, 4) if release_shift_first else (4, BTN_SHIFT)
+        for key, edge in ((4, 0), (BTN_SHIFT, 0), (first, 1), (last, 1)):
+            v.inputs.button(key, edge)
+            s.run_ms(95)
+        count = v.r32(pairs + 0x800)
+        print('Save down first, Shift up first', release_shift_first, 'selected steps', count)
+        assert count == 64
 
     def vary():
         s.pad(0, 19, hold_ms=55, after_ms=150)
@@ -85,20 +103,68 @@ def run(ppf, work):
         s.touch(9, after_ms=160)
         s.tap(BTN_BOT, after_ms=110)
         s.knob(9, -60 if '--stock' in sys.argv else 60, after_ms=235)
+        calls = []
+        v.hook_addr(link_symbol(ppf, 'cfw_rnd_apply'), lambda cpu: calls.append(cpu.r32(rnd + 48)))
+        control = '--control' in sys.argv
+        stock = '--stock' in sys.argv
+        if '--both-rows' in sys.argv:
+            assert not stock and not control
+            ui = v.r32(d.ctrl - b.APP_CTRL + b.APP_LISTENER + b.LISTENER_UI)
+            screen = v.r32(ui + b.UI_CUR_SCREEN)
+            assert v.mu.mem_read(screen + b.PSCR_ACTIVE, 1)[0] == 1
+            assert not v.r32(rnd + 48)
+            s.tap(4, hold_ms=45, after_ms=200)
+            assert 'Vary 0% - No edit' in shot('type-zero')
+            assert not calls and grid() == undone
+            save_then_shift(True)
+            assert not calls and grid() == undone
+            if '--chord' in sys.argv:
+                seed = v.r32(rnd + 16)
+                # The amount is zero. A complete Run chord inside a
+                # refused Save must neither arm Run nor erase Redo.
+                v.inputs.button(4, 0)
+                for key in (BTN_BOT, 0):
+                    s.run_ms(32)
+                    v.inputs.button(key, 0)
+                s.run_ms(32)
+                v.inputs.encoder(1)
+                for key in (0, BTN_BOT, 4):
+                    s.run_ms(32)
+                    v.inputs.button(key, 1)
+                s.run_ms(110)
+                state = v.call_fn(link_symbol(ppf, 'cfw_thin_state'))
+                assert state and v.mu.mem_read(state + 2094, 1)[0] != 3
+                assert not calls and grid() == undone
+                # Save owns its own release. The click still edits Amount.
+                assert 'RANDOMIZE1%' in shot('after-click') and v.r32(rnd + 16) == seed
+                v.inputs.encoder(-1)
+                s.run_ms(1600)
+                cleared = shot('after-return')
+                assert 'RANDOMIZE0%' in cleared and v.r32(rnd + 16) == seed
+                assert 'Vary 0% - No edit' not in cleared
+                assert not calls and grid() == undone
         s.tap(0, after_ms=130)
         text = shot('before-zero')
         assert 'RANDOMIZE0%' in text and ('Vary' not in text) == ('--stock' in sys.argv)
-        if '--control' not in sys.argv:
-            s.tap(4, hold_ms=45, after_ms=220)
-            shot('zero')
+        if not control:
+            if '--shift-during' in sys.argv or '--both-rows' in sys.argv:
+                save_then_shift(False)
+            elif '--shift-inside' in sys.argv:
+                save_then_shift(True)
+            else:
+                s.tap(4, hold_ms=45, after_ms=220)
+            msg = shot('zero')
+            if not stock:
+                assert 'Vary 0% - No edit' in msg and 'Randomization applied' not in msg
+        assert calls == ([0] if stock and not control else []), calls
         assert grid() == undone
         s.tap(BTN_BACK, after_ms=210)
         shift(9)
         shot('redo-previous')
         print('Redo restored previous edit', grid() == original, 'still undone', grid() == undone)
-        # Document the current history limitation for both Vary and stock.
-        # The control skips Save. A zero-dose Save discards the previous Redo.
-        assert grid() == (original if '--control' in sys.argv else undone)
+        # A stock zero-dose Save still invalidates Redo. Vary leaves the
+        # previous edit available, as in the control that skipped Save.
+        assert grid() == (undone if stock and not control else original)
         return not v.stopped
 
     if not any(flag in sys.argv for flag in ('--race', '--empty', '--zero')):
@@ -151,6 +217,7 @@ def run(ppf, work):
             s.tap(4, hold_ms=50, after_ms=220)
             text = shot('home-after')
             assert 'Vary 0% - No Redo' in text and 'Session saved' not in text
+            assert calls == [0x32c00000], calls
         else:
             v.inputs.button(BTN_SHIFT, 0)
             s.run_ms(90)
@@ -162,14 +229,16 @@ def run(ppf, work):
             v.inputs.button(last, 1)
             s.run_ms(210)
             shot('after-both')
-            assert not calls and v.r32(rnd+16) != seed
+            assert not calls and v.r32(rnd+16) != seed and v.r32(pairs + 0x800) == 64
         print('apply calls', calls, 'selection', v.r32(pairs + 0x800))
         assert grid() == original
         return not v.stopped
 
     if '--empty' in sys.argv or '--zero' in sys.argv:
+        calls = []
+        v.hook_addr(link_symbol(ppf, 'cfw_rnd_apply'), lambda cpu: calls.append(cpu.r32(rnd + 48)))
         writes = []
-        v.hook_addr(d.vfn(d.step(0, 0), 16) & ~1, lambda cpu: writes.append(True))
+        v.hook_addr(d.vfn(d.step(row, 0), 16) & ~1, lambda cpu: writes.append(True))
         s.knob(9, -100, after_ms=165)
         zero = '--zero' in sys.argv
         if not zero:
@@ -181,7 +250,8 @@ def run(ppf, work):
             s.tap(4, hold_ms=45, after_ms=200)
             text = shot('save-neutral-' + str(press))
             assert ('RANDOMIZE0%' if zero else 'RANDOMIZE1%') in text
-            assert ('Vary 0% - No Redo' if zero else 'Vary no edit - No Redo') in text and 'Randomization applied' not in text
+            assert ('Vary 0% - No edit' if zero else 'Vary no edit - No Redo') in text and 'Randomization applied' not in text
+            assert calls == ([] if zero else [dose] * (press + 1)), calls
             assert not writes and grid() == original
             assert v.r32(rnd + 48) == dose and v.r32(rnd + 16) == seed
         s.knob(9, 100, after_ms=225)
@@ -215,8 +285,8 @@ def run(ppf, work):
         assert 'Source changed' in text and 'RANDOMIZE0%' in text
         s.tap(4, hold_ms=45, after_ms=200)
         text = shot('second-save')
-        assert calls == [64, 63]
-        assert 'RANDOMIZE0%' in text and 'Vary 0% - No Redo' in text and 'Randomization applied' not in text
+        assert calls == [64]
+        assert 'RANDOMIZE0%' in text and 'Vary 0% - No edit' in text and 'Randomization applied' not in text
         assert v.r32(rnd+16) == seed and not v.r32(rnd+48) and grid() == original
         v.w32(pairs + 0x800, 64)
         s.knob(9, 1, after_ms=200)
@@ -234,12 +304,12 @@ def run(ppf, work):
             if grid() != original:
                 break
         print('Undo count to previous edit', n)
-        assert n == 3 and grid() != original
+        assert n == 2 and grid() != original
         for i in range(n):
             shift(9)
             shot('redo-' + str(i+1))
             assert grid() == original
-        print('PASS two refusals, previous edit and all three Redo operations')
+        print('PASS two refusals, previous edit and both Redo operations')
         return not v.stopped
 
     s.tap(4, hold_ms=45, after_ms=230)
