@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- C16 adds [Invert](docs/jam-j80.en.md#invert-intervals), gives [waiting Loop notes](docs/jam-j39.en.md) their turn, fixes [Echo release order](docs/jam-j41.en.md) and protects held controls on the [variation grid](docs/jam-j56-cancel.en.md) and [Slicer](docs/jam-j35b.en.md).
 - C09 opened all 63 factory examples in emulation, including 27 on Play+ and 18 on each original Play profile.
 - The [CC preset guide](docs/jam-j38.en.md#can-i-reach-a-second-set-of-controls) explains which edits can send a note while stopped and how switching assignments redirects existing locks.
 - The [two-track Phrase guide](docs/jam-j59.en.md) shows when the new shape takes effect and how to return to the opening. It explains what happens to older settings on Open.

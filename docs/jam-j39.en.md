@@ -1,6 +1,6 @@
 # Loop in a dense MIDI phrase
 
-**J39 · C07 emulator prototype.** In Creative Perform, select the MIDI tracks you want to loop **before** the busy part plays. Loop still remembers up to 32 attacks from the latest beat. When the history fills, a selected note can now survive a burst on a different row.
+**J39 · C16 in emulation.** In Creative Perform, select the MIDI tracks you want to loop **before** the busy part plays. Loop still remembers up to 32 attacks from the latest beat. When the history fills, a selected note can now survive a burst on a different row.
 
 ## Try it
 
@@ -22,7 +22,13 @@ If there is no MIDI selection, a pad can trigger an original Perform effect. A t
 
 Read the words in the message. The green check appears for both warnings. Only the first pad of a hold can show a warning. A note dropped from another row does not trigger it. A previous hold can leave a gap because Loop stops recording while frozen. Resizing or reversing the same fragment shows the pad name even if a longer cut includes a gap. Slowing the tempo cannot recover an expired warning.
 
-Capture and output have different limits. Loop sends at most two new notes per audio block on each external port. At 120 BPM the fastest cut replayed only 12 of 32 simultaneous notes on one channel over 96 blocks in the simulation. The history contained all 32, so no capture warning appeared. Try a longer pad or a smaller chord.
+## When an entire chord cannot play at once
+
+Loop can capture 32 attacks but sends at most two new notes per audio block on each external port. When the block fills, the first waiting note gets the next turn. Keep the same pad held to let later voices through. Changing the cut or selection starts a new pass.
+
+In a [linked comparison](../cfw/tests/test_j39_rotation.py) at 120 BPM, the shortest cut on one channel reached 12 of 32 pitches in C13. C16 reached all 32 over the same 96 blocks. Both schedules sent 190 attacks. Each pitch in the new schedule repeated five or six times. The deferred notes can spread over many blocks, so a large chord can sound like an arpeggio. Use a longer cut or fewer notes to keep a chord together.
+
+These counts describe calls made by the emulator. They do not measure an external synth or MIDI cable. The effect clock reads the project tempo. A separately displayed incoming tempo alone does not establish that Loop is following it.
 
 Muted tracks do not claim new entries. If all 32 entries belong to selected rows, another selected attack replaces the oldest one. A new selection cannot restore a discarded note. The latest completed selection controls priority, so a change at the same instant as an attack may take effect on the next one.
 
@@ -37,3 +43,7 @@ A release carries a channel and a pitch. When two notes share both, the player c
 [The duration test](../cfw/tests/test_j39_coincident.py) also checks a displaced note and a refused attack. An earlier C07 trial stretched a retrigger to 11,136 samples. The included version restored 3,968 in that case on all three emulated profiles. [Dense output tests](jam-j40.en.md) still limit the shortest cut.
 
 [Combined checks](jam-campagne.en.md#c07) · [Play+ kit identification](jam-c07-install.en.md)
+
+[Combined C16 checks](jam-campagne.en.md#c16) · [Play+ kit](jam-c16-install.en.md)
+
+The result assumes a stable selection and a positive beat length. Changing the cut every block can still leave only two pitches audible. A test that injected a zero beat length directly into the audio callback during a selection change exposed old pending attacks on both builds. The project tempo path supplies a fallback. This has not been reproduced with a physical clock.

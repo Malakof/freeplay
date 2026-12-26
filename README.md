@@ -4,7 +4,7 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[C14 · Development build](docs/jam-j71.en.md)** matches the [Randomize preview](docs/jam-j71.en.md) to Save on steps with missing volume or duration. See also [variation changes](docs/jam-j56-cancel.en.md), [Preview CC](docs/jam-j38.en.md) and [Beat](docs/jam-j35b.en.md). Hardware checks are pending.
+**[C16 · Development build](docs/jam-j80.en.md#invert-intervals)** adds [Invert](docs/jam-j80.en.md#invert-intervals) and improves [Loop](docs/jam-j39.en.md), [Echo release order](docs/jam-j41.en.md), [variation changes](docs/jam-j56-cancel.en.md) and [key releases](docs/jam-j35b.en.md). Hardware checks are pending.
 
 [Let one track change every four loops](docs/jam-j60.en.md) or [compare two draws by hand](docs/jam-j79.en.md).
 

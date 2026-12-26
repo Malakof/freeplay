@@ -45,4 +45,4 @@ The [44.1 kHz and 48 kHz tests](../cfw/tests/test_j35_detector.py) compare the d
 
 **While samples load**, wait for the pool to finish updating before opening the Slicer. In C10 and C11, opening and leaving during a single load can leave a pad marked as held until the next normal exit. C12 clears that state and redraws the pads once loading finishes. Physical checks under audio load are still needed.
 
-Release the two left panel keys before moving from Vary to the Slicer. In a simulated page change, the original handler could receive the press and miss the release. The same test reproduced this on C05. A physical panel check is still needed.
+C16 tracks which page received a press on either left key, so that the same handler receives the release even if you touch another knob. A Vary press followed by a switch to the Slicer previously lost the release in the Play+ emulator. The [control test](../cfw/tests/test_j35_keys.py) also checks project changes while a key is held.

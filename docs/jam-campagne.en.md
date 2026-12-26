@@ -37,7 +37,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J38 | P4 | Additional CC banks | Under study | [Bank and audition tests](jam-j38.en.md#can-i-reach-a-second-set-of-controls) on the C17 emulator candidate. A slot keeps its value when the channel mapping changes. Verify the receiver before changing assignments. |
 | J39 | P2 | Selection on the Loop take | Prototype | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
 | J40 | P3 | Extended MIDI history | Under study | [Check 32 shared slots](jam-j40.en.md). A late release from an evicted note can shorten a newer note of the same pitch and channel. |
-| J41 | P2 | Perform combinations | Under study | [J41 design note](slices/j41.en.md) · Postponed until the load and MIDI note-end measurements. Today the last scene pad takes over. |
+| J41 | P2 | Perform combinations | Under study | [Echo hands over to Loop](jam-j41.en.md) without a late Echo release. Playing both effects together remains open. |
 | J42 | P0 | Note ends and J19 limits | Prototype | [Step ARP](#j42a) then [inversions in A01](#a01). Separate the channels if the receiver cuts identical notes. |
 | J43 | P0 | Menu ergonomics | Prototype | [Identification](#j43), control groups and contextual messages [A01](#a01). |
 | J44 | P0 | Compatibility then preferences | Prototype | [Old formats](#j44a), neutral defaults and [project protection](#a01). J44b waits for the first justified recall. |
@@ -76,7 +76,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J77 | P2 | Melody derived from an LFO | Under study | [One reading per note](jam-j77.en.md) can vary with foreground timing. The test calculated the offsets without sending new pitches. |
 | J78 | P3 | Timbre variants on pads | Under study | Listen to variants, choose a parent and start again from it. Cancel without changing the patch, confirm a single edit |
 | J79 | P1 | Previous in Vary | Prototype | [Design](slices/j79.en.md) · [C02](jam-c02.en.md) includes [Vary A/B](jam-j79.en.md). Compare two draws at the upper stop without changing the saved steps. |
-| J80 | P3 | Phrase transformations | Under study | [Mirror](jam-j80.en.md) reverses pitch order and handles missing Note pairs. Inversion around a pitch remains open. |
+| J80 | P3 | Phrase transformations | Prototype | [Invert](jam-j80.en.md#invert-intervals) reflects degrees in the track scale. Mirror reverses pitch order. |
 
 ## Reviews and trials
 
@@ -726,3 +726,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `b54015b87586f152766035765c983eb8a7fcc70f51adcede9b536cdbb3cf0dde`
 - Universal Play SHA-256 `b889cac059c078bd130e50a3bcfa114a9dfe3ee6a3cbd51b101115460565df1f`
+
+### C16
+
+[Source](https://github.com/Malakof/freeplay/commit/dfe8d77a171910f80d7890fb44da307767947599) · [Guide](jam-j80.en.md#invert-intervals) · [Private Play+ kit](jam-c16-install.en.md)
+
+C15 remained a private trial because releasing a key after moving to Tempo could leave Shift unmarked and clear a selection. C16 includes the correction. The linked tests cover 2,808 double applications of Invert across 39 scales, 12 roots, two banks and three profiles. Virtual panel tests compare the preview with stored steps, Undo and Redo. Direct checks cover Echo release order, Loop priority under load, variation changes and key handling across pages. No extra saved settings are required.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,440 / 10,208 / 4,964.
+
+- Play+ SHA-256 `d33ec5b43230c988a952dd2bcfc0e17ab88a22a6e92676e5e06ceb573266653c`
+- Universal Play SHA-256 `1d551287af0f6f58e8555859a52b2e8184db8f1a208d464a8b3f2d090de6cfa9`

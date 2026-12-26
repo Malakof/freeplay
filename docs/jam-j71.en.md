@@ -6,7 +6,7 @@ For example, to vary MIDI note duration without moving a note or changing its ve
 
 | Choose | Fields the type can edit | Bank |
 |---|---|---|
-| Melodic Walk, Octave Jump, Mirror, Scale Walk, In Scale+, In Scale, Call & Response | Note | Sample and MIDI |
+| Melodic Walk, Octave Jump, Mirror, Scale Walk, In Scale+, In Scale, Invert, Call & Response | Note | Sample and MIDI |
 | Accent, Beat Accent | Volume or MIDI velocity | Sample and MIDI |
 | Loose Timing | Micro Move | Sample and MIDI |
 | Ratchet | Repeat type | Sample and MIDI |

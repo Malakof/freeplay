@@ -12,12 +12,16 @@ Release timing matters. If the track has already changed when you lift your fing
 
 ## Other gestures
 
-Use the step grid on the playing pattern, with its normal parameter screen visible. Close Fill, turn Live Rec off and let any queued pattern change finish first. Release the other pads and panel keys first. In C13 a held side pad on another track can keep its own function while still allowing cancellation. Release Mute, Solo, Variations and Select before the tap. Holding the pad, pressing another key or turning a control during the tap leaves the factory controls in charge. Copy and Paste keep their ordinary roles. If a button release is missed, press and release that button again before trying the tap again.
+In C16 a held Mute, Solo, Variations or Select pad on any row takes priority over cancellation. Release it first. In C13 and C14 a side pad on another track could keep its own function while still allowing cancellation.
 
-This adds no menu and stores no preference. Open and New clear the gesture and the record of held buttons. Release the keys before starting again. The gesture does not change the stored steps of either variation.
+Use the step grid on the playing pattern, with its normal parameter screen visible. Close Fill, turn Live Rec off and let any queued pattern change finish first. Release the other pads and panel keys first. Holding the pad, pressing another key or turning a control during the tap leaves the factory controls in charge. Copy and Paste keep their ordinary roles. If a side pad or button release is missed, press and release that control again before trying the tap again.
+
+This adds no menu and stores no preference. Open and New clear the gesture and the record of held buttons and side pads. Release the keys before starting again. The gesture does not change the stored steps of either variation.
 
 ## Checks
 
 The direct ARM test in `cfw/tests/test_j56_cancel.py` exercises both banks, short and long presses, other held keys, lost releases and a completed switch. `cfw/tests/test_j61_load.py` checks Open, Save As and New with in-memory project files.
 
-`cfw/tests/vdev_j56_cancel.py` uses two MIDI tracks and the emulated Jack driver. `cfw/tests/vdev_j56_chords.py` checks a Sample row, Copy in both orders and a press spanning the wrap. These checks cover emulation. Timing on a physical panel and a listening test with a receiving instrument remain open.
+`cfw/tests/vdev_j56_cancel.py` uses two MIDI tracks and the emulated Jack driver. `cfw/tests/vdev_j56_chords.py` checks a Sample row, Copy in both orders and a press spanning the wrap. `cfw/tests/vdev_j56_edits.py` checks the four side columns and reads both variations back after edits and another request. These checks cover emulation. Timing on a physical panel and a listening test with a receiving instrument remain open.
+
+[The edit check](../cfw/tests/vdev_j56_edits.py) compares both variations after editing them, withdrawing a switch and asking for the same change again. [Combined checks](jam-campagne.en.md#c16).

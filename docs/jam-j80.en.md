@@ -1,4 +1,8 @@
-# Mirror pitches in place
+# Mirror and Invert
+
+[Invert intervals](#invert-intervals) · [Missing pitches](#missing-pitches-in-c12)
+
+## Mirror pitches in place
 
 Select the steps you want to hear on one or more tracks. Open Randomize,
 choose **Mirror** under Type, then return to Amount. Turn up the amount
@@ -52,3 +56,21 @@ Select four active steps. Give the first three pitches and leave the last one wi
 A step with **No Note** explicitly stored is different. Walk can treat that value as a pitch, play it or start a line too low to hear. Check the preview before saving a row that carries controller data.
 
 The [linked tests](../cfw/tests/test_j80_presence.py) with `--all-notes` cover 21,504 combinations across both banks and the three profiles. They check Melodic Walk, Octave Jump, Mirror, Scale Walk, In Scale+, In Scale and Call & Response. A missing Note stays missing. The [virtual Jack test](../cfw/tests/vdev_j80_absent.py) checks Mirror and, with `--walk`, Melodic Walk. It exercises MIDI playback only.
+
+## Invert intervals
+
+Choose **Randomize → Type → Invert**. Return to **Amount** and turn it up. Each selected track uses its own scale and the earliest selected, sounding note in that scale as its centre.
+
+<p><a href="../screens/jam/j80-single-type.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b79bb6a5ad65ef629a4e869b2fa48b845989411b/screens/jam/j80-single-type.png" width="50%" align="top" alt="Invert on MIDI 1" title="With only MIDI 1 selected, the header and active control use the track colour. The amount is still zero, so the four notes keep their written pitches."></a><a href="../screens/jam/j80-single-full.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@b79bb6a5ad65ef629a4e869b2fa48b845989411b/screens/jam/j80-single-full.png" width="50%" align="top" alt="Invert on MIDI 1 at full amount" title="The first in-scale note anchors the contour. At 100% the next three pitches reflect around that note. Turn back to zero to cancel the preview."></a></p>
+
+With one track selected, the header and active control use its colour. Select several tracks and they turn grey. The number of selected tracks appears at the top.
+
+<p><a href="../screens/jam/j80-invert-type.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@2188048a82690595094fd7588b9e9622fd172fd3/screens/jam/j80-invert-type.png" width="50%" align="top" alt="Invert in Randomize" title="Invert reflects scale degrees around the first selected pitch that belongs to the scale. In C major the second above C becomes the B just below it. Off-scale notes keep their original pitch."></a><a href="../screens/jam/j80-invert.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@2188048a82690595094fd7588b9e9622fd172fd3/screens/jam/j80-invert.png" width="50%" align="top" alt="Invert at full amount" title="At 100% the selected pitches follow the opposite contour. Press Save, keep the same scale and selection, then apply Invert at 100% a second time to restore the original phrase."></a></p>
+
+Try four notes in C major. Start with C, D, G and E. At 50% the result is C, B below, F below and the original E. At 100% the last E also moves, to A below the starting C. The order and timing of the hits stay in place. Mirror would instead play E, G, D and C.
+
+Amount chooses a prefix of the eligible hits after the centre, rounding up. A note that would go out of range stays put and counts towards that prefix. An off-scale note, missing pitch, controller-only step or MIDI No Note stays unchanged and does not count. Invert edits the saved pitch. It does not invert the intervals inside a chord.
+
+Turn Amount back to zero to cancel. Press Save to keep the result. To undo the pitch change with Invert itself, keep the selection and scale unchanged, return to the same amount and save again.
+
+[Linked checks](../cfw/tests/test_j80_invert.py) cover sparse rows and two Saves with a different seed. Use `--all-scales` for all 39 scales and 12 roots. The [panel test](../cfw/tests/vdev_j80_mirror.py) accepts `--invert` and `--invert --sample`. The Sample run checks the stored pattern and preview values. The MIDI run also observes Jack output.
