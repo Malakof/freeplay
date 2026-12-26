@@ -11,8 +11,8 @@
 | Where things stand | Count | Features | What remains |
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
-| Tested on all three emulated profiles | 1 | [J72 · Line](jam-j17.en.md) | Listen through all 35 attacks on hardware. |
-| Prototypes on main | 24 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [temporary MIDI gate](jam-j28.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md), [Loop priority](jam-j39.en.md), [Vary Links](jam-j64-links.en.md), [Matrix HAND](jam-j55.en.md), [Beat on the original Play](jam-j35b.en.md) and [Invert](jam-j80.en.md#invert-intervals) | Finish long runs, panel tests and playback checks on the combined build. |
+| Tested on all three emulated profiles | 4 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
+| Prototypes on main | 21 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md), [Loop priority](jam-j39.en.md), [Matrix HAND](jam-j55.en.md) and [Beat on the original Play](jam-j35b.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
 | Under study | 31 | 1 P1, 7 P2, 12 P3, 11 P4 | See every remaining feature [below](#priorities-by-lot). |
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
@@ -22,6 +22,17 @@
 **Compatibility.** C17 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C11](jam-campagne.en.md#c11) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
+
+## Emulator results
+
+The table names the build used for each check. A panel test uses virtual controls. A linked test calls firmware routines directly. Passing the listed behaviour on Play+, Play RT and Play K66 leaves physical testing and the final combined build open.
+
+| Feature | What passed | What to check next |
+|---|---|---|
+| [J72 · Line](jam-j17.en.md) | [B01](jam-campagne.en.md#j72a) played Arch 7 against Skip 5. The pair repeats after 35 attacks and the counter wraps after 210. | Listen through the full phrase. Free lengths remain outside this test. |
+| [J28 · Gate](jam-j28.en.md) | C04 covered the [Perform panel](../cfw/tests/vdev_j28_gate.py). C17 checked [980 gate cases](../cfw/tests/test_j28_gate.py) per profile, Stop, page changes, releases and saving while held. | Check wake, changing patterns and a missed release on the device. A missed release can leave Gate active. |
+| [J64 · Vary Links](jam-j64-links.en.md) | C08 exercised [both banks on the panel](../cfw/tests/vdev_j64_links.py). C17 verified that [maximum fidelity](../cfw/tests/test_j64_links.py) preserves the pitch pairs on eligible rows. | Listen in both banks and check interactions with other playback effects. This result excludes chords and missing notes. |
+| [J80 · Invert](jam-j80.en.md#invert-intervals) | C16 covered [both banks on the panel](../cfw/tests/vdev_j80_mirror.py) and [2,808 double applications](jam-campagne.en.md#c16) across 39 scales and 12 roots. C17 repeated [sparse rows and limits](../cfw/tests/test_j80_invert.py) on three scale and root pairs. | Test chords separately. The MIDI panel check observed Jack output. The Sample check compared pitches without an audio verdict. |
 
 ## Parallel work
 
@@ -42,11 +53,11 @@ The 37 items that were under study at the start of this round are grouped below.
 | Priority | Items | Under study | Prototypes | Other states |
 |---|---:|---:|---:|---|
 | P0 · Reliability | 14 | 0 | 9 | 4 implemented, 1 needs board measurements |
-| P1 · Live play | 9 | 1 | 7 | 1 tested on all three emulated profiles |
+| P1 · Live play | 9 | 1 | 6 | 2 tested on all three emulated profiles |
 | P2 · Extensions | 12 | 7 | 5 | |
-| P3 · Specific uses | 15 | 12 | 3 | |
+| P3 · Specific uses | 15 | 12 | 1 | 2 tested on all three emulated profiles |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **31** | **24** | **7** |
+| **Total** | **62** | **31** | **21** | **10** |
 
 **Reading progress.** Under study includes designs with decisions already made but no complete working feature yet. A prototype still needs the checks in its acceptance column, even after integration. The [62-item table](#priorities-by-lot) gives the status, dependency and acceptance test for each item. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -163,7 +174,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J25 | P0 | Prototype | 2 | S2 | Remix without moving the beat | `slicer` | J31 | Shuffle · fingerprint and preview for J65 | Same Undo and Redo, held step |
 | J26 | P0 | Prototype | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
 | J27 | P0 | Prototype | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
-| [J28](slices/j28.en.md) | P1 | Prototype | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Hold the lower left key on the empty Perform preset with one MIDI row selected. Check changes of page and pattern. | Release, Stop, page, Save excludes offset |
+| [J28](slices/j28.en.md) | P1 | Tested on all three emulated profiles | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | [Gate](jam-j28.en.md#c04-measurements) on upcoming sequencer notes, one MIDI row. Verify release timing and wake on hardware. | Release, Stop, page, Save excludes offset |
 | [J29](slices/j29.en.md) | P2 | Under study | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | [Motion](jam-j29.en.md) waits for a new press after a refusal. Verify receiver queues and note endings before continuous CC74. | Jack and USB, duplicates, Off first |
 | J30 | P3 | Under study | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | [Cutoff under modulation](jam-j78.en.md#j30--a-single-destination) can enter Undo. Test patch locks before enabling a Matrix target. | Switch patches with no residual value |
 | J31 | P0 | Prototype | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
@@ -199,7 +210,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J61](slices/j61.en.md) | P2 | Prototype | 2 | M2 | Make space for bass | `jam` | — | Pick the source in Jam and the target with Select. Reject self-links, stale sources and incompatible clocks. | Same with reversed order, preserve protections |
 | [J62](slices/j62.en.md) | P2 | Prototype | 2 | M2 | Build drum density gradually | `jam` | J22 | Choose Stack before play, then Shift + Track Length. Verify nested hits and protected rests in both directions. | Nested positions, rotation, protections |
 | J63 | P4 | Under study | 1 | L3 | Explore grooves by movement | `jam` | J62 | [Four corners and centre](jam-j63.en.md) tested on a computer. Check the musical result and the controls. | Corners, centre, independent densities |
-| J64 | P3 | Prototype | 1 | M2 | Recall familiar transitions | `rnd` | J58a | [Vary Links](jam-j64-links.en.md) preserves successive pitch pairs. Compare the [listening examples](jam-j64.en.md) in both banks. | Maximum fidelity invents no edge |
+| J64 | P3 | Tested on all three emulated profiles | 1 | M2 | Recall familiar transitions | `rnd` | J58a | [Vary Links](jam-j64-links.en.md#c08-checks) on whole rows of single notes. Compare both banks by ear. | Maximum fidelity invents no edge |
 | [J65](slices/j65.en.md) | P1 | Prototype | 2 | S2 | Change snares and keep the kick | `slicer` | J25,J31 | In PLACE, hold BG and press a pad to hear and pin the original slice. Check every occurrence across 50 rerolls and one Undo. | Multiplicities, no valid swap, Undo |
 | [J66](slices/j66.en.md) | P2 | Under study | 2 | M3 | Make one line answer another | `jam` | MIDI | [Tested 224 simultaneous attacks](jam-j66.en.md) on all three profiles. Check that the response follows the pitch actually sent. | Unison and contrary motion, 15 against 16 |
 | [J67](slices/j67.en.md) | P2 | Under study | 3 | M2 | Build intensity by bringing tracks in | `jam` | J43a | Use Mute 17 and Solo 18 first. [Six scripted mutes across both banks](jam-j67.en.md) passed. Check timing with a player and listen for CC changes before adding Energy. Preserve manual mutes. | Keep mutes across banks |
@@ -215,7 +226,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J77](slices/j77.en.md) | P2 | Under study | 2 | M2 | Use an LFO for pitch | `jam+mod` | MIDI | [LFO timing experiment](jam-j77.en.md) found shifts of up to six scale degrees. Check the clock with and without Sample voices. | Hold pitch and release correctly through modulation |
 | J78 | P3 | Under study | 1 | M2 | Compare timbre variants | `synthrand+synthed` | + | [Repeat a draw](jam-j78.en.md#j78--repeat-a-variation) in the emulator. Preserve later edits on Cancel. | Cancel, change patch, recover parent |
 | [J79](slices/j79.en.md) | P1 | Prototype | 3 | S2 | Compare two ideas before Save | `rnd` | J58a | C02 restores the previous draw by seed at 100%. Check held notes and playback across Save. | A ↔ B, invalidate on edit |
-| J80 | P3 | Prototype | 1 | M2 | Invert a phrase | `rnd` | — | [Invert](jam-j80.en.md#invert-intervals) reflects scale degrees. Verify chords, panel timing and listening on a board. | Double reversal identical, scale and limits |
+| J80 | P3 | Tested on all three emulated profiles | 1 | M2 | Invert a phrase | `rnd` | — | [Invert](jam-j80.en.md#invert-intervals) on single notes. Verify chords separately and check the timing by ear. | Double reversal identical, scale and limits |
 
 **J44a prototype.** The appended block has 2,312, 1,636 and 8,396 bytes free on Play+, RT and K66. Jam has 44 bytes left. See [measurements and qualification conditions](jam-campagne.en.md#j44a).
 

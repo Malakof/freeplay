@@ -25,7 +25,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J25 | P0 | Slice Shuffle | Prototype | Stable preview and a single Undo of the assignments, without changing the steps or the cuts |
 | J26 | P0 | [Fixed Sample](jam-j26.en.md) | Prototype | Existing and future steps, exceptions, preview, Undo and recall |
 | J27 | P0 | [LFO TRG](jam-j27.en.md) | Prototype | Two tracks, one source, only one phase restarted |
-| J28 | P1 | Temporary MIDI gate | Prototype | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
+| J28 | P1 | Temporary MIDI gate | Tested on all three emulated profiles | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
 | J29 | P2 | LFO to CC | Under study | [Motion](jam-j29.en.md) stays silent after a refusal, even if a route becomes available. Check continuous control on both ports. |
 | J30 | P3 | LFO to internal Play+ macros | Under study | One destination, then other engines. Test locks, patch, internal modulation and manual return |
 | J32 | P0 | Undo for cuts and APPLY | Prototype | Restore the boundaries and the associated steps together |
@@ -60,7 +60,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J61 | P2 | Rhythmic links in Pulses | Prototype | [Design](slices/j61.en.md) · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits. |
 | J62 | P2 | Stack and Fill Stack | Prototype | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
 | J63 | P4 | XY rhythm map | Under study | [Compare the four corners and centre](jam-j63.en.md) and check the independent densities of kick, snare and hi-hat. With zero chaos, the reverse path returns to the pattern |
-| J64 | P3 | Markov · note transitions | Prototype | [Vary Links](jam-j64-links.en.md) works with Previous and Run. Compare the results with ordinary Vary on hardware. |
+| J64 | P3 | Markov · note transitions | Tested on all three emulated profiles | [Vary Links](jam-j64-links.en.md) works with Previous and Run. Compare the results with ordinary Vary on hardware. |
 | J65 | P1 | Shuffle per slice role | Prototype | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
 | J66 | P2 | Melodic response between tracks | Under study | [Two independent tracks](jam-j66.en.md) kept their order at 224 simultaneous attacks. No pitch response is active yet. |
 | J67 | P2 | Energy · gradual entry of tracks | Under study | [J67 design note](slices/j67.en.md) · Postponed. First use Mute and Solo to bring tracks in and take them out. |
@@ -76,7 +76,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J77 | P2 | Melody derived from an LFO | Under study | [One reading per note](jam-j77.en.md) can vary with foreground timing. The test calculated the offsets without sending new pitches. |
 | J78 | P3 | Timbre variants on pads | Under study | Listen to variants, choose a parent and start again from it. Cancel without changing the patch, confirm a single edit |
 | J79 | P1 | Previous in Vary | Prototype | [Design](slices/j79.en.md) · [C02](jam-c02.en.md) includes [Vary A/B](jam-j79.en.md). Compare two draws at the upper stop without changing the saved steps. |
-| J80 | P3 | Phrase transformations | Prototype | [Invert](jam-j80.en.md#invert-intervals) reflects degrees in the track scale. Mirror reverses pitch order. |
+| J80 | P3 | Phrase transformations | Tested on all three emulated profiles | [Invert](jam-j80.en.md#invert-intervals) reflects degrees in the track scale. Mirror reverses pitch order. |
 
 ## Reviews and trials
 
