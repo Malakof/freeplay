@@ -41,7 +41,7 @@ code { font: 0.88em var(--mono); color: var(--ink); }
 .nav .btn { padding: 8px 15px; font-size: 14px; }
 
 /* the 3D stage stays pinned while the hero and the features scroll past (.show); it leaves with the install part */
-.show { position: relative; }
+.show { position: relative; isolation: isolate; }
 .stage { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh;
   background: radial-gradient(58vw 50vw at 68% 54%, var(--hi) 0%, color-mix(in srgb, var(--hi) 45%, var(--bg)) 42%, var(--bg) 78%); }
 .stage canvas, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -108,7 +108,7 @@ code { font: 0.88em var(--mono); color: var(--ink); }
 .install .intro { max-width: 640px; }
 .install .intro p { margin-top: 18px; font-size: 18px; }
 .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 48px; counter-reset: s; max-width: 1000px; }
-.step { counter-increment: s; border-top: 1px solid var(--ink); padding-top: 14px; opacity: 0; transform: translateY(20px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.step { counter-increment: s; border-top: 1px solid var(--ink); padding-top: 14px; }
 .step:nth-child(2) { transition-delay: .08s; } .step:nth-child(3) { transition-delay: .16s; }
 .step.in { opacity: 1; transform: none; }
 .step::before { content: counter(s, decimal-leading-zero); display: block; font: 500 12px var(--mono); color: var(--dim); margin-bottom: 18px; }
@@ -150,4 +150,55 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero .copy > *, .step, .group { opacity: 1; transform: none; transition: none; animation: none; }
+}
+
+/* Jam pattern and control guide */
+.hero em { color: var(--t1); font-style: normal; }
+.phrase { margin-top: 24px; }
+.pads { display: flex; gap: 3px; margin: 0 0 12px; }
+.pads i { flex: 1; text-align: center; padding: 12px 0; border-radius: 3px; background: #373735;
+  font: normal 500 11px var(--mono); color: #b7b7b3; box-shadow: inset 0 -3px 0 #0003; }
+.pads i:nth-child(4n+5) { margin-left: 1.2%; }
+.pads i[data-hit] { color: #171715; background: var(--lit); box-shadow: inset 0 -3px 0 #0003, 0 0 12px color-mix(in srgb,var(--lit) 30%,transparent); }
+.choices { display: flex; gap: 4px; }
+.choices button { font: 500 14px Inter, sans-serif; color: var(--ink); cursor: pointer; flex: 1;
+  background: var(--hi); border: 1px solid var(--line); border-radius: 4px; min-height: 42px; }
+.choices button:hover { border-color: var(--ink); }
+.choices button[aria-pressed=true] { border-color: var(--lit); color: var(--lit); }
+.phrase output { display: block; font: 12px/1.5 var(--mono); margin-top: 10px; }
+.hero .btns { margin-top: 22px; }
+.hero .meta { margin-top: 18px; }
+#controls { position: relative; background: var(--bg); padding: 92px var(--pad) 80px; border-top: 1px solid var(--line); }
+.selector { display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1px solid var(--line); margin: 24px 0 38px; }
+.selector a { font-size: 16px; text-decoration: none; padding: 13px 0; color: var(--dim); border-bottom: 3px solid transparent; }
+.selector a[aria-current], .selector a:hover { color: var(--track); border-color: currentColor; }
+.bank { display: grid; grid-template-columns: minmax(260px, 35%) 1fr; gap: 7vw; align-items: start; scroll-margin-top: 90px; }
+.bank[hidden] { display: none; }
+.bank:not([hidden]) ~ .bank:not([hidden]) { margin-top: 64px; }
+.monitor h3 { font-size: clamp(24px, 2.4vw, 36px); color: var(--track); margin-bottom: 24px; }
+.monitor img { display: block; width: 100%; height: auto; max-width: 480px; }
+.bank dl { max-width: 740px; }
+.bank dt { font-weight: 600; font-size: 18px; }
+.bank a, .step a { text-underline-offset: 4px; text-decoration-color: var(--line); }
+.bank a:hover { color: var(--track); }
+.bank dd { color: #bcbbb6; margin: 4px 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+@media (min-width: 861px) {
+  .hero { padding: 86px var(--pad) 48px; }
+  .monitor { position: sticky; top: 98px; }
+  #features { scroll-margin-top: 68px; }
+}
+@media (max-width: 860px) {
+  #features { scroll-margin-top: calc(60px + 38svh); }
+  .selector { gap: 0 18px; margin: 18px 0 28px; }
+  .selector a { font-size: 15px; }
+  .bank { grid-template-columns: 1fr; gap: 26px; }
+  .monitor img { max-width: 320px; }
+  .hero .btn { font-size: 14px; padding: 11px 14px; }
+}
+@media (max-width: 380px) {
+  .nav { gap: 6px; }
+  .nav .btn, .hero .btn { font-size: 12px; padding: 11px 10px; }
+  .pads { gap: 2px; }
+  .pads i { font-size: 10px; }
+  .choices button { font-size: 12px; }
 }
