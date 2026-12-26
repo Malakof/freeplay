@@ -63,7 +63,11 @@ struct jam {
      * offsets stable for the ARM probes and the enclosing modulation object. */
     u32 avoid_ref; /* Off, Sample 1..8, MIDI 1..8 */
     u8 avoid_mask[8], avoid_src, avoid_pattern, avoid_num, avoid_den;
-    u8 session_room[32];
+    u8 session_room[12];
+    u16 loop_gap_at[8];    /* latest missing block per MIDI row */
+    volatile u16 loop_cue; /* request tag and capture result for the foreground */
+    volatile u8 loop_priority;
+    u8 loop_gap;           /* bit per row with an unexpired gap */
     volatile u32 gate_epoch;
     volatile u8 gate_hold; /* factor in upper nibble and MIDI row 1..8 below, zero when inactive */
     u8 gate_down, gate_pattern, gate_attack;
@@ -114,7 +118,10 @@ int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now);
 void cfw_art_tick(struct jam *j, u32 now, u32 beat);
 u32 cfw_arp_at(u32 mode, u32 k, u32 tot, u32 r);
 const char *cfw_loop_name(u32 k);
-void cfw_loop_record(struct jam *j, u32 ch, u32 note, u32 vel, u32 now);
+/* The pad number and low serial byte identify the current hold. */
+#define LOOP_TAG(req) (((req) & 63u) | (((req) >> 8) & 0xff00u))
+enum { LOOP_EMPTY = 64, LOOP_SHORT = 128 };
+void cfw_loop_record(struct jam *j, u32 ch, u32 note, u32 vel, u32 now, u32 beat);
 void cfw_loop_off(struct jam *j, u32 ch, u32 note, u32 now);
 void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat);
 /* Virtual MIDI fixtures inject only the transient source and articulation. */
@@ -129,6 +136,7 @@ _Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
                __builtin_offsetof(struct jam, pulse.map) == 1508 &&
                __builtin_offsetof(struct jam, pulse.body) == 1572 &&
                __builtin_offsetof(struct jam, avoid_ref) == 4004 &&
+               __builtin_offsetof(struct jam, loop_gap_at) == 4032 &&
                __builtin_offsetof(struct jam, session_room) == 4020 &&
                __builtin_offsetof(struct jam, gate_epoch) == 4052 &&
                __builtin_offsetof(struct jam, gate_hold) == 4056 &&

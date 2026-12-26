@@ -46,6 +46,7 @@ int cfw_jam_select(void *l, u32 pad, u32 action)
     j->selected_down |= (u8)bit;
     u32 t = 8 + pad / LED_COLS;
     fw_sel_track(sel, t, !(U32(sel, SEL_TRACKS) >> t & 1));
+    j->loop_priority = j->classic ? 0 : (u8)(U32(sel, SEL_TRACKS) >> 8);
     refresh(ctrl);
     return 1;
 }
@@ -484,7 +485,7 @@ void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
     else
         return;
     if (vel)
-        cfw_loop_record(j, ch, note, vel, now);
+        cfw_loop_record(j, ch, note, vel, now, beat);
     u32 req = j->active;
     if (!vel || (req & 255u) - 1u >= 16u || req != j->request || !(req & (1u << (j->source - 1))))
         return;
@@ -622,6 +623,9 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         u32 solo = U32(grid, MODE_MUTE + 4);
         j->mute = (u8)((U32(grid, MODE_MUTE) | (solo ? ~solo : 0)) >> 8);
     }
+    /* Publish the last completed selection even when no scene pad is held. */
+    j->loop_priority = !j->classic && U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) &&
+                       performing(ctrl) && !keyboard(ctrl) ? (u8)(U32(ctrl + CTRL_SEL, SEL_TRACKS) >> 8) : 0;
     u32 req = j->gate_hold;
     if (req && (buf != j->buf || j->gate_pattern != U32(fw_app_obj + APP_PATMGR, PM_PLAYING) ||
                 gate_row(j) != (req & 15)))
@@ -649,6 +653,12 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
     if (!performing(ctrl) || keyboard(ctrl)) {
         j->lit = 0;
         return;
+    }
+    u16 cue = j->loop_cue;
+    req = j->request;
+    if (cue && (req & 255) >= 33 && (cue & ~192u) == LOOP_TAG(req)) {
+        j->loop_cue = 0;
+        cfw_toast(cue & LOOP_EMPTY ? "Loop empty" : "Loop short");
     }
     void *mode = PTR(ctrl, CTRL_MODE);
     u32 bank = !!U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK), mask = 0;

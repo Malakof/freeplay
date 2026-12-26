@@ -17,18 +17,58 @@ static void end(struct loop_note *n)
     n->on = 0;
 }
 
-void cfw_loop_record(struct jam *j, u32 ch, u32 note, u32 vel, u32 now)
+/* midifx advances now by exactly AUDIO_BLOCK on every tick. Even the
+ * slowest accepted beat fits in 1034 blocks. Expire every tick so the
+ * low 16 bits cannot alias an old loss when the block counter wraps. */
+static u32 elapsed(struct jam *j, u32 row, u32 now)
+{
+    return (u16)(now / AUDIO_BLOCK - j->loop_gap_at[row]) * AUDIO_BLOCK;
+}
+
+void cfw_loop_record(struct jam *j, u32 ch, u32 note, u32 vel, u32 now, u32 beat)
 {
     if (j->frozen || ch >= 48 || j->source < 9 || j->source > 16 || (j->mute >> (j->source - 9) & 1))
         return;
-    struct loop_note *n = j->hist + j->write;
+    /* Keep FIFO order for Off pairing, including simultaneous attacks.
+     * Only the audio thread changes timestamps and rows. A live Off can
+     * update duration during the search, so mask only the subsequent move. */
+    u32 keep = j->loop_priority & ~j->mute, row = j->source - 9;
+    u32 skip = 0;
+    while (keep && beat && skip < JAM_HISTORY) {
+        const struct loop_note *p = j->hist + (j->write + skip) % JAM_HISTORY;
+        if (!p->vel || now - p->at > beat || !(keep >> p->row & 1))
+            break;
+        skip++;
+    }
+    if (skip == JAM_HISTORY) {
+        if (!(keep >> row & 1)) {
+            j->loop_gap_at[row] = (u16)(now / AUDIO_BLOCK);
+            j->loop_gap |= (u8)(1u << row);
+            return;
+        }
+        skip = 0; /* full of priority rows: keep their newest 32 */
+    }
+    struct loop_note *n = j->hist + (j->write + skip) % JAM_HISTORY;
+    if (beat && n->vel && now - n->at <= beat &&
+        (!(j->loop_gap >> n->row & 1) || now - n->at <= elapsed(j, n->row, now))) {
+        j->loop_gap_at[n->row] = (u16)(n->at / AUDIO_BLOCK);
+        j->loop_gap |= (u8)(1u << n->row);
+    }
+    u32 mask;
+    __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
+    while (skip) {
+        struct loop_note *older = j->hist + (j->write + --skip) % JAM_HISTORY;
+        *n = *older;
+        n = older;
+    }
     n->at = now;
     n->duration = 0;
     n->ch = (u8)ch;
     n->note = (u8)note;
     n->vel = (u8)vel;
-    n->row = j->source - 9;
+    n->row = (u8)row;
     j->write = (u8)((j->write + 1) % JAM_HISTORY);
+    __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
 }
 
 void cfw_loop_off(struct jam *j, u32 ch, u32 note, u32 now)
@@ -85,12 +125,27 @@ static void capture(struct jam *j, u32 req, u32 now, u32 beat)
             if (n->pos != 255)
                 n->pos = (u8)(lo + hi - n->pos);
         }
+    /* Only the first pad captures. Switching cuts keeps the pad name.
+     * A missing attack older than the requested cut does not shorten it. */
+    u32 gaps = j->loop_gap & (req >> 8), cue = 0;
+    if (!j->frozen) {
+        if (!j->loop_rows)
+            cue = LOOP_EMPTY;
+        else
+            for (u32 row = 0; gaps; row++, gaps >>= 1)
+                if ((gaps & 1) && elapsed(j, row, now) * TICKS <= (latest + len - 1) * beat)
+                    cue = LOOP_SHORT;
+    }
+    j->loop_cue = cue ? (u16)(LOOP_TAG(req) | cue) : 0;
     j->frozen = 1;
 }
 
 void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat)
 {
     int loop = (req & 255) >= 33;
+    for (u32 row = 0, gaps = j->loop_gap; gaps; row++, gaps >>= 1)
+        if ((gaps & 1) && (!beat || elapsed(j, row, now) > beat))
+            j->loop_gap &= (u8)~(1u << row);
     if (j->reset_history || (j->frozen && req != j->active)) {
         for (u32 i = 0; i < JAM_HISTORY; i++)
             end(j->hist + i);
@@ -98,6 +153,11 @@ void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat)
         if (j->reset_history || !loop) {
             for (u32 i = 0; i < JAM_HISTORY; i++)
                 j->hist[i].vel = 0;
+            /* The previous freeze did not record new attacks. */
+            j->loop_gap = j->reset_history ? 0 : 255;
+            for (u32 i = 0; i < 8; i++)
+                j->loop_gap_at[i] = (u16)(now / AUDIO_BLOCK - 1);
+            j->loop_cue = 0;
             j->frozen = j->reset_history = 0;
         }
     }

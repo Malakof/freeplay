@@ -385,6 +385,11 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
     if (t >= NUM_TRACKS || off >= NUM_STEPS ||
         !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR || x == T_DEGREES || x == T_REPLY ? NUM_STEPS : off, &q) || trig(&q, off) != st)
         return 0; /* (another pattern's, or not selected) */
+    /* Mirror Save skips steps without a Note parameter. Do the same for
+     * both preview slots. An explicit MIDI No Note is still a value. */
+    s16 note;
+    if (x == T_MIRROR && !cfw_param(st, id, &note))
+        return 0;
     if (v && x == T_DEGREES)
         degrees(rnd, &q, percent(rnd), off, v);
     else if (v && x == T_REPLY)

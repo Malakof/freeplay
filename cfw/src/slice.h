@@ -181,7 +181,7 @@ struct cfw_meter {
  * (hooks.c) zero the whole block before first use after any reboot, and after a CFW update that
  * changed the layout. Bump CFW_RAM_VERSION whenever fields move. Heap pointers kept here (delproj,
  * randomize undo, slice points) are only valid within one boot. */
-#define CFW_RAM_VERSION 22u
+#define CFW_RAM_VERSION 23u
 #define CFW_RAM_LAYOUT (0xCF000000u | (CFW_RAM_VERSION << 16) | (u32)sizeof(struct cfw_state))
 struct cfw_state {
     u32 layout;              /* CFW_RAM_LAYOUT once checked in this boot */
