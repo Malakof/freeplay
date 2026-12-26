@@ -51,7 +51,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J52 | P1 | Cycles per scale degree | Prototype | [Design](slices/j52.en.md) · [C02](jam-c02.en.md) includes [four styles by degree](jam-j52.en.md). Check sustained unisons and scale transitions. |
 | J53 | P4 | Incoming MIDI transformation | Under study | Pulses without a feedback loop, stop on clock loss |
 | J54 | P3 | Per-step LFO | Under study | Temporary triggering and depth without moving the other phases |
-| J55 | P2 | A/B scenes | Under study | [J55 design note](slices/j55.en.md) · Study reduced to one manual Matrix source on a Sample track. |
+| J55 | P2 | A/B scenes | Prototype | [HAND](jam-j55.en.md) uses a zero-depth Matrix source on one Sample track. Verify physical control feel, pitch and envelope response. |
 | J56 | P3 | Follow Actions | Under study | [Tapping the current slot](jam-j56.en.md) did not cancel a queued variation on any of the three emulated profiles. |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Prototype | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
 | J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C06 preserves Redo](jam-c0r.en.md) at 0% on both rows of the open Vary editor. Save at home remains a risk. |
@@ -654,3 +654,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `3007acf691e403455e08b44063525747df5c2b26e25989f6f8cd3767a5f57204`
 - Universal Play SHA-256 `d962e7d472b3bada5cbf2802a98924a0bf2329583c8dc5fac7a6909ceacc3d7d`
+
+### C09
+
+[Source](https://github.com/Malakof/freeplay/commit/6beefa957dd7591282cf99e42a21702f41bcac69) · [Guide](jam-j55.en.md) · [Private Play+ kit](jam-c09-install.en.md)
+
+The three panels passed the HAND gesture, two refusal messages and track colour checks. A separate Play+ check covered CC mapping. The settings file is unchanged. The pending voice adds eight temporary bytes. A project change clears that record. Voice replacement during real playback and listening remain open.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,848 / 580 / 5,976.
+
+- Play+ SHA-256 `1370603ff11766870ac838b56d6e577d959b3012fca06f818971d192315ac748`
+- Universal Play SHA-256 `aebbefb268bae6614857ddabf80c6c181558dfc68340397208fcddca8402fc92`
