@@ -47,9 +47,9 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 | 4 | J57a | One Fill every fourth return to the first step, with manual priority. A first musical gain for both banks. |
 | 5 | J58a → J79a | Hear Vary on one track, return to 0%, Save, Undo and Redo. Previous needs a proven gesture and memory budget. |
 | 6 | J14 → J52a | [B2D](jam-campagne.fr.md#b2d) tests four degree styles separately. Listen for shortened unisons and out-of-scale chord tones. Check Vary and non-linear play modes. |
-| 7 | J60a | Test four passes and freeze on Randomize only. Disarm on exit. Preserve the Vary reroll gesture. |
-| 8 | J65a | Pin the kick in PLACE. [B1S](jam-campagne.fr.md#b1s) covers the panel. [B2S](jam-campagne.fr.md#b2s) ran Shuffle and Vary together with direct calls. Repeat the combined test from the pads. |
-| 9 | J28a | As for J55 and J79, first check Shift alone and both release orders on the actual page. Only then try a held MIDI gate reduction on one track. |
+| 7 | J60a | [Four manual rerolls](jam-gestures.en.md#compare-four-draws-by-hand) passed. Test automatic passes during playback, freeze and disarm on page exit. Preserve both reroll gestures. |
+| 8 | J65a | Pin the kick in PLACE. [B1S](jam-campagne.fr.md#b1s) covers the panel. [B2S](jam-campagne.fr.md#b2s) ran Shuffle and Vary together with direct calls. Both panel orders passed in the isolated emulator trial. Repeat them after integration and measure audio under load. |
+| 9 | J28a | [Shift can clear the row or reset note lengths](jam-gestures.en.md#check-the-target-before-turning-length). Find a separate gesture for a temporary MIDI gate reduction. |
 | 10 | J72a → J59a | Arch 7 with Skip 5 passed on all three emulated B01 profiles. [Try the 35-hit period](jam-j17.en.md) on hardware before choosing two fixed Phrase presets. |
 
 ### RAM check before each slice
@@ -128,7 +128,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J25 | P0 | Prototype | 2 | S2 | Remix without moving the beat | `slicer` | J31 | Shuffle · fingerprint and preview for J65 | Same Undo and Redo, held step |
 | J26 | P0 | Prototype | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
 | J27 | P0 | Prototype | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
-| [J28](slices/j28.fr.md) | P1 | Under study | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Test release orders on Length before assigning a gesture. Reject any selection loss. | Release, Stop, page, Save excludes offset |
+| [J28](slices/j28.fr.md) | P1 | Under study | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Reject Shift with the lower left key on Length. Test a separate gesture without changing the selection. | Release, Stop, page, Save excludes offset |
 | [J29](slices/j29.fr.md) | P2 | Under study | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | Keep Motion momentary on Perform 13–14. Defer continuous CC74 until routing, release priority and base restoration are measured. | Jack and USB, duplicates, Off first |
 | J30 | P3 | Under study | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | a · Matrix target, patch locks | Switch patches with no residual value |
 | J31 | P0 | Prototype | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
