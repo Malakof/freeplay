@@ -6,7 +6,7 @@
 
 **26 December 2026 · [C01 on main](https://github.com/Malakof/freeplay/commit/19761b8ad2bb24c034ee9c757f09f19a6a78097b) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
-[All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Screenshots](screenshots.md)
+[All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
 | Where things stand | Count | Features | What remains |
 |---|---:|---|---|

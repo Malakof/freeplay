@@ -586,13 +586,9 @@ FreePlay is open source, and I'd love to see what other people do with it. Fork 
 
 ## Reporting bugs
 
-Please [open an issue](https://github.com/Malakof/freeplay/issues) and tell me:
+[What to send after a test](docs/TESTING.md#send-a-test-report) · [Open an issue](https://github.com/Malakof/freeplay/issues)
 
-1. Your device: Play+, or original Play
-2. What you did, what you expected and what happened instead
-3. A photo of the screen, if something looks wrong
-
-If your device froze, tell me what screen it was on and what you pressed last. If it restarted by itself, the card has a crash report in `FreePlay/crash.txt` (`crash.bin` on a K66 Play): please attach it. There's also a [testing checklist](docs/TESTING.md) if you'd like to help test.
+Include the model, the **Settings → Firmware** label, your last gestures and a photo or short clip. If the device restarted by itself, look for `FreePlay/crash.txt` or `FreePlay/crash.bin` on K66. A freeze can leave no report. **Shift + Back can undo an edit** before a debug report appears.
 
 ## For the curious: how it works
 

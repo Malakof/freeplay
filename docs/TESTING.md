@@ -6,6 +6,29 @@ If you've installed FreePlay, try these and [tell me what happened](https://gith
 
 Start with a project you don't mind losing, and load a loop or break into it.
 
+## Send a test report
+
+**A short video with sound is enough to start.** Keep the screen, hands and pads in frame. Say what you expected, then show what happened. When a screen freezes, take a photo and note the last gesture. If the device stops responding, a log may never be written.
+
+<p><a href="../screens/jam/c01-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d01c88b214c384a15ae0b00355c2f1f2396a2ceb/screens/jam/c01-version.png" width="50%" align="top" alt="Settings · Firmware · FreePlay Jam C01" title="Read the second row in Settings → Firmware. This Play+ is running the C01 experiment on base version 1.3.0. Include the full label and build number in a test report."></a><a href="../screens/jam/c01-dump.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d01c88b214c384a15ae0b00355c2f1f2396a2ceb/screens/jam/c01-dump.png" width="50%" align="top" alt="Play+ · debug message after Undo" title="The diagnostic message appeared after three seconds in this emulator test. Shift and Back had already undone the last step. Send a photo or video first to preserve the performance."></a></p>
+
+| What happened | What to include |
+|---|---|
+| Any issue | Model, the second row of **Settings → Firmware**, the build number if visible and the last two or three actions. Mention whether the project was new, a factory set or an older save. |
+| Unexpected restart | If present, copy `FreePlay/crash.txt` on Play+ or Play RT, or `FreePlay/crash.bin` on Play K66. A power loss can erase a pending report. Check that the report matches the incident. |
+| Display or startup problem | Photo and `FreePlay/status.txt` if present. A healthy first boot may produce no file. An earlier status report can be updated on later boots. |
+| Clicks, silence or stuck notes | Tempo, track, output, channel, effects and whether Stop clears the symptom. If the build has the [Audio CPU views](jam-audio-cpu.en.md), photograph Peak and Overruns before switching the meter off. |
+
+**Protect your last edit.** On the C01 Play+ emulator, Shift + Back undid the last step as soon as Back was pressed. The diagnostic message appeared three seconds later. If `FreePlay/debug.txt` is already available, include it. Avoid using this shortcut on a take you want to keep. A fully frozen unit cannot process a shortcut.
+
+Attach only the relevant reports and media. Keep firmware images, personal projects, sample packs and full card backups private. If sharing publicly, review names and anything visible in the recording first.
+
+> Play+ · FreePlay Jam C01 · factory set copy · 120 BPM
+>
+> MIDI 1 to Jack channel 1 · Vary at 100% → Back → Save
+>
+> Expected a session bookmark. The notes changed instead. Happened twice in three attempts.
+
 ## Review each live control
 
 Each slice owner runs Claude Fable at high effort twice through `crystal-global:llm-call`. Review the physical gesture, conflicting controls and cost before implementation. Review the final code, actual panel screenshots, release builds, memory, stack, timing and interaction tests on all three profiles afterwards. Document the decisions, fix blocking findings and repeat affected checks. See the [slice process](jam-integration.fr.md#revue-et-livraison-de-chaque-tranche) and [live scenarios](jam-ergonomie-live.fr.md#concerts).

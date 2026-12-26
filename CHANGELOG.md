@@ -8,6 +8,8 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 ### C01 · Pulses memory
 
+- [What to send after a test](docs/TESTING.md#send-a-test-report) shows the build label, diagnostic files and the Undo side effect of Shift + Back.
+
 - Keep all 64 pin positions in eight bytes. Reserve the other 56 bytes for temporary controls without changing the saved settings or their defaults.
 - Compare four modes and six lengths per profile against B2R with [the ARM replay](cfw/tests/vdev_c01_pins.py). See [beta progress](docs/jam-roadmap.en.md#beta-progress) for qualification status.
 
