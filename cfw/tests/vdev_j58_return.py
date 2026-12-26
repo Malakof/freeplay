@@ -8,6 +8,14 @@ inside a refused Save. Add --midi to exercise the other bank.
 saving a session from Home. --home-active checks the same return at 100%.
 --history --reopen checks two visits to Vary by touch without any turns.
 --held-touch keeps Randomize touched through Back, then turns it and saves.
+Add --no-turn to release straight to Home and save the session instead.
+--history --held-back checks Redo after two blocked Saves while touching
+Randomize, one before its Hold event and one spanning its release.
+Add --shift-hold to try Shift + Save while the finger stays on the knob.
+--held-touch --no-turn --via-fill --hold releases Randomize inside Fill,
+returns to Home with Back and stores a session. Add --recall to restore
+the earlier session instead. --history --via-fill --hold checks that
+the same detour followed by a Home Save also preserves pending Redo.
 """
 import struct
 import sys
@@ -18,6 +26,13 @@ from vdev_midifx import BTN_SHIFT, BTN_BACK, BTN_BOT
 
 
 def run(ppf, work):
+    via = '--via-fill' in sys.argv
+    history = '--history' in sys.argv
+    no_turn = '--held-touch' in sys.argv and '--no-turn' in sys.argv
+    if via and (history == no_turn or '--held-back' in sys.argv):
+        raise ValueError('Use --via-fill with --history or --held-touch --no-turn')
+    if '--recall' in sys.argv and not (no_turn and via):
+        raise ValueError('Use --recall with --held-touch --no-turn --via-fill')
     d = device(ppf, work)
     s, v = d.s, d.vp
     b = boards.of(v)
@@ -69,6 +84,25 @@ def run(ppf, work):
         count = v.r32(pairs + 0x800)
         print('Save down first, Shift up first', release_shift_first, 'selected steps', count)
         assert count == 64
+
+    def release_touch():
+        if via:
+            ui = v.r32(d.ctrl - b.APP_CTRL + b.APP_LISTENER + b.LISTENER_UI)
+            s.tap(1, hold_ms=60, after_ms=215)  # Fill
+            shot('fill-before-release')
+            assert v.r32(ui + b.UI_CUR_SCREEN) == v.r32(ui + b.UI_FILL_SCREEN)
+        if '--hold' in sys.argv:
+            v.inputs.touch(9, 2)
+            s.run_ms(120)
+        v.inputs.touch(9, 1)
+        s.run_ms(120)
+        if via:
+            assert v.r32(ui + b.UI_CUR_SCREEN) == v.r32(ui + b.UI_FILL_SCREEN)
+            s.tap(BTN_BACK, hold_ms=53, after_ms=200)
+            assert v.r32(ui + b.UI_CUR_SCREEN) != v.r32(ui + b.UI_FILL_SCREEN)
+        knob = v.r32(d.ctrl + b.CTRL_KNOB)
+        print('active knob after release', knob)
+        assert knob == (9 if via else 1)
 
     def vary():
         s.pad(0, 19, hold_ms=55, after_ms=150)
@@ -174,7 +208,47 @@ def run(ppf, work):
         if home:
             s.knob(9, 100, after_ms=210)
             assert v.r32(rnd + 48) == 0x3f800000 and 'Vary' in shot('before-back')
+        held = '--held-back' in sys.argv
+        if held or via:
+            assert not home and not stock and not control
+            s.knob(9, 100, after_ms=175)
+            assert v.r32(rnd + 48) == 0x3f800000 and 'Vary' in shot('hold-preview')
+            seed = v.r32(rnd + 16)
+            v.inputs.touch(9, 0)
+            s.run_ms(65)
         s.tap(BTN_BACK, after_ms=210)
+        if via:
+            release_touch()
+            assert 'RANDOMIZE' not in shot('released-home') and not v.r32(rnd + 48)
+            s.tap(4, hold_ms=45, after_ms=210)
+            assert 'Session saved' in shot('hold-session') and not calls and grid() == undone
+            assert v.r32(pairs + 0x800) == 64 and v.r32(rnd + 16) == seed
+        if held:
+            assert 'RANDOMIZE' not in shot('hold-home') and not v.r32(rnd + 48)
+            s.tap(4, hold_ms=45, after_ms=125)
+            assert 'Release Randomize' in shot('hold-refused') and not calls and grid() == undone
+            if '--shift-hold' in sys.argv:
+                s.run_ms(1650)
+                assert 'Release Randomize' not in shot('hold-cleared')
+                shift(4)
+                assert 'Release Randomize' in shot('refused-shift') and not calls and grid() == undone
+                assert v.r32(pairs + 0x800) == 64
+            v.inputs.touch(9, 2)
+            s.run_ms(1650)
+            assert 'Release Randomize' not in shot('after-hold')
+            v.inputs.button(4, 0)
+            s.run_ms(125)
+            assert 'Release Randomize' in shot('hold-refused-again') and not calls
+            v.inputs.touch(9, 1)
+            s.run_ms(65)
+            for edge in (2, 1):
+                v.inputs.button(4, edge)
+                s.run_ms(100)
+            assert not calls and grid() == undone and v.r32(pairs + 0x800) == 64
+            assert 'Session saved' not in shot('hold-released') and not v.r32(rnd + 48)
+            s.tap(4, hold_ms=45, after_ms=210)
+            assert 'Session saved' in shot('hold-session') and not calls and grid() == undone
+            assert not v.r32(rnd + 48) and v.r32(rnd + 16) == seed
         if home:
             assert not v.r32(rnd + 48) and 'RANDOMIZE' not in shot('active-home')
             s.tap(4, hold_ms=50, after_ms=220)
@@ -182,6 +256,9 @@ def run(ppf, work):
         if '--reopen' in sys.argv:
             assert not home and not stock and not control
             for press in (True, False):
+                s.run_ms(1650)  # let the previous refusal or session toast expire
+                cleared = shot('before-contact-' + str(press))
+                assert 'Session saved' not in cleared and 'Vary 0% - No edit' not in cleared
                 s.touch(9, after_ms=165)
                 assert not v.r32(rnd + 48) and 'RANDOMIZE0%' in shot('reopened-' + str(press))
                 if press:
@@ -203,6 +280,11 @@ def run(ppf, work):
         s.tap(4, hold_ms=45, after_ms=220)
         assert 'Session saved' in shot('bookmark')
         assert grid() == original
+        if '--recall' in sys.argv:
+            bookmarked = original
+            s.pad(0, 6, hold_ms=47, after_ms=165)
+            original = grid()
+            assert original != bookmarked and ref == notes()
     vary()
     msg = shot('vary')
     seed = v.r32(rnd + 16)
@@ -218,12 +300,30 @@ def run(ppf, work):
         s.tap(BTN_BACK, hold_ms=42, after_ms=165)
         assert 'RANDOMIZE' not in shot('touch-home') and not v.r32(rnd + 48)
         assert grid() == original and preview() == ref and not calls
+        if '--no-turn' in sys.argv:
+            release_touch()
+            released = shot('released-home')
+            assert 'RANDOMIZE' not in released and 'Session saved' not in released
+            if '--recall' in sys.argv:
+                assert grid() == original
+                shift(4)
+                assert 'Session recalled' in shot('released-recalled') and not calls
+                assert not v.r32(rnd + 48) and grid() == bookmarked
+                print('PASS Back, release in Fill, Shift + Save recalled the original session')
+                return not v.stopped
+            s.tap(4, hold_ms=42, after_ms=220)
+            assert 'Session saved' in shot('released-saved') and not calls
+            assert not v.r32(rnd + 48) and v.r32(rnd + 16) == seed
+            assert v.r32(pairs + 0x800) == 64 and grid() == original
+            print('PASS Back while touching Randomize, release, Session saved')
+            return not v.stopped
         s.knob(9, 100, after_ms=135)
         shot('touch-turn')
         v.inputs.touch(9, 1)
         s.run_ms(120)
         text = shot('touch-up')
         now = preview()
+        assert grid() == original and v.r32(rnd + 16) == seed
         print('released', text, 'grid', grid() == original, 'preview', now, 'heard', heard, flush=True)
         s.tap(4, hold_ms=42, after_ms=220)
         saved = shot('touch-saved')
@@ -231,10 +331,13 @@ def run(ppf, work):
         assert 'RANDOMIZE100%' in text and 'Vary' in text and now == heard
         assert 'Randomization applied' in saved and calls == [0x3f800000]
         assert notes() == heard and not v.r32(rnd + 48)
+        written = grid()
         s.tap(BTN_BACK, after_ms=160)
         shift(BTN_BACK)
         assert grid() == original
-        print('PASS Back while touching Randomize, turn, release, Save and Undo')
+        shift(9)
+        assert grid() == written and calls == [0x3f800000]
+        print('PASS Back while touching Randomize, turn, release, Save, Undo and Redo')
         return not v.stopped
     if '--home-active' in sys.argv or '--save-first' in sys.argv:
         calls = []

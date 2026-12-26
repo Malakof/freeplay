@@ -18,10 +18,13 @@ def run(ppf, work):
     # A millisecond boundary can land inside a stock critical section.
     # Let the panel finish it before freezing foreground time for call_fn.
     # Never clear PRIMASK ourselves or force the UART to drain.
+    panel_pc, waited = vp.pc(), 0
     for _ in range(10):
         if not vp.irq_masked():
             break
         scene.s.run_ms(1)
+        waited += 1
+    print(f"Panel boundary {panel_pc:#x}, waited {waited} ms for an unmasked context at {vp.pc():#x}")
     assert not vp.irq_masked() and not scene.sent, (hex(vp.pc()), scene.sent)
     scene.capture_only = True
     vp.w32(scene.mx + 8, 1536)

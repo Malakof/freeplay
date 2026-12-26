@@ -1916,6 +1916,34 @@ static void previous_input(struct thin_state *x, struct pg *g, u32 kind, u32 id,
         cfw_toast("No previous");
 }
 
+static int on_knob_page(void *app)
+{
+    void *ui = PTR((char *)app + APP_LISTENER, LISTENER_UI);
+    return cfw_ptr_ok(ui) && cfw_param_screen(ui) && !cfw_fill_screen(ui);
+}
+
+static void *bound_vary(void *app)
+{
+    void *ctrl = (char *)app + APP_CTRL, *rnd = (char *)ctrl + CTRL_RND;
+    return U32(ctrl, CTRL_KNOB) == 9 && cfw_is_vary(rnd) ? rnd : 0;
+}
+
+/* Stock routes Home Save to the last knob. Touch Note without turning.
+ * A finger still on Randomize blocks this change until its release. */
+static void unbind_vary(void *app)
+{
+    void *l = (char *)app + APP_LISTENER;
+    fw_in_track(l, 1, IN_PRESS, 0);
+    fw_in_track(l, 1, IN_RELEASE, 0);
+}
+
+void cfw_vary_release(void)
+{
+    struct pg *g = pg_valid();
+    if (g && g->app && !g->in_view && bound_vary(g->app) && on_knob_page(g->app))
+        unbind_vary(g->app);
+}
+
 int cfw_pages_input(u32 kind, u32 id, u32 val)
 {
     struct cfw_view *v = &cfw_ram.view;
@@ -2105,9 +2133,16 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
         return 1;
     }
     /* the knob views (any panel on the knob page, Start / End's included): a knob turn opens the view, Back goes home */
-    void *ui = PTR((char *)g->app + APP_LISTENER, LISTENER_UI);
-    int knob_page = cfw_ptr_ok(ui) && cfw_param_screen(ui) && !cfw_fill_screen(ui); /* (the Fill screen: Back is stock's,
-                                                                                      * it leaves it) */
+    int knob_page = on_knob_page(g->app); /* Back on Fill belongs to stock. */
+    if (kind == IN_KEY && id == BTN_SAVE && val == IN_PRESS && !g->in_view && knob_page && bound_vary(g->app)) {
+        /* A modal page such as Fill can own the physical release. */
+        unbind_vary(g->app);
+        if (bound_vary(g->app)) {
+            g->eat_save = 1;
+            cfw_toast("Release Randomize");
+            return 1;
+        }
+    }
     if (kind == IN_KNOB && knob_page) {
         g->in_view = 1;
         g->smpview = 0;
@@ -2117,14 +2152,10 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
      * control rules): Back lets go of it, the view stays */
     if (kind == IN_KEY && id == BTN_BACK && val == IN_PRESS && knob_page && g->in_view && !g->fxe && !cfw_mfx_open() &&
         !(cfw_slicer_state() & 3) && !g->xsel && !((v->shift & 1) && slicer_view(g->app, g->home, g->page))) {
-        void *ctrl = (char *)g->app + APP_CTRL, *rnd = (char *)ctrl + CTRL_RND;
-        if (U32(ctrl, CTRL_KNOB) == 9 && cfw_is_vary(rnd)) {
+        void *rnd = bound_vary(g->app);
+        if (rnd) {
             cfw_vary_leave(rnd);
-            /* Stock still routes Home Save to Randomize after the page closes.
-             * Touch Note without turning, just as on the panel, to release it. */
-            void *l = (char *)g->app + APP_LISTENER;
-            fw_in_track(l, 1, IN_PRESS, 0);
-            fw_in_track(l, 1, IN_RELEASE, 0);
+            unbind_vary(g->app);
         }
         g->in_view = 0;
         g->smpview = 0;

@@ -4,6 +4,8 @@
 
 **Back** stops Vary without writing your preview. The amount returns to **0%** and the selection stays in place. Raise the amount again on the same source to get the same draw. At Home, **Save** stores a pattern reference (**Session saved**) and **Shift + Save** recalls it (**Session recalled**). To keep a project on disk, use **Save Project As**.
 
+**If your finger is still on Randomize when you press Back**, lift it before using the session commands. If you see **Release Randomize**, lift your finger, release Save and press Save again at Home. Turning Randomize before you lift your finger reopens Vary. Check which page is showing before you save.
+
 ## Try it on a copy
 
 1. Enter a few steps with different pitches. Undo the last step with **Shift + Back**.
@@ -25,7 +27,7 @@ The percentage shown on the screen decides whether the amount is zero. A tiny re
 The two screens show different outcomes. On the left, **Randomization applied** confirms a write from a positive amount. The amount has returned to zero. On the right, a clockwise click after a refused Save raised the preview to **1%**. The message describes the previous press and can linger briefly. Check the amount before pressing Save again. A high enough amount can produce a real edit and replace a pending Redo.
 
 - The editor checks the published preview first. At **0%**, or when the pitches would stay the same, it refuses the write before opening an Undo entry. A missing preview or a source mismatch detected at the press also leaves history alone.
-- A [forced test](../cfw/tests/vdev_j58_return.py) changes the selection at the start of the write routine, after Save has passed its first check and the original firmware has opened an Undo entry. The second check reports **Source changed**, resets the amount and leaves every pitch intact. The empty history entry can still cost you Redo. This test injects the change in the emulator. It does not establish that a normal gesture can hit that interval.
+- The [forced test](../cfw/tests/vdev_j58_return.py) with `--race` changes the selection at the start of the write routine, after Save has passed its first check and the original firmware has opened an Undo entry. The second check reports **Source changed**, resets the amount and leaves every pitch intact. The empty history entry can still cost you Redo. This test injects the change in the emulator. It does not establish that a normal gesture can hit that interval.
 - Release held or latched steps before relying on Redo protection. A held step takes priority and bypasses the Vary check. Fill, other Randomize types and visible menus keep their own commands.
 - Hold Shift **before** Save for the normal Reset gesture. If the editor has already refused Save at 0%, pressing Shift while Save is still down keeps the row selected, even when Shift is released first. A separate Shift tap after both keys are up still clears the selection.
 - A press that wakes the screen only wakes it. Check the current page before pressing Save again.

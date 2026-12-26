@@ -887,6 +887,8 @@ void cfw_in_track(void *l, u32 a, u32 b, u32 c)
         return; /* hold / release of a dropped touch */
     }
     fw_in_track(l, a, b, c);
+    if (ok && a == 9 && b == IN_RELEASE)
+        cfw_vary_release();
 }
 void cfw_in_encoder(void *l, u32 a, u32 b, u32 c)
 {

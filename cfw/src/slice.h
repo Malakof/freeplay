@@ -488,6 +488,7 @@ int cfw_vary_page(void);
 void *cfw_vary_editor(void *app);
 int cfw_is_vary(void *rnd);
 void cfw_vary_leave(void *rnd);
+void cfw_vary_release(void);
 int cfw_vary_refuse(void *rnd);
 u8 *cfw_vary_save_latch(void);
 int cfw_evolve_input(struct thin_state *x, u32 kind, u32 id, u32 val);
