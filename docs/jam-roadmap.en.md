@@ -169,7 +169,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J32 | P0 | Prototype | 2 | S2 | Recover a lost cut | `slicer` | J24M | Local Undo · edges and locks together | APPLY, held step, stale fingerprint |
 | J33 | P0 | Prototype | 1 | S2 | Find the right threshold | `beat` | + | Beat · distinct levels for J34 | 16→1, no PCM reread |
 | [J34](slices/j34.en.md) | P2 | Under study | 2 | L2 | Slice a whole loop | `beat` | + J33 | [Nine windowed signals](jam-j34.en.md) match in isolation. Keep resident Beat on Play+ and manual slicing on Play until streaming and late pad attacks are reliable. | 2 s stereo, same thresholds, cancel |
-| J35 | P3 | Under study | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | a · adapt windows and placement by board | Same signal, same cuts as Play+ |
+| J35 | P3 | Under study | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | [Detector comparison](jam-j35.en.md) passed for six signals. Isolate the analysis memory and verify pad audition before adding a control. | Same signal, same cuts as Play+ |
 | J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | a · count misses before adding buffers | Above 105, several SD cards |
 | J37 | P3 | Under study | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | a · resident boundaries, then fade | Seam and recall compatible with Slice |
 | J38 | P4 | Under study | 1 | S2 | Reach more CCs | `ccpreset` | — | a · shortcut bank, keep actual number | Switch silently, preserve locks |

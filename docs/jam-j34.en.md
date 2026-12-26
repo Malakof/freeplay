@@ -14,7 +14,7 @@ These examples use four beats per bar, 16-bit samples and frames rounded to the 
 
 For example, one stereo bar at 44.1 kHz takes 31 analysis passes. Two mono bars take 61. These are counts of work units. Elapsed time depends on foreground scheduling.
 
-Use a shorter source or manual slices for longer loops. Keep manual slicing on both original Play profiles. This study leaves the interface, sample loader and project format unchanged.
+Use a shorter source or manual slices for longer loops. Keep manual slicing on both original Play profiles. See [the detector comparison on RT and K66](jam-j35.en.md). This study leaves the interface, sample loader and project format unchanged.
 
 ## Engineering check
 

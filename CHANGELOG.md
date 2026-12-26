@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- The [Play detector experiment](docs/jam-j35.en.md) compares six signals with the Play+ reference at sixteen sensitivity settings. Both Play profiles still use manual slicing.
 - The [Phrase listening test](docs/jam-j59.en.md) compares two MIDI tracks with different rhythms. It covers the existing presets and the clock limit for a future 4 × 4 sequence.
 - The [Beat guide](docs/jam-j34.en.md) lists one- and two-bar loops at 170 BPM that fit in memory. The new tests cover analysis, cancellation and Undo. The sample size limit is unchanged.
 - The [C0R trial](docs/jam-c0r.en.md) preserves Redo when you press Save in the open Vary editor at 0%. The guide covers both rows and a missed key release.
