@@ -27,14 +27,14 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J27 | P0 | [LFO TRG](jam-j27.en.md) | Tested on all three emulated profiles | C18 checked [all 32 filter contributions](../cfw/tests/test_j27_matrix.py) and the neighbouring track. A separate [single-hit Drift run](../cfw/tests/test_j27_steady.py) checked 480,910 consecutive blocks on each profile. |
 | J28 | P1 | Temporary MIDI gate | Tested on all three emulated profiles | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
 | J29 | P2 | LFO to CC | Under study | [Motion](jam-j29.en.md) stays silent after a refusal, even if a route becomes available. Check continuous control on both ports. |
-| J30 | P3 | LFO to internal Play+ macros | Under study | One destination, then other engines. Test locks, patch, internal modulation and manual return |
+| J30 | P3 | LFO to internal Play+ macros | Implemented in C23 | [LFO1 Filter Locks](jam-j78.en.md). Play+ VAP Synth 1 only. Modulate CC105 locks for one run and restore the base at Stop. |
 | J32 | P0 | Undo for cuts and APPLY | Tested on all three emulated profiles | Restore the boundaries and the associated steps together |
 | J33 | P0 | Distinct Beat sensitivities | Tested on all three emulated profiles | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
-| J34 | P2 | Progressive Beat beyond 256 KiB | Under study | [Beat at 170 BPM](jam-j34.en.md) · All nine windowed signals match at 16 thresholds in isolation. Playback still needs reliable access to the whole sample. |
+| J34 | P2 | Progressive Beat beyond 256 KiB | Implemented in C23 | [BeatRAM](jam-j34.en.md). Play+ only. Opt in to a whole stereo loop below 131,072 frames. A pool edit cancels the scan. |
 | J35 | P3 | Beat on Play RT and K66 | Tested on all three emulated profiles | [Beat](jam-j35b.en.md#checking-a-preview-during-playback) matched the Play+ cuts at five rates. Check physical timing and audition the boundaries. |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
-| J37 | P3 | Loop Start, Loop End and fade | Under study | Click-free joins and recall of the points per project |
-| J38 | P4 | Additional CC banks | Under study | [Bank and audition tests](jam-j38.en.md#can-i-reach-a-second-set-of-controls) on the C17 emulator candidate. A slot keeps its value when the channel mapping changes. Verify the receiver before changing assignments. |
+| J37 | P3 | Loop Start, Loop End and fade | Implemented in C23 | [Short loops](jam-j36.en.md). Repeat a resident forward region. Check the joins by ear. A tagged mask recalls eligible rows. |
+| J38 | P4 | Additional CC banks | Implemented in C23 | [Send CC](jam-j38.en.md). Send one of eight additional controllers over a known Jack or USB route. No additional lock bank. |
 | J39 | P2 | Selection on the Loop take | Tested on all three emulated profiles | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
 | J40 | P3 | Extended MIDI history | Under study | [Check 32 shared slots](jam-j40.en.md). A late release from an evicted note can shorten a newer note of the same pitch and channel. |
 | J41 | P2 | Perform combinations | Under study | [Echo hands over to Loop](jam-j41.en.md) without a late Echo release. Playing both effects together remains open. |
@@ -45,36 +45,36 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J46 | P4 | Granular | Under study | One resident track, bounded grains. Density, position, spread, direction, length, envelope and modulation |
 | J47 | P3 | Notch, Ladder, MS-20, Vowel | Under study | Measure the resonance, levels and peaks of each filter separately on eight tracks |
 | J48 | P4 | USB routing and Windows | Under study | [Quiet USB levels](jam-j48.en.md#following-a-quiet-return) request a redraw at visible boundaries. Separate output channels remain under study. |
-| J49 | P4 | Norns Mode | Under study | play-norns compatibility and restoring the pads and notes on exit |
+| J49 | P4 | Norns Mode | Implemented in C23 | [USB Grid](jam-j49.en.md). Dedicated receiver and channel 16. Outgoing pads and relative knobs only. Test cable loss separately. |
 | J50 | P4 | On-board DS | Under study | Compare Kick and Snare with PERC before Kick 2, Snare 2, Hat, Clap, Cowbell and Tom. Mutation, Undo, saving and library |
 | J51 | P3 | Time, Pace, Repeats, Ramp | Under study | Six bounces that speed up or slow down independently of velocity. Cut the tail at the next step or on Stop |
 | J52 | P1 | Cycles per scale degree | Tested on all three emulated profiles | [Design](slices/j52.en.md) · [C02](jam-c02.en.md) includes [four styles by degree](jam-j52.en.md). Check sustained unisons and scale transitions. |
 | J53 | P4 | Incoming MIDI transformation | Under study | Pulses without a feedback loop, stop on clock loss |
-| J54 | P3 | Per-step LFO | Under study | Temporary triggering and depth without moving the other phases |
+| J54 | P3 | Per-step LFO | Implemented in C23 | [TRG Half](jam-j45.en.md). Halve local modulation on a selected Sample attack. Check repeats, swing and mutes. |
 | J55 | P2 | A/B scenes | Tested on all three emulated profiles | [HAND](jam-j55.en.md) uses a zero-depth Matrix source on one Sample track. Verify physical control feel, pitch and envelope response. |
-| J56 | P3 | Follow Actions | Under study | [Cancel a queued variation](jam-j56-cancel.en.md) before the track wraps. Automatic section changes remain open. |
+| J56 | P3 | Follow Actions | Implemented in C23 | [Chain](jam-j56.en.md). Alternate two visited nonempty variations on one open row every one or four passes. |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Tested on all three emulated profiles | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
 | J58 | P1 | Vary in Randomize | Tested on all three emulated profiles | [Save and Redo](jam-c0r.en.md) checks both banks. Back cancels the preview and restores the Home actions. |
-| J59 | P1 | Déjà Vu in Line with J72 | Under study | [Two tracks in Hits and Grid](jam-j59.en.md#what-the-tests-check). C13 paired 424 Jack notes per profile across the live change, restarts and Grid. Listen on hardware. |
+| J59 | P1 | Déjà Vu in Line with J72 | Implemented in C23 | [Déjà Vu](jam-j59.en.md). Eight repeatable five- and seven-hit contours. No learned phrase memory. |
 | J60 | P1 | Step Evolve in Vary | Tested on all three emulated profiles | [Design](slices/j60.en.md) · [Vary Run](jam-j60.en.md) changes the draw every four loops on C06. Check timing and releases on hardware. |
 | J61 | P2 | Rhythmic links in Pulses | Tested on all three emulated profiles | [Design](slices/j61.en.md) · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits. |
 | J62 | P2 | Stack and Fill Stack | Tested on all three emulated profiles | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
-| J63 | P4 | XY rhythm map | Under study | [Compare the four corners and centre](jam-j63.en.md) and check the independent densities of kick, snare and hi-hat. With zero chaos, the reverse path returns to the pattern |
+| J63 | P4 | XY rhythm map | Implemented in C23 | [Groove XY and Fill XY](jam-j63.en.md). Blend four rhythmic weightings in nine positions on one row. |
 | J64 | P3 | Markov · note transitions | Tested on all three emulated profiles | [Vary Links](jam-j64-links.en.md) works with Previous and Run. Compare the results with ordinary Vary on hardware. |
 | J65 | P1 | Shuffle per slice role | Tested on all three emulated profiles | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
-| J66 | P2 | Melodic response between tracks | Under study | [Two independent tracks](jam-j66.en.md) kept their order at 224 simultaneous attacks. No pitch response is active yet. |
-| J67 | P2 | Energy · gradual entry of tracks | Under study | [J67 design note](slices/j67.en.md) · Postponed. First use Mute and Solo to bring tracks in and take them out. |
-| J68 | P3 | Wander · scene movement | Under study | Move bounded parameters then return with Home immediately or over 1, 2, 4 or 8 bars. Take back control mid-journey |
+| J66 | P2 | Melodic response between tracks | Implemented in C23 | [Same Above and Contra Above](jam-j66.en.md). Use a monophonic external MIDI lead and a separate channel for the answer. |
+| J67 | P2 | Energy · gradual entry of tracks | Implemented in C23 | [Energy](jam-j67.en.md). Admit the first one to eight rows in both banks. Mute and Solo stay independent. |
+| J68 | P3 | Wander · scene movement | Implemented in C23 | [Wander Home](jam-j45.en.md). Bring temporary Attack or Decay movement back to its base immediately or over one to eight bars. |
 | J69 | P2 | Retrospective MIDI capture | Under study | [J69 design note](slices/j69.en.md) · Study postponed. Save the parameters of a complete pass to an empty variation. |
-| J70 | P4 | Form and tension · Follow Actions | Under study | [Four-pass weights](jam-j70.en.md) excluded empty slots in 1,536 combinations on a computer. Manual priority still needs testing on the device. |
+| J70 | P4 | Form and tension · Follow Actions | Implemented in C23 | [Weighted Chain](jam-j70.en.md). Draw between two variations every four turns with 3 to 1 or 1 to 3 odds. |
 | J71 | P4 | Acid per parameter | Absorbed | [Randomize by field](jam-j71.en.md) lists single and paired edits. Verify playback and controls on a board. |
 | J72 | P1 | Cycles of independent lengths | Tested on all three profiles | [J72 design note](slices/j72.en.md) · [Arch 7 and Skip 5 in Line](#j72a) realign every 35 onsets. The creation of free lengths remains to be studied. |
-| J73 | P4 | Response to an incoming MIDI phrase | Under study | Wait for silence after the note ends, interrupt the response when human playing returns and exclude any MIDI feedback |
-| J74 | P4 | 4 × 4 Cartesian path | Under study | [Clock constraints](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) · The existing 210-hit counter cannot drive all sixteen positions continuously. Check both axes and Stop. |
-| J75 | P4 | Rhythmic cellular automaton | Under study | [Five moves with Stack](jam-j63.en.md#other-one-hit-moves) preserve written steps. Two also passed on the C14 panel with playback stopped. Automatic mutation remains under study. |
-| J76 | P3 | Ripple · response to an accent | Under study | A strong onset can produce a delayed response. Forbid any retrigger by this response, test a full queue and Stop |
-| J77 | P2 | Melody derived from an LFO | Under study | [One reading per note](jam-j77.en.md) can vary with foreground timing. The test calculated the offsets without sending new pitches. |
-| J78 | P3 | Timbre variants on pads | Under study | Listen to variants, choose a parent and start again from it. Cancel without changing the patch, confirm a single edit |
+| J73 | P4 | Response to an incoming MIDI phrase | Implemented in C23 | [Key Reply](jam-j73.en.md). One answer after the final isometric key release while stopped. External input still depends on J53. |
+| J74 | P4 | 4 × 4 Cartesian path | Implemented in C23 | [XY 4×4](jam-j59.en.md). Run through sixteen pitch offsets on a fixed path with separate clocks per track. |
+| J75 | P4 | Rhythmic cellular automaton | Implemented in C23 | [Mutate and Fill Mutate](jam-j63.en.md). Move one eligible hit with a 1–128 seed. Pins and protected rests stay put. |
+| J76 | P3 | Ripple · response to an accent | Implemented in C23 | [Accent Reply](jam-j76.en.md). One octave reply on reserved channel 16 for a strong attack. Keep the receiver separate. |
+| J77 | P2 | Melody derived from an LFO | Implemented in C23 | [LFO4 Shape](jam-j77.en.md). Use shape, polarity and depth over eight or sixteen positions. The clock comes from the grid or hits. |
+| J78 | P3 | Timbre variants on pads | Implemented in C23 | [Patch comparison](jam-j78.en.md). Play+ only. Switch between a synth patch and a draw. Test the result by ear. |
 | J79 | P1 | Previous in Vary | Tested on all three emulated profiles | [Vary A/B](jam-j79.en.md) with held notes, change of source and Save on the chosen draw. |
 | J80 | P3 | Phrase transformations | Tested on all three emulated profiles | [Invert](jam-j80.en.md#invert-intervals) reflects degrees in the track scale. Mirror reverses pitch order. |
 
@@ -625,7 +625,15 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 ## Combined build checks
 
-Development images are for emulation. The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
+Development images are for emulation. See [C23](#c23) for the latest changes. The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
+
+### C23
+
+The [nineteen controls](jam-roadmap.en.md#c23-controls) include three Play+ features. BeatRAM needs a fresh import. LFO1 Filter Locks targets VAP on Synth 1. Patch comparison keeps a temporary reference. The other sixteen changes target all three profiles, with separate receiver checks for the MIDI tools.
+
+**Fill during playback.** Choose [Fill Mutate or Fill XY](jam-j63.en.md). Hold Shift and touch Chance without holding a step. Release Chance to return to the written rhythm. The physical Fill key opens the editor. Its second press applies the selected generator. Shift with Fill retains the original delete action.
+
+**Compatibility.** RAM layout 29 discards stale pointers. Jam occupies 4,196 bytes inside the 9,980-byte modulation block. The saved settings remain 2,376 bytes. New options start off. Short loops use four retired keyboard bytes with a marker and complement. Missing or unrecognised values leave looping off. Keep a separate copy before using a new Jam project on older firmware.
 
 ### C22
 

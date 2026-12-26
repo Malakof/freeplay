@@ -4,9 +4,11 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, including automatic Beat slicing for Play+ and short mono samples on Play.
 
-**[C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1)** · [Build for the emulator](docs/DEVELOPING.md#c22-source-preview) · [Screenshots at release](https://github.com/Malakof/freeplay/blob/jam-c22-preview.1/docs/screenshots.md)
+**[C23 on main](docs/jam-roadmap.en.md#c23-controls)** · [Build for the emulator](docs/DEVELOPING.md#c23-source-preview) · [Test log](docs/jam-campagne.en.md#c23)
 
 Use the emulator only. The 1.0 beta is still in development. Do not install this preview on a device.
+
+**Try a live Fill.** Put a kick on the first step of a 16-step track. Choose [Pulse Tools → Fill Mutate](docs/jam-j63.en.md#mutate-one-hit). Select the track, hold Shift and turn Track Length four clicks right. Turn Shift + Filter to select a seed. Hold Shift and touch Chance to play the variation. Release Chance to bring the kick back. The physical Fill button still opens the editor. Its second press applies a generator.
 
 **[C22 · What changed](docs/jam-campagne.en.md#c22)** · Stop and restart [Auto Fill](docs/jam-b01.en.md#quick-restarts), cancel a [Vary preview](docs/jam-c0r.en.md) or test [Beat on Play](docs/jam-j35b.en.md). Before switching versions, read about [project recovery](docs/jam-j44.en.md#what-happens-at-restart).
 
@@ -75,6 +77,11 @@ To develop the pattern, try [neighbour conditions](docs/jam-j16.en.md) or [Groov
 
 | Stage | Guide |
 |---|---|
+| C23 · Rhythm | [Mutate and Groove XY](docs/jam-j63.en.md) · [Chain](docs/jam-j56.en.md) · [Weighted switches](docs/jam-j70.en.md) · [Energy](docs/jam-j67.en.md) |
+| C23 · Pitch | [Déjà Vu and XY](docs/jam-j59.en.md) · [Two-track replies](docs/jam-j66.en.md) · [LFO4 Shape](docs/jam-j77.en.md) |
+| C23 · Sound | [Short loops](docs/jam-j36.en.md#j37--resident-sample-boundaries) · [TRG Half](docs/jam-j45.en.md) · [Wander Home](docs/jam-j55.en.md) |
+| C23 · MIDI | [Key Reply](docs/jam-j73.en.md) · [Accent Reply](docs/jam-j76.en.md) · [Send CC](docs/jam-j38.en.md) · [USB Grid](docs/jam-j49.en.md) |
+| C23 · Play+ | [BeatRAM](docs/jam-j34.en.md) · [Patch comparison and filter locks](docs/jam-j78.en.md) |
 | Trials | [Cycles by degree](docs/jam-j52.en.md) · [Pin a slice](docs/jam-j65.en.md) · [Compare Vary A and B](docs/jam-j79.en.md) |
 | B2R | [Length and Vary control checks](docs/jam-gestures.en.md) |
 | B2R | [Repeat and filter locks](docs/jam-b2r.en.md) |
