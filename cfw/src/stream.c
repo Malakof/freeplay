@@ -93,6 +93,15 @@ struct st_head {
 };
 /* The small fields first, then the table, then the big buffers, reached through pointers set once (computed from counts
  * read at run time: no offset or size past 64 KB becomes a literal, verify.py reads those as code addresses) */
+#ifdef PATCH_STEP
+/* The last explicit whole-loop import. No pointer survives a pool edit.
+ * The record lives after the stream table, never in the sample or project. */
+struct whole_loop {
+    const s16 *left;
+    u32 frames, channels, generation;
+};
+#define WHOLE_BYTES (512u * 1024u)
+#endif
 struct st {
     u32 magic;
     u32 miss, reads;                       /* frames played as silence (the card was late), chunks read (tests: +4, +8) */
@@ -112,6 +121,9 @@ struct st {
     u32 nrun;                              /* runs in use (pack()) */
     char src[ST_PATH];                     /* the last streamed import's source (its workspace copy is made from it) */
     struct st_ent e[ST_SLOTS];                  /* (tests: ENT0 = its offset) */
+#ifdef PATCH_STEP
+    struct whole_loop loop;
+#endif
 };
 _Static_assert(__builtin_offsetof(struct st, e) == 164 && sizeof(struct st_ent) == 620 &&
                    __builtin_offsetof(struct st_ent, r0) == 20 && __builtin_offsetof(struct st_ent, ws) == 24 &&
@@ -164,8 +176,12 @@ static struct st *st(void) /* the state, made the first time (0: streaming off, 
     if (!cfw_ext_ok() || !(s = cfw_state_new(0)))
         return 0;
     u32 ne = cfw_opaque(ST_SLOTS), nh = cfw_opaque(ST_HEADS); /* (no offset past 64 KB folds into a literal) */
-    cfw_zero(s, (u32)((char *)&s->e[ne] - (char *)s));
-    char *b = (char *)(((u32)&s->e[ne] + 31) & ~31u);
+    char *end = (char *)&s->e[ne];
+#ifdef PATCH_STEP
+    end += sizeof(struct whole_loop);
+#endif
+    cfw_zero(s, (u32)(end - (char *)s));
+    char *b = (char *)(((u32)end + 31) & ~31u);
     s->tmp = (s16 *)b, b += ST_TMP * 2;
     s->rd = (u8 *)b, b += 0x4800;
     s->run = (struct st_run *)b, b += cfw_opaque(ST_RUNS) * sizeof(struct st_run);
@@ -244,6 +260,37 @@ static void forget(struct st *s, u32 slot)
 /* a WAV file's bytes per frame (stock's info: channels x bytes per sample) */
 static u32 wav_bpf(const u32 *info) { return AT(info, WAV_CHANS, u16) * (AT(info, WAV_BITS, u16) >> 3); }
 
+#ifdef PATCH_STEP
+static struct whole_loop *whole(struct st *s)
+{
+    return (struct whole_loop *)&s->e[cfw_opaque(ST_SLOTS)];
+}
+
+int cfw_whole_loop(const struct sample *sm)
+{
+    struct st *s = live();
+    if (!s || s->pend_on || cfw_ram.view.pool_busy)
+        return 0;
+    struct whole_loop *w = whole(s);
+    return w->left && w->generation == cfw_ram.pool_generation && w->left == sm->ch[0] &&
+           w->frames == sm->frames && w->channels == sm->channels &&
+           (sm->channels == 1 || sm->ch[1] == sm->ch[0] + sm->frames);
+}
+
+/* Opt in with an external file name. Stock reloads of project and workspace
+ * copies keep their normal streaming budget, including after a downgrade. */
+static int whole_path(const char *path)
+{
+    const char *b = path + (*path == '/');
+    if (!cfw_str_is(b, "Samples/"))
+        return 0;
+    for (const char *q = b; *q; ++q)
+        if (*q == '/')
+            b = q + 1;
+    return cfw_str_is(b, "BeatRAM_") && !cfw_seq_playing(fw_app_obj);
+}
+#endif
+
 int cfw_st_insert(void *pool, u32 slot, const char *path, u32 a4, void *progress)
 {
     struct st *s = st();
@@ -257,7 +304,17 @@ int cfw_st_insert(void *pool, u32 slot, const char *path, u32 a4, void *progress
     while (path[n] && n < ST_PATH - 18)
         n++;
     s->pend_on = !path[n]; /* (a path its names below might not fit: loaded whole, as stock does) */
+#ifdef PATCH_STEP
+    struct whole_loop *w = whole(s);
+    w->left = 0;
+    if (s->pend_on && whole_path(path))
+        s->pend_on = 2;
+#endif
     int r = fw_pool_insert(pool, slot, path, a4, progress);
+#ifdef PATCH_STEP
+    if (r)
+        w->left = 0;
+#endif
     s->pend_on = 0;
     rebase(s, pool);
     if (!r && s->pend_ok) {
@@ -307,6 +364,13 @@ int cfw_st_hdr(void *fsc, const char *path, u32 *frames, u32 *chans)
 {
     int r = fw_wav_hdr(fsc, path, frames, chans);   /* (channels clamped to 2 by stock) */
     struct st *s = st();
+#ifdef PATCH_STEP
+    if (r && s && s->pend_on == 2) {
+        if (*chans == 2 && *frames < 131072 && *frames <= WHOLE_BYTES / (2 * *chans))
+            return r;
+        s->pend_on = 1;
+    }
+#endif
     if (r && s && s->pend_on && *frames > ST_RES && *frames * *chans * 2 >= ST_MIN)
         *frames = ST_RES;                            /* the room the insert makes: the start only (cfw_st_load) */
     return r;
@@ -363,6 +427,21 @@ int cfw_st_load(void *fsc, const char *path, s16 *dest, u32 cap, u32 *rate, u32 
     struct st *s = st();
     if (!s || !s->pend_on)                  /* (inside an insert: cfw_st_insert) */
         return fw_wav_load(fsc, path, dest, cap, rate, frames, chans, prog);
+#ifdef PATCH_STEP
+    if (s->pend_on == 2) {
+        whole(s)->left = 0;
+        int result = fw_wav_load(fsc, path, dest, cap, rate, frames, chans, prog);
+        if (!result && *chans == 2 && *frames < 131072 && *frames <= WHOLE_BYTES / (2 * *chans) &&
+            *frames <= cap / *chans) {
+            struct whole_loop *w = whole(s);
+            w->frames = *frames;
+            w->channels = *chans;
+            w->generation = cfw_ram.pool_generation;
+            w->left = dest;
+        }
+        return result;
+    }
+#endif
     void *fs = PTR(fsc, 0);
     u8 *raw = PTR(fsc, 4);                  /* stock's read buffer (WAV_BUF bytes, 4-aligned) */
     u32 h[2] = {0, 0}, info[11];

@@ -276,11 +276,25 @@ struct sample {
     const char *name;
 };
 #ifdef BEAT_SLICER
-/* Limit both detection and the stereo view to small, resident samples. A missing stream entry
+#ifdef PATCH_STEP
+int cfw_ext_ok(void);
+int cfw_whole_loop(const struct sample *sm);
+#endif
+/* Limit both detection and the stereo view to resident samples. A missing stream entry
  * alone is insufficient proof that both PCM planes are fully allocated. */
 static inline int cfw_beat_resident(const struct sample *sm)
 {
-    return sm->frames < ST_MIN / (2 * sm->channels) && ST_IN_RAM(sm->ch[0], sm->frames) == sm->frames;
+    if (!sm->channels || sm->channels > 2)
+        return 0;
+    if (sm->frames >= ST_MIN / (2 * sm->channels)) {
+#ifdef PATCH_STEP
+        if (!cfw_ext_ok() || !cfw_whole_loop(sm))
+            return 0;
+#else
+        return 0;
+#endif
+    }
+    return ST_IN_RAM(sm->ch[0], sm->frames) == sm->frames;
 }
 #endif
 int cfw_pool_sample(void *pool, u32 idx, struct sample *out);

@@ -664,7 +664,7 @@ static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
      * is not proof of residency, including on a previously bound voice. */
     if (!rd || !audible(sm))
         return;
-    if (sm->frames >= ST_MIN / (2 * sm->channels) || ST_IN_RAM(sm->ch[0], sm->frames) != sm->frames) {
+    if (!cfw_beat_resident(sm)) {
         cfw_toast("Short samples only");
         return;
     }
