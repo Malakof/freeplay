@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Prototype status](jam-roadmap.en.md#beta-progress) · [Cycles](jam-j14.en.md) · [Vary](jam-b02.en.md) · [Hits Mirror](jam-j21.en.md)
 
-*These screenshots show an isolated emulator build. Check the [beta progress table](jam-roadmap.en.md#beta-progress) for availability.*
+*These screenshots show the isolated emulator trial. [C02](jam-c02.en.md) combines all three prototypes.*
 
 **Emulator prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Give a MIDI track a different pitch on each of four passes. The steps stay intact. These options require a build with J52a. The original B2R trial and J19 beta lack them.
 

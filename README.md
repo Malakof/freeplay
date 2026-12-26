@@ -4,7 +4,7 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[C01 · Development build](docs/jam-roadmap.en.md#beta-progress)** keeps the current project format and packs Pulses pins into eight bytes. Hardware checks are pending.
+**[C02 · Development build](docs/jam-c02.en.md)** brings [Cycles by degree](docs/jam-j52.en.md), [Slicer pins](docs/jam-j65.en.md) and [Vary A/B](docs/jam-j79.en.md) together in the emulator. Hardware checks are pending.
 
 **[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
 

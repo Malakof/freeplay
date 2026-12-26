@@ -2,6 +2,8 @@
 
 [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
+For the current combined build, see [C02 checks and outstanding tests](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
+
 The development branch starts from `ed6a426`, with the galleries corrected after the publication of `f2da5de`. The J19 beta keeps the same code as `723df04`. Each lot remains experimental until the trials on the corresponding board. The musical verdict is recorded separately.
 
 The [integration review](jam-integration.en.md) specifies the gestures to keep, the dependencies and the first useful adaptation for each module. The [prioritisation](jam-roadmap.en.md#priorities-by-lot) covers the 62 lines J20 to J80 with J24M. The priorities apply to the next slice or its validation. The broader checks describe the eventual target. The [ergonomic design notes](jam-ergonomie-live.en.md#tranches) distinguish isolated trials from planned developments.

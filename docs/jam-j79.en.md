@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Prototype status](jam-roadmap.en.md#beta-progress) · [Vary basics](jam-b02.en.md)
 
-*These screenshots show an isolated emulator build. Check the [beta progress table](jam-roadmap.en.md#beta-progress) for availability.*
+*These screenshots show the isolated emulator trial. [C02](jam-c02.en.md) combines all three prototypes.*
 
 **Try this at 100% on one track.** The comparison lives on the Randomize page. You can compare the notes while the transport runs or check the selected draw with playback stopped. Hardware and listening checks are pending.
 

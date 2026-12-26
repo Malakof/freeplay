@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Prototype status](jam-roadmap.en.md#beta-progress) · [Slice Shuffle](jam-j25.en.md) · [Pad audition](jam-j31.en.md) · [Vary](jam-b02.en.md)
 
-*These screenshots show an isolated emulator build. Check the [beta progress table](jam-roadmap.en.md#beta-progress) for availability.*
+*These screenshots show the isolated emulator trial. [C02](jam-c02.en.md) combines all three prototypes.*
 
 **Emulator prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Pin the snare to keep every hit that uses its original slice. Shuffle can then move the other slices around it. Pins last for one preview and add no project settings.
 
@@ -30,4 +30,4 @@ These Play+ captures use a five-hit example. The original slice numbers are **1,
 - White pads are excluded. Shuffle uses the sample from the first hit and requires exact slice boundaries within the playing length. On long tracks, use the pads when the step numbers are too small to read. A [pad audition](jam-j31.en.md) can be silent on a streamed sample or busy voice. Check **Pins** before tapping again.
 - Leaving Shuffle clears the pins. If **Source changed** or **Sample missing** appears, check the sample, cuts and pattern before reopening **PLACE**.
 
-The ARM checks compare unpinned draws with an earlier build. Two panel tests cover Vary before Shuffle and Shuffle before Vary. Simulated audio callbacks can miss blocks during stopped edits. Pad contrast, audio continuity and timing still need hardware and listening tests.
+The [ARM checks](../cfw/tests/test_j65_pins.py) compare unpinned draws with an earlier build. Two panel tests cover [Vary before Shuffle](../cfw/tests/vdev_j65_pins.py) and [Shuffle before Vary](../cfw/tests/vdev_j65_return.py). Simulated audio callbacks can miss blocks during stopped edits. Pad contrast, audio continuity and timing still need hardware and listening tests.
