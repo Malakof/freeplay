@@ -26,25 +26,22 @@ L’ordre commence après J42a. Un numéro identifie un usage, une lettre une tr
 | 6 | J14 → J52a | Distinguer premier pas, Repeat et Live Rec avant les styles de degré par tour. |
 | 7 | J60a | Tester quatre tours et le gel sur Randomize seulement. Quitter désarme. Préserver la relance de Vary. |
 | 8 | J65a | Dans PLACE, épingler le kick et redistribuer seulement les tranches libres. |
-| 9 | J28a | Tenir une réduction proportionnelle de durée MIDI. Retrouver la dernière base au relâchement. |
+| 9 | J28a | Préalable commun avec J55 et J79, contrôler Shift seul puis les deux ordres de relâchement sur la page exacte. Seulement ensuite, essayer la tenue de durée MIDI sur une piste. |
 | 10 | J72a → J59a | Vérifier Arch 7 et Skip 5 en parallèle des autres essais. Puis comparer deux suites fixes de Phrase. |
 
 ### Vérification de la RAM avant chaque tranche
 
-Le tableau compte les octets ajoutés à Jam depuis A01. Avant B01, il restait 44 octets. B01 en utilise 40. Aux rangs 5 à 10, distinguer la mesure du prototype et les options cumulées, sans réservation. Mesurer aussi la pile et chaque région. Aucun relèvement du plafond sans mesure de l’arène M7 et du tas K66.
+Les chiffres de B01 proviennent des images des trois profils. Les demandes sont des hypothèses alternatives. Les structures imbriquées ne doivent pas être additionnées et aucun octet n’est réservé. Vérifier la marge de chaque région, la pile, l’arène M7 et le tas K66 à la première utilisation.
 
-| Rang | Besoin à vérifier | Cumul dans Jam (octets) |
-|---|---| ---: |
-| 1–3 | A01 conserve les tailles de Jam et des réglages. Le message du menu utilise un tampon temporaire de 28 octets. | 0 |
-| 4 | J57a · mesure B01. Seize compteurs, seize longueurs et la commande. Les masques et indicateurs utilisent aussi les espaces d’alignement. | 40 |
-| 5 | J58a · B02 p2 réemploie le double tampon Thin sans agrandir Jam. J79a ajouterait 4 octets pour la graine seule. | 40–44 |
-| 6 | J52a · réutiliser les quatre styles existants de Cycles et leurs compteurs. | 40–44 |
-| 7 | J60a · environ 4 à 8 octets pour période, génération et gel si le second plan est réutilisable. | 44–52 |
-| 8 | J65a · masque de 64 tranches, 8 octets dans le Slicer si sa place est démontrée. | 44–52 |
-| 9 | J28a · 4 à 8 octets pour cible, propriétaire et écart tenu. | 48–60 |
-| 10 | J72a et J59a · viser zéro octet pour le test et les préréglages. Comparer au coût de 20 à 27 octets d’une boucle éditable. | 48–60 |
-
-Les [écarts de phase](jam-campagne.fr.md#j57a) imposent un suivi par piste. La borne haute dépasse les 44 octets disponibles depuis A01 de 8 octets au rang 7 et de 16 au rang 9, hors contexte J79 et masque du Slicer. Le compactage expérimental de 16 octets change la disposition de Jam. Le requalifier avant usage. Les prototypes ne sont pas cumulés dans un binaire.
+| Structure et état mesuré | Disponible | Demande à arbitrer avant développement |
+|---|---|---|
+| `jam` · A01 4 076, B01 4 116 sur 4 120 | **4 octets** | J57 occupe 40 octets de plus, car le [décalage des pistes](jam-campagne.fr.md#j57a) interdit un compteur commun. J52a réemploie les quatre emplacements Cycle, J72a et les préréglages J59a visent zéro octet. |
+| Même `jam`, autres demandeurs | **Les mêmes 4 octets** | J28a environ 2 hors gestion du geste. J39 1, J41 au moins 2, J66 2, J61 et J62 4 chacun, J29 4 avant suivi de route, J69 au moins 5 avant journaux. J61 peut aussi demander un masque de 8. Ne pas les cumuler. Les 16 octets du compactage expérimental restent à requalifier. |
+| `thin_state` · 2 088 dans la modulation | Aucun espace supplémentaire démontré | B02 p2 réemploie les deux plans exclusivement pour J58a. J79a proposerait 4 octets de graine hors Jam plus contexte, J60a environ 4 pour l’évolution hors Jam. Prouver l’emplacement et la coexistence avant développement. |
+| `cfw_mod` · 9 884 dont Jam et Thin | Marge à mesurer par profil | J55 estime 4 octets hors Jam. Les lignes de menu ordinaires ajoutent aussi un objet de 96 octets hors Jam par ligne. `mod_save` reste à 2 376. |
+| `cfw_state` · 232 sur 256 | 24 octets bruts | Aucune attribution. Vérifier l’alignement et la disposition au redémarrage avant tout déplacement. |
+| Slicer | Aucune marge démontrée pour J65 | Comparer le masque de 8 octets à un encodage local vérifié sur tous les accès de Shuffle. |
+| Pile et mémoire temporaire | Aucun transfert entre budgets | Le menu A01 emploie un tampon local de 28 octets. Vérifier la profondeur maximale simultanée, interruptions incluses. Le corps de copie Pulses de 2 432 octets reste indisponible pendant une copie. |
 
 ## Versions intermédiaires
 
@@ -108,7 +105,7 @@ Les modules désignent les fichiers de [cfw/src](../cfw/src) sans extension. **A
 | J25 | P0 | 2 | S2 | Remixer sans déplacer le rythme | `slicer` | J31 | Shuffle · signature et aperçu pour J65 | Undo et Redo identiques, pas tenu |
 | J26 | P0 | 2 | M2 | Changer un kit en gardant les exceptions | `fixed` | J24M | Fixed · marqueur partagé J27 | Anciens projets, Undo, réouverture |
 | J27 | P0 | 2 | M3 | Relance locale du filtre | `mod+lfoui` | J24M | TRG · phase locale pour J54 | Drift long, 32 couples, piste voisine |
-| [J28](slices/j28.fr.md) | P1 | 3 | M2 | Tendre la phrase au toucher | `jam+hooks` | MIDI,J43a | Sur Length, essayer Shift puis BG tenu et un facteur de durée MIDI. | Relâcher, Stop, page, Save sans effet |
+| [J28](slices/j28.fr.md) | P1 | 3 | M2 | Tendre la phrase au toucher | `jam+hooks` | MIDI,J43a | Sur Length, vérifier les relâchements avant toute attribution. | Relâcher, Stop, page, Save sans effet |
 | [J29](slices/j29.fr.md) | P2 | 2 | M3 | Animer un synthé externe | `jam+midifx` | J24M | Garder Motion tenu en colonnes 13 et 14. Différer le CC continu. | Jack et USB, doublons, Off prioritaires |
 | J30 | P3 | 2 | L3 | Moduler une macro interne | `mod+synthed` | + | a · destination Matrix, verrous du patch | Changer de patch sans valeur résiduelle |
 | J31 | P0 | 3 | M3 | Écouter avant de placer | `slicer` | J24M | Pads · lecteur résident pour J25 et J65 | Avant Play, rechargement, DMA |
@@ -135,7 +132,7 @@ Les modules désignent les fichiers de [cfw/src](../cfw/src) sans extension. **A
 | [J52](slices/j52.fr.md) | P1 | 2 | S2 | Faire monter la basse par tour | `jam+jam_chord` | MIDI | Ajouter des styles Up et Down après contrôle de Repeat et Live Rec. | 15 contre 16, hauteur libérée correcte |
 | J53 | P4 | 1 | L3 | Transformer le jeu entrant | `hooks+midifx` | J42b,J24M | a · une route isolée et suivi des fins | Perte d’horloge, déconnexion sans retour |
 | J54 | P3 | 1 | M3 | Accentuer une seule frappe | `mod+jam` | J27 | a · profondeur volatile avant tout verrou écrit | Pas et phases voisins intacts |
-| [J55](slices/j55.fr.md) | P2 | 3 | M3 | Passer entre deux textures | `mod+jam` | J28a | Essayer une source manuelle dans Matrix Sample. Sortir rend la base. | Extrêmes et retour, CC seulement après J29 |
+| [J55](slices/j55.fr.md) | P2 | 3 | M3 | Passer entre deux textures | `mod+jam` | J28a | Vérifier Shift et la sélection avant une source manuelle dans Matrix Sample. Sortir rend la base. | Extrêmes et retour, CC seulement après J29 |
 | J56 | P3 | 1 | L3 | Enchaîner des sections | `jam+hooks` | — | a · arbitre à la frontière de variation | Deux variations non vides, manuel prioritaire |
 | [J57](slices/j57.fr.md) | P1 | 3 | S2 | Relancer un groove tous les quatre tours | `jam` | J43a | Automatisme sur un quatrième tour. Signaler séparément la fin de la tenue manuelle. | Manuel prioritaire, Stop et redémarrage |
 | [J58](slices/j58.fr.md) | P1 | 3 | M2 | Varier la basse sans perdre son vocabulaire | `rnd+thin` | — | Une piste, Type en butée, dose puis Save du plan publié. | Jack, Undo, Redo. Sortie de page neutre |
