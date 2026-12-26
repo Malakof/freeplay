@@ -31,6 +31,8 @@ The virtual Play+ passed **26 of 26 stereo checks** covering both directions of 
 
 ## Later C17 emulator checks
 
+The same 13 linked scenarios passed again on [C18](jam-campagne.en.md#c18).
+
 The [direct ARM test](../cfw/tests/test_j33_thresholds.py) checked all 16 starting levels on Play+ and both original Play profiles with resident mono samples, plus a stereo case on Play+. With the four peaks above, turning **Sample Start** right from level 16 reached 1. Turning left twice brought it back to 16, then 12. The input handlers used the detected peaks without reading the sample again. Waveform drawing and pad audition were outside this test.
 
 With a usable proposal, a press at 499 ms stayed blocked even when held through 500 ms. A fresh press at 500 ms applied the cuts and left the steps unchanged. In this build, **Shift + Back** restored the original cut list. Silence kept **APPLY** unavailable.

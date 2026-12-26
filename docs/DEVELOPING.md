@@ -34,6 +34,22 @@ PlayPlus_v1.3.0.ppf
 stock_firmware/PolyendPlay_v1.6.0.ppf
 ```
 
+## C18 source preview
+
+Use a fresh checkout of `jam-c18-preview.1` or the matching source archive and follow [Setting up](#setting-up). Supply your own official inputs locally. Keep all generated files private and use only the emulator. No hardware installation is supported for this preview. Run the following commands from the repository root. See [Testing](#testing) for a virtual panel example.
+
+```sh
+. .venv/bin/activate
+export CC=clang CFW_RELEASE=1
+export PYTHONPATH="$PWD/cfw/vdev:$PWD/cfw/tests:$PWD/cfw/tools"
+python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/c18/playplus-1.3.0
+python3 cfw/tools/build.py cfw/targets/play-1.6.0-k66/target.json --out cfw/build/c18/play-1.6.0-k66
+python3 cfw/tests/test_j33_thresholds.py cfw/build/c18
+python3 cfw/tests/test_j48_meters.py cfw/build/c18
+```
+
+The second build contains both original Play profiles. Keep the link maps with the local files and compare the build reports with the [C18 results](jam-campagne.en.md#c18). Give each profile, image and panel test a separate virtual card and boot snapshot. Never reuse a snapshot from another revision. The following J19 instructions reproduce the older public beta.
+
 ## Building
 
 Use the [J19 Beta 1 sources](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) or check out `jam-j19-beta.1` in a clean clone of `Malakof/freeplay` to reproduce the [reference hashes](jam-j19.en.md#reproduce-the-checks). You can build either target independently. From the repository root, activate the environment and run the command for your device.

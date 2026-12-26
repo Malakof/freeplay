@@ -625,7 +625,7 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 ## Combined build checks
 
-Development images are for emulation. The public test release is still J19. Factory runs, board measurements and listening are separate from synthetic project tests. A new Jam project can depend on Jam features.
+Development images are for emulation. [C18 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1) follows the J19 beta. Factory runs, board measurements and listening are separate from synthetic project tests. A new Jam project can depend on Jam features.
 
 ### C06 follow-up
 
@@ -760,6 +760,8 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 - Universal Play SHA-256 `24f1b5d4dc4df37f0fc95faadf660cb146699e82b9714e9e5ed28bb49f0ac19a`
 
 ### C18
+
+All 18 targeted virtual panel runs passed across Play+, Play RT and Play K66. They covered Motion, tempo, HAND, Invert, variation cancellation and the preview test for J38. The separate USB exercises passed 45 checks on Play+, 45 on RT and 42 on K66, including a short quiet take with a zero overflow count on each profile. This does not rule out gaps. The accelerated MIDI test completed 1,938 cycles and 1,240,320 audio blocks per profile. The [Beat threshold test](../cfw/tests/test_j33_thresholds.py) passed 13 scenarios in total. The release-mode rebuild from a clean source archive produced byte-identical Play+ and universal Play files. The 10 toolchain checks, two watchdog tests, 15 Play+ interrupt tests and ARM font checks passed. The full regression campaign, factory project replays and physical measurements are separate from these results.
 
 [Source](https://github.com/Malakof/freeplay/commit/fe83a5f954dd0943e49a5627bd7c65f3bc9d281c) · [Guide](jam-j48.en.md#following-a-quiet-return) · [Private Play+ kit](jam-c18-install.en.md)
 
