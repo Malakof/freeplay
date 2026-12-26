@@ -20,7 +20,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J21 | P0 | Hits Mirror | Implemented | Reversal without losing the phase after a chord or a rest. Check every note end |
 | J22 | P0 | Repeat and Follow | Implemented | One touch, one write. Previous source playable, even if its hit has been moved |
 | J23 | P0 | Unipolar LFO and signed depth | Implemented | Sine, Drift, MAP and Retrig. Reread the old assignments |
-| J24 | P2 | Accessible palettes | Prototype | [J24 design note](slices/j24.en.md) · Implemented for the Jam markers. Legibility on the device remains to be checked. |
+| J24 | P2 | Accessible palettes | Tested on all three emulated profiles | [J24 design note](slices/j24.en.md) · Implemented for the Jam markers. Legibility on the device remains to be checked. |
 | J31 | P0 | Preview and placement, prerequisite for J25 | Tested on all three emulated profiles | Initialise the pads before Play and after reloading. Cancel PLACE, then check Undo |
 | J25 | P0 | Slice Shuffle | Tested on all three emulated profiles | Stable preview and a single Undo of the assignments, without changing the steps or the cuts |
 | J26 | P0 | [Fixed Sample](jam-j26.en.md) | Prototype | Existing and future steps, exceptions, preview, Undo and recall |

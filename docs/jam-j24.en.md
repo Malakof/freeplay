@@ -30,6 +30,14 @@ Only the Jam indicators change. The blue side selection, playhead, Matrix, synth
 2. Move the cursor one more click to uncover both positions. Add three hits with **Shift + Track Length**. Compare the three palettes without editing the steps. **Shift + Move left** cancels the preview.
 3. Choose **Default** to restore the usual indicators. The choice lasts for the session and returns to **Default** on restart. The option makes no project edits and needs no Undo.
 
+## What the emulator checked
+
+On all three **C02-p2** [virtual panels](../cfw/tests/vdev_palette.py), the menu cycled through Red-Green, Blue-Yellow and Default during a Pulses preview. The pinned hit and pinned rest changed colour while the cursor stayed white. Returning to Default restored all 16 pad colours. The 64 steps on that track and the 2,376 bytes of project settings stayed identical.
+
+On **C18-p1**, the [linked ARM check](../cfw/tests/test_j24_restart.py) ran the menu callback with a simulated selection. Opening a different project kept the palette. Running the display boot hook with Red-Green or Blue-Yellow still in memory restored the Default index on Play+, Play RT and Play K66. Separate snapshots from normal virtual boots showed the initial Default setting before any palette selection. The check used simulated allocations and files. It did not run a full restart from the reset vector after changing the palette.
+
+The test called the LED hook directly and recorded the primary RGB value passed to the LED driver for Pulses, Groove, Phrase and Perform. The selected side pad stayed blue. Ordinary lock steps stayed dim on sample rows 1, 2, 5 and 6. Muting one of two lit rows dimmed only its Perform flash in the matching bank. For moved hits and locks, the [preview check](../cfw/tests/test_j24_palette.py) compared the RGB values returned by `cfw_preview_led` with expected values. It used fixed reference colours for the J19 defaults and did not exercise the full preview display path.
+
 ## Hardware check required
 
 The [RGB test](../cfw/tests/test_j24_palette.py) compares commands sent to the LEDs. It cannot measure physical brightness. On each board, compare bright and dim pairs in stage lighting and daylight, then check Perform indicators with and without mute, ideally with affected musicians. Physical LED readability still needs validation.

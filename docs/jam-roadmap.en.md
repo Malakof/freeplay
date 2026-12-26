@@ -11,8 +11,8 @@
 | Where things stand | Count | Features | What remains |
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
-| Tested on all three emulated profiles | 12 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
-| Prototypes on main | 13 | LED palettes, Fixed Sample, LFO TRG, note releases, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md) and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
+| Tested on all three emulated profiles | 13 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
+| Prototypes on main | 12 | Fixed Sample, LFO TRG, note releases, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md) and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
 | Under study | 31 | 1 P1, 7 P2, 12 P3, 11 P4 | See every remaining feature [below](#priorities-by-lot). |
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
@@ -31,7 +31,7 @@ Start with the [reliability rows](#priorities-by-lot). A passing test on one par
 |---|---|---|
 | [J44 · Project recall](jam-j44.en.md) | C17 read settings, used defaults when settings were missing and wrote the expected 2,376 bytes on Save As. | An older working copy can have the same project name. The reader must preserve the newer project and unknown data. |
 | [J42 · Note endings](jam-j42.en.md) | The B2R exercise released both notes at block 396. | A fifth interrupted group can displace an earlier one. Check Echo alone and Stop under load. |
-| [J24 · LED palettes](jam-j24.en.md) | C17 sent the expected RGB commands, including locks and mute. | Check restart behaviour in the emulator. Only a physical panel can establish brightness and readability. |
+| [J35 · Beat on Play](jam-j35b.en.md) | C18 tested the threshold control with short resident mono samples on both original Play profiles. | Check different sample rates, loading during playback and clock deadlines. |
 
 ## Emulator results
 
@@ -51,6 +51,7 @@ The table names the build used for each check. A panel test uses virtual control
 | [J55 · HAND](jam-j55.en.md) | C17 checked [202 positions per profile](../cfw/tests/test_j55_hand.py), endpoints, route changes and return after a simulated voice swap. The [virtual panel](../cfw/tests/vdev_j55_hand.py) exercised a selected Sample row. | Listen to pitch and envelope changes. Verify timing on the instrument. This result excludes continuous MIDI control. |
 | [J65 · Slicer pins](jam-j65.en.md) | C17 checked [50 rerolls](../cfw/tests/test_j65_pins.py), slice counts, blocked swaps and one Undo entry. The [C10 panel](../cfw/tests/vdev_j65_pins.py) checked held clicks, refusal on changed sources and Undo. | Check pad contrast and audio continuity during repeated edits on the instrument. |
 | [J33 · Beat thresholds](jam-j33.en.md) | On C17, [Sample Start](../cfw/tests/test_j33_thresholds.py) passed 13 linked scenarios across the three profiles. The control wrapped from 16 to 1 without reading the sample again. Holding a press from 499 ms did not apply the cuts. A fresh press at 500 ms did, and Undo restored them. | Check the knob, display timing and transient placement on a device. Drawing and audition were outside the read count. |
+| [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked) | The C02 panel cycled through the three palettes during Pulses. C18 [restored Default](../cfw/tests/test_j24_restart.py) at the display boot hook with either alternate palette in memory. LED commands distinguished locks, selection and mute. Separate C18 boot snapshots showed Default. | Run a full restart after making a selection. Compare adjacent rows and locks in daylight and stage light on each physical panel. |
 
 ## Parallel work
 
@@ -72,10 +73,10 @@ The 37 items that were under study at the start of this round are grouped below.
 |---|---:|---:|---:|---|
 | P0 · Reliability | 14 | 0 | 4 | 4 implemented, 5 tested on all three emulated profiles, 1 needs board measurements |
 | P1 · Live play | 9 | 1 | 5 | 3 tested on all three emulated profiles |
-| P2 · Extensions | 12 | 7 | 3 | 2 tested on all three emulated profiles |
+| P2 · Extensions | 12 | 7 | 2 | 3 tested on all three emulated profiles |
 | P3 · Specific uses | 15 | 12 | 1 | 2 tested on all three emulated profiles |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **31** | **13** | **18** |
+| **Total** | **62** | **31** | **12** | **19** |
 
 **Reading progress.** A prototype is already on `main`. Its row names the behaviour that passed and the next check or fix. An item under study may have a working part while the main use case is still missing. [Emulator results](#emulator-results) identify the exact behaviour and build tested on all three profiles. The final combined build and physical checks are separate. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -187,7 +188,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J21 | P0 | Implemented | 1 | S1 | Answer a bass line | `jam` | J24M | Hits Mirror · Line phase | Chord, rest, right release |
 | J22 | P0 | Implemented | 2 | S1 | Reliable copy and linked fill | `jam` | J24M | Repeat · single touch, Follow template | Two detents, one copy, Undo |
 | J23 | P0 | Implemented | 3 | S1 | Open or close a filter | `mod` | J24M | TRG and Matrix · signed depth | Old project remains bipolar |
-| [J24](slices/j24.en.md) | P2 | Prototype | 2 | S2 | See protected steps | `jam+colors` | J24M | The [C17 palette check](../cfw/tests/test_j24_palette.py) compares RGB commands. Verify the default after a restart, then compare locks, muted pads and adjacent tracks in stage light and daylight. | Three palettes, physical LEDs |
+| [J24](slices/j24.en.md) | P2 | Tested on all three emulated profiles | 2 | S2 | See protected steps | `jam+colors` | J24M | [Palette and restart checks](jam-j24.en.md#what-the-emulator-checked) cover the default and LED driver commands. Check a full restart and visibility on each board. | Three palettes, physical LEDs |
 | J24M | P0 | Hardware required | 3 | M3 | Avoid dropouts and overload | `jam+mod` | — | Bench · peaks, stack, per-port events | Measure all three boards under load |
 | J25 | P0 | Tested on all three emulated profiles | 2 | S2 | Remix without moving the beat | `slicer` | J31 | [Shuffle](jam-j25.en.md) editing, held-step refusal and repeatable Undo and Redo. Check audio continuity during edits. | Same Undo and Redo, held step |
 | J26 | P0 | Prototype | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | [Fixed](jam-j26.en.md) passed exceptions and history on C02. Open an older project with populated ERODE values, edit, undo, save a copy and reopen it. | Old projects, Undo, reopen |
