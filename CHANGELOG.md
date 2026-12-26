@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- [Play+ synth tests](docs/jam-j78.en.md) show which later edits Undo can discard. The [external control study](docs/jam-j49.en.md) checks which pads reach the local scene handler.
 - [LFO tests](docs/jam-j45.en.md) exercise all 448 routes and show a limit when restoring a clipped value. [Accent response](docs/jam-j76.en.md) tests the timing of one forced echo.
 - [Motion on Jack and USB](docs/jam-j29.en.md) explains when controller values return to their starting point. [Capturing a pass](docs/jam-j69.en.md) compares a full track with the notes in the last beat.
 - [High notes and sample boundaries](docs/jam-j36.en.md) documents missed frames under controlled refill schedules, envelope restarts and a single grain simulated on a computer.
