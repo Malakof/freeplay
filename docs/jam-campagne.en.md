@@ -633,6 +633,16 @@ The [C22 build](#c22) is being tested in emulation. The previous [source preview
 
 Nine features completed their emulator checks. [Fixed Sample](jam-j26.en.md) and [project recovery](jam-j44.en.md) cover older sets. [Beat](jam-j35b.en.md) discards stale cuts. [Echo and ARP](jam-j42.en.md) handle releases after Stop. [Auto Fill](jam-b01.en.md) restarts the count on Play. [Vary](jam-c0r.en.md) and [Previous](jam-j79.en.md) keep session history available. [Pulse Avoid](jam-j61.en.md) and [Stack](jam-j62.en.md) publish the rhythm and the Fill policy together.
 
+**Existing projects.** The [factory test](../cfw/tests/vdev_factory_projects.py) passed 63 openings on isolated virtual cards. Play+ opened 27 projects and each original Play profile opened the 18 shared projects. These are opening and file integrity checks. Sound still needs a listening test. New and the first Save under the default name passed on each profile.
+
+**Recovery.** All three virtual instruments started from power-on with a synthetic project and an older working copy, displayed **Project chosen** and left both settings files intact during the idle check. The separate [30-second boundary test](../cfw/tests/test_j44_recovery.py) injected the clock and the file states. [Fixed Sample](../cfw/tests/vdev_j26_erode.py) used an injected legacy project, real panel edits, Save As and a fresh virtual reopen. No physical card was accessed.
+
+**Performance controls.** All 16 Vary and Previous scenarios and 16 MIDI scenarios passed. The three A/B comparisons sent 90 matched Jack note pairs. [Pulse publication](../cfw/tests/test_j61_publication.py) checked 144 changes per profile. Six transitions exposed a mixed decision in C18. None did in C22. A separate [Stack sweep](../cfw/tests/test_j62_stack.py) checked 33,288 maps per profile.
+
+**MIDI load.** The accelerated stress test ran 1,938 cycles and 1,240,320 audio blocks on each profile, just over one simulated hour. The Jack output delivered 15,502 note pairs and USB delivered 15,501 on each profile. The original K66 UART driver delivered all 831 bytes of the separate burst test in order.
+
+**Reproduction.** A second build from a clean Git archive matched both images byte for byte. All ten tool tests, including the comparison with LLD, both watchdog tests and the three font checks passed.
+
 **Scope.** The three virtual profiles used separate boot states and virtual cards. No physical device or listening test was involved. Keep a backup of both project and workspace. Format versions cannot date edits. Read the [recovery warnings](jam-j44.en.md#what-happens-at-restart) before testing a downgrade.
 
 **Build.** The two release images passed 7, 7 and 9 emulated checks on Play+, Play RT and K66 respectively. All modified bytes fell inside declared regions. With the new controls off, all 7,800 C05 reference outputs per profile matched. The comparison with J19 covered 1,792 LFO combinations and 1,536 USB audio blocks per profile.

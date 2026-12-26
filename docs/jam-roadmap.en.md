@@ -19,7 +19,7 @@
 
 **Latest change.** C22 completes the emulator checks for nine features. See [project recovery](jam-j44.en.md#what-happens-at-restart) before switching from an older build.
 
-**Compatibility.** C18 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C14](jam-campagne.en.md#c14) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C22 opened 27 factory projects on Play+ and the 18 shared projects on each original Play profile. Missing Jam settings use neutral defaults. A new Jam project may depend on features absent from the original firmware. Use copies for all tests.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Check [Vary with held steps](jam-c0r.en.md#boundaries) and a note that follows [Repeat](jam-b2r.en.md). If **Project chosen** appears, [preserve both copies](jam-j44.en.md#what-happens-at-restart) before doing anything else.
 
