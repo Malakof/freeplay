@@ -21,25 +21,25 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J22 | P0 | Repeat and Follow | Implemented | One touch, one write. Previous source playable, even if its hit has been moved |
 | J23 | P0 | Unipolar LFO and signed depth | Implemented | Sine, Drift, MAP and Retrig. Reread the old assignments |
 | J24 | P2 | Accessible palettes | Prototype | [J24 design note](slices/j24.en.md) · Implemented for the Jam markers. Legibility on the device remains to be checked. |
-| J31 | P0 | Preview and placement, prerequisite for J25 | Prototype | Initialise the pads before Play and after reloading. Cancel PLACE, then check Undo |
-| J25 | P0 | Slice Shuffle | Prototype | Stable preview and a single Undo of the assignments, without changing the steps or the cuts |
+| J31 | P0 | Preview and placement, prerequisite for J25 | Tested on all three emulated profiles | Initialise the pads before Play and after reloading. Cancel PLACE, then check Undo |
+| J25 | P0 | Slice Shuffle | Tested on all three emulated profiles | Stable preview and a single Undo of the assignments, without changing the steps or the cuts |
 | J26 | P0 | [Fixed Sample](jam-j26.en.md) | Prototype | Existing and future steps, exceptions, preview, Undo and recall |
 | J27 | P0 | [LFO TRG](jam-j27.en.md) | Prototype | Two tracks, one source, only one phase restarted |
 | J28 | P1 | Temporary MIDI gate | Tested on all three emulated profiles | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
 | J29 | P2 | LFO to CC | Under study | [Motion](jam-j29.en.md) stays silent after a refusal, even if a route becomes available. Check continuous control on both ports. |
 | J30 | P3 | LFO to internal Play+ macros | Under study | One destination, then other engines. Test locks, patch, internal modulation and manual return |
-| J32 | P0 | Undo for cuts and APPLY | Prototype | Restore the boundaries and the associated steps together |
+| J32 | P0 | Undo for cuts and APPLY | Tested on all three emulated profiles | Restore the boundaries and the associated steps together |
 | J33 | P0 | Distinct Beat sensitivities | Prototype | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
 | J34 | P2 | Progressive Beat beyond 256 KiB | Under study | [Beat at 170 BPM](jam-j34.en.md) · All nine windowed signals match at 16 thresholds in isolation. Playback still needs reliable access to the whole sample. |
 | J35 | P3 | Beat on Play RT and K66 | Prototype | [Beat on Play](jam-j35b.en.md) uses resident mono samples. Verify sample loading and cuts under audio load. |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
 | J37 | P3 | Loop Start, Loop End and fade | Under study | Click-free joins and recall of the points per project |
 | J38 | P4 | Additional CC banks | Under study | [Bank and audition tests](jam-j38.en.md#can-i-reach-a-second-set-of-controls) on the C17 emulator candidate. A slot keeps its value when the channel mapping changes. Verify the receiver before changing assignments. |
-| J39 | P2 | Selection on the Loop take | Prototype | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
+| J39 | P2 | Selection on the Loop take | Tested on all three emulated profiles | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
 | J40 | P3 | Extended MIDI history | Under study | [Check 32 shared slots](jam-j40.en.md). A late release from an evicted note can shorten a newer note of the same pitch and channel. |
 | J41 | P2 | Perform combinations | Under study | [Echo hands over to Loop](jam-j41.en.md) without a late Echo release. Playing both effects together remains open. |
 | J42 | P0 | Note ends and J19 limits | Prototype | [Step ARP](#j42a) then [inversions in A01](#a01). Separate the channels if the receiver cuts identical notes. |
-| J43 | P0 | Menu ergonomics | Prototype | [Identification](#j43), control groups and contextual messages [A01](#a01). |
+| J43 | P0 | Menu ergonomics | Tested on all three emulated profiles | [Identification](#j43), control groups and contextual messages [A01](#a01). |
 | J44 | P0 | Compatibility then preferences | Prototype | [Old formats](#j44a), neutral defaults and [project protection](#a01). J44b waits for the first justified recall. |
 | J45 | P3 | Eight LFOs and Multi LFO | Under study | Two banks, store the source per track and check the four original LFOs |
 | J46 | P4 | Granular | Under study | One resident track, bounded grains. Density, position, spread, direction, length, envelope and modulation |
@@ -51,7 +51,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J52 | P1 | Cycles per scale degree | Prototype | [Design](slices/j52.en.md) · [C02](jam-c02.en.md) includes [four styles by degree](jam-j52.en.md). Check sustained unisons and scale transitions. |
 | J53 | P4 | Incoming MIDI transformation | Under study | Pulses without a feedback loop, stop on clock loss |
 | J54 | P3 | Per-step LFO | Under study | Temporary triggering and depth without moving the other phases |
-| J55 | P2 | A/B scenes | Prototype | [HAND](jam-j55.en.md) uses a zero-depth Matrix source on one Sample track. Verify physical control feel, pitch and envelope response. |
+| J55 | P2 | A/B scenes | Tested on all three emulated profiles | [HAND](jam-j55.en.md) uses a zero-depth Matrix source on one Sample track. Verify physical control feel, pitch and envelope response. |
 | J56 | P3 | Follow Actions | Under study | [Cancel a queued variation](jam-j56-cancel.en.md) before the track wraps. Automatic section changes remain open. |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Prototype | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
 | J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C06 preserves Redo](jam-c0r.en.md) at 0% on both rows of the open Vary editor. Save at home remains a risk. |
@@ -61,7 +61,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J62 | P2 | Stack and Fill Stack | Prototype | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
 | J63 | P4 | XY rhythm map | Under study | [Compare the four corners and centre](jam-j63.en.md) and check the independent densities of kick, snare and hi-hat. With zero chaos, the reverse path returns to the pattern |
 | J64 | P3 | Markov · note transitions | Tested on all three emulated profiles | [Vary Links](jam-j64-links.en.md) works with Previous and Run. Compare the results with ordinary Vary on hardware. |
-| J65 | P1 | Shuffle per slice role | Prototype | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
+| J65 | P1 | Shuffle per slice role | Tested on all three emulated profiles | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
 | J66 | P2 | Melodic response between tracks | Under study | [Two independent tracks](jam-j66.en.md) kept their order at 224 simultaneous attacks. No pitch response is active yet. |
 | J67 | P2 | Energy · gradual entry of tracks | Under study | [J67 design note](slices/j67.en.md) · Postponed. First use Mute and Solo to bring tracks in and take them out. |
 | J68 | P3 | Wander · scene movement | Under study | Move bounded parameters then return with Home immediately or over 1, 2, 4 or 8 bars. Take back control mid-journey |
