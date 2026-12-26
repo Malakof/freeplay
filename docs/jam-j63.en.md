@@ -8,6 +8,8 @@ With **Fill Mutate** or **Fill XY** selected, prepare a draft as described below
 
 Use the [physical Fill key](../README.md#new-fill-and-randomize-types) when you want to write notes. The first press opens the editor. A second press applies the selected generator, which can replace or clear steps. Try this on a spare track. To keep the draft instead, [copy it to an empty variation](jam-j22.en.md#keep-a-copy).
 
+<p><a href="../screens/jam/j75-held.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j75-held.png" width="50%" align="top" alt="Fill Mutate · Touch held" title="The temporary five-hit draft is active. You can release Shift while your finger stays on Chance. The physical Fill key opens a separate editor."></a><a href="../screens/jam/j75-released.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j75-released.png" width="50%" align="top" alt="Fill Mutate · Touch released" title="Lifting your finger from Chance restores the one written hit. Trigger the same draft again without changing the seed."></a></p>
+
 ## Mutate one hit
 
 1. On a spare Sample track, put a short sound on step 1 and set the length to 16. Choose **Menu → Jam → Pulse Tools → Mutate**. Return to the grid, select the whole track and release the pads.
