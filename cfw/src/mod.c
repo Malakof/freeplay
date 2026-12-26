@@ -1177,11 +1177,8 @@ void cfw_mod_tick(void *app)
     if (pv->magic != VIEW_MAGIC || pv->wmode != WMODE_LFO)
         m->ui.opened = 0;
     if (pv->wmode == WMODE_LFO && cfw_view_alive(pv) && m->ui.scr) {
-        if (!m->ui.opened) {
-            m->ui.opened = 1;
-            m->ui.held = 0;
+        if (!m->ui.opened) /* fallback if the UI state was reset while open */
             cfw_lfo_opened(ctrl);
-        }
         cfw_lfo_close_if_left(m->ui.scr);
         if (pv->wmode == WMODE_LFO && cfw_lfo_due())
             ui_anim(pv->disp, (u32)pv->slot); /* in step with stock's frames */

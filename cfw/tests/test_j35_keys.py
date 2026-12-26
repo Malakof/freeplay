@@ -410,9 +410,214 @@ def project_check(root, profile):
     print(profile, count, 'Open before/during key pairings and exact settings PASS', flush=True)
 
 
+def lfo_check(root, profile):
+    # Reopen through the actual menu update, with a synthetic display and
+    # a real mod tick on either side of the press. No frame-rate assumption.
+    from test_j23_lfo import Probe, AMOUNT
+
+    p = Probe(root, profile)
+    default = p.load()
+    e, b, symbols = p.e, p.b, p.sym
+    ram = b.sym('cfw_ram')
+    mx = p.call('cfw_mod_ui')
+    menu, sub, disp, slots, widget = (0x20024000 + i * 256 for i in range(5))
+    e.w32(ram + 8, 0x56494557)
+    e.w8(ram + 51, 1)
+    e.w32(menu + b.SCR_DISP, disp)
+    e.w32(menu + b.SCR_SUBMENU, sub)
+    e.w8(menu + b.SCR_VISIBLE, 1)
+    e.w32(sub + b.SUBMENU_BUILDER, symbols['cfw_menu_build_lfo'])
+    e.w32(disp, e.fake_vtable({b.DISP_CREATE: (lambda *_: 0, 'create'),
+                               b.DISP_SHOW: (lambda *_: 0, 'show')}))
+    e.w32(disp + b.DISP_TABLE, slots)
+    e.w32(slots, widget)
+    e.w32(p.app + b.APP_CTRL + b.CTRL_SEL + b.SEL_TRACKS, 1)
+    e.stub(b.sym('fw_menu_screen_update'), lambda *_: 0)
+    e.stub(b.sym('fw_menu_back'), lambda *_: 0)
+    for symbol in ('cfw_lfo_due', 'cfw_slots_show', 'cfw_menu_toast'):
+        e.stub(symbols[symbol], lambda *_: 0)
+    e.stubs[symbols['cfw_view_alive'] & ~1] = (lambda *_: e.r8(ram + 49) == LFO, 'LFO visible')
+    if 'cfw_ext_ok' in symbols:
+        e.stub(symbols['cfw_ext_ok'], lambda *_: 1)
+
+    def tick():
+        e.w32(b.sym('fw_millis'), e.r32(b.sym('fw_millis')) + 20)
+        p.call('cfw_mod_tick', p.app)
+
+    def enter(tick_away=True, matrix=False):
+        e.w8(ram + 49, PAGE)
+        if tick_away:
+            tick()
+            assert not e.r8(mx + 6)
+        p.call('cfw_menu_screen_update', menu)
+        assert e.r8(ram + 49) == LFO and e.r8(mx) == int(matrix)
+        assert e.r32(mx + 28) == menu and not e.r8(mx + 4)
+
+    def key(edge, k=b.BTN_BOT):
+        assert p.call('cfw_lfo_input', b.IN_KEY, k, edge)
+
+    for early in (False, True):
+        enter()
+        if not early:
+            tick()
+        key(b.IN_PRESS)
+        assert e.r8(mx + 4)
+        tick()
+        assert e.r8(mx + 6) and e.r8(mx + 4)
+        key(b.IN_RELEASE)
+        assert not e.r8(mx + 4) and e.r8(mx) == 1
+    for tick_away in (False, True):
+        enter()
+        tick()
+        key(b.IN_PRESS)
+        key(b.IN_PRESS, b.BTN_BACK)
+        assert e.r8(mx + 4)
+        enter(tick_away)
+        tick()
+        key(b.IN_RELEASE)
+        assert not e.r8(mx + 4) and not e.r8(mx)
+    assert e.mu.mem_read(p.save, len(default)) == default
+    enter()
+    key(b.IN_PRESS)
+    tick()
+    assert p.call('cfw_lfo_input', b.IN_KNOB, 1, 1)
+    key(b.IN_RELEASE)
+    assert not e.r8(mx + 4) and not e.r8(mx)
+    assert e.mu.mem_read(p.save, len(default)) == default[:AMOUNT + 2] + bytes([50]) + default[AMOUNT + 3:]
+    print(profile, 'Map before/after first tick, re-entry and mapped knob PASS', flush=True)
+
+    # Test the first control event of the new panel with a different old
+    # focus. A touch on an unmapped target sets it to +50, and a touch on
+    # a mapped target clears it. Only the newly selected row may change.
+    def select(mask):
+        for app in (p.app, b.sym('fw_app_obj')):
+            e.w32(app + b.APP_CTRL + b.CTRL_SEL + b.SEL_TRACKS, mask)
+
+    for old, new in ((0, 29), (48, 0), (48, 29), (0, 0)):
+        for early in (False, True):
+            select(1)
+            enter()
+            tick()
+            select(2)
+            a = bytearray(default)
+            a[AMOUNT + 2], a[AMOUNT + 16] = old, new
+            e.write(p.save, bytes(a))
+            enter()
+            if not early:
+                tick()
+            key(b.IN_PRESS)
+            assert p.call('cfw_lfo_input', b.IN_TOUCH, 1, b.IN_PRESS)
+            tick()
+            assert p.call('cfw_lfo_input', b.IN_TOUCH, 1, b.IN_RELEASE)
+            key(b.IN_RELEASE)
+            a[AMOUNT + 16] = 0 if new else 50
+            actual = bytes(e.mu.mem_read(p.save, len(default)))
+            print(profile, 'early Map', early, old, new, '->', actual[AMOUNT + 2], actual[AMOUNT + 16], flush=True)
+            assert actual == bytes(a), (old, new, early, actual[AMOUNT + 2], actual[AMOUNT + 16])
+    print(profile, 'same target before and after the first tick PASS', flush=True)
+
+    # With no selected Sample rows, retain the previous focus. Otherwise
+    # a turn must edit every selected row, even on a direct Matrix entry
+    # and even if the previous panel closed without a background tick.
+    for matrix in (False, True):
+        for selected in (0, 2, 3):
+            for early in (False, True):
+                select(1)
+                enter()
+                tick()
+                select(selected)
+                builder = 'cfw_menu_build_matrix' if matrix else 'cfw_menu_build_lfo'
+                e.w32(sub + b.SUBMENU_BUILDER, symbols[builder])
+                a = bytearray(default)
+                a[AMOUNT + 2], a[AMOUNT + 16] = 28, 62
+                e.write(p.save, bytes(a))
+                enter(tick_away=False, matrix=matrix)
+                assert e.r8(mx + 9) == (selected or 1)
+                if not early:
+                    tick()
+                if not matrix:
+                    key(b.IN_PRESS)
+                assert p.call('cfw_lfo_input', b.IN_KNOB, 1, 3)
+                tick()
+                if not matrix:
+                    key(b.IN_RELEASE)
+                for row in (0, 1):
+                    if (selected or 1) & (1 << row):
+                        a[AMOUNT + 2 + 14 * row] += 3
+                assert bytes(e.mu.mem_read(p.save, len(default))) == bytes(a), (matrix, selected, early)
+                e.w32(sub + b.SUBMENU_BUILDER, symbols['cfw_menu_build_lfo'])
+    # Force only the opened flag low. This tests focus recovery in the
+    # tick handler without simulating a page change or a new Map tap.
+    select(2)
+    e.w8(mx + 6, 0)
+    e.w8(mx + 9, 1)
+    tick()
+    assert e.r8(mx + 6) and e.r8(mx + 9) == 2
+    print(profile, '12 LFO and Matrix turns, previous focus, two rows and tick fallback PASS', flush=True)
+
+    # Keep an unrouted Motion pad held across a change to the LFO page.
+    # A quick Map tap straddling the first tick must reach Matrix and must
+    # consume the Shift combination without forwarding a selection clear.
+    listener = p.app + b.APP_LISTENER
+    ctrl = p.app + b.APP_CTRL
+    sel = ctrl + b.CTRL_SEL
+    mode = 0x20028B00
+    e.w32(ctrl + b.CTRL_MODE, mode)
+    e.w32(ctrl + b.CTRL_STEP_MODE, 0x20028D00)
+    e.w32(ctrl + b.CTRL_MODE + 0x24, mode)
+    e.w8(sel + b.SEL_SYNTH_BANK, 1)
+    select(256)
+    e.w8(ram + 49, PAGE)
+    tick()
+    pads, buttons, messages, warnings = [], [], [], []
+    for name in ('cfw_ram_check', 'cfw_debug_input', 'cfw_tcol_input', 'cfw_about_input',
+                 'cfw_colors_input', 'cfw_usb_input', 'cfw_patch_input', 'cfw_art_input',
+                 'cfw_menu_input', 'cfw_browser_input', 'cfw_tap_key', 'cfw_is_step_grid',
+                 'cfw_iso_input', 'cfw_chance_input', 'cfw_home_track', 'cfw_held_steps',
+                 'cfw_pages_input'):
+        if name in symbols:
+            e.stub(symbols[name], lambda *_: 0)
+    e.stub(symbols['cfw_toast'], lambda cpu, ptr, *_: warnings.append(cpu.cstr(ptr)) or 1)
+    e.stub(b.sym('fw_in_pad'), lambda _, l, k, v, m: pads.append((k, v)) or 0)
+    e.stub(b.sym('fw_in_button'), lambda _, l, k, v, m: buttons.append((k, v)) or 0)
+    for port in ('jack', 'usb'):
+        e.stub(b.sym('fw_midi_' + port), lambda _, address, data, *_a: messages.append(data) or 0)
+    mfx = e.alloc(4096)
+    e.write(mfx, bytes(4096))
+    e.w32(mfx, 0x4D465831)
+    e.w32(mfx + 8, 22050)
+    e.w32(ram + 0x9C, mfx)
+
+    def audio():
+        for _ in range(8):
+            p.call('cfw_mfx_tick')
+
+    before = bytes(e.mu.mem_read(p.save, len(default)))
+    p.call('cfw_in_pad', listener, 32, b.IN_PRESS, 0)
+    assert warnings == ['No MIDI route'], warnings
+    audio()
+    enter()
+    p.call('cfw_in_button', listener, b.BTN_BOT, b.IN_PRESS, 0)
+    assert e.r8(mx + 4)
+    p.call('cfw_in_button', listener, b.BTN_SHIFT, b.IN_PRESS, 0)
+    audio()
+    tick()
+    p.call('cfw_in_button', listener, b.BTN_BOT, b.IN_RELEASE, 0)
+    assert e.r8(mx) == 1 and not e.r8(mx + 4)
+    p.call('cfw_in_button', listener, b.BTN_SHIFT, b.IN_RELEASE, 0)
+    p.call('cfw_in_pad', listener, 32, b.IN_RELEASE, 0)
+    audio()
+    assert e.r32(mfx + 4) == 24 * 128  # audio time is measured in frames
+    assert not pads and buttons == [(b.BTN_SHIFT, b.IN_PRESS)], (pads, buttons)
+    assert not messages and e.r32(sel + b.SEL_TRACKS) == 256
+    assert bytes(e.mu.mem_read(p.save, len(default))) == before
+    print(profile, 'refused Motion, early Map with Shift, Matrix open and settings intact PASS', flush=True)
+
+
 if __name__ == '__main__':
     if not __debug__ or len(sys.argv) != 2:
         raise SystemExit('Pass a build root and keep assertions enabled')
     for board in (PLUS, RT, K66):
         check(Path(sys.argv[1]), board)
         project_check(Path(sys.argv[1]), board)
+        lfo_check(Path(sys.argv[1]), board)

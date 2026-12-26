@@ -224,13 +224,16 @@ ordinary:
     u32 rows = U32(sel, SEL_TRACKS) >> 8 & 255;
     if (j->classic || action != IN_PRESS || !rows || !performing(ctrl) || keyboard(ctrl) || !U8(sel, SEL_SYNTH_BANK) || U8(l, LISTENER_SHIFT))
         return 0;
+    /* A refused Motion press takes over from the previous pad but must
+     * never arm a sweep for a route discovered later in the hold. */
+    int refused = k >= 16 && k < 32 && !routes(j, rows << 8);
     if (k < 32)
         j->held |= bit;
     else
         j->loop_down |= (u16)bit;
-    j->request = (++j->serial << 16) | (rows << 8) | (k + 1);
+    j->request = refused ? 0 : (++j->serial << 16) | (rows << 8) | (k + 1);
     cfw_toast(k >= 32 ? cfw_loop_name(k - 32) : k < 16 ? echo[k].label :
-              routes(j, rows << 8) ? motion[k - 16].label : "No MIDI route");
+              refused ? "No MIDI route" : motion[k - 16].label);
     return 1;
 }
 

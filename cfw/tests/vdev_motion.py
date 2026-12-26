@@ -10,8 +10,21 @@ def run(ppf, work):
     s, vp = x.s, x.vp
     hle.enable_audio(vp)
     vp.w32(x.mx + 8, 1536)
+    # A refused hold stays silent when the first sequencer message
+    # supplies a route. The next press can use that route normally.
+    vp.inputs.pad(0, 12, 0)
+    s.run_ms(110)
+    s.shot(str(work / 'j29-no-route.png'))
+    labels = ' '.join(x.d.texts())
+    x.check('refusal visible on first press', 'No MIDI route' in labels, labels)
+    x.sent.clear()
     x.msg(4, 60, 90, 0)
     x.msg(5, 60)
+    s.run_ms(170)
+    vp.inputs.pad(0, 12, 1)
+    s.run_ms(90)
+    x.check('refused hold keeps dry notes and sends no CC',
+            x.notes(4) == x.notes(5) == [60] and not x.notes(6), x.sent)
     x.msg(6, 74, 34)
     vp.inputs.pad(0, 12, 0)
     s.run_ms(170)

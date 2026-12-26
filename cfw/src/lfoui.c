@@ -422,6 +422,7 @@ void cfw_lfo_opened(void *ctrl)
     u32 mask = U32((char *)ctrl + CTRL_SEL, SEL_TRACKS) & 0xffu;
     if (!u)
         return;
+    u->opened = 1;
     u->drawn_hash = 0; /* the panel came up: draw it */
     u->pads = 0;
     if (mask)

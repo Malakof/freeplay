@@ -515,8 +515,11 @@ void cfw_menu_screen_update(void *scr)
             cfw_view_close(scr, v);
         if (!view_open(disp, v, want))
             return;
-        if (want == WMODE_LFO)
+        if (want == WMODE_LFO) {
             cfw_lfo_enter(lmatrix);
+            /* A Map touch can arrive before the first modulation tick. */
+            cfw_lfo_opened(fw_app_obj + APP_CTRL);
+        }
         if (want == WMODE_TCOL)
             cfw_tcol_enter();
         if (want == WMODE_ABOUT)
