@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C10 on main](https://github.com/Malakof/freeplay/commit/5d78a77fd1f8401da6cfd2ad028383ff3b04f4d3) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C11 on main](https://github.com/Malakof/freeplay/commit/39d77168e078ae31523dc95c9714a3bade5d7ad8) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -17,9 +17,9 @@
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C10](jam-j35b.en.md) brings Beat to resident mono samples on Play RT and K66. Wait for sample loading to finish before entering the Slicer.
+**Latest change.** [C11](jam-j38.en.md) adds **Preview CC** below Load Preset and Save Preset. A failed read can no longer make Save recreate an existing preset file. A write failure can still damage data.
 
-**Compatibility.** C10 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C11 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -30,7 +30,7 @@ The 37 items that were under study at the start of this round are grouped below.
 | Area | Items | Features |
 |---|---:|---|
 | Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64-links.en.md), [J80](jam-j80.en.md), [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), [J56](jam-j56.en.md), [J70](jam-j70.en.md), [J67](jam-j67.en.md), [J66](jam-j66.en.md), [J77](jam-j77.en.md) |
-| MIDI and routing | 12 | [J39](jam-j39.en.md), [J40](jam-j40.en.md), [J41](jam-j41.en.md), [J29](jam-j29.en.md), [J51](jam-j51.en.md), [J69](jam-j69.en.md), [J76](jam-j76.en.md), J38, [J49](jam-j49.en.md), [J53](jam-j53.en.md), [J73](jam-j73.en.md), [J48](jam-j48.en.md) |
+| MIDI and routing | 12 | [J39](jam-j39.en.md), [J40](jam-j40.en.md), [J41](jam-j41.en.md), [J29](jam-j29.en.md), [J51](jam-j51.en.md), [J69](jam-j69.en.md), [J76](jam-j76.en.md), [J38](jam-j38.en.md), [J49](jam-j49.en.md), [J53](jam-j53.en.md), [J73](jam-j73.en.md), [J48](jam-j48.en.md) |
 | Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35b.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), [J55](jam-j55.en.md), [J68](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J45](jam-j45.en.md), [J47](jam-j45.en.md#j47--notch-experiment), [J54](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J30](jam-j78.en.md#j30--a-single-destination), [J46](jam-j36.en.md#j46--one-resident-grain), [J50](jam-j78.en.md#j50--existing-percussion-voices), [J78](jam-j78.en.md) |
 
 **Limits in playback.** At 120 BPM a dense [1/128 Loop](jam-j40.en.md#why-this-remains-a-study) played only 12 of 32 distinct notes. [Overlapping note releases](jam-j39.en.md#retriggered-notes) remain ambiguous. [Mirror](jam-j80.en.md) now skips incomplete pairs. Interval inversion is still under study.
@@ -173,7 +173,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J35 | P3 | Prototype | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | [Beat on the original Play](jam-j35b.en.md) previews resident mono cuts. Test loading, timing and slice boundaries on RT and K66. | Same signal, same cuts as Play+ |
 | J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | [Controlled refill tests](jam-j36.en.md). Measure misses on real cards. | Above 105, several SD cards |
 | J37 | P3 | Under study | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | [Check the restart and end envelope](jam-j36.en.md#j37--resident-sample-boundaries) before testing fades. | Seam and recall compatible with Slice |
-| J38 | P4 | Under study | 1 | S2 | Reach more CCs | `ccpreset` | — | a · shortcut bank, keep actual number | Switch silently, preserve locks |
+| J38 | P4 | Under study | 1 | S2 | Reach more CCs | `ccpreset` | — | [Preview CC](jam-j38.en.md) shows eight controller numbers without loading. More banks with lock protection remain open. | Switch silently, preserve locks |
 | [J39](slices/j39.en.md) | P2 | Prototype | 2 | S2 | Isolate a dense phrase | `jam_loop` | — | [Loop priority](jam-j39.en.md) protects selected attacks. Test overlapping releases and dense output on a physical receiver. | 32 competing attacks and selection changes |
 | J40 | P3 | Under study | 1 | L3 | Replay longer takes | `jam_loop` | J24M | [Compare 32 and 42 entries](jam-j40.en.md). Resolve early releases after eviction before increasing capacity. | Over 32 attacks, no lost releases |
 | [J41](slices/j41.en.md) | P2 | Under study | 2 | L3 | Play Echo with Loop | `jam+jam_loop` | J42b,J24M | Keep one Perform effect. [Echo can cut off Loop](jam-j41.en.md) on the same pitch and channel. Qualify Loop plus Echo with both release orders, NEI, shared routes and wire timing before combining them. | Count overload, Stop drains all |

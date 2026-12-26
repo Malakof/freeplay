@@ -34,7 +34,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J35 | P3 | Beat on Play RT and K66 | Prototype | [Beat on Play](jam-j35b.en.md) uses resident mono samples. Verify sample loading and cuts under audio load. |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
 | J37 | P3 | Loop Start, Loop End and fade | Under study | Click-free joins and recall of the points per project |
-| J38 | P4 | Additional CC banks | Under study | Nothing sent on a bank change, preserve the locked numbers |
+| J38 | P4 | Additional CC banks | Under study | [Preview CC](jam-j38.en.md) and [Save Preset](jam-j38-save.en.md) are in C11. Switching banks while preserving the original controller numbers remains open. |
 | J39 | P2 | Selection on the Loop take | Prototype | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
 | J40 | P3 | Extended MIDI history | Under study | [Check 32 shared slots](jam-j40.en.md). A late release from an evicted note can shorten a newer note of the same pitch and channel. |
 | J41 | P2 | Perform combinations | Under study | [J41 design note](slices/j41.en.md) · Postponed until the load and MIDI note-end measurements. Today the last scene pad takes over. |
@@ -676,3 +676,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `08a7bc2a9c5a63c56b8905b69b0801e39ab080fae7e124b157d939528a15e67f`
 - Universal Play SHA-256 `e6fadcd91ab60eb3aa68d18a4ef3c50fb58be5f5c21e7cd0c1ab5ae012e03971`
+
+### C11
+
+[Source](https://github.com/Malakof/freeplay/commit/39d77168e078ae31523dc95c9714a3bade5d7ad8) · [Guide](jam-j38.en.md) · [Private Play+ kit](jam-c11-install.en.md)
+
+The CC panel tests passed on three profiles. A denied read no longer lets Save overwrite the file. The firmware only creates a new file if the path does not exist. Saving over a slot is immediate. Keep a backup of all eight assignments. Interrupted writes remain a risk.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,472 / 10,224 / 5,976.
+
+- Play+ SHA-256 `c2dec53f8fd0f198e2768046862bf8e6d361d750fa2bff1bb77ac7e2042bde29`
+- Universal Play SHA-256 `c4ded861156f9edb635ac1317f753ec772ed7783c7663711f0baae6b3f65c0fe`
