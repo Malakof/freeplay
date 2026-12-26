@@ -31,7 +31,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J32 | P0 | Undo for cuts and APPLY | Prototype | Restore the boundaries and the associated steps together |
 | J33 | P0 | Distinct Beat sensitivities | Prototype | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
 | J34 | P2 | Progressive Beat beyond 256 KiB | Under study | [Beat at 170 BPM](jam-j34.en.md) · All nine windowed signals match at 16 thresholds in isolation. Playback still needs reliable access to the whole sample. |
-| J35 | P3 | Beat on Play RT and K66 | Under study | [All six signals](jam-j35.en.md) produced the same cuts on Play+, RT and K66 at every threshold in a separate experiment. Manual slicing remains active. |
+| J35 | P3 | Beat on Play RT and K66 | Prototype | [Beat on Play](jam-j35b.en.md) uses resident mono samples. Verify sample loading and cuts under audio load. |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
 | J37 | P3 | Loop Start, Loop End and fade | Under study | Click-free joins and recall of the points per project |
 | J38 | P4 | Additional CC banks | Under study | Nothing sent on a bank change, preserve the locked numbers |
@@ -665,3 +665,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `1370603ff11766870ac838b56d6e577d959b3012fca06f818971d192315ac748`
 - Universal Play SHA-256 `aebbefb268bae6614857ddabf80c6c181558dfc68340397208fcddca8402fc92`
+
+### C10
+
+[Source](https://github.com/Malakof/freeplay/commit/5d78a77fd1f8401da6cfd2ad028383ff3b04f4d3) · [Guide](jam-j35b.en.md) · [Private Play+ kit](jam-c10-install.en.md)
+
+The three panels passed the mono Beat and Slicer pin tests. The original Play uses the existing stream reserve. Play+ still supports stereo. The settings file format is unchanged. Check the busy-entry limitation in the guide.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,472 / 10,496 / 5,976.
+
+- Play+ SHA-256 `08a7bc2a9c5a63c56b8905b69b0801e39ab080fae7e124b157d939528a15e67f`
+- Universal Play SHA-256 `e6fadcd91ab60eb3aa68d18a4ef3c50fb58be5f5c21e7cd0c1ab5ae012e03971`

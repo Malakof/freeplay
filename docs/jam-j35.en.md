@@ -1,5 +1,7 @@
 # Beat detector on the original Play
 
+[Try Beat on the original Play in C10](jam-j35b.en.md) · The comparison below predates the panel prototype.
+
 The original Play keeps manual slicing. Use the encoder to set the slice count. Shift + Back restores the previous cuts. This study adds no Beat button or new project field.
 
 ## Detector experiment

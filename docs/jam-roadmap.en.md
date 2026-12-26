@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C09 on main](https://github.com/Malakof/freeplay/commit/6beefa957dd7591282cf99e42a21702f41bcac69) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C10 on main](https://github.com/Malakof/freeplay/commit/5d78a77fd1f8401da6cfd2ad028383ff3b04f4d3) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -12,14 +12,14 @@
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
 | Tested on all three emulated profiles | 1 | [J72 · Line](jam-j17.en.md) | Listen through all 35 attacks on hardware. |
-| Prototypes on main | 22 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [temporary MIDI gate](jam-j28.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md), [Loop priority](jam-j39.en.md), [Vary Links](jam-j64-links.en.md) and [Matrix HAND](jam-j55.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
-| Under study | 33 | J59 · Phrase presets, 7 P2, 14 P3 and 11 P4 items | Verify J59 on a board. See every remaining feature [below](#priorities-by-lot). |
+| Prototypes on main | 23 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [temporary MIDI gate](jam-j28.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md), [Loop priority](jam-j39.en.md), [Vary Links](jam-j64-links.en.md), [Matrix HAND](jam-j55.en.md) and [Beat on the original Play](jam-j35b.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
+| Under study | 32 | J59 · Phrase presets, 7 P2, 13 P3 and 11 P4 items | Verify J59 on a board. See every remaining feature [below](#priorities-by-lot). |
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C09](jam-j55.en.md) adds HAND in the Sample Matrix. Use a spare LFO at Depth 0. Shift and the upper left key arm the sweep. Back withdraws it.
+**Latest change.** [C10](jam-j35b.en.md) brings Beat to resident mono samples on Play RT and K66. Wait for sample loading to finish before entering the Slicer.
 
-**Compatibility.** C09 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C10 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -31,7 +31,7 @@ The 37 items that were under study at the start of this round are grouped below.
 |---|---:|---|
 | Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64-links.en.md), [J80](jam-j80.en.md), [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), [J56](jam-j56.en.md), [J70](jam-j70.en.md), [J67](jam-j67.en.md), [J66](jam-j66.en.md), [J77](jam-j77.en.md) |
 | MIDI and routing | 12 | [J39](jam-j39.en.md), [J40](jam-j40.en.md), [J41](jam-j41.en.md), [J29](jam-j29.en.md), [J51](jam-j51.en.md), [J69](jam-j69.en.md), [J76](jam-j76.en.md), J38, [J49](jam-j49.en.md), [J53](jam-j53.en.md), [J73](jam-j73.en.md), [J48](jam-j48.en.md) |
-| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), [J55](jam-j55.en.md), [J68](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J45](jam-j45.en.md), [J47](jam-j45.en.md#j47--notch-experiment), [J54](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J30](jam-j78.en.md#j30--a-single-destination), [J46](jam-j36.en.md#j46--one-resident-grain), [J50](jam-j78.en.md#j50--existing-percussion-voices), [J78](jam-j78.en.md) |
+| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35b.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), [J55](jam-j55.en.md), [J68](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J45](jam-j45.en.md), [J47](jam-j45.en.md#j47--notch-experiment), [J54](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J30](jam-j78.en.md#j30--a-single-destination), [J46](jam-j36.en.md#j46--one-resident-grain), [J50](jam-j78.en.md#j50--existing-percussion-voices), [J78](jam-j78.en.md) |
 
 **Limits in playback.** At 120 BPM a dense [1/128 Loop](jam-j40.en.md#why-this-remains-a-study) played only 12 of 32 distinct notes. [Overlapping note releases](jam-j39.en.md#retriggered-notes) remain ambiguous. [Mirror](jam-j80.en.md) now skips incomplete pairs. Interval inversion is still under study.
 
@@ -44,9 +44,9 @@ The 37 items that were under study at the start of this round are grouped below.
 | P0 · Reliability | 14 | 0 | 9 | 4 implemented, 1 needs board measurements |
 | P1 · Live play | 9 | 1 | 7 | 1 tested on all three emulated profiles |
 | P2 · Extensions | 12 | 7 | 5 | |
-| P3 · Specific uses | 15 | 14 | 1 | |
+| P3 · Specific uses | 15 | 13 | 2 | |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **33** | **22** | **7** |
+| **Total** | **62** | **32** | **23** | **7** |
 
 **Reading progress.** Under study includes designs with decisions already made but no complete working feature yet. A prototype still needs the checks in its acceptance column, even after integration. The [62-item table](#priorities-by-lot) gives the status, dependency and acceptance test for each item. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -170,7 +170,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J32 | P0 | Prototype | 2 | S2 | Recover a lost cut | `slicer` | J24M | Local Undo · edges and locks together | APPLY, held step, stale fingerprint |
 | J33 | P0 | Prototype | 1 | S2 | Find the right threshold | `beat` | + | Beat · distinct levels for J34 | 16→1, no PCM reread |
 | [J34](slices/j34.en.md) | P2 | Under study | 2 | L2 | Slice a whole loop | `beat` | + J33 | [Nine windowed signals](jam-j34.en.md) match in isolation. Keep resident Beat on Play+ and manual slicing on Play until streaming and late pad attacks are reliable. | 2 s stereo, same thresholds, cancel |
-| J35 | P3 | Under study | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | [Detector comparison](jam-j35.en.md) passed for six signals. Isolate the analysis memory and verify pad audition before adding a control. | Same signal, same cuts as Play+ |
+| J35 | P3 | Prototype | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | [Beat on the original Play](jam-j35b.en.md) previews resident mono cuts. Test loading, timing and slice boundaries on RT and K66. | Same signal, same cuts as Play+ |
 | J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | [Controlled refill tests](jam-j36.en.md). Measure misses on real cards. | Above 105, several SD cards |
 | J37 | P3 | Under study | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | [Check the restart and end envelope](jam-j36.en.md#j37--resident-sample-boundaries) before testing fades. | Seam and recall compatible with Slice |
 | J38 | P4 | Under study | 1 | S2 | Reach more CCs | `ccpreset` | — | a · shortcut bank, keep actual number | Switch silently, preserve locks |
