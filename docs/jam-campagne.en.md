@@ -678,6 +678,8 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 The three panels passed the mono Beat and Slicer pin tests. The original Play uses the existing stream reserve. Play+ still supports stereo. The settings file format is unchanged. Check the busy-entry limitation in the guide.
 
+All 63 factory project openings passed on C10 using isolated virtual cards. This covers 27 projects on Play+, 18 on Play RT and 18 on Play K66. Playback on the instruments remains unchecked.
+
 The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,472 / 10,496 / 5,976.
 
 - Play+ SHA-256 `08a7bc2a9c5a63c56b8905b69b0801e39ab080fae7e124b157d939528a15e67f`
@@ -688,6 +690,8 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 [Source](https://github.com/Malakof/freeplay/commit/39d77168e078ae31523dc95c9714a3bade5d7ad8) · [Guide](jam-j38.en.md) · [Private Play+ kit](jam-c11-install.en.md)
 
 The CC panel tests passed on three profiles. A denied read no longer lets Save overwrite the file. The firmware only creates a new file if the path does not exist. Saving over a slot is immediate. Keep a backup of all eight assignments. Interrupted writes remain a risk.
+
+All 63 factory project openings passed on C11 using isolated virtual cards. This covers 27 projects on Play+, 18 on Play RT and 18 on Play K66. Playback on the instruments remains unchecked.
 
 The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,472 / 10,224 / 5,976.
 
