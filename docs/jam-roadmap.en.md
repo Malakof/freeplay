@@ -30,10 +30,10 @@ The 37 items that were under study at the start of this round are grouped below.
 | Area | Items | Features |
 |---|---:|---|
 | Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64.en.md), J80, [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), J56, J70, [J67](jam-j67.en.md), J66, J77 |
-| MIDI and routing | 12 | J39, [J40](jam-j40.en.md), [J41](jam-j41.en.md), J29, [J51](jam-j51.en.md), J69, J76, J38, J49, J53, J73, J48 |
+| MIDI and routing | 12 | J39, [J40](jam-j40.en.md), [J41](jam-j41.en.md), [J29](jam-j29.en.md), [J51](jam-j51.en.md), [J69](jam-j69.en.md), J76, J38, J49, J53, J73, J48 |
 | Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), J55, J68, J45, J47, J54, J30, [J46](jam-j36.en.md#j46--one-resident-grain), J50, J78 |
 
-**In testing.** J39 gives selected rows priority when the Loop history fills. At 120 BPM, a dense [1/128 Loop](jam-j40.en.md#why-this-remains-a-study) still played only 12 of 32 distinct notes. J80 tests a fix for Mirror changing notes on empty steps. Pitch inversion remains under study.
+**In testing.** J39 gives selected rows priority when the Loop history fills. The first combined trial could extend a retriggered note from 3,968 to 11,136 samples. The correction restores 3,968 in this test on all three profiles. Overlapping releases remain ambiguous. At 120 BPM, a dense [1/128 Loop](jam-j40.en.md#why-this-remains-a-study) still played only 12 of 32 distinct notes. J80 tests a fix for Mirror changing notes on empty steps. Pitch inversion remains under study.
 
 ## Criteria for the 1.0 beta
 
@@ -164,7 +164,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J26 | P0 | Prototype | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
 | J27 | P0 | Prototype | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
 | [J28](slices/j28.en.md) | P1 | Prototype | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Hold the lower left key on the empty Perform preset with one MIDI row selected. Check changes of page and pattern. | Release, Stop, page, Save excludes offset |
-| [J29](slices/j29.en.md) | P2 | Under study | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | Keep Motion momentary on Perform 13–14. Defer continuous CC74 until routing, release priority and base restoration are measured. | Jack and USB, duplicates, Off first |
+| [J29](slices/j29.en.md) | P2 | Under study | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | Keep [Motion on Perform 13–14](jam-j29.en.md) momentary. Defer continuous CC74 until routing, release priority and base restoration are measured. | Jack and USB, duplicates, Off first |
 | J30 | P3 | Under study | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | a · Matrix target, patch locks | Switch patches with no residual value |
 | J31 | P0 | Prototype | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
 | J32 | P0 | Prototype | 2 | S2 | Recover a lost cut | `slicer` | J24M | Local Undo · edges and locks together | APPLY, held step, stale fingerprint |
@@ -204,7 +204,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J66](slices/j66.en.md) | P2 | Under study | 2 | M3 | Make one line answer another | `jam` | MIDI | Defer a single monophonic reply to the track above. Prove event ordering and reject shared routes. | Unison and contrary motion, 15 against 16 |
 | [J67](slices/j67.en.md) | P2 | Under study | 3 | M2 | Build intensity by bringing tracks in | `jam` | J43a | Use Mute 17 and Solo 18 first. [Six scripted mutes across both banks](jam-j67.en.md) passed. Check timing with a player and listen for CC changes before adding Energy. Preserve manual mutes. | Keep mutes across banks |
 | J68 | P3 | Under study | 1 | M2 | Bring motion home | `mod` | J55a | a · bound Drift and recall Home | Immediate then 1, 2 or 4 bars |
-| [J69](slices/j69.en.md) | P2 | Under study | 2 | L3 | Keep the last complete pass | `jam_loop+jam` | J42b,J24M | Study one complete monophonic track pass, after Line and Cycles and before effects. Refuse conflicts with Pulses and occupied variations. | Reject loss, occupied variation or held note |
+| [J69](slices/j69.en.md) | P2 | Under study | 2 | L3 | Keep the last complete pass | `jam_loop+jam` | J42b,J24M | [15- and 16-step tests](jam-j69.en.md) show that Loop holds only part of the pass. Capture after Line and Cycles and before effects. Refuse conflicts with Pulses and occupied variations. | Reject loss, occupied variation or held note |
 | J70 | P4 | Under study | 1 | L3 | Shape tension across a piece | `jam` | J56 | a · weight Follow Actions | Minimum repeats, manual priority |
 | J71 | P4 | Covered by existing controls | 1 | S1 | Regenerate one parameter | `rnd` | — | Use existing types, defer slides | Only selected field changes |
 | [J72](slices/j72.en.md) | P1 | Tested on all three emulated profiles | 2 | M2 | Offset pitch and accents | `jam` | MIDI | B01, three emulated profiles. [Arch 7 with Skip 5](jam-j17.en.md) in All MIDI over 211 hits. | Minimum period of 35, return on 211 |
