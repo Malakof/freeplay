@@ -2,7 +2,33 @@
 
 [Stack and Fill Stack](jam-j62.en.md) · [Avoid](jam-j61.en.md)
 
-Use **Stack** to grow a rhythm one hit at a time. Use **Rotate** to shift it. Pin a written hit or rest to keep that step in place. These are the current controls. J63 and J75 are separate experiments on a computer. Neither adds a menu item.
+Use **Stack** and temporary pins to move one hit and put it back. These five J75 examples use the existing controls. The seeded generator and the J63 blend remain computer experiments.
+
+## Move the hit on step 10 to step 11
+
+1. Stop playback. Use a spare 16-step Sample row with **only step 1 written**. Select **Menu → Jam → Pulse Tools → Stack** and leave **Pulse Avoid** off. Return to the grid and select the whole row with its rightmost pad.
+2. Keep **Shift** held from here through step 5. Leave the step pads free. Turn **Track Length** four clicks right for five hits. Turn **Filter** one click right for rotation 1. The preview now plays on **2, 4, 6, 10, 14**.
+3. Use **Sample Attack** to move the white cursor to step **3**. Turn **Repeat** one click right. This pins the written rest and leaves all five hits in place.
+4. Move the cursor to **10**. Turn **Repeat** one click right. Pinning the written rest here moves the preview hit to **11**. Turn Repeat left to bring it back to **10**. Try this again without moving the cursor.
+5. To return to the starting preview, free step **10** first, then step **3**. Return the cursor to step 1. To discard the entire preview, turn **Move** left under Shift. Release Shift before playing the original row.
+
+Pins protect the written step underneath the preview. Changing the number of free positions makes Stack redistribute the hits. These recipes depend on the exact starting row, rotation and release order. **Keep rotation at 1.** With 16 free positions, rotation 15 wraps to 0 at the first pin, and rotation 14 wraps to 0 at the second pin. With 16 hits, pinning a rest reduces the count to 15. Removing the pins keeps these changes.
+
+## Other one-hit moves
+
+Start each trial with the same single written hit, five preview hits and rotation 1. For the protected rows, set **Pulse Avoid → Sample 2** before starting. Use Sample 2 with steps **5** and **9** written, the same length and the same speed. On Sample 1, pin the first hit and the last rest before increasing the count. Use **Shift + Sample Attack** to position the cursor and **Shift + Repeat** to pin a step by turning right or free it by turning left. The preparation pin leaves all five preview hits in place.
+
+| Length | Protection | Preview hits | Preparation pin | Pin to move one hit |
+| --- | --- | --- | --- | --- |
+| 15 | None | 2, 3, 5, 9, 13 | None | 9 moves to 10 |
+| 16 | None | 2, 4, 6, 10, 14 | 3 | 10 moves to 11 |
+| 15 | Pins and Avoid | 1, 3, 6, 10, 13 | None | 10 moves to 11 |
+| 16 | Pins and Avoid | 1, 3, 7, 11, 14 | 4 | 11 moves to 12 |
+| 16 | Pins and Avoid | 1, 3, 7, 11, 14 | 4 | 14 moves to 13 |
+
+In the last column, pin the starting step. Free it before releasing any preparation pin. Each row is a separate trial. Avoid keeps the draft preview-only.
+
+The [ARM test](../cfw/tests/test_j75_pins.py) ran on C13, C14 and C17 on all three emulated profiles. It calls the linked knob handler with Shift active and checks the playback source for all 64 positions on synthetic Sample rows. Each example ran twice. The original preview map, hit count, rotation, cursor and pins returned exactly. The source rows and project settings stayed unchanged. The test also checks discard and the rotation limit. Panel gestures, timing and listening still need separate checks.
 
 ## Try three versions by hand
 
@@ -34,4 +60,4 @@ The comparison keeps the source and protections fixed. Changing pins, moving a h
 
 ## Before adding a control
 
-Compare the examples by ear and try to reach the same result with the current controls. Check the effect of changes to the source, pattern, rotation and pins while a draft is open. Reset must restore the exact starting pattern. These trials do not cover simultaneous changes with Vary Run, live source invalidation, hardware controls, memory requirements or real-time processing.
+Compare the examples by ear. Try moving a different hit or changing the starting row. Check the effect of changes to the source, pattern, rotation and pins while a draft is open. Reset must restore the exact starting pattern. These trials do not cover simultaneous changes with Vary Run, live source invalidation, hardware controls, memory requirements or real-time processing.

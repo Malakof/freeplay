@@ -71,7 +71,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J72 | P1 | Cycles of independent lengths | Tested on all three profiles | [J72 design note](slices/j72.en.md) · [Arch 7 and Skip 5 in Line](#j72a) realign every 35 onsets. The creation of free lengths remains to be studied. |
 | J73 | P4 | Response to an incoming MIDI phrase | Under study | Wait for silence after the note ends, interrupt the response when human playing returns and exclude any MIDI feedback |
 | J74 | P4 | 4 × 4 Cartesian path | Under study | [Clock constraints](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) · The existing 210-hit counter cannot drive all sixteen positions continuously. Check both axes and Stop. |
-| J75 | P4 | Rhythmic cellular automaton | Under study | [Compare a single mutation](jam-j63.en.md) over 15 and 16 steps, with protections. Check the return to the seed and that nothing changes outside the length |
+| J75 | P4 | Rhythmic cellular automaton | Under study | [Five moves with Stack](jam-j63.en.md#other-one-hit-moves) preserve the written steps and recover the original preview. Verify the panel and listening. Automatic mutation remains under study. |
 | J76 | P3 | Ripple · response to an accent | Under study | A strong onset can produce a delayed response. Forbid any retrigger by this response, test a full queue and Stop |
 | J77 | P2 | Melody derived from an LFO | Under study | [One reading per note](jam-j77.en.md) can vary with foreground timing. The test calculated the offsets without sending new pitches. |
 | J78 | P3 | Timbre variants on pads | Under study | Listen to variants, choose a parent and start again from it. Cancel without changing the patch, confirm a single edit |
@@ -636,6 +636,8 @@ All 54 checks in the extended panel list passed after three corrected reruns. Th
 ### C07
 
 [Source](https://github.com/Malakof/freeplay/commit/d0894cc01b213500aa779f2a7f3c1403f6e8e99f) · [Guide](jam-j39.en.md) · [Private Play+ kit](jam-c07-install.en.md)
+
+C07 also opened all 63 factory examples in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. The projects ran on isolated virtual cards. This checks loading, not how the projects sound.
 
 The 15 targeted panel runs passed across the three profiles. Each checked priority and reverse order, original Loop playback, Mirror with a missing Note, MIDI Mirror and Sample Mirror. Sample checks cover settings and preview data. The 32-entry history still has a worst-case burst of 992 moves in the synthetic stress test. The longest single masked section measured 389 / 390 / 390 ARM instructions in that test. Measure time on the instrument before relying on this result.
 
