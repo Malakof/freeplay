@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Polarity](jam-j23.en.md) · [Audio CPU](jam-audio-cpu.en.md) · [Progress](jam-campagne.en.md)
 
-**Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** With **TRG**, a kick filter can restart at the same point on each hit while a bass follows the same LFO uninterrupted. Choose this separately for each LFO and sample track. The J19 beta and J24M kit lack this feature.
+**Tested in emulation on Play+ 1.3.0 and Play 1.6.0 (RT and K66).** With **TRG**, a kick filter can restart at the same point on each hit while a bass follows the same LFO uninterrupted. Choose this separately for each LFO and sample track. The J19 beta and J24M kit lack this feature.
 
 [![LFO TRG on track 1 · Play RT](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/lfo-trg.png)](../screens/jam/lfo-trg.png)
 
@@ -41,6 +41,8 @@ On J27-c, the [ARM test](../cfw/tests/test_j27_trg.py) compared two voices over 
 On J27-c, **Drift** could jump after 65,535 cycles without a new hit, about 23 minutes at rate 79. J27-d uses a 32-bit counter. The test crosses the 16-bit and 32-bit boundaries. Tracks use different starting points in the same pseudo-random sequence.
 
 On C18 P1, the [32-pair ARM test](../cfw/tests/test_j27_matrix.py) checked all three profiles with four **Drift** LFOs and eight simulated sample voices. Each pair changed its filter. Staggered hits restarted only the intended phases. The test set the phase and counter on track 8 just before each boundary, then checked the neighbouring voices throughout. This exercises the two transitions without waiting for the entire cycle. With one source left on two tracks, only the track using **TRG** restarted.
+
+The [continuous Drift test](../cfw/tests/test_j27_steady.py) ran 480,910 blocks per profile on C18 P1 after one hit on track 2, using LFO 2 at rate 79 and Filter +50. The test advanced only the clock, at 128 frames per block and 44.1 kHz. Phase, cycle, Drift output and filter matched the reference on every block. The filter read 614, 609 and 612 across the transition to cycle 65,536. To repeat with a matching private build, run `python3 cfw/tests/test_j27_steady.py <build-root>` from the repository root.
 
 The table counts ARM instructions observed by Unicorn for four target reads per hit for eight simultaneous hits followed by gain and modulation for all eight sample readers. This excludes the rest of the audio processing and DMA. Each of four unipolar **Drift** LFOs modulates the eight filters at +10. Only the number of LFO/track pairs with TRG enabled changes between J27-d columns.
 
