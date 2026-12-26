@@ -61,6 +61,32 @@ def run(ppf, work):
         v.inputs.button(BTN_SHIFT, int(not held))
         s.run_ms(80)
 
+    def chance(held):
+        v.eve.cmd_log.clear()
+        v.inputs.touch(4, int(not held))
+        s.run_ms(110)
+        cue = 'Fill held' if held else 'Fill released'
+        assert cue in d.texts(), d.texts()[-8:]
+        assert grid() == original
+        return hits()
+
+    def momentary(label):
+        # Enter with Shift held. Exercise both release orders on the same draft.
+        assert hits() == {1}
+        active = chance(True)
+        assert len(active) == 5, active
+        shift(False)
+        assert hits() == active and grid() == original
+        shot(label + '-held')
+        assert chance(False) == {1}
+        shot(label + '-released')
+        shift(True)
+        assert chance(True) == active
+        assert chance(False) == {1}
+        shift(False)
+        print('Momentary', label, sorted(active), 'released to step 1')
+        return active
+
     if '--menus' in sys.argv:
         tap(BTN_CLICK)
         item('Jam')
@@ -114,7 +140,8 @@ def run(ppf, work):
     turn(11, 1)
     shot('j75-fill-seed')
     assert hits() == {1} and 'Mutate seed 2' in d.texts()
-    shift(False)
+    moved = momentary('j75')
+    assert len(moved ^ baseline) == 2, moved
     mode(9, 'Groove XY')
     shift(True)
     turn(11, 1)
@@ -129,7 +156,11 @@ def run(ppf, work):
     turn(11, 4)
     shot('j63-fill-corner')
     assert hits() == {1} and 'XY 2 2' in d.texts()
+    assert momentary('j63') == {4, 6, 10, 12, 16}
+    shift(True)
     turn(14, -1)
+    assert chance(True) == {1}  # Discarded even on the next Fill.
+    assert chance(False) == {1}
     shift(False)
     assert grid() == original and hits() == {1}
     print('PASS loop toggle and draft changes, written row intact')

@@ -2,6 +2,12 @@
 
 [Stack and Fill Stack](jam-j62.en.md) · [Avoid](jam-j61.en.md)
 
+## Try a temporary Fill
+
+With **Fill Mutate** or **Fill XY** selected, prepare a draft as described below. On the step grid, start playback and release all pads. Hold **Shift** and touch **Chance** without turning it. Keep your finger off the Fill key. **Shift + Fill deletes steps.** When **Fill held** appears you can let go of Shift. Lift your finger from Chance to return to the written rhythm. Leave [Auto Fill](jam-b01.en.md) off to hear just the manual change.
+
+Use the [physical Fill key](../README.md#new-fill-and-randomize-types) when you want to write notes. The first press opens the editor. A second press applies the selected generator, which can replace or clear steps. Try this on a spare track. To keep the draft instead, [copy it to an empty variation](jam-j22.en.md#keep-a-copy).
+
 ## Mutate one hit
 
 1. On a spare Sample track, put a short sound on step 1 and set the length to 16. Choose **Menu → Jam → Pulse Tools → Mutate**. Return to the grid, select the whole track and release the pads.
