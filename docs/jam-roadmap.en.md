@@ -30,9 +30,11 @@ The 37 items that were under study at the start of this round are grouped below.
 
 | Area | Items | Features |
 |---|---:|---|
-| Generation and performance | 12 | J60, J59, J64, J80, J74, J75, J63, J56, J70, J67, J66, J77 |
-| MIDI and routing | 12 | J39, J40, J41, J29, J51, J69, J76, J38, J49, J53, J73, J48 |
-| Audio and modulation | 13 | J34, J35, J36, J37, J55, J68, J45, J47, J54, J30, J46, J50, J78 |
+| Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64.en.md), J80, [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), J56, J70, J67, J66, J77 |
+| MIDI and routing | 12 | J39, [J40](jam-j40.en.md), [J41](jam-j41.en.md), J29, J51, J69, J76, J38, J49, J53, J73, J48 |
+| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), J36, J37, J55, J68, J45, J47, J54, J30, J46, J50, J78 |
+
+**In testing.** J39 gives selected rows priority when the Loop history fills. At 120 BPM, a dense [1/128 Loop](jam-j40.en.md#why-this-remains-a-study) still played only 12 of 32 distinct notes. J80 tests a fix for Mirror changing notes on empty steps. Pitch inversion remains under study.
 
 ## Criteria for the 1.0 beta
 
@@ -175,7 +177,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J38 | P4 | Under study | 1 | S2 | Reach more CCs | `ccpreset` | — | a · shortcut bank, keep actual number | Switch silently, preserve locks |
 | [J39](slices/j39.en.md) | P2 | Under study | 2 | S2 | Isolate a dense phrase | `jam_loop` | — | Select before holding Loop 15 or 16. Test priority for selected attacks less than one beat old against 32 competing notes. | 32 competing attacks and selection changes |
 | J40 | P3 | Under study | 1 | L3 | Replay longer takes | `jam_loop` | J24M | [Compare 32 and 42 entries](jam-j40.en.md). Resolve early releases after eviction before increasing capacity. | Over 32 attacks, no lost releases |
-| [J41](slices/j41.en.md) | P2 | Under study | 2 | L3 | Play Echo with Loop | `jam+jam_loop` | J42b,J24M | Keep one Perform effect. Qualify Loop plus Echo with both release orders, NEI, shared routes and wire timing before combining them. | Count overload, Stop drains all |
+| [J41](slices/j41.en.md) | P2 | Under study | 2 | L3 | Play Echo with Loop | `jam+jam_loop` | J42b,J24M | Keep one Perform effect. [Echo can cut off Loop](jam-j41.en.md) on the same pitch and channel. Qualify Loop plus Echo with both release orders, NEI, shared routes and wire timing before combining them. | Count overload, Stop drains all |
 | J42 | P0 | Prototype | 3 | M2 | Preserve note tails | `jam_chord+midifx` | — | a · stock origin and existing counter, b · stress | Two Offs at block 396, live pad immediate |
 | J43 | P0 | Prototype | 3 | M2 | See what is playing | `jam+ui` | — | a · group descriptors and show target | Back during playback, no lost release |
 | J44 | P0 | Prototype | 3 | M3 | Reopen projects safely | `mod+fixed` | — | a · neutral defaults and protection, b · first required recall | Factory and old→Jam, preserve unknowns |

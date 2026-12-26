@@ -16,6 +16,8 @@ Packing 42 entries of 12 bytes into the current 512 bytes would leave eight spar
 
 ## Why this remains a study
 
+- Capture capacity and playback rate are separate limits. At 120 BPM the shortest Loop cut (1/128) retained 32 distinct notes on one output, but only 12 reached the send routine over repeated passes. This happened on all three C05 profiles. Try a longer cut or fewer notes.
+- When switching from [Echo to Loop](jam-j41.en.md), let Echo end first if both parts use the same channel and pitch.
 - The compact format reuses the bytes for pending durations during playback. In this model a hold of about 6.3 minutes can set the byte for a playing note. Reading that byte too early could send a false release. Every Stop, reset and capture path needs to check which format is live.
 - If an attack drops out while a second note on the same channel and pitch is held, the first release can shorten the second note. An injected early release on C05 shortens playback from 3,968 to 512 samples on all three profiles. Checking for unmatched output messages alone misses it.
 - A candidate still needs a timing budget from J24M. Compare identical dense passages on Play+, Play RT and Play K66, check actual note lengths on every used port, and watch for missing releases, late attacks and audio gaps. Include Stop and quick pad changes during a held chord.
