@@ -30,8 +30,8 @@ The 37 items that were under study at the start of this round are grouped below.
 
 | Area | Items | Features |
 |---|---:|---|
-| Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64.en.md), J80, [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), J56, J70, J67, J66, J77 |
-| MIDI and routing | 12 | J39, [J40](jam-j40.en.md), [J41](jam-j41.en.md), J29, J51, J69, J76, J38, J49, J53, J73, J48 |
+| Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64.en.md), J80, [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), J56, J70, [J67](jam-j67.en.md), J66, J77 |
+| MIDI and routing | 12 | J39, [J40](jam-j40.en.md), [J41](jam-j41.en.md), J29, [J51](jam-j51.en.md), J69, J76, J38, J49, J53, J73, J48 |
 | Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), J36, J37, J55, J68, J45, J47, J54, J30, J46, J50, J78 |
 
 **In testing.** J39 gives selected rows priority when the Loop history fills. At 120 BPM, a dense [1/128 Loop](jam-j40.en.md#why-this-remains-a-study) still played only 12 of 32 distinct notes. J80 tests a fix for Mirror changing notes on empty steps. Pitch inversion remains under study.
@@ -187,7 +187,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J48 | P4 | Under study | 1 | L3 | Separate USB mix channels | `usbaudio` | J24M | a · one route before multiple devices | Returns, startup, Windows transfers |
 | J49 | P4 | Under study | 1 | L3 | Control another instrument | `hooks+jam` | Norns | a · explicit panel ownership, common exit | Restore pads and notes after disconnect |
 | J50 | P4 | Under study | 1 | L3 | Expand percussion | `synthed` | + J24M | a · compare two sounds to PERC before a new engine | Listening, peaks, Undo and recall |
-| J51 | P3 | Under study | 1 | M2 | Accelerating echoes | `jam` | J42b,J24M | a · variable interval on one Perform voice | Six taps, reserved release, tail cut |
+| J51 | P3 | Under study | 1 | M2 | Accelerating echoes | `jam` | J42b,J24M | [Fixed Echo vs six shorter intervals](jam-j51.en.md). Check a single voice with a reserved release. | Six taps, reserved release, tail cut |
 | [J52](slices/j52.en.md) | P1 | Prototype | 2 | S2 | Shift bass pitch on one pass | `jam+jam_chord` | MIDI | C02 covers keyboard, Live Rec and Vary on the fourth pass. Check unison releases and non-linear play modes. | 15 against 16, release the right pitch |
 | J53 | P4 | Under study | 1 | L3 | Transform incoming playing | `hooks+midifx` | J42b,J24M | a · one isolated route and release tracking | Clock loss, disconnect without feedback |
 | J54 | P3 | Under study | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | a · transient depth before saved locks | Other steps and phases unchanged |
@@ -203,7 +203,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J64 | P3 | Under study | 1 | M2 | Recall familiar transitions | `rnd` | J58a | [Compare 1,024 draws](jam-j64.en.md). Check familiar transitions with Previous and Run. | Maximum fidelity invents no edge |
 | [J65](slices/j65.en.md) | P1 | Prototype | 2 | S2 | Change snares and keep the kick | `slicer` | J25,J31 | In PLACE, hold BG and press a pad to hear and pin the original slice. Check every occurrence across 50 rerolls and one Undo. | Multiplicities, no valid swap, Undo |
 | [J66](slices/j66.en.md) | P2 | Under study | 2 | M3 | Make one line answer another | `jam` | MIDI | Defer a single monophonic reply to the track above. Prove event ordering and reject shared routes. | Unison and contrary motion, 15 against 16 |
-| [J67](slices/j67.en.md) | P2 | Under study | 3 | M2 | Build intensity by bringing tracks in | `jam` | J43a | Use Mute 17 and Solo 18 first. Reconsider Energy only after timed cross-bank transitions. Preserve manual mutes. | Keep mutes across banks |
+| [J67](slices/j67.en.md) | P2 | Under study | 3 | M2 | Build intensity by bringing tracks in | `jam` | J43a | Use Mute 17 and Solo 18 first. [Six scripted mutes across both banks](jam-j67.en.md) passed. Check timing with a player and listen for CC changes before adding Energy. Preserve manual mutes. | Keep mutes across banks |
 | J68 | P3 | Under study | 1 | M2 | Bring motion home | `mod` | J55a | a · bound Drift and recall Home | Immediate then 1, 2 or 4 bars |
 | [J69](slices/j69.en.md) | P2 | Under study | 2 | L3 | Keep the last complete pass | `jam_loop+jam` | J42b,J24M | Study one complete monophonic track pass, after Line and Cycles and before effects. Refuse conflicts with Pulses and occupied variations. | Reject loss, occupied variation or held note |
 | J70 | P4 | Under study | 1 | L3 | Shape tension across a piece | `jam` | J56 | a · weight Follow Actions | Minimum repeats, manual priority |
