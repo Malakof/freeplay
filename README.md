@@ -1,8 +1,10 @@
 # FreePlay Jam · Play and Play+
 
-[Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Roadmap to 1.0](docs/jam-roadmap.en.md) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md) · [Live controls and test sessions · FR](docs/jam-ergonomie-live.fr.md)
+[Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Beta progress](docs/jam-roadmap.en.md#beta-progress) · [All 62 roadmap items](docs/jam-roadmap.en.md#priorities-by-lot) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md) · [Live controls and test sessions · FR](docs/jam-ergonomie-live.fr.md)
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
+
+**[C01 · Development build](docs/jam-roadmap.en.md#beta-progress)** keeps the current project format and packs Pulses pins into eight bytes. Hardware checks are pending.
 
 **[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
 

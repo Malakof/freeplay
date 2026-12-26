@@ -6,6 +6,11 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - [Live controls and test sessions](docs/jam-ergonomie-live.fr.md) map the controls, conflicts and exit gestures across 21 development proposals. The individual notes in French distinguish existing features, experimental branches and hardware checks. [English roadmap](docs/jam-roadmap.en.md#priorities-by-lot)
 
+### C01 · Pulses memory
+
+- Keep all 64 pin positions in eight bytes. Reserve the other 56 bytes for temporary controls without changing the saved settings or their defaults.
+- Compare four modes and six lengths per profile against B2R with [the ARM replay](cfw/tests/vdev_c01_pins.py). See [beta progress](docs/jam-roadmap.en.md#beta-progress) for qualification status.
+
 ### B2R · Length and Vary checks
 
 - [Compare four draws and check the Length target](docs/jam-gestures.en.md). Five Play+ captures show the selection and default changes. Added repeatable panel tests for both banks on all three profiles.
