@@ -1,733 +1,293 @@
-# FreePlay Jam · Jouer les 21 fonctions P1 et P2 sur Play et Play+
+# FreePlay Jam · Jouer dix minutes sans rouvrir les réglages
 
-[Feuille de route](jam-roadmap.fr.md) · [Intégration des modules](jam-integration.fr.md) · [Suivi des essais](jam-campagne.fr.md) · [Captures actuelles](screenshots.fr.md)
+[Feuille de route](jam-roadmap.fr.md) · [Intégration](jam-integration.fr.md) · [Essais](jam-campagne.fr.md#a01) · [Captures](screenshots.fr.md) · [Fiches des 21 fonctions](#tranches) · [Huit concerts](#concerts)
 
-**Document de conception pour la revue Fable high.** La revue précédente portait sur la feuille de route. Les gestes nouveaux, écrans schématiques et combinaisons ci-dessous attendent une critique, des essais de façade et une écoute. La numérotation J reste celle de la campagne.
+**Le test décisif est encore ouvert.** Préparer le morceau, faire évoluer deux pistes, revenir au motif initial et garder une idée sans arrêter la lecture. Aujourd’hui on peut préparer une variation de travail et rappeler celle de départ. Conserver en continu le résultat cumulé de plusieurs traitements reste un problème distinct.
 
-**But du test en concert** — Après préparation, jouer dix minutes sans rouvrir les réglages, improviser une variation, la comparer, retenir une mesure et revenir au morceau sans perte de note ni écriture involontaire.
-
-[Repères](#reperes) · [Priorités et tranches](#tranches) · [Randomize](#randomize) · [Fill et Pulses](#pulses) · [Line et Cycles](#line) · [Slicer](#slicer) · [Modulation](#modulation) · [Live](#live) · [Perform](#perform) · [Compatibilité](#combinaisons) · [Trois concerts](#concerts) · [Revue et essais](#revue)
+Le [texte initial](https://github.com/Malakof/freeplay/blob/2c7250211e65d894c6509a8ae76c2e93ea9c8ee7/docs/jam-ergonomie-live.fr.md) conserve les hypothèses, les premières maquettes et les trois concerts d’origine. Les arbitrages ci-dessous et les fiches liées les remplacent pour le développement. **Une commande à essayer dans une fiche n’est pas une promesse du firmware installé.** A01 désigne le socle en émulation. B01 ajoute Auto Fill sur une branche distincte. B1C et B02 sont deux essais séparés dérivés de B01.
 
 <a id="reperes"></a>
 
-## Lire les propositions
+## Retrouver son motif
 
-Trois niveaux de preuve sont à distinguer.
+**Avant de jouer.** Conserver une copie du projet. Dans Variations, repérer la variation d’origine de chaque piste. Sur la rangée voulue, ouvrir la colonne 19, maintenir le pad de la source, puis presser un emplacement vide. Faire les essais sur la copie. Ne pas présumer que la colonne 1 contient la bonne version ni que les huit rangées ont la même variation libre.
 
-- **Existant** désigne un comportement décrit dans les guides ou visible dans le code examiné. Il peut dépendre d’une version de développement.
-- **Prototype** désigne un travail repéré dans une branche ou un répertoire de travail. Une capture ou un essai d’émulation ne vaut pas validation matérielle.
-- **Proposition** désigne une décision à éprouver. Tous les schémas en texte représentent des intentions d’écran. Les libellés courts sont en anglais comme dans le firmware. Les proportions, le rafraîchissement et la place réelle à l’écran restent à vérifier.
-
-La référence locale examinée est A01, `feature/jam-beta1-reliability` au commit `b0f82f8`. Le prototype B01 de J57a est documenté sur `feature/jam-fill-fourth` à `5a49d7d` dans `docs/jam-b01.fr.md`. J58a est en cours de travail sur `feature/jam-vary-study`, avec des changements locaux à distinguer du dernier commit. Au début de la revue, retrouver les révisions actives et leurs fichiers locaux. Le guide de [J19](jam-j19.fr.md) décrit un périmètre antérieur.
-
-### Sept espaces, une seule nouvelle vue transversale à évaluer
-
-| Où aller | Ce qu’on y prépare | Ce qu’on joue |
+| Ce qui vient de se passer | Geste de retour | Ce qui reste |
 |---|---|---|
-| Randomize | Une phrase alternative | Dosage, comparaison, évolution et gel |
-| Pulses, sur la grille | Un rôle ou une relation et des protections | Densité, rotation et Fill |
-| Line et Cycles | Une source de hauteur, des longueurs et quatre tours | Changement de contour, répétition et décalage |
-| Slicer | Les coupes, les tranches fixes et les groupes | Préécoute et nouveau mélange |
-| Matrix | Les destinations et leurs bornes | LFO, contrôle continu MIDI et scènes |
-| Perform | Les pistes prises en compte et le mode Creative | Loop, Echo et CC Motion au pad |
-| Live, à essayer | Les seuils, la scène et la prise armée | Energy, passage A/B, retour Home et gel de la prise |
+| Fill manuel ou effet tenu | Relâcher Chance ou le pad tenu. | Une condition automatique peut continuer. Une note déjà partie finit selon son articulation. |
+| Randomize avant Save | Sur le cadre haut, ramener Amount à 0 %. | Les pas stockés. À zéro, le tirage peut encore servir tant que le contexte est valide. |
+| Préparation Pulses | Grille, piste entière, sans pas tenu, Shift + Move à gauche. | Le motif écrit. La rotation et les protections du brouillon sont perdues. |
+| Mauvaise édition | Revenir à l’accueil, lire les libellés sous Shift. Shift + touche gauche sous l’écran pour Undo, Shift + droite pour Redo. | L’historique d’édition. Une tenue et une édition sont deux choses différentes. |
+| Mauvaise section | Variations, pad de la variation de départ pour le cycle suivant, Shift + pad pour le prochain pas. | Les réglages de session, les mutes et les autres pistes. Le rappel collectif par encodeur tenu + pad ne convient que si la colonne a été préparée sur toutes les pistes. |
+| État du motif à rappeler | Hors Randomize, en contexte de motif, Save fixe le repère et Shift + Save le rappelle. Vérifier la page et la portée sur une copie. | Un repère de motif peut avoir été remplacé. Ce geste ne récupère pas une prise de sortie et ne recharge pas le projet. |
 
-**Jam** reste le menu de préparation. Regrouper les réglages par usage et conserver le dernier élément sélectionné. Ne montrer les détails d’une fonction que si son mode les rend utiles. Tester d’abord les lignes et messages existants avant d’ajouter une page.
+**Lecture de la façade.** HG et BG sont les touches à gauche des deux cadres de l’écran. Sous l’écran, lire le libellé de la touche gauche avant d’appuyer. Back peut fermer une page sans armer Live Rec. Vérifier le témoin REC. Au centre, Play ou Stop, et sous Shift la chaîne de motifs. À droite, Perform ou Redo. Sur la grille, les colonnes 17, 18, 19 et 20 sont Mute, Solo, Variation et Select. Shift en change la fonction. L’encodeur est la molette cliquable. Les potentiomètres tactiles gardent leur propre rôle.
 
-### Lire la façade sans ambiguïté
-
-**HG** et **BG** sont les touches du haut et du bas à gauche de l’écran. Elles se distinguent des trois touches **sous** l’écran. L’encodeur est la grosse molette cliquable. Les cinq potentiomètres du bas sont les commandes physiques de la rangée inférieure. `S1` désigne la piste Sample 1, `M1` la piste MIDI 1. Un tour est le retour d’une piste à son premier pas. Une mesure de capture est une durée musicale du transport.
-
-| Geste ou état | Convention à conserver |
-|---|---|
-| Pad tout à droite d’une rangée | Sélectionner la piste cible. Dans une vue de liaison, garder la cible affichée pendant le choix de la source. |
-| Toucher ou tourner un potentiomètre | Afficher sa fonction ou régler la valeur. Éviter qu’un simple toucher écrive une modification. |
-| HG et BG | Nommer les deux fonctions au bord gauche. Sous Shift, afficher leurs alternatives avant l’action. Garder les doubles appuis et gestes d’origine hors du contexte concerné. |
-| Encodeur | Tourner pour parcourir, cliquer pour éditer, tourner puis cliquer pour finir dans une liste. Conserver ses fonctions propres dans PLACE, Matrix et les vues de forme d’onde. |
-| Touches sous l’écran | Conserver le transport au centre et les actions Back et Perform là où elles existent. Aucun raccourci global supplémentaire. |
-| Tenue puis relâchement | L’écran qui reçoit la pression reste responsable du relâchement, même après un changement de page. Un geste consommé ne redéclenche rien au retour. |
-| Back et annulation | Indiquer la portée. Sortir d’une page, abandonner un aperçu et couper un automatisme sont trois actions distinctes. À l’accueil, Shift + Back annule une édition et Shift + Perform la rétablit. |
-| Save | Nommer ce qui sera inscrit. Dans Randomize, Save applique les paramètres proposés. Une sauvegarde de projet pendant une tenue conserve la base et les éditions manuelles. |
-
-Les libellés `PREVIEW`, `LIVE`, `HOLD`, `LOCK` et `READY` signalent respectivement un aperçu, un comportement autonome, une tenue, un résultat figé et une prise complète. Les associer à l’objet dès que deux états coexistent, par exemple `VARY LOCK` et `TAKE READY`. Afficher la piste ou la route et le motif d’un refus. Privilégier un bandeau de contexte lisible à une multiplication de voyants.
-
-**Règle de sortie proposée.** Relâcher enlève la tenue. Stop coupe les voix, les répétitions et les actions différées, puis remet les phases dans leur état initial. Il doit préserver une prise déjà figée pour permettre sa copie. Un changement de projet invalide tout état temporaire et ne laisse aucun émetteur armé. Pour chaque mode, fixer séparément le comportement au changement de motif et à la reprise de lecture.
+Les repères d’origine viennent des manuels officiels [Play, rév. 1](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/15093926/Polyend-Play-Manual-1v6b-1.pdf) (p. 14, 18–23, 136–146 et 150–153) et [Play+, rév. 2](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/06154307/Polyend-Play-Manual-1v2v0d.pdf) (p. 18, 22–27, 166–176 et 180–181). Les fiches signalent les écarts du fork. Les images des guides montrent le firmware exécuté en émulation. Les petits cadres en texte dans les fiches sont des schémas de travail.
 
 <a id="tranches"></a>
 
-## Priorités et premières décisions
+## Les 21 fiches de développement
 
-Les 9 fonctions P1 et les 12 fonctions P2 se lisent par usage. Une ligne indique la première tranche concernée. Les extensions citées dans les fiches restent conditionnelles. Le classement du [suivi](jam-campagne.fr.md) reste la référence.
-
-| Lot | Priorité | Première expérience à rendre jouable | Point à décider avant de coder ou de poursuivre |
-|---|---|---|---|
-| [J57](#j57) | P1 | Fill au quatrième tour | J57a, synchronisation et lisibilité du retour manuel |
-| [J58](#j58) | P1 | Variation monodique pondérée | J58a, écoute identique à Save et Redo |
-| [J79](#j79) | P1 | Comparer les deux derniers tirages | J79a avec J58a, touches libres et validité des graines |
-| [J52](#j52) | P1 | Décaler le degré sur un tour | J52a, conserver les quatre styles existants sans ajouter de voix |
-| [J60](#j60) | P1 | Évoluer tous les quatre tours | J60a, sortie de page, gel et écriture |
-| [J65](#j65) | P1 | Protéger le kick dans Shuffle | J65a, identité de tranche et préécoute au pad |
-| [J28](#j28) | P1 | Tenir un écart de durée MIDI | J28a, prise et restitution du geste. Copie à l’arrêt en J28b |
-| [J59](#j59) | P1 | Geler une suite de degrés | J59a, une cible d’abord. Mesurer le coût par piste |
-| [J72](#j72) | P1 | Jouer sept hauteurs contre cinq accents | J72a avec J59a, gestion de la phase |
-| [J24](#j24) | P2 | Reconnaître les états des pads | Palette actuelle, essais LED au fil de chaque écran |
-| [J62](#j62) | P2 | Doser une rangée de batterie | Rôle et classement stable dans Pulses |
-| [J61](#j61) | P2 | Caler ou écarter deux pistes | Source figée, longueur, sens et vitesse compatibles |
-| [J67](#j67) | P2 | Faire entrer les pistes par seuils | Vérifier l’accès Live et l’indépendance des mutes |
-| [J39](#j39) | P2 | Isoler les pistes dès la prise Loop | Séparer prise et restitution |
-| [J69](#j69) | P2 | Conserver une mesure MIDI terminée | J69a, prise mono, destination vide et coût mesuré |
-| [J34](#j34) | P2 | Découper une boucle plus longue | Analyse progressive et annulable sur Play+ |
-| [J29](#j29) | P2 | Faire bouger un CC connu | Une route, cadence et priorité aux fins de notes |
-| [J55](#j55) | P2 | Parcourir deux états sonores | J55a après J28a, une destination Matrix avant les CC |
-| [J41](#j41) | P2 | Superposer Echo et Loop | Une paire après mesure de la charge et des fins de notes |
-| [J66](#j66) | P2 | Faire répondre une ligne à une autre | Unisson et mouvement contraire, sans doubler les voix |
-| [J77](#j77) | P2 | Transformer deux LFO en hauteurs | Échantillonner à l’attaque sur une piste MIDI |
+Chaque fiche indique l’accès physique, la cible, la sortie pendant la lecture et à l’arrêt, le refus, le coût à mesurer et les critères de rejet. Les 9 P1 et 12 P2 conservent leurs identifiants. Une priorité concerne l’intérêt à étudier, y compris si l’essai a conduit à une décision de report.
 
 <a id="randomize"></a>
 
-## Randomize · trouver, comparer et faire évoluer
+### Randomize
 
-[Écran actuel de choix du type](../screens/jam/scale-walk.png) · [Dosage actuel](../screens/jam/amount.png) · [Fonctionnement des boucles J12](jam-j12.fr.md)
+Sur la page à deux cadres, garder la main sur Randomize pendant l’écoute. La rangée choisie est **la source et la destination**. Comparer à 0 % avant Save. Relever les notes envoyées, pas seulement la position du potentiomètre. Dans l’essai B02, le raccourci d’origine Shift + Save relance aussi le tirage sur cette page. De retour à l’accueil, son sens change.
+
+Dans le test de tenue sur les trois profils, Shift relâché seul, ou avec une touche de cadre, pouvait retirer les 64 pas de la sélection. Aussi, aucune promesse d’A/B par Shift + HG. Il faut encore distinguer le geste entier du raccourci d’origine et traiter la libération de Shift. Evolve ne peut pas prendre le cran de relance en butée sans une nouvelle décision explicite.
 
 <a id="j58"></a>
 
-### J58 · Vary
-
-**Prototype en travail, habillage proposé.** Sur une basse MIDI ou un sample mélodique, redistribuer les hauteurs déjà présentes. Une hauteur fréquente a plus de chances de revenir.
-
-~~~text
-MIDI 1          PAT 1    > 120
-AMOUNT          PREVIEW
-o*ooo*ooo*ooo*oo           35%
-TYPE            VARY
-6 PICKED           4 CHANGED
-Back         Stop      Perform
-~~~
-
-1. Sélectionner une piste monodique, toucher Randomize et choisir la zone Type avec BG. Tourner jusqu’à `Vary`.
-2. Choisir Amount avec HG. Monter de 0 à 20 puis 40 %. Le dosage vise la proportion de frappes admissibles tirées. Une hauteur peut retomber sur sa valeur initiale. Un compteur éventuel doit distinguer les frappes tirées des modifications audibles.
-3. Sur les pads, signaler uniquement les différences de hauteur de la page visible, figurées par les quatre astérisques du schéma. Garder les silences, les contrôleurs seuls, les vélocités et les microdécalages.
-4. Redescendre à 0 % pour réécouter la base. Save inscrit les seules hauteurs proposées. À l’accueil, Undo puis Redo doivent restituer exactement le tirage.
-
-**Cas à trancher.** Aucun choix utile, accord, sélection multiple ou périmée. Préférer une explication courte à une fausse variation. Le passage à une autre page de paramètre coupe la préécoute classique. Tester aussi les pas 17 à 64 et les deux banques.
-
+- **[J58 · Vary](slices/j58.fr.md)** · P1 · Étude B02. Save reprend la carte publiée, même si la molette vient de bouger.
 <a id="j79"></a>
 
-### J79 · Previous
-
-**Proposition.** Réserver la comparaison à la proposition courante et à la précédente. Le musicien peut écouter A, demander B, puis choisir A sans écriture intermédiaire.
-
-~~~text
-MIDI 1       VARY       SHIFT
-HG  PREV           A  [B]
-BG  NEW            35%
-    SAVE PITCH
-~~~
-
-- Dans Vary uniquement, essayer **Shift + BG** pour un nouveau tirage et **Shift + HG** pour alterner A et B. Tant qu’un seul tirage existe, afficher `NO PREV` ou griser la commande. Garder le réglage de Type et Amount intact hors Shift.
-- Une graine ne suffit que si la source, la sélection, la longueur et les réglages sont encore compatibles. Comparer les deux tirages au même dosage et définir sa gestion à 0 %. Invalider après édition externe, changement de banque ou de motif.
-- Après Save, revenir à l’historique d’édition du projet. Si une touche est déjà utilisée, tester un choix contextuel à l’encodeur. Vérifier les appuis doubles, le relâchement de Shift, le nouveau tirage d’origine et la commande de remise à zéro.
-
+- **[J79 · Previous](slices/j79.fr.md)** · P1 · Comparaison reportée jusqu’à preuve d’un accès sans perte de sélection.
 <a id="j60"></a>
 
-### J60 · Step Evolve
-
-**Proposition.** Préparer l’évolution dans Jam, au voisinage des réglages Randomize. Depuis Vary, comparer un accès contextuel et un appui prolongé sur NEW. Un appui long ambigu risquerait de perdre le tirage courant. Préférer la commande explicite si le test le confirme.
-
-~~~text
-MIDI 1       VARY EVOLVE
-Every            4 turns
-Amount               25%
-State                RUN
-GEN 03        NEXT   2/4
-Back        Stop    Perform
-~~~
-
-1. Armer explicitement `Run`. J60a prépare une nouvelle carte tous les quatre tours depuis la base. Ne publier qu’une carte complète à la frontière. Si la préparation est en retard, garder l’ancienne et l’indiquer.
-2. `Freeze` conserve la proposition entendue. `Run` reprend et `Base` retire l’évolution. Tester Save après gel avec l’indication `SAVE PITCH`. Aucun tour ne doit créer une édition ni consommer Undo.
-3. **Décision structurante.** Essayer un Run autonome qui survit à la sortie de Randomize, distinct de Preview. Rendre la cible et l’arrêt accessibles en revenant. Si la durée de vie du plan empêche cet usage, limiter la première tranche à l’écran et documenter les combinaisons indisponibles.
-
-**Essai critique.** Entendre A pendant quatre tours, laisser arriver B, figer B juste avant C, changer de page puis revenir. Vérifier la hauteur réellement sauvée et le retour à la base. Un seul aperçu Randomize pour l’instrument, partagé avec Thin, Swap et Scatter.
+- **[J60 · Step Evolve](slices/j60.fr.md)** · P1 · Conception limitée à Randomize. L’évolution autonome reste reportée.
 
 <a id="pulses"></a>
 
-## Fill et Pulses · distribuer les frappes
+### Fill et Pulses
 
-[Grille et copie J18](jam-j18.fr.md) · [On Fill J20](jam-j20.fr.md) · [Confirmation J22](jam-j22.fr.md) · [Affichage actuel](../screens/jam/pulses.png)
+Sur la grille, distinguer la règle de jeu [On Fill](jam-j20.fr.md), l’[aperçu Pulses](jam-j18.fr.md) et la [copie confirmée](jam-j22.fr.md). Préparer la règle avant le concert. Sans pas tenu, Shift + Track Length distribue, Shift + Filter tourne, Shift + Sample Attack déplace le curseur et Shift + Repeat protège. Shift + Move à gauche abandonne aussi les protections. Les colonnes latérales gardent leur rôle.
+
+Dans le [prototype B01](https://github.com/Malakof/freeplay/pull/11), le doigt sur Chance peut prolonger le quatrième tour. Son retrait termine la tenue. Certaines pistes peuvent encore jouer le Fill. L’aperçu rythmique préparé en On Fill ou Fill Follow est l’exception manuelle, même lorsque d’autres pistes sont automatiques. Ne pas généraliser cette exception sans nouvel essai.
 
 <a id="j57"></a>
 
-### J57 · Auto Fill
-
-**Prototype B01.** À l’arrêt, choisir `Menu → Jam → Auto Fill → Sample 1`. Sur S2, programmer une caisse claire au pas 13 avec `No Fill` et une autre au pas 16 avec `Fill held`. Pour changer la condition, tenir le pas, appuyer sur Shift et tourner Chance. Démarrer au premier pas.
-
-~~~text
-JAM                   > 120
-Auto Fill          Sample 1
-Ref S1   16      TURN 3/4
-NEXT FILL              1
-Back        Stop    Perform
-~~~
-
-Le choix de référence et le message `Fill on turn 4` existent dans B01. Le compteur continu ci-dessus est proposé. Sur huit tours, la caisse claire passe du pas 13 au pas 16 aux tours 4 et 8. Rien ne change sans condition, miroir ou autre destination de Fill. Le compteur suit la grille, silences compris. Repeat et le clavier ne l’accélèrent pas.
-
-- **Main sur le Fill.** Sans pas tenu, maintenir Shift puis toucher Chance sans tourner. Relâcher Chance retire la demande manuelle. Un Fill automatique en cours continue jusqu’à la fin de sa fenêtre. Distinguer à l’écran `MAN`, `AUTO` et leur superposition.
-- **Exception B01.** Pendant une préécoute On Fill ou Fill Follow, seule la piste préparée reste sous contrôle entièrement manuel, y compris pour ses conditions et son miroir. Les autres gardent l’automatisme. Unifier ces comportements serait un changement à arbitrer.
-- **Limites B01.** Les 16 pistes, même vides, démarrent au pas 1, en avant, à vitesse 1/1, sur la première variation sans autre variation en attente. Longueurs fixes de 1 à 64 pas. Désactiver Live Rec, Reverse et les effets réordonnant la lecture. Une référence de 16 définit la fenêtre globale 49–64, même sur une piste de 15. Vérifier la perte de phase, les redémarrages rapides et l’affichage `Manual Fill only`.
-- **Retour.** `Auto Fill → Off` conserve les conditions écrites sur les pas. Les enlever séparément avec `Gate Off` si nécessaire. Une autre référence choisie en lecture demande un arrêt et une reprise.
-
-### Les cinq gestes de la rangée du bas
-
-Sélectionner **une piste entière**, sans pas tenu. Maintenir Shift. Les cinq commandes ont déjà un rôle dans Pulses. Le choix du générateur se prépare dans Jam. La nouvelle vue peut remplacer temporairement le message de préécoute seulement si elle n’empêche aucun geste.
-
-| Potentiomètre | Fonction actuelle | Adaptation proposée |
-|---|---|---|
-| Track Length | Nombre de frappes | Densité pour J62, influence ou jeux de positions admissibles pour J61 |
-| Filter | Rotation | Garder les protections. Préciser si l’on décale la source ou le résultat du lien |
-| Sample Attack | Déplacement du curseur blanc | Conserver le numéro du pas et sa page |
-| Repeat | À droite protéger la frappe ou le silence initial, à gauche libérer | Même geste. En confirmation, un seul contact produit une seule copie |
-| Move | À gauche abandonner, à droite préparer la copie à l’arrêt | Même sortie pour les deux générateurs |
-
-**Copie commune à l’arrêt.** Shift + Move à droite prépare. Ouvrir les variations avec le troisième pad latéral, choisir une variation vide de même longueur, refermer et resélectionner la piste si nécessaire. Shift + Move à droite arme la destination. Shift + Repeat à droite confirme. Vérifier les 64 pas et la destination à nouveau avant toute écriture. Si une copie attend déjà, afficher son origine et permettre son abandon. Jamais de remplacement silencieux.
-
+- **[J57 · Auto Fill](slices/j57.fr.md)** · P1 · Prototype B01. Le Fill manuel reste disponible au quatrième tour.
 <a id="j62"></a>
 
-### J62 · Drum Density
-
-**Proposition.** Dans Jam, choisir `Pulse Tools → On` ou `On Fill`, `Generator → Density` et le rôle de la piste. Commencer par Kick, Snare et Hat. Évaluer ensuite Percussion, Tom et Bass.
-
-~~~text
-SAMPLE 3       HAT      > 120
-DENSITY                 62%
-x.xx..x.x.xxx.xx
-10 HITS          2 LOCKED
-Back        Stop    Perform
-~~~
-
-Tourner Shift + Track Length, puis décaler avec Shift + Filter. À graine fixe et protections inchangées, ajouter des frappes dans un ordre stable, sans faire disparaître les précédentes. Un balayage aller-retour retrouve le point de départ. Le motif suivant illustre le geste sur un charleston, sans imposer une table rythmique.
-
-~~~text
- 25 %   x... x... x... x...
- 50 %   x.x. x.x. x.x. x.x.
- 75 %   x.xx x.xx x.xx x.xx
-100 %   xxxx xxxx xxxx xxxx
-~~~
-
-Protéger un coup et un silence, puis balayer à nouveau. Les exceptions de sample et les verrous restent intacts. En On Fill, entendre le résultat pendant la tenue de Chance. Shift + Move à gauche abandonne. Une édition directe de la piste peut modifier l’original, elle doit fermer la préparation avec une indication claire.
-
+- **[J62 · Density · Stack](slices/j62.fr.md)** · P2 · Conception modifiée. Ajouter des frappes sans déplacer celles déjà proposées.
 <a id="j61"></a>
 
-### J61 · Track Relationships
-
-**Proposition.** Sélectionner la basse M1, choisir `Pulse Tools → Generator → Link`, puis choisir S1 comme source à l’encodeur. Garder la cible visible. La source fournit des positions programmées avant Chance, distinctes de la dernière décision NEI de J16.
-
-~~~text
-LINK         S1 -> M1
-S1     x...x...x...x...
-M1     ..x...x...x...x.
-AVOID             100%
-Back       Stop    Perform
-~~~
-
-- `Together` privilégie les positions occupées par la source. `Avoid` les écarte. Pour produire une frappe supplémentaire, exiger un pas modèle jouable sur la cible. Ses notes et ses samples restent les siens.
-- Essayer Shift + Track Length pour l’influence. À 0 %, retrouver la piste. À 100 %, conserver les protections, signaler si elles empêchent la règle. Tester Filter comme décalage temporel de la référence. Définir les positions intermédiaires avant d’admettre un dosage continu.
-- Commencer à longueur, vitesse et sens égaux. Refuser une référence incompatible avec un motif lisible. Inverser l’ordre de traitement des pistes doit donner le même résultat. Une seule liaison orientée et une seule transformation de structure par cible.
-- Plus tard, étudier `After` pour le décalage, `Fill Gaps` pour les espaces, `Make Room` pour retirer les collisions et `Accent` pour les appuis. Éliminer les doublons avec Avoid ou Rotate à l’écoute.
+- **[J61 · Relations rythmiques · Avoid](slices/j61.fr.md)** · P2 · Conception modifiée, après Stack. Réserver les positions d’une source pour dégager la cible.
 
 <a id="line"></a>
 
-## Line et Cycles · faire évoluer les hauteurs
+### Line et Cycles
 
-[Cycles J14](jam-j14.fr.md) · [Line J17](jam-j17.fr.md) · [Hits Mirror J21](jam-j21.fr.md) · [Piste, tour et sortie dans A01](../screens/jam/a01-turn.png)
+Préparer [Cycles](jam-j14.fr.md) et [Line](jam-j17.fr.md) dans Jam. Un tour de Cycles, un pas de Grid et une attaque de Hits sont trois événements différents. Le message de cible s’affiche brièvement au changement. Un rappel Repeat au premier pas fausse les tours dans les versions actuelles. Dans l’essai B1C, compter exclusivement les appels de grille supprime ce doublon, mais Live Rec peut lui-même supprimer ces appels. Une tête de lecture synchrone ne garantit donc pas deux compteurs synchrones.
 
-**Existant.** Line peut cibler une piste MIDI ou All MIDI avec des réglages communs et des positions propres à chaque piste. Sur Play+, la banque MIDI inclut les synthés internes. Sur Play RT et K66, ces usages MIDI ont besoin d’un instrument externe.
-
-**Proposition.** N’afficher que les propriétés de la source choisie. `Melody` offre Off, Phrase, Déjà Vu, Response ou LFO Pitch. Une seule source de contour par cible. Groove agit sur la vélocité et Cycles peut ensuite fournir un écart de degré selon l’ordre retenu dans le moteur. Vérifier l’ordre réel des traitements avant de figer ces libellés.
-
-~~~text
-LINE          MIDI 1   > 120
-Advance                  Hits
-Melody                Deja Vu
-Pitch len                   7
-Groove                 Skip 5
-Velocity len                5
-Scale                   Track
-Back         Stop     Perform
-~~~
-
-À J59a, comparer une cible active, quelques configurations indépendantes et une configuration par piste. Présenter le coût mémoire et les scénarios permis par chacune. Un concert demandant M1 en Déjà Vu, M2 en Response et M3 en LFO Pitch nécessite une indépendance de réglages encore à démontrer.
+Line propose un seul choix de Groove, de Phrase et d’avance. All MIDI donne une phase à chaque piste sans dupliquer les choix. Deux longueurs existent déjà. **Skip 5 et Arch 7** sont le premier test de phase. Le lien rythmique J61 observe les places programmées avant Chance. Le lien mélodique J66 devra prouver quelle hauteur est réellement entendue et à quel instant. Ces deux liens ne partagent pas nécessairement leur source.
 
 <a id="j52"></a>
 
-### J52 · Degree Cycles
-
-**Proposition.** Sélectionner `Jam → Cycles → MIDI 1`, choisir un tour, cliquer, modifier le degré puis confirmer. Commencer par quelques valeurs de degré intégrées aux styles actuels. Comparer à cette vue plus complète avant d’en supporter le coût.
-
-~~~text
-CYCLES    M1    TURN 3  JACK1
-            DEG   VEL   GATE
-  1           0     -      -
-  2           0     -      -
-> 3          +1   +24      -
-  4          -1     -  Short
-Back         Stop    Perform
-~~~
-
-À chaque retour physique au premier pas, même vide, lire le style suivant. Une piste de 15 pas se décale d’une piste de 16. `Base` rend le tour neutre, `Off` désactive les cycles. Tester les degrés aux limites de tessiture, la hauteur du Note Off et le changement de cible. J52a déplace une voix existante. Réserver toute voix supplémentaire à J52b après J42b.
-
+- **[J52 · Cycles par degré](slices/j52.fr.md)** · P1 · Conception simplifiée. Le comptage du premier pas reste à fiabiliser avant de décaler les hauteurs.
 <a id="j59"></a>
 
-### J59 · Déjà Vu
-
-**Proposition.** Dans `Line → Melody → Deja Vu`, écouter un contour de degrés. Tourner l’encodeur pour régler sa longueur dans la vue dédiée. BG propose une autre suite. HG fige ou libère ses valeurs. Un point indique la prochaine position.
-
-~~~text
-LINE M1        DEJA VU
-HG FREEZE      .-^-.    LOCK
-               o....
-BG NEW         LENGTH     5
-               SCALE  TRACK
-Back        Stop    Perform
-~~~
-
-Le verrouillage laisse avancer le curseur. Un silence suspend la lecture en Hits. Un accord compte pour une attaque. Stop remet la phase à zéro. Distinguer à l’essai la conservation de la suite gelée et celle de sa position. `Melody → Off` rend la phrase de base. Les raccourcis Shift pour une suite précédente et la tessiture restent des options de deuxième intention, à confronter à Previous avant d’ajouter une mémoire de plus.
-
+- **[J59 · Déjà Vu dans Phrase](slices/j59.fr.md)** · P1 · Conception réduite à des suites reproductibles dans Line. Une configuration, des positions distinctes par piste.
 <a id="j72"></a>
 
-### J72 · Longueurs indépendantes
-
-**Proposition.** Depuis cette même vue Line, choisir `Lengths`. Tourner pour choisir une ligne, cliquer, régler sa longueur, cliquer à nouveau. Afficher l’origine temporelle et la position courante.
-
-~~~text
-LINE M1      LENGTHS   HITS
-Pitch       ...o...       7
-Velocity    .o...         5
-Chance      GRID ONLY   OFF
-Track                    16
-Back        Stop    Perform
-~~~
-
-Commencer par sept hauteurs contre cinq accents. En Hits continu, on retrouve l’alignement après 35 attaques. Grid suit les positions de la grille, y compris les silences, avec le redémarrage actuel au premier pas. Réserver Chance à une extension Grid avant décision. `Off` enlève la boucle du seul paramètre. Vérifier le franchissement de la position 210 de Line avec une longueur comme 8 qui ne divise pas 210. Ne pas imposer de compteur commun à toutes les longueurs.
-
+- **[J72 · Deux longueurs dans Line](slices/j72.fr.md)** · P1 · Validation de l’existant à mener. Arch 7 et Skip 5 donnent déjà deux périodes différentes.
 <a id="j66"></a>
 
-### J66 · Melodic Response
-
-**Proposition.** Choisir M2 comme cible et `Line → Melody → Response`, puis M1 comme source. Verrouiller le contexte de la cible pendant l’édition de la source.
-
-~~~text
-LINE           M1 -> M2
-Source               MIDI 1
-Mode               Contrary
-Range                7 deg
-Scale                Track
-Back        Stop    Perform
-~~~
-
-M2 conserve ses temps d’attaque. `Same` emprunte les hauteurs de M1 et `Contrary` inverse le sens de ses déplacements. Commencer par une source monodique figée. Définir le premier intervalle, les trous, le passage de 15 à 16 pas et le retour en tessiture. Une source muette ou ambiguë doit avoir un comportement prévisible, à comparer avec le maintien de la note cible. `Melody → Off` supprime le lien. Bass, Canon, Harmonize et Chord restent à évaluer.
-
+- **[J66 · Réponse mélodique entre pistes](slices/j66.fr.md)** · P2 · Essai reporté. Distinguer une note entendue d’une position occupée dans la grille.
 <a id="j77"></a>
 
-### J77 · LFO Melody
-
-**Proposition.** `Line → Melody → LFO Pitch`. Choisir les deux sources à l’encodeur, régler leur influence en degrés et la tessiture. Garder vitesse, forme et synchronisation dans l’éditeur LFO existant.
-
-~~~text
-LINE M3       LFO PITCH
-LFO 1              +7 deg
-LFO 2              +3 deg
-Range               2 oct
-Scale               Track
-Back        Stop    Perform
-~~~
-
-À chaque attaque, lire les deux sources, combiner les écarts, quantifier dans la gamme de la piste et mémoriser la hauteur réellement émise. Une note tenue ne glisse pas quand les LFO bougent. Changer de source ou passer sur Off laisse partir la bonne fin de note. Vérifier la cadence dans un projet uniquement MIDI et les autres affectations de ces mêmes LFO.
+- **[J77 · Hauteur pilotée par un LFO](slices/j77.fr.md)** · P2 · Étude limitée à une lecture par attaque. La cadence en MIDI seul reste à qualifier.
 
 <a id="slicer"></a>
 
-## Slicer · découper et remixer une boucle
+### Slicer
 
-[Beat actuel](../screens/jam/beat-distinct.png) · [Shuffle actuel](../screens/jam/slicer-shuffle.png) · [Écoute avant Play](jam-j31.fr.md) · [Undo de coupe](jam-j32.fr.md)
+Régler les [coupes](jam-j31.fr.md) puis ouvrir [PLACE](jam-j25.fr.md). Une tranche peut apparaître plusieurs fois. Protéger son identité sert un autre usage que préserver un pas ou son silence dans Pulses. L’essai des épingles doit donc faire entendre l’original pendant le choix. L’[annulation de coupe](jam-j32.fr.md) reste locale. Celle du placement concerne l’édition de pas.
+
+Tester d’abord sur une boucle résidente. La présence d’un résultat Beat sur Play+ n’établit ni la lecture d’une boucle plus longue ni son audition sans interruption. Comparer les seuils avec [J33](jam-j33.fr.md).
 
 <a id="j34"></a>
 
-### J34 · Beat sur les boucles longues
-
-**Proposition Play+.** Depuis Sample Start / End, ouvrir ENGINE avec Shift + HG, choisir Slice, revenir dans SLICES puis utiliser HG pour Beat. Étendre [l’aperçu J33](jam-j33.fr.md) au-delà de la limite de PCM résident, en commençant par une boucle stéréo de deux secondes.
-
-~~~text
-BREAK120       ANALYSING
-   |^^..|^..|^...|^^....
-   ##########------  64%
-BG CANCEL       18 PEAKS
-Back        Stop    Perform
-~~~
-
-Analyser par blocs hors audio, afficher l’avancement et garder Cancel ou Back disponibles. Un changement de sample invalide l’analyse. Après analyse, Sample Start passe au résultat distinct suivant, l’encodeur règle précisément la sensibilité et Shift + encodeur zoome. Audition des tranches disponibles au pad, avec une limite explicite pour les sources non résidentes. HG applique seulement un résultat exploitable après la garde actuelle. BG ou Back conserve l’original. Tester l’annulation de la coupe et la lecture simultanée avant de recommander l’analyse en concert.
-
+- **[J34 · Beat sur boucle longue](slices/j34.fr.md)** · P2 · Extension reportée. Beat sur sample résident reste disponible sur Play+.
 <a id="j65"></a>
 
-### J65 · Épingler des tranches dans Shuffle
-
-**Existant.** Dans SLICES, Shift + BG ouvre PLACE. Choisir Shuffle. Toucher une frappe pour écouter la tranche proposée, HG pour REROLL, clic pour valider après relâchement des pads, Back pour abandonner. [J25](jam-j25.fr.md) préserve les multiplicités des tranches déjà affectées.
-
-~~~text
-BREAK120          SHUFFLE
-HG REROLL    1 2 3 4 5 6
-             *     *
-BG PIN       2 PIN / 4 FREE
-             TRIG 5  SRC 1
-Back        Stop    Perform
-~~~
-
-**Proposition J65a.** Maintenir BG puis toucher une frappe pour épingler ou libérer sa tranche. L’appui simple garde l’écoute. Pendant PIN, afficher le numéro de tranche **d’origine** du pas touché et revenir visuellement aux affectations d’origine. Protéger toutes les occurrences de cette tranche. Recalculer le mélange des autres tranches uniquement. Comparer ce choix à l’épingle de la tranche entendue lorsque le mélange est déjà visible. Le test doit révéler lequel est compris sans explication.
-
-Les épingles restent temporaires dans PLACE. Avec moins de deux tranches libres distinctes, indiquer l’absence d’échange. Ne rien écrire, ne pas tourner en boucle. Un changement de sample, de coupe ou de motif invalide la proposition. Dans SLICES ou CUT, Shift + Back restaure la coupe précédente. À l’accueil, Shift + Back puis Shift + Perform concernent l’affectation des pas. En J65b, envisager les groupes Kick, Snare, Hat et Other si le jeu avec les épingles ne suffit pas.
+- **[J65 · Shuffle · épingles](slices/j65.fr.md)** · P1 · Tranche proposée. Épingler une tranche d’origine dans PLACE.
 
 <a id="modulation"></a>
 
-## Modulation et gestes momentanés
+### Modulation et tenues
 
-[Page MIDI de durée](../screens/jam/note-length-page.png) · [Matrix audio](../screens/matrix.png) · [Éditeur LFO](../screens/lfo.png) · [CC Motion](jam-j8.fr.md)
+Une tenue doit rendre la dernière base éditée, même après un changement de page. Comparer la [modulation unipolaire](jam-j23.fr.md), la durée d’une note MIDI et [Motion](jam-j8.fr.md) sur un synthé externe. La Play peut restituer le dernier CC qu’elle a envoyé. Une modification directement sur le synthé peut lui rester inconnue.
+
+Le premier essai de scène A/B dose une correction de Matrix sur Sample. Un preset complet, la reprise des potentiomètres de façade et le pilotage d’un CC externe sont trois extensions distinctes. Ne jamais présenter le dosage d’une scène comme une écriture du projet.
 
 <a id="j28"></a>
 
-### J28 · Temporary Control
-
-**Proposition J28a.** Sélectionner une piste MIDI entière, afficher Velocity / Note Length. Essayer Shift + BG pour entrer dans TEMP, relâcher Shift, puis tenir BG et tourner l’encodeur. La commande doit être annoncée avant le geste. Mesurer l’effort par rapport à une simple ligne d’activation dans Jam.
-
-~~~text
-MIDI 1           TEMP HOLD
-NOTE LENGTH      steps
-Base                 4.00
-Heard                0.75
-BG HOLD          -3.25
-Back        Stop    Perform
-~~~
-
-Le premier essai concerne un écart de durée, calculé sur la valeur effective de chaque prochaine attaque. Présenter un exemple ou une plage si les notes diffèrent. Au relâchement, à la sortie de page, à Stop ou au changement de motif, supprimer l’écart. Une correction volontaire apportée à la base pendant la tenue doit survivre. Ne jamais rallonger une note déjà terminée. Sauvegarder pendant la tenue doit garder la base.
-
-Essayer la mémorisation du dernier dosage de session pour le rappeler d’une pression. À J28b, copier une proposition explicite vers une variation vide à l’arrêt avec le parcours de J18. Distinguer cette copie de la prise des événements passés de J69. Vélocité, filtre, réverbération, délai, transposition et sélection multiple sont des extensions à prouver séparément.
-
+- **[J28 · Temporary Control](slices/j28.fr.md)** · P1 · Essai de raccourcissement momentané sur une seule piste MIDI.
 <a id="j29"></a>
 
-### J29 · LFO vers MIDI CC
-
-**Proposition.** Depuis une piste MIDI externe, ouvrir un contexte Matrix MIDI. Conserver la matrice des samples et les éditeurs internes de la Play+. Reprendre le principe des sources à gauche et des cases de destination. Commencer par une liaison.
-
-~~~text
-MATRIX       M1 JACK CH1
-1   CC74   CC71   CC01   CC10
-    +32      --     --     --
-2   CC07   CC11   CC12   CC13
-    BASE 64       DEPTH +32
-Back         Stop     Perform
-~~~
-
-Choisir la source, tourner jusqu’à CC74, cliquer, régler la profondeur, cliquer pour finir. Shift + clic retire la liaison dans cette vue. Afficher port, canal et numéro de CC réel. Les blocs de pads de Matrix pourront reprendre ce parcours après vérification des fonctions déjà affectées.
-
-Pour un mouvement réversible sans base connue, indiquer `SET CC74 BASE` et attendre une valeur envoyée depuis la Play. La machine ne connaît pas la position du synthé distant. Respecter les pistes qui partagent une route. Regrouper les doublons, limiter la cadence et garantir la priorité aux fins de notes. Tester reprise manuelle, changement de banque, retrait de la liaison et Stop sous pression Jack et USB. N’autoriser aucun cumul implicite entre LFO, Motion et scène sur le même CC.
-
+- **[J29 · Modulation MIDI continue](slices/j29.fr.md)** · P2 · Extension reportée. Motion reste momentané, sur des contrôleurs et destinations connus.
 <a id="j55"></a>
 
-### J55 · Scènes A/B
-
-**Proposition J55a.** Préparer une destination de Matrix et deux bornes. La vue ci-dessous illustre l’extension à quatre paramètres. Les CC attendent J29.
-
-~~~text
-SCENES            SAMPLE 1
-             A          B
-Filter      30         90
-Reverb      10         65
-Delay        0         40
-Drive        5         35
-A  o------------------  B
-~~~
-
-Dans **l’éditeur de scène**, HG choisit A et BG choisit B. Choisir la destination à l’encodeur puis éditer sa borne. Tester aussi le toucher d’un potentiomètre suivi de sa rotation, sans modifier la base par accident. Dans un mode d’écoute clairement indiqué, tourner l’encodeur pour passer entre A et B. Les bornes doivent être atteignables exactement.
-
-Dans **Live**, essayer BG tenu et l’encodeur pour le morphing. Au relâchement, revenir à la dernière base des paramètres encore pilotés. Une correction manuelle retire le paramètre du mouvement jusqu’au réarmement. Un maintien autonome après relâchement demanderait une commande distincte. Ne pas présumer que des scènes persistantes ou un format de projet supplémentaire sont nécessaires.
+- **[J55 · Scènes A/B](slices/j55.fr.md)** · P2 · Étude réduite à une source manuelle de Matrix sur une piste Sample.
 
 <a id="live"></a>
 
-## Live · conduire le morceau
+### Conduite du morceau
 
-**Hypothèse à challenger dès J67 ou J55.** Essayer une entrée `Menu → Jam → Live` avec rappel de la dernière position. Comparer le nombre de gestes, la lisibilité et la taille compilée à des commandes contextuelles dans les pages existantes. La grille conserve ses rôles habituels. Réserver les 48 pads MIDI de Perform à leurs effets.
-
-~~~text
-LIVE        PAT 1       > 120
-HG ENERGY                68%
-   ###########-----  S 5/8
-BG MORPH   A ------o----- B
-
-TAKE M1 READY       FILL 3/4
-Back        Stop     Perform
-~~~
-
-| Geste proposé dans Live | Effet et retour attendu |
-|---|---|
-| HG puis encodeur | Régler Energy. Garder la position lors du passage dans Perform. Prévoir un Off explicite dans le réglage. |
-| BG tenu puis encodeur | Passer entre A et B. Le relâchement retire le geste. Conserver le dernier dosage d’Energy. Comparer au mode verrouillé uniquement si l’usage le justifie. |
-| Shift + HG | Geler la dernière prise complète si elle est armée et prête. Afficher `ARM FIRST` ou `WAIT` sinon. Une prise gelée ne se remplace jamais par un second appui accidentel. |
-| Shift + BG | Tester Home, retour des deux macros au repère de départ choisi. Ne pas démuter une piste, réécrire un paramètre repris à la main ou effacer une prise. Montrer les valeurs de retour avant adoption. |
-| Back et Perform | Sortir de la vue ou entrer dans les effets. Une tenue est libérée et un réglage autonome armé reste identifiable. Vérifier le retour en Live sans parcourir le menu. |
-| Stop | Conserver le transport au centre. Finir les voix et annuler les gestes ponctuels. Tester le redémarrage avec les niveaux voulus sans émission parasite. |
-
-**Question à résoudre en façade.** Que faire si la dernière bonne mesure s’achève pendant que le musicien tient Loop dans Perform ou compare deux Vary ? Chronométrer le retour en Live. Si la prise est remplacée avant le gel, étudier un accès contextuel au gel dans la vue en cours ou annoncer cette limite. Aucun bouton supplémentaire ne doit être considéré libre sans essai.
+La grille reste le point de départ. Sur les deux banques, utiliser les pads Mute et Solo pour construire la section. Conserver une variation de référence par piste. Une future prise doit être accessible avant que le tour entendu ne soit remplacé. Revenir de Perform, vérifier la sélection et tenir une combinaison dans le temps d’un seul tour peut déjà faire perdre l’idée. Mesurer ce délai avant de choisir une commande.
 
 <a id="j67"></a>
 
-### J67 · Energy
-
-**Proposition.** Dans `Jam → Energy Setup`, choisir une banque, une rangée et le seuil à l’encodeur. `Free` laisse la piste indépendante. Afficher la banque dans la vue de réglage et le nombre de pistes admises dans Live.
-
-~~~text
-ENERGY          SAMPLE
-S1 Kick             20%
-S2 Snare            40%
-S3 Closed Hat       50%
-S4 Open Hat         75%
-S5 Perc             85%
-S6 Texture           0%
-S7 Vocal           Free
-S8 FX              Free
-~~~
-
-Dans Live, HG puis l’encodeur pilotent le seuil commun des pistes participantes. Entre 15 et 85 %, entendre successivement texture, kick, caisse claire, hats et percussion. Revenir à 15 % dans l’autre sens. Energy agit sur les nouvelles attaques. Les pistes continuent d’avancer, les fins de notes passent et un mute manuel gagne toujours. Vérifier séparément la phase Grid et la phase Hits d’une piste momentanément filtrée. Désarmer doit rendre le mix voulu avec ses mutes intacts. Tester le retour immédiat avant une éventuelle entrée quantifiée.
-
+- **[J67 · Energy et mutes](slices/j67.fr.md)** · P2 · Reportée. Utiliser d’abord Mute et Solo pour les entrées et les retraits de pistes.
 <a id="j69"></a>
 
-### J69 · Capture rétrospective MIDI
-
-**Proposition J69a.** Choisir et armer explicitement une piste monodique et une route dans Jam. Enregistrer les attaques, les hauteurs, les vélocités et les durées réellement émises à la sortie admise. Une seule mesure complète pour commencer. Le temps de capture doit être défini par le transport et expliqué à l’écran pour les pistes de 15 pas.
-
-~~~text
-CAPTURE       M1   JACK 1
-Length              1 BAR
-Source           M1 MONO
-Status               WAIT
-Progress            12/16
-Back         Stop    Perform
-~~~
-
-| État | Action autorisée |
-|---|---|
-| `WAIT` | Attendre le premier début de mesure et une mesure complète. |
-| `READY` | Dans Live, Shift + HG fige la dernière mesure terminée. Indiquer laquelle. |
-| `FROZEN` | Garder la prise à Stop. Écouter, abandonner ou choisir une destination à l’arrêt. |
-| `FULL`, `NOTE HELD` ou `OVERLAP` | Expliquer la perte ou la durée inconnue. Empêcher l’écriture tant que la prise n’est pas représentable. |
-
-~~~text
-TAKE M1       JACK 1   FROZEN
-1 BAR                8 NOTES
-x..xx.x..x.xx.x.
-DEST            VAR 4 EMPTY
-HG LISTEN    BG DISCARD
-Back        Play     Perform
-~~~
-
-À l’arrêt, écouter avec HG. BG demande confirmation avant abandon. Utiliser le parcours de copie commun pour choisir une variation vide de même longueur, armer avec Shift + Move puis confirmer avec Shift + Repeat. Changer la destination désarme la confirmation. Garder Play/Stop au milieu. Ne pas inclure les relances de la capture dans le journal. Refuser toute copie partielle, collision, variation occupée ou note dont la fin manque. Après copie, rejouer sans les générateurs correspondants pour éviter de transformer deux fois le résultat.
-
-Les prises de deux ou quatre mesures relèvent de J40 et J69b. Vérifier d’abord la prise de bout en bout avec J42b et les mesures de J24M. Une prise MIDI ne contient ni le son des effets audio ni les mouvements de CC dans ce premier périmètre.
+- **[J69 · Capturer un tour MIDI](slices/j69.fr.md)** · P2 · Étude reportée. Sauver les paramètres d’un tour complet sur une variation vide.
 
 <a id="perform"></a>
 
-## Perform et repères visuels
+### Perform et repères
 
-[Echo J7](jam-j7.fr.md) · [CC Motion J8](jam-j8.fr.md) · [Loop J10](jam-j10.fr.md) · [Réglages Jam J11](jam-j11.fr.md) · [Écran Loop actuel](../screens/jam/perform-loop.png)
+En mode Creative sur la banque MIDI, choisir les pistes avant Perform. Les colonnes 11–12 donnent [Echo](jam-j7.fr.md), 13–14 [Motion](jam-j8.fr.md), 15–16 [Loop](jam-j10.fr.md). Une seule demande est active. Tenir deux pads puis relâcher le dernier ne rend pas le premier. En l’absence de sélection, la fonction du fork peut laisser le firmware d’origine agir. Vérifier ce cas sur un projet de test.
 
-En banque MIDI avec `Perform FX → Creative`, compter les colonnes depuis la gauche et les rangées depuis le haut. Les huit rangées des colonnes 11 à 16 sont occupées. Les colonnes latérales de pistes restent distinctes. En mode Classic, rendre les fonctions Polyend.
-
-~~~text
-Colonnes     11     12    13    14    15     16
-Groupe       Echo  Echo   CC    CC    Loop   Loop
-Sens                                  avant  inverse
-Rangée 1     1/16  Oct+   ...   ...   1      1
-Rangée 4     1/4   Ping   ...   ...   1/4    1/4
-Rangée 8     3/8   4te+   ...   ...   1/32   1/32
-~~~
-
-Les durées Loop sont en fractions de temps. La division Echo suit les valeurs de l’effet. Le pad de rangée 1, colonne 15, fige le dernier temps du séquenceur. Les pads plus bas raccourcissent le fragment et la colonne 16 inverse la lecture.
+Ne pas demander au musicien de lire en permanence une ligne de texte qui disparaît ou masque le réglage. Afficher la cible avant l’opération, puis sa conséquence. Doubler une couleur par une position, une forme ou un libellé. Vérifier les trois [palettes](jam-j24.fr.md) sous plusieurs éclairages réels.
 
 <a id="j39"></a>
 
-### J39 · Sélection à la prise Loop
-
-**Existant.** Loop filtre déjà les pistes à la restitution. Les 32 attaques du dernier temps restent partagées. Une piste dense qui ne sera jamais rejouée peut évincer une attaque choisie.
-
-~~~text
-LOOP             SELECTED
-M1  ON        M5   --
-M2  --        M6   --
-M3  ON        M7   --
-M4  --        M8   --
-History             18/32
-~~~
-
-**Proposition.** Sélectionner M1 et M3, activer Keep Selection, choisir `Loop Input → Selected` puis entrer dans Perform. Laisser passer un temps complet avant de presser Loop. Seules les attaques de M1 et M3 alimentent la prise. Afficher brièvement `M1 M3 · WAIT` pendant le réarmement, puis la longueur au contact. La matrice et le compteur ci-dessus peuvent rester un diagnostic pour économiser l’écran. Relâcher le dernier pad reprend la séquence. Changer la sélection ou arrêter coupe l’effet et impose un nouvel armement. Tester avec une M2 très dense et une piste mutée.
-
+- **[J39 · Priorité de capture dans Loop](slices/j39.fr.md)** · P2 · Essai de priorité à la sélection. La boucle courante reste une prise éphémère.
 <a id="j41"></a>
 
-### J41 · Echo et Loop ensemble
-
-**Proposition après J42b et J24M.** En Creative, commencer par cette seule paire. Mesurer la pression MIDI et la charge avant les autres combinaisons.
-
-~~~text
-PERFORM        M1      > 120
-LOOP                     1/4
-ECHO                    1/16
-Voices                  6/12
-Back        Stop     Perform
-~~~
-
-1. Tenir Loop en colonne 15, rangée 1, puis le pad Echo en colonne 11, rangée 1.
-2. En gardant Echo, raccourcir Loop avec la rangée 4 puis passer en lecture inverse en colonne 16. Vérifier les contacts simultanés et les relâchements dans l’ordre inverse.
-3. Relâcher Echo. Loop continue seul. Relâcher le dernier pad Loop et retrouver le séquenceur à sa position courante.
-4. Essayer aussi Echo d’abord. Un événement de boucle peut alimenter Echo une fois. Les répétitions ne réinjectent rien dans Loop ni dans Echo. Réserver la fin de note avant d’admettre une nouvelle attaque. En cas de saturation, refuser la répétition excédentaire, la compter et garder Stop disponible.
-
-Les douze voix illustrent la capacité actuelle des échos, sans garantir douze voix supplémentaires. Un bref bandeau double peut remplacer l’écran de diagnostic. Maintenir CC Motion exclusif tant que son cumul n’est pas qualifié.
-
+- **[J41 · Loop et Echo simultanés](slices/j41.fr.md)** · P2 · Reportée jusqu’aux mesures de charge et de fins MIDI. Aujourd’hui le dernier pad de scène prend la main.
 <a id="j24"></a>
 
-### J24 · Palettes et lisibilité des états
+- **[J24 · Palettes et états](slices/j24.fr.md)** · P2 · Implémentée pour les repères Jam. La lisibilité sur appareil reste à vérifier.
 
-**Prototype.** `Menu → Jam → LED palette`, après Audio CPU dans A01. Cliquer, tourner, cliquer. [Guide des trois palettes](jam-j24.fr.md) · [Exemple Red-Green](../screens/jam/palette-red-green.png). Les noms Red-Green et Blue-Yellow désignent les couleurs difficiles à distinguer. Les couleurs de moteur et de piste restent celles du système.
+<a id="carte"></a>
 
-~~~text
-JAM            LED PALETTE
-Default
-> Red-Green
-Blue-Yellow
-Free   Locked   Rest
-~~~
+## Carte des commandes et des sorties
 
-| Sens | Repère à réutiliser ou à tester |
-|---|---|
-| Frappe libre, aperçu ou déplacement | Turquoise par défaut, cyan ou vert dans les palettes alternatives. Conserver les couleurs d’origine sur les pas inchangés. |
-| Frappe protégée, silence protégé | Rose vif ou sombre, variantes ambre ou rouge. Proposer le même code dans le Slicer pour les épingles. |
-| Curseur et lecture | Garder le curseur blanc, la sélection et la tête de lecture discernables. Vérifier les priorités sur un pas simultanément protégé et joué. |
-| Résultat gelé, tenue ou prise prête | Texte `LOCK`, `HOLD` ou `READY` associé à l’objet. Ne pas dépendre de la couleur seule. |
-| Energy et mute | Distinguer une piste momentanément filtrée d’une piste mutée à la main. Tester les intensités et le texte de la cible. |
+| Surface | En jeu | Ce qu’on peut garder et comment sortir |
+|---|---|---|
+| Accueil, grille et Variations | 17 Mute, 18 Solo, 19 Variations, 20 Select. Shift + Chance sans tourner pour Fill. | Relâcher le geste. Retrouver la variation de départ sur chaque rangée. |
+| Menu → Jam | Encodeur pour la cible, la règle et le style. Préparer avant Play. | Back quitte le menu. Off enlève la règle. Quitter ne coupe pas Cycles ou Line. |
+| Randomize | HG pour la dose et BG pour le type. Vary en étude. | Dose nulle pour comparer, Save pour les valeurs proposées, sortie pour interrompre. Previous et Freeze restent à éprouver. |
+| Pulses | Grille sur une piste entière. Shift et les potentiomètres de la rangée inférieure. | Shift + Move à gauche efface le brouillon. À l’arrêt seulement, variation libre, armement puis confirmation distincte. |
+| SLICES → PLACE | Shift + BG pour entrer, encodeur pour le mode, pads pour écouter, HG pour relancer Shuffle. | Back abandonne, clic inscrit le placement. Rétablir les pas depuis l’accueil. |
+| LFO → Matrix | Sélectionner la source avant de modifier un dosage. BG bref pour entrer dans la matrice. | Back libère d’abord une case tenue. Une édition de modulation peut subsister. |
+| Perform MIDI Creative | Sélection puis maintien d’un effet. L’autre main reste libre tant qu’il n’y a pas de cumul. | Relâcher le dernier pad. Les notes envoyées doivent toutes recevoir une fin. |
+| Prise de sortie | Aucun accès général aujourd’hui. | Un tour complet, une destination libre et un chemin de retour restent à démontrer. |
 
-Pour chaque nouvelle fonction, essayer les trois palettes sur LED physiques en plein jour et dans la pénombre. Vérifier l’intelligibilité sans couleur et limiter les clignotements simultanés.
+**Contacts.** Pour toute extension, traiter l’entrée, les mouvements, la perte de page et les deux ordres de relâchement. Consommer la fin d’un contact pris par Jam même si la page disparaît. Ne pas voler un appui bref au profit d’un double ou d’un long sans comparer la latence. Conserver le double appui de réinitialisation là où il existe. Un potentiomètre tactile envoie un contact avant le premier cran. Tester la main posée sans mouvement, la rotation lente, la butée et le retrait après Stop.
+
+**Quatre retours.** Freeze signifie garder la dernière proposition publiée pendant que le transport avance. Reset reste local au paramètre désigné. Home désigne le retour à l’accueil, sans remise à zéro générale. Undo et Redo portent sur les éditions qui ont effectivement rejoint l’historique. Ni la sortie de page ni Stop ne valent Undo.
+
+### Faut-il une page Live ?
+
+| Solution comparée | Gain et coût physique | Décision |
+|---|---|---|
+| Conserver les surfaces actuelles | Aucun écran ajouté. Environ huit actions pour six mutes et deux changements de banque dans l’exercice proposé. Le retour commun et la prise manquent encore. | Retenue pour le socle. Chronométrer sur l’appareil. |
+| Page supplémentaire dans Jam | Deux transitions ou plus par aller-retour, plus le choix du paramètre. Environ 22 gestes dans la simulation de la même montée. Même si la liste est réutilisée, chaque liaison ordinaire ajoute un mot de réglage, des descripteurs et le coût de son rendu. | Reportée. Évaluer une compilation comparée seulement si les prises ou les entrées groupées échouent. |
+| Raccourci global, bandeau ou double appui | Risque de désélection, d’annulation d’une tenue ou de retard de la commande initiale. Le nom du motif et Audio CPU occupent déjà le bandeau. | Écarté sans preuve d’un contact libre. Privilégier un message local. Exiger un état durable et un arrêt accessible pour tout moteur autonome. |
+
+Les nombres de gestes sont des hypothèses à chronométrer. Aucun poids binaire de page Live n’a été mesuré. Comparer le premier utilisateur à la même image sans cette fonction sur les trois profils, région par région, avec la RAM réellement allouée et la pile en interruption. B01 occupe 4 116 des 4 120 octets de Jam. Ne pas compter deux fois une zone de bourrage ou préallouer un gestionnaire de pages, de gestes ou de copies. B02 réemploie le double plan de Thin exclusivement. J65 devra prouver son stockage dans le Slicer. Aucun changement de format prévu.
 
 <a id="combinaisons"></a>
 
-## Lecture, superpositions et arbitrages
+## Combinaisons
 
-### Comment prévoir le résultat
+« Admise » décrit le périmètre indiqué. « Sous condition » est un contrat d’essai, parfois pour deux fonctions futures. « Exclue » signifie qu’il faut quitter ou libérer la première fonction avant la seconde. La présence dans ce tableau ne vaut pas validation sur carte.
 
-Le schéma décrit ce que le musicien manipule. L’ordre précis des appels du firmware se vérifie dans les hooks. En particulier, préserver les décisions Chance, la position du pas physique, les phases par attaque, les cycles et les fins de notes.
-
-~~~text
-Motif et protections
-  > Positions proposées par Pulses ou une carte de déplacement
-  > Conditions Fill, NEI et Chance
-  > Paramètres de la frappe, avec la proposition Randomize
-  > Cycles et contour Line selon les règles de lecture existantes
-  > Articulation temporaire et admission des nouvelles attaques
-  > Sorties, effets et suivi de la hauteur réellement émise
-  > Prise MIDI explicite sur une route admissible
-
-En parallèle, Matrix et les scènes agissent sur les destinations
-autorisées. Une commande manuelle reprend sa destination.
-~~~
-
-**Trois questions à rendre lisibles.** Quelle piste est modifiée ? Qu’est-ce qui va continuer si je quitte l’écran ? Que vais-je retrouver après Save ou après le relâchement ?
-
-| Combinaison à éprouver | Décision proposée | Contrôle déterminant |
+| Combinaison | Statut | Règle musicale et contrôle |
 |---|---|---|
-| Vary + Previous | Même aperçu | A → B → A à réglages identiques |
-| Vary + Evolve | Même calcul, deux modes | Gel à la frontière sans nouvelle édition |
-| Vary + Degree Cycles | Superposition en lecture | Save conserve les hauteurs de Vary seules |
-| Déjà Vu + longueurs indépendantes | Vue commune | 7 × 5 en Hits, silences et phase au bouclage |
-| Déjà Vu + Groove | Hauteur et vélocité distinctes | Un accord compte pour une frappe |
-| Density + Auto Fill | Conditionnel | Garder l’exception de préécoute manuelle de B01 avant tout changement |
-| Density + Link sur la même piste | Un générateur structurel au départ | Demander la sortie du premier aperçu avant l’autre |
-| Link rythmique + Response mélodique | Envisageable si les deux sources sont stables | Conserver les rôles source et cible, sans retour circulaire |
-| Déjà Vu + LFO Pitch sur une piste | Choix exclusif dans Melody | La source affichée explique chaque hauteur |
-| Energy + scènes | Destinations distinctes | Tenir le morphing sans bouger Energy |
-| Energy + mute manuel | Le mute gagne | Revenir en arrière sans réveiller une piste mutée |
-| LFO CC + Morph sur le même CC | Refuser le deuxième propriétaire au premier essai | Nommer le port, le canal et le CC déjà pris |
-| Temporary + scène sur le même paramètre | Une seule correction au départ | La reprise manuelle survit au relâchement et à Home |
-| Loop + Echo | Après mesure et validation J41 | Les deux ordres de relâchement et Stop sous charge |
-| Evolve + capture | Après preuve d’autonomie et de prise complète | Mesure fidèle malgré le changement de page |
-| Shuffle + changement de coupe ou de sample | Invalider et prévenir | Aucun clic ne valide l’ancienne proposition |
-| Pulses + Swap ou Scatter sur la même cible | Refuser la superposition | La carte en cours et les pas protégés restent intacts |
-| Capture + copie Pulses déjà armée | Un propriétaire de copie | Préserver le contenu attendu et afficher qui occupe la destination |
-
-**Quatre retours différents.** Ramener Amount à 0 % enlève l’aperçu. Freeze garde la proposition et la phase continue. Relâcher une tenue retire son écart. Home rétablit les macros désignées, sans effacer une prise figée ni annuler l’édition de projet. Le musicien doit pouvoir reconnaître ces quatre effets avant d’appuyer.
+| Line, Groove et Phrase | Admise en J17 | Une hauteur et un accent, une phase par piste en Hits. Mesurer aussi 7 × 5. |
+| Fill manuel et Auto Fill | Admise sur B01 | Le doigt prolonge le tour. Le relâchement ne désactive pas l’automatisme. |
+| Vary et Previous | Sous condition | A → B → A à dose et source inchangées. Invalider au changement de contexte. |
+| Vary et Evolve | Sous condition | Même carte, deux modes. Geler à la frontière sans produire une édition. |
+| Vary et degré Cycles | Sous condition | Écouter les deux, écrire seulement les hauteurs de Vary. |
+| Déjà Vu et longueurs indépendantes | Sous condition | Deux périodes divisant 210, sans rupture à la 211e attaque. |
+| Déjà Vu et Groove | Sous condition | Conserver une seule avance pour les voix d’un accord. |
+| Density et Auto Fill | Sous condition | Maintenir l’exception manuelle de l’aperçu Pulses. |
+| Density et Link sur la même piste | Exclue | Un seul brouillon rythmique par cible. |
+| Link rythmique et réponse mélodique | Sous condition | Distinguer grille figée et note entendue. Interdire les boucles entre pistes. |
+| Déjà Vu et hauteur LFO sur une piste | Exclue | Un seul choix dans Phrase. |
+| Energy et scènes | Sous condition | Destinations distinctes, aucune commande implicite commune. |
+| Energy et mute manuel | Sous condition | Le mute manuel demeure prioritaire au retour. |
+| LFO CC et scène sur le même CC | Exclue | Identifier le port, le canal et le contrôleur déjà pris. |
+| Temporary et scène sur le même paramètre | Exclue | Un seul écart. Rendre la dernière base après relâchement. |
+| Loop et Echo | Exclue actuellement | Étude J41 après vérification des fins, de la charge et des deux ordres de relâchement. |
+| Evolve et prise | Exclue actuellement | Un tour complet et une autonomie après sortie seraient nécessaires. |
+| Shuffle et changement de coupe ou de sample | Exclue | Prévenir et invalider la proposition. Aucun clic ne doit encore l’inscrire. |
+| Pulses et Swap ou Scatter sur la cible | Exclue du contrat | Vérifier le refus et la préservation des protections avant extension. |
+| Prise et copie Pulses armée | Exclue | Un seul propriétaire de la copie. Préserver la destination. |
 
 <a id="concerts"></a>
 
-## Trois concerts à rejouer
+## Huit répétitions de dix minutes
 
-Ces parcours sont des tests de conception. Les étapes non livrées restent à simuler séparément. Consigner ce qui fonctionne déjà, ce qui demande une modification et ce qui nécessite une décision musicale.
+Ces partitions de test viennent de la simulation contradictoire de Fable. Les contrôles ciblés confirment certains gestes. **Aucune répétition complète sur instrument n’est attestée.** Avant chaque essai, préparer les routages, un projet de travail, une variation de référence et une destination libre. Noter le profil, la version, le tempo et le point de retour. Aucune réouverture de configuration du premier Play au dernier Stop. Noter séparément les changements d’écran de jeu.
 
-### A · Techno progressive
+### 1 · Techno progressive
 
-Préparer S1 kick, S2 caisse claire conditionnée, S3 hats en Density, S4 percussions, M1 basse avec Vary et Degree Cycles, M2 contour Déjà Vu 7 contre 5 accents et M3 texture LFO. Définir les seuils Energy et les deux bornes de scène. Si Line ne gère qu’une cible, commencer avec M2 seule et conserver M3 comme piste programmée. Si Run hors page manque, inscrire d’abord une proposition de basse dans une copie du motif.
+1. Avant Play, dans B01, régler **Jam → Auto Fill** sur la piste de référence. Sur la grille, écouter le passage entre les tours 3, 4 et 5. Main gauche sur les mutes, droite libre. Vérifier une caisse claire en Fill et une autre en No Fill.
+2. Sur un essai Vary, choisir MIDI 1, toucher Randomize, **BG**, tourner jusqu’à Vary, **HG** puis doser. Ne pas enchaîner aveuglément avec Filter. Quitter Randomize peut supprimer l’aperçu. Vérifier la copie de travail avant Save.
+3. Dans Variations, appeler une autre variation du charleston. En B01, vérifier le retour manuel. Revenir au motif par la variation de départ et jouer le Fill au toucher. **Échec à consigner** si la relance automatique est indispensable, car réarmer exige un arrêt observé. Comparer à une condition de pas qui saute trois tours et joue le quatrième, sans supposer qu’elle pilote Hits Mirror.
 
-| Moment indicatif | Geste | Ce qu’on doit pouvoir vérifier |
-|---|---|---|
-| Introduction | Live, HG, Energy à 15 % | Texture seule parmi les pistes pilotées |
-| Mesure 5 | Monter à 35 % | Le kick rejoint le temps courant |
-| Mesure 9 | Monter à 55 % | Basse et caisse claire entrent sans repartir du premier pas |
-| Mesure 17 | Grille, S3, Shift + Track Length | Les hats se densifient sans déplacer les protections |
-| Mesure 25 | Retour Live, maintenir BG, tourner puis relâcher | La scène s’ouvre et revient, Energy reste à 55 % |
-| Mesure 29 | M1, Note Length, tenir TEMP puis relâcher | La basse se raccourcit et reprend ses durées |
-| Mesure 32 | Sur la grille, Shift + toucher Chance | Relance même en cas de superposition avec le quatrième tour |
-| Mesure 33 | Live, HG, 100 % | Les pistes participantes rejoignent le mix, mutes conservés |
-| Mesure 48 | Home | Retour au repère de départ sans écriture de séquence |
+### 2 · Jungle et remix de breaks
 
-Chronométrer les allers-retours entre grille, durée et Live. En cas de navigation excessive, comparer un accès contextuel à Live au maintien des commandes dans leur écran d’origine, sans prendre les touches de transport.
+1. Sur Play+, préparer les coupes d’une boucle courte avant le concert. Dans SLICES, **Shift + BG** ouvre PLACE. Choisir Shuffle. Une main auditionne aux pads, l’autre relance par **HG**. Écouter la grosse caisse avant chaque décision.
+2. Relâcher tous les pads. **Back** abandonne. Répéter puis cliquer l’encodeur pour écrire sur la copie. Vérifier Undo et Redo depuis l’accueil. Les positions et les coupes doivent rester identiques.
+3. Comparer une et deux mesures stéréo, puis deux mesures mono à 170 BPM. Relever les limites d’écoute et d’analyse séparément. Si la boucle longue ne réside pas en mémoire, rester sur une découpe préparée. Les épingles J65 et l’analyse longue J34 demandent deux essais distincts.
 
-### B · Jungle et remix de breaks
+### 3 · Ambient génératif
 
-1. Sur Play+, charger une boucle, passer en Slice et lancer Beat. Essayer Cancel pendant l’analyse puis relancer.
-2. Comparer les découpages, corriger une coupe, essayer l’annulation locale et placer les tranches sur les frappes.
-3. Ouvrir Shuffle. Écouter, épingler une grosse caisse répétée, demander trois tirages puis abandonner le dernier. Vérifier les pas d’origine.
-4. Recommencer, valider au clic, quitter puis essayer Undo et Redo à l’accueil. Les mêmes tranches doivent revenir.
-5. Sur une autre piste, densifier les hats. Activer Auto Fill sur des frappes conditionnées de la batterie. Vérifier l’exception manuelle de la piste en préécoute.
-6. Si une basse MIDI est présente, essayer Loop puis Echo sur cette basse seulement. Les effets MIDI de J41 ne traitent pas le break audio.
+1. Avant Play, choisir **Line → All MIDI**, **Advance → Hits**, une boucle d’accents de sept frappes et un contour de cinq. Affecter deux routes MIDI distinctes. Sur la grille, écouter 35 attaques par piste avec des silences décalés.
+2. Une main retire et ramène la seconde piste au mute. L’autre joue un Fill manuel. Noter les phases de chaque piste. Un accord n’avance qu’une fois en Hits. Ne pas assimiler la reprise du son à la remise à zéro du compteur.
+3. Revenir aux variations de départ. Si la phrase exige un autre préréglage Line dans le menu, **compter une rupture**. Les deux pistes partagent actuellement la configuration. Les mémoires J59 et la sélection J72 ne sont pas acquises.
 
-### C · Ambient génératif et capture
+### 4 · House, basse et batterie improvisées
 
-1. Préparer M1 en Déjà Vu avec cinq hauteurs contre sept accents. Mesurer si les silences conservent la phase en Hits.
-2. Tester M2 en réponse contraire de M1, puis M3 en LFO Pitch. Les combiner seulement si les réglages indépendants sont disponibles. Comparer source figée et évolution réellement entendue.
-3. Animer un CC connu d’un instrument externe et préparer deux bornes de scène sur une autre destination. Reprendre un paramètre à la main en cours de mouvement.
-4. Armer une sortie monodique avant le passage intéressant. Attendre une mesure complète. Geler depuis Live et vérifier l’identité de la mesure. Tester aussi le cas où une note reste tenue à la frontière.
-5. Arrêter, écouter et copier sur une variation vide. Désactiver les générateurs concernés, comparer la prise au résultat entendu, annuler puis rétablir. Refaire une prise pour une autre piste, sans supposer de capture multipiste.
+1. Sélectionner la basse MIDI, choisir le clavier avec View. Vérifier le texte **Live Rec**. Si la touche indique Back, revenir d’abord à l’accueil. Activer Live Rec, chercher le témoin **REC**, jouer la basse puis désactiver l’enregistrement.
+2. Revenir à la grille Sample et sélectionner la batterie entière. Sans tenir de pas, maintenir Shift d’une main et tourner Track Length de l’autre. En On Fill, retoucher Shift puis Chance. Relâcher Shift, puis Chance au retour souhaité.
+3. Comparer la piste enregistrée et la batterie d’origine. Live Rec peut faire tomber l’automatisme. Un pad sur la rangée préparée peut sortir de Pulses. La copie Pulses impose Stop. Ne pas compter cette opération comme une capture en continu.
 
-<a id="revue"></a>
+### 5 · Tout MIDI, plusieurs synthés externes
 
-## Dossier pour la revue Fable high et l’intégration par tranche
+1. Préparer quatre canaux Jack et une route USB, dont un numéro de canal identique sur les deux ports. Sélectionner la cible MIDI avant Perform. Laisser passer une attaque séquencée pour identifier la route.
+2. Une main tient Echo, relâche, puis essaie Loop et enfin Motion. L’autre agit sur les sélections uniquement entre deux prises. Ne pas compter sur la reprise du premier effet après le second. Essayer à part un canal partagé et une piste sans route.
+3. Sortir de Perform, vérifier les fins sur chaque récepteur. Refaire le test sans sélection sur un projet jetable. Le code actuel peut laisser agir Perform d’origine. Bloquer toute extension simultanée qui laisse une note, un CC ou un effet maintenu.
 
-### Questions à arbitrer en premier
+### 6 · Depuis un motif vide
 
-1. **Contact disponible.** PREV, NEW, TEMP, PIN et Home survivent-ils à Shift, au double appui, aux touches déjà tenues et au changement de page ? Comparer les séquences physiques, y compris les relâchements dans les deux ordres. En cas de collision, proposer une alternative sans détourner Stop ou les 48 pads MIDI.
-2. **Autonomie.** Peut-on quitter Randomize pendant Run sans perdre la proposition ni monopoliser les ressources de Thin ? Comment voir et arrêter le générateur depuis une autre page ? Quelle version livrer si le coût est excessif ?
-3. **Lisibilité du geste.** Une épingle s’applique-t-elle à la tranche d’origine ou à celle que l’on vient d’entendre ? Un seuil Energy doit-il prendre effet au pas suivant ou au prochain temps ? Que rappelle Home au premier usage ?
-4. **Indépendance des pistes.** Quel est le plus petit nombre de configurations Line simultanées qui rend les scénarios A et C convaincants ? Comparer une cible, un petit nombre de configurations et huit pistes indépendantes.
-5. **Mémoire du jeu.** Peut-on geler la mesure voulue sans quitter Perform trop tard ? Quelles données peuvent être représentées dans une variation ? Comment signaler une prise incomplète sans endommager la destination ?
-6. **Valeur de Live.** Rejouer les trois concerts avec et sans cette vue. Compter les changements de page, les gestes à deux mains et les occasions de perdre une note ou un tirage. Supprimer une commande ou une page si sa valeur ne justifie pas son coût.
+1. Préparer uniquement le projet et les sorties. Grille Sample, choisir un son, poser une frappe, sélectionner la piste. Ajouter quelques frappes à la main. Passer en MIDI et jouer quatre notes distinctes avec Chord sur None.
+2. Lancer la lecture, préparer Pulses sur une rangée et tester Vary sur une autre dans les versions concernées. Utiliser une main pour sélectionner et l’autre pour doser. Une piste vide ne fournit aucune source. Une seule hauteur donne une variation sans différence audible.
+3. Chronométrer la première variation utile. Garder l’original sur sa variation, ramener la dose à zéro et comparer. Vérifier que ni les silences ni les pas de contrôleurs ne sont devenus des notes.
 
-### Où intervenir et avec quels contrôles
+### 7 · Récupération d’une erreur
 
-| Tranches | Points de lecture dans le dépôt | Essais de départ à compléter |
-|---|---|---|
-| J24, J57 | [Jam](../cfw/src/jam.c), [couleurs](../cfw/src/colors.c), [commandes](../cfw/src/hooks.c) | [Fill en lecture](../cfw/tests/vdev_fill_live.py), [Pulses](../cfw/tests/vdev_pulses.py), banc J57a de la branche B01 |
-| J58, J79, J60 | [Randomize](../cfw/src/rnd.c), [cartes Thin](../cfw/src/thin.c) | [Randomize](../cfw/tests/vdev_rnd.py), [boucles](../cfw/tests/vdev_random_loop.py), tests de façade, de cartes et de distribution de la branche J58a |
-| J52, J59, J72, J66, J77 | [Jam](../cfw/src/jam.c), [accords](../cfw/src/jam_chord.c), [modulation](../cfw/src/mod.c) | [Cycles](../cfw/tests/vdev_cycles.py), [Groove](../cfw/tests/vdev_grooves.py), [chevauchements](../cfw/tests/vdev_midi_overlap.py) |
-| J62, J61 | [Pulses](../cfw/src/jam.c), [sélection des sources](../cfw/src/thin.c) | [Protections et copies](../cfw/tests/vdev_pulses.py), sources à 15 et 16 pas, ordre des pistes inversé |
-| J34, J65 | [Beat](../cfw/src/beat.c), [Slicer](../cfw/src/slicer.c) | [Shuffle](../cfw/tests/test_j25_shuffle.py), [parcours de découpage](../cfw/tests/vdev_slicer.py), préécoute, clic, abandon et vraie séquence Undo/Redo |
-| J28, J55, J67 | [Pages](../cfw/src/pages.c), [hooks](../cfw/src/hooks.c), [Matrix](../cfw/src/lfoui.c), [Jam](../cfw/src/jam.c) | [Durée](../cfw/tests/vdev_length.py), [contexte](../cfw/tests/vdev_jam_context.py), reprise manuelle et changement de page pendant une tenue |
-| J29, J39, J41, J69 | [Loop](../cfw/src/jam_loop.c), [Perform](../cfw/src/perf.c), [effets MIDI](../cfw/src/midifx.c), [CC](../cfw/src/ccpreset.c) | [Boucle](../cfw/tests/vdev_loop.py), [Motion](../cfw/tests/vdev_motion.py), [Echo](../cfw/tests/vdev_scene_echo.py), [Stop](../cfw/tests/vdev_midi_stop.py) |
+1. Pendant la lecture, choisir volontairement un mauvais dosage, puis une mauvaise cible. Relâcher le geste en cours. Lire la cible avant d’agir. Sur Randomize, ramener le dosage à zéro. Sur la grille Pulses, **Shift + Move à gauche** abandonne la préparation, protections comprises.
+2. Pour une écriture déjà faite, revenir à l’accueil, contrôler le libellé et utiliser Undo. Essayer Redo séparément. Pour une autre section, rappeler la variation d’origine. Ne jamais utiliser Reset par réflexe sur une page de paramètre.
+3. Compter les contacts, les sorties de page et les notes restées actives. Un retour à la bonne variation ne rend pas un réglage de session perdu. En cas de note bloquée, arrêter l’essai et consigner le port, le canal et le dernier geste.
 
-### Sortie attendue de chaque revue
+### 8 · Garder une mesure avec plusieurs traitements
 
-- Pour chacun des 21 lots, conserver une décision motivée, le geste exact, les états, l’effet sur le son, la façon de revenir, les collisions, le propriétaire du code, la tranche d’introduction et l’essai qui permet de trancher. Marquer chaque proposition **retenue**, **modifiée**, **reportée** ou **écartée**. Garder les identifiants des lots absorbés.
-- Modifier le lot actif quand il rencontre déjà le problème. Pour un lot futur, inscrire la décision dans sa première tranche consommatrice, avec les dépendances et un critère d’acceptation. Éviter les champs de projet, les réservations de mémoire et les abstractions sans usage immédiat.
-- Vérifier le [budget historique de la roadmap](jam-roadmap.fr.md#vérification-de-la-ram-avant-chaque-tranche) sur les dernières images. Le modèle A01 partait de 44 octets de marge dans Jam. Relever le coût réel par région, la RAM permanente et temporaire, la pile, les pics audio et le débit par sortie avant d’accepter le cumul. Distinguer Play+, Play RT et Play K66.
-- Rejouer les gestes de pression, maintien et relâchement, les erreurs, les changements de page, les anciens sets, la sauvegarde, le redémarrage, Stop et la reprise. Distinguer code relu, émulation, essai sur carte et jugement musical. Les contrôles J24M et J42b restent déterminants pour les tranches qui chargent les sorties.
-- Synchroniser les feuilles de route française et anglaise, le suivi, l’intégration et les spécifications concernées. Réserver les guides de jeu et les captures de fonction disponible aux comportements observés. Soumettre ensuite les changements consolidés à une deuxième lecture de Fable high, avec les objections non résolues et les preuves.
+1. Sur une copie MIDI, préparer Cycles puis Line. Jouer la séquence avec Vary, sans quitter la page pour Perform. Comparer les hauteurs de la carte, les sorties MIDI et les octets écrits par Save.
+2. Refaire avec un effet Perform, séparément. La main posée sur Loop ne peut pas simultanément changer de page en garantissant la tenue. Une prise rétrospective exigerait un accès au gel dans ce contexte et une mesure complète reconnaissable.
+3. Retirer les traitements et relire. Distinguer une carte de notes sauvegardée, un effet tenu et une prise de sortie. **Une prise fidèle de l’ensemble en lecture reste indisponible.** Comparer le résultat à une trace indépendante. Le passage par Stop pour copier reste un échec du critère de continuité.
+
+Pour chacun des huit essais, relever les minutes 0, 2, 5, 8 et 10, les menus rouverts, la commande indisponible, le nombre maximal de mains, la piste et le port, les retours réussis et la partie réellement conservée. Noter séparément le ressenti musical, les mesures physiques et les assertions de l’émulateur.
+
+## Arbitrage de la première revue globale
+
+Fable a examiné l’étude d’origine, les deux manuels, les écrans, les branches et les huit parcours. Ses objections et les réponses sont reprises ici. Le détail des propositions par fonction se trouve dans les 21 fiches. [Preuves et seconde lecture](jam-campagne.fr.md#revue-ergonomique).
+
+| Question | Décision et motif |
+|---|---|
+| 1 · Compteur avant J52 | **Retenue.** Isoler B1C. Un rappel Repeat ne constitue pas un nouveau passage. Le retour après Stop doit rester possible hors grille. |
+| 2 · Réarmer automatiquement J57 | **Modifiée.** D’abord rendre le repli lisible. Reprendre uniquement sur une frontière certaine et après vérification des 16 pistes. Une variation ou Live Rec doit pouvoir rester en manuel sans accent inattendu. Comparer les conditions natives par pas. |
+| 3 · Faire de la colonne 1 un retour universel | **Modifiée.** Choisir et protéger la variation initiale de chaque rangée. Aucune colonne réservée, aucune copie implicite. Certaines pistes ont déjà un arrangement. |
+| 4 · Un seul nouveau tirage | **Modifiée.** Documenter un cran supplémentaire en butée de Type pour B02. Conserver les raccourcis d’origine. Ne pas détourner Shift + BG. |
+| 5 · Previous pour quatre octets | **Modifiée.** Quatre octets décrivent une graine. Il faut encore prouver le contexte, la validité, la réinitialisation et le coût de l’accès. |
+| 6 · Vérifier Save et Live Rec | **Retenue.** Banc de façade sur l’instrument virtuel, trace de la sortie et comparaison des octets. Vérifier la route de chaque frappe et le véritable état REC. |
+| 7 · Refuser Perform sans sélection | **Modifiée.** Rendre le refus explicite dans le contexte Creative MIDI réservé. Préserver les effets d’origine dans les autres contextes. Prouver d’abord l’action réelle du firmware d’origine, retour de fonction insuffisant. |
+| 8 · État permanent dans le bandeau | **Modifiée.** Garder d’abord le nom du motif et Audio CPU. Essayer un mot court local à l’action. Exiger une indication persistante et un geste d’arrêt avant toute activité autonome invisible. |
+| 9 · Imprimer Pulses en lecture | **Écartée pour le premier essai.** Une écriture sur la piste source ferait perdre la référence. Conserver la copie explicite à l’arrêt et inscrire la limite dans le test de continuité. |
+| 10 · Réutiliser le corps de Pulses | **Reportée.** Son contenu sert à la copie. Démontrer les durées de vie, les exclusions, la restitution et le gain au premier besoin. Aucune union mémoire anticipée. |
+| 11 · Tenue J28 | **Modifiée.** Différer tout contact qui édite aussi la durée ordinaire. Le toucher sous Shift partage déjà des gestes avec la grille. Tester séparément l’entrée, les deux relâchements et la perte de page. |
+| 12 · Beat long avant les épingles | **Modifiée.** J34 traite le besoin des longues boucles Play+. J65 peut s’essayer sur une boucle résidente des trois profils. Une piste courte ne doit pas dépendre du futur analyseur long. |
+| 13 · Vue Live et Energy | **Reportées.** Éprouver les mutes et les variations sur une répétition chronométrée. Une nouvelle page doit supprimer des gestes et donner accès au retour comme à la prise. |
+| 14 · Fiabilité du Fill tactile | **Retenue.** Sur carte, tenir Chance quatre mesures après avoir relâché Shift. Vérifier la perte de contact, les changements de page et les LED sous plusieurs éclairages. |
+
+**Autre proposition écartée.** Étendre Save aux traitements de sortie modifierait son contrat. Le musicien risquerait de réappliquer Line ou Cycles à des valeurs déjà transformées. Distinguer une écriture de paramètres, une boucle momentanée et une future capture de notes sur une destination explicitement nommée.

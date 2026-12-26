@@ -1,6 +1,6 @@
 # FreePlay Jam · Play et Play+
 
-[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
+[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md) · [Jouer en concert et retrouver son motif](docs/jam-ergonomie-live.fr.md)
 
 **[FreePlay Jam A01](docs/jam-a01.fr.md) en développement.** Dans le menu **Jam**, change un réglage de Cycles ou de Line pour lire la piste, la phase et la dernière sortie MIDI observée. Le relâchement d’un pad reste immédiat pendant un renversement. [Reconnaître sa version](docs/jam-j43.fr.md) · [Step ARP et Slicer](docs/jam-j42.fr.md)
 

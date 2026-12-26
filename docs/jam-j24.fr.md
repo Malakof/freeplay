@@ -35,3 +35,5 @@ Le choix se limite aux repères Jam. Il laisse en place la sélection latérale 
 Le [test des valeurs RVB](../cfw/tests/test_j24_palette.py) compare les commandes envoyées aux LED. Il ne mesure pas leur luminosité réelle. Sur chaque machine, vérifier les paires vif/sombre en lumière de scène et de jour, puis les témoins Perform avec et sans mute, idéalement avec des musiciens concernés. La lisibilité sur LED physiques reste à valider.
 
 Inspiration des [réglages d’envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/usbmenu.c).
+
+Essais de développement à distinguer de cette version · [J24](slices/j24.fr.md)

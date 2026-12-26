@@ -4,7 +4,7 @@
 
 La branche de développement part de `ed6a426`, avec les galeries corrigées après la publication de `f2da5de`. La bêta J19 garde le même code que `723df04`. Chaque lot reste expérimental jusqu’aux essais sur la carte correspondante. Le verdict musical se consigne séparément.
 
-La [revue d’intégration](jam-integration.fr.md) précise les gestes à conserver, les dépendances et la première adaptation utile à chaque module. La [priorisation bilingue](jam-roadmap.fr.md#priorités-par-lot) couvre les 62 lignes J20 à J80 avec J24M. Les priorités portent sur la prochaine tranche ou sa validation. Les contrôles plus larges décrivent la cible à terme. J58 à J80 restent des propositions.
+La [revue d’intégration](jam-integration.fr.md) précise les gestes à conserver, les dépendances et la première adaptation utile à chaque module. La [priorisation bilingue](jam-roadmap.fr.md#priorités-par-lot) couvre les 62 lignes J20 à J80 avec J24M. Les priorités portent sur la prochaine tranche ou sa validation. Les contrôles plus larges décrivent la cible à terme. Les [fiches ergonomiques](jam-ergonomie-live.fr.md#tranches) distinguent les essais isolés et les développements prévus.
 
 États possibles — Absorbé · À étudier · Conception validée · Prototype · Implémenté · Testé sur les trois profils · Validation matérielle requise · Validé sur matériel · Bloqué avec justification.
 
@@ -16,24 +16,24 @@ La [revue d’intégration](jam-integration.fr.md) précise les gestes à conser
 | J21 | P0 | Hits Mirror | Implémenté | Inversion sans perdre la phase après un accord ou un silence. Vérifier chaque fin de note |
 | J22 | P0 | Repeat et Follow | Implémenté | Un contact, une écriture. Source précédente jouable, y compris si sa frappe est déplacée |
 | J23 | P0 | LFO unipolaire et profondeur signée | Implémenté | Sinus, Drift, MAP et Retrig. Relire les anciennes affectations |
-| J24 | P2 | Palettes accessibles | Prototype | Sélection, mute, moteurs, protections et préécoute. Contrôle physique des intensités |
+| J24 | P2 | Palettes accessibles | Prototype | [Fiche J24](slices/j24.fr.md) · Implémentée pour les repères Jam. La lisibilité sur appareil reste à vérifier. |
 | J31 | P0 | Préécoute et placement, prérequis de J25 | Prototype | Initialiser les pads avant Play et après rechargement. Annuler PLACE, puis vérifier Undo |
 | J25 | P0 | Slice Shuffle | Prototype | Préécoute stable et Undo unique des affectations, sans changer les pas ni les coupes |
 | J26 | P0 | [Fixed Sample](jam-j26.fr.md) | Prototype | Pas existants et futurs, exceptions, préécoute, Undo et rappel |
 | J27 | P0 | [LFO TRG](jam-j27.fr.md) | Prototype | Deux pistes, une source, une seule phase relancée |
-| J28 | P1 | Temporary Control | À étudier | Sortie, Stop, page, motif et sauvegarde. Capture explicite sur variation libre |
-| J29 | P2 | LFO vers CC | À étudier | Port, canal, CC, profondeur et polarité. Limiter le débit et les doublons, mesurer la priorité des fins, restaurer les valeurs connues |
+| J28 | P1 | Temporary Control | Prototype isolé | [Fiche J28](slices/j28.fr.md) · Essai de raccourcissement momentané sur une seule piste MIDI. |
+| J29 | P2 | LFO vers CC | À étudier | [Fiche J29](slices/j29.fr.md) · Extension reportée. Motion reste momentané, sur des contrôleurs et destinations connus. |
 | J30 | P3 | LFO vers macros internes Play+ | À étudier | Une destination, puis autres moteurs. Tester verrous, patch, modulation interne et retour manuel |
 | J32 | P0 | Undo des coupes et d’APPLY | Prototype | Restaurer ensemble les limites et les pas associés |
 | J33 | P0 | Sensibilités Beat distinctes | Prototype | Parcours dans les deux sens sans relire le PCM, conserver les 16 niveaux et la garde de 500 ms |
-| J34 | P2 | Beat progressif au-delà de 256 Kio | À étudier | Boucle stéréo de deux secondes, puis longue. Analyse annulable hors audio |
+| J34 | P2 | Beat progressif au-delà de 256 Kio | À étudier | [Fiche J34](slices/j34.fr.md) · Extension reportée. Beat sur sample résident reste disponible sur Play+. |
 | J35 | P3 | Beat sur Play RT et K66 | À étudier | Comparer les coupes au même signal Play+ et mesurer le budget par carte |
 | J36 | P3 | Streaming transposé | À étudier | Comparer les lectures manquantes au-delà de la note 105 sur plusieurs cartes |
 | J37 | P3 | Loop Start, Loop End et fondu | À étudier | Raccords sans clic et rappel des points par projet |
 | J38 | P4 | Banques de CC supplémentaires | À étudier | Aucun envoi au changement de banque, préserver les numéros verrouillés |
-| J39 | P2 | Sélection à la prise Loop | À étudier | La restitution filtre déjà les pistes. Empêcher une piste exclue d’évincer une attaque choisie |
+| J39 | P2 | Sélection à la prise Loop | À étudier | [Fiche J39](slices/j39.fr.md) · Essai de priorité à la sélection. La boucle courante reste une prise éphémère. |
 | J40 | P3 | Historique MIDI étendu | À étudier | Dépasser 32 attaques sans perdre de fin de note. Mesurer la mémoire |
-| J41 | P2 | Combinaisons Perform | À étudier | Borner les émissions simultanées et vider les voix à Stop |
+| J41 | P2 | Combinaisons Perform | À étudier | [Fiche J41](slices/j41.fr.md) · Reportée jusqu’aux mesures de charge et de fins MIDI. Aujourd’hui le dernier pad de scène prend la main. |
 | J42 | P0 | Fins de notes et limites J19 | Prototype | [Step ARP](#j42a) puis [renversements dans A01](#a01). Séparer les canaux si le récepteur coupe les notes identiques. |
 | J43 | P0 | Ergonomie du menu | Prototype | [Identification](#j43), groupes de commandes et messages contextuels [A01](#a01). |
 | J44 | P0 | Compatibilité puis préférences | Prototype | [Anciens formats](#j44a), défauts neutres et [protection des projets](#a01). J44b attend le premier rappel justifié. |
@@ -44,34 +44,34 @@ La [revue d’intégration](jam-integration.fr.md) précise les gestes à conser
 | J49 | P4 | Norns Mode | À étudier | Compatibilité play-norns et restitution des pads et notes à la sortie |
 | J50 | P4 | DS embarqué | À étudier | Comparer Kick et Snare à PERC avant Kick 2, Snare 2, Hat, Clap, Cowbell et Tom. Mutation, Undo, sauvegarde et bibliothèque |
 | J51 | P3 | Time, Pace, Repeats, Ramp | À étudier | Six rebonds accélérés ou ralentis indépendamment de la vélocité. Couper la traîne au prochain pas ou à Stop |
-| J52 | P1 | Degré par tour puis harmonisation | À étudier | J52a sur deux pistes de 15 et 16 pas. J52b après J42b pour toute voix supplémentaire |
+| J52 | P1 | Degré par tour puis harmonisation | À étudier | [Fiche J52](slices/j52.fr.md) · Conception simplifiée. Le comptage du premier pas reste à fiabiliser avant de décaler les hauteurs. |
 | J53 | P4 | Transformation MIDI entrante | À étudier | Impulsions sans boucle de retour, arrêt sur perte d’horloge |
 | J54 | P3 | LFO par pas | À étudier | Déclenchement et profondeur temporaires sans déplacer les autres phases |
-| J55 | P2 | Scènes A/B | À étudier | Interpoler quatre paramètres ou CC, atteindre les deux extrêmes et restaurer au relâchement |
+| J55 | P2 | Scènes A/B | À étudier | [Fiche J55](slices/j55.fr.md) · Étude réduite à une source manuelle de Matrix sur une piste Sample. |
 | J56 | P3 | Follow Actions | À étudier | Pondérer après quatre tours, ignorer le vide, priorité aux changements manuels |
-| J57 | P1 | Fill périodique | À étudier | [Ordre de traitement mesuré](#j57a). Vérifier la vitesse et la phase avant d’armer le quatrième tour. |
-| J58 | P1 | Vary · Randomize | À étudier | Réutiliser les hauteurs de la sélection, pondérées par fréquence. Même graine à l’écoute et après Save. Conserver rythme, vélocités et microdécalages |
-| J59 | P1 | Déjà Vu dans Line avec J72 | À étudier | Verrouiller cinq degrés sur seize pas, évoluer, geler et rejouer après un silence |
-| J60 | P1 | Step Evolve dans Vary | À étudier | Prochaine proposition préparée hors audio, quatre tours, gel et retour sans écrire |
-| J61 | P2 | Liens rythmiques dans Pulses | À étudier | Together et Avoid, masque source figé, longueurs égales avant décalages et accents |
-| J62 | P2 | Densité par rôle de batterie | À étudier | Augmenter la densité à graine fixe sans perdre les frappes précédentes ni toucher aux silences protégés. Conserver les exceptions de sample |
+| J57 | P1 | Fill périodique | Prototype | [Fiche J57](slices/j57.fr.md) · Prototype B01. Le Fill manuel reste disponible au quatrième tour. |
+| J58 | P1 | Vary · Randomize | Prototype | [Fiche J58](slices/j58.fr.md) · Étude B02. Save reprend la carte publiée, même si la molette vient de bouger. |
+| J59 | P1 | Déjà Vu dans Line avec J72 | À étudier | [Fiche J59](slices/j59.fr.md) · Conception réduite à des suites reproductibles dans Line. Une configuration, des positions distinctes par piste. |
+| J60 | P1 | Step Evolve dans Vary | À étudier | [Fiche J60](slices/j60.fr.md) · Conception limitée à Randomize. L’évolution autonome reste reportée. |
+| J61 | P2 | Liens rythmiques dans Pulses | À étudier | [Fiche J61](slices/j61.fr.md) · Conception modifiée, après Stack. Réserver les positions d’une source pour dégager la cible. |
+| J62 | P2 | Densité par rôle de batterie | À étudier | [Fiche J62](slices/j62.fr.md) · Conception modifiée. Ajouter des frappes sans déplacer celles déjà proposées. |
 | J63 | P4 | Carte XY de rythmes | À étudier | Vérifier les quatre coins, le centre et les densités indépendantes de kick, caisse claire et charleston. À chaos nul, le trajet inverse retrouve le motif |
 | J64 | P3 | Markov · transitions de notes | À étudier | Apprendre sur une phrase monodique. À fidélité maximale, suivre les transitions observées. Définir la fin de chaîne et le cas d’une seule note |
-| J65 | P1 | Shuffle par rôle de tranche | À étudier | Épingles temporaires puis groupes manuels. Multiplicités, Undo et Redo |
-| J66 | P2 | Réponse mélodique entre pistes | À étudier | Tester basse, accord, mouvement contraire, canon et harmonisation sur 15 et 16 pas. Respecter tessiture, silences et fins de notes |
-| J67 | P2 | Energy · entrée progressive des pistes | À étudier | Balayer les seuils dans les deux sens. Conserver phase et mutes manuels, libérer les notes déjà parties et retrouver le mix initial |
+| J65 | P1 | Shuffle par rôle de tranche | À étudier | [Fiche J65](slices/j65.fr.md) · Tranche proposée. Épingler une tranche d’origine dans PLACE. |
+| J66 | P2 | Réponse mélodique entre pistes | À étudier | [Fiche J66](slices/j66.fr.md) · Essai reporté. Distinguer une note entendue d’une position occupée dans la grille. |
+| J67 | P2 | Energy · entrée progressive des pistes | À étudier | [Fiche J67](slices/j67.fr.md) · Reportée. Utiliser d’abord Mute et Solo pour les entrées et les retraits de pistes. |
 | J68 | P3 | Wander · mouvement des scènes | À étudier | Déplacer des paramètres bornés puis revenir avec Home immédiatement ou en 1, 2, 4 ou 8 mesures. Reprendre la main en cours de trajet |
-| J69 | P2 | Capture rétrospective MIDI | À étudier | Geler une mesure complète monodique puis écrire sur une variation vide à l’arrêt. J40 pour les fenêtres longues |
+| J69 | P2 | Capture rétrospective MIDI | À étudier | [Fiche J69](slices/j69.fr.md) · Étude reportée. Sauver les paramètres d’un tour complet sur une variation vide. |
 | J70 | P4 | Forme et tension · Follow Actions | À étudier | Respecter répétitions minimales et mémoire des sections. Un choix manuel à la frontière gagne. Ignorer toute destination vide |
 | J71 | P4 | Acid par paramètre | Absorbé | Vérifier les types Randomize existants champ par champ. Aucun menu dédié |
-| J72 | P1 | Cycles de longueurs indépendantes | À étudier | Combiner hauteurs sur 7, vélocités sur 5 et Chance sur 3 avec une grille de 16. Distinguer Grid et Hits, y compris les refus de Chance |
+| J72 | P1 | Cycles de longueurs indépendantes | À étudier | [Fiche J72](slices/j72.fr.md) · Validation de l’existant à mener. Arch 7 et Skip 5 donnent déjà deux périodes différentes. |
 | J73 | P4 | Réponse à une phrase MIDI entrante | À étudier | Attendre le silence après la fin des notes, interrompre la réponse au retour du jeu humain et exclure tout retour MIDI |
 | J74 | P4 | Parcours cartésien 4 × 4 | À étudier | Croiser deux divisions de la même horloge. Au même instant, changer les deux coordonnées avant une lecture unique. Stop retrouve l’origine |
 | J75 | P4 | Automate cellulaire rythmique | À étudier | Avancer d’une génération à la fois sur 15 et 16 pas, avec protections. Vérifier retour à la graine et absence de modification hors longueur |
 | J76 | P3 | Ripple · réponse à un accent | À étudier | Une attaque forte peut produire une réponse retardée. Interdire tout redéclenchement par cette réponse, tester file pleine et Stop |
-| J77 | P2 | Mélodie issue de LFO | À étudier | Additionner deux sources synchronisées à l’attaque, quantifier dans la gamme et tenir la hauteur jusqu’à sa libération. Préserver les autres affectations |
+| J77 | P2 | Mélodie issue de LFO | À étudier | [Fiche J77](slices/j77.fr.md) · Étude limitée à une lecture par attaque. La cadence en MIDI seul reste à qualifier. |
 | J78 | P3 | Variantes de timbre sur pads | À étudier | Écouter des variantes, choisir un parent et repartir de celui-ci. Annuler sans changer le patch, valider une seule édition |
-| J79 | P1 | Previous dans Vary | À étudier | A puis B puis A à sélection identique, invalidation après édition |
+| J79 | P1 | Previous dans Vary | À étudier | [Fiche J79](slices/j79.fr.md) · Comparaison reportée jusqu’à preuve d’un accès sans perte de sélection. |
 | J80 | P3 | Transformations de phrase | À étudier | Mirror à 100 % couvre le rétrograde. Éprouver le renversement des intervalles avant les opérations à collisions |
 
 ## Revues et essais
@@ -318,3 +318,22 @@ Les 63 ouvertures couvrent 18 projets communs et neuf propres à la Play+. Les c
 **Étude de la phase.** Le [banc de l’ordonnanceur](../cfw/tests/trace_fill_order.py) a observé sur J43 les retours des pistes 1 et 16, les silences, les décalages −9 et +9, Repeat et le redémarrage rapide. Avec 15 pas contre 16, la première piste ne voit pas encore le retour au début de la dernière. Un drapeau partagé prendrait effet trop tard pour certaines pistes. Le compteur système à l’octet 10 de l’événement ne suit pas les pistes décalées. La troisième redirection correspond au pas de grille. La première couvre Repeat et l’intermédiaire inclut le clavier, même avec enregistrement en direct sur un pas de la grille.
 
 Sur les trois profils, une référence de 64 pas à vitesse commune ×4 donne 4 112 passages de grille et 36 rappels sur les 257 premiers rangs observés. Sur Play+, après le passage de 3 à 5 pas avec décalage −9, deux pistes avaient déjà joué le huitième rang et les autres le septième. Revenir au Fill manuel en cas de perte de synchronisation. Les chiffres proviennent du moteur existant et d’une relecture des traces. Le Fill automatique ne fait pas partie d’A01.
+
+## Revue ergonomique
+
+[Étude et décisions](jam-ergonomie-live.fr.md) · [Carte des commandes](jam-ergonomie-live.fr.md#carte) · [Combinaisons](jam-ergonomie-live.fr.md#combinaisons) · [Huit répétitions](jam-ergonomie-live.fr.md#concerts)
+
+Le texte d’origine est conservé dans [2c72502](https://github.com/Malakof/freeplay/commit/2c7250211e65d894c6509a8ae76c2e93ea9c8ee7). La première lecture globale et les quatre lectures par famille ont utilisé Claude Fable 5.2 en effort élevé. Elles confrontent les deux manuels officiels, les images de l’émulateur, le code, les essais et les études séparées. Les 21 fiches portent les décisions et les contrôles d’admission. L’avis du modèle ne remplace aucune mesure.
+
+| Dossier | Constat vérifié ou limite | Décision |
+|---|---|---|
+| J57 · [B01](https://github.com/Malakof/freeplay/pull/11) | Une tenue manuelle peut finir pendant un tour automatique. La rangée Pulses préparée reste une exception. | Distinguer la fin de la tenue du retour au mode manuel. Ne pas réarmer silencieusement. |
+| J14 puis J52 · essai B1C | Sur un premier pas avec Repeat, les rappels font avancer Cycles en plus de la grille. Ne garder que le site de grille corrige Repeat mais Live Rec peut supprimer cet appel. Sur RT, deux pistes de deux pas restent synchrones tandis que les compteurs affichent 2 et 3. | Mesurer la visite avant la suppression éventuelle de l’attaque. Ne pas ajouter les degrés avant le test de la frappe anticipée, tardive et maintenue. |
+| J58 · essai B02 p2 | Les trois profils émettent sur Jack la carte de quatre hauteurs. Save en lecture, Undo et Redo concordent, avec et sans relance par Shift + Save. Le premier Back ferme la page. Pour enregistrer, vérifier REC depuis l’accueil. Le contrôle des 1 024 pas physiques est à compléter par celui de leur contenu et de la tête de lecture. | Garder le calcul hors interruption. Sur MIDI, une note sans verrou Chord peut hériter d’un accord. Refuser toute cible ambiguë et vérifier le retour visuel en cas de refus. |
+| J58 · limites | Une injection après publication laisse l’ancienne proposition lisible à 31 ms, jusqu’au contrôle à 32 ms. Save immédiat refuse. Par la molette Chord, le réglage Major a déjà supprimé la proposition au contrôle à 2 ms. Le changement de banque au panneau retire la sélection. | Séparer état forgé et geste accessible. Vérifier la cohérence piste et banque, les interruptions et le délai réel sur carte avant admission. |
+| J79 et J28 | En émulation, Shift seul ou relâché après la touche de cadre peut effacer 64 pas de sélection et ramener la dose à zéro. | Ne pas affecter Shift + BG au tirage. Vérifier chaque paire appui et relâchement sur sa page réelle. |
+| J72 puis J59 | Les périodes 5 et 7 existent dans Line. Le compteur Hits revient à zéro après 210 attaques. | Essai indépendant avant tout ajout de RAM. |
+| J65 et J34 | Les épingles dans PLACE et les longues fenêtres d’analyse ne dépendent pas du même mécanisme. | Étudier d’abord les épingles sur une boucle résidente. |
+| J29, J39, J41, J67 et J69 | Perform ne conserve qu’une demande active. Loop possède 32 entrées et restitue au plus un temps. La copie Pulses impose Stop. | Comparer d’abord les gestes actuels. Aucune prise cumulée sans preuve de fidélité et de retour immédiat. |
+
+**Seconde lecture globale.** En cours sur les 21 fiches et les documents consolidés. La qualification physique et musicale et les huit sessions chronométrées restent ouvertes.

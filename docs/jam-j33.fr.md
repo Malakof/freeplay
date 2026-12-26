@@ -28,3 +28,5 @@ Dans [l’exemple à quatre pics](jam-refinements.fr.md), les niveaux 1 à 6 don
 Beat propose au plus 32 tranches sur un sample de moins de 256 Kio de PCM entièrement en mémoire. Pour un sample trop long, quitte l’aperçu et utilise la découpe manuelle, jusqu’à 64 tranches.
 
 Sur Play+ virtuelle, les **26 contrôles sur 26** du parcours stéréo ont réussi. Ils couvrent les deux sens de **Sample Start**, la préécoute, l’abandon, **APPLY**, **PLACE**, le silence et un sample trop long. Le [suivi des essais](jam-campagne.fr.md) détaille aussi les **18 contrôles mono réussis** sur le prototype J33 isolé. Les gestes sur machine et le résultat à l’écoute restent à vérifier.
+
+Essais de développement à distinguer de cette version · [J34](slices/j34.fr.md)

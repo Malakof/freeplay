@@ -26,3 +26,5 @@ Les répétitions suivent les nouveaux déclenchements du séquenceur. Le dernie
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_scene_echo.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.
 
 [Résultats et limites des essais](jam-tests.fr.md)
+
+Essais de développement à distinguer de cette version · [J41](slices/j41.fr.md)

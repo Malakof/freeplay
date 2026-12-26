@@ -20,3 +20,5 @@ Chaque piste avance d’un état quand elle revient au premier pas, même vide. 
 Sur Play+, les huit pistes de la banque MIDI incluent les synthés internes. Lors d’un changement de motif en lecture, si le premier pas a déjà été joué à la prise en compte du motif, la piste reste en Base jusqu’au prochain premier pas.
 
 Sur une suite de notes identiques, **Long** peut faire coïncider une fin de note et l’attaque suivante. Si la note est coupée, raccourcis sa durée de départ. Dans une chaîne de motifs d’un seul tour, le changement de motif peut empêcher le passage au cycle suivant.
+
+Essais de développement à distinguer de cette version · [J52](slices/j52.fr.md)
