@@ -17,7 +17,9 @@
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C05](jam-j61.en.md#c05-measurements) adds Pulse Avoid to [C04](jam-j28.en.md). All three profiles passed the linked tests for opening projects, Save As and protected steps. Check indirect edits and fast turns during playback. A stale preview can last until the next adjustment.
+**Latest change.** [C05](jam-j61.en.md#c05-measurements) adds Pulse Avoid to [C04](jam-j28.en.md). All three C05 emulators passed the Avoid panel test, including pin conflicts, copy refusal and cancellation. Opening a project resets Avoid to Off. An indirect edit can leave the old preview active until the next adjustment.
+
+**In testing.** The [factory set campaign](jam-c02.en.md#factory-sets-and-panel-checks) passed 63 openings on C02. The C05 campaign is still running. Separate builds are testing automatic Vary changes every four passes and protecting Redo when Save is pressed at 0%. Both changes remain outside C05.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save at zero can discard Redo](jam-b2l.en.md). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 

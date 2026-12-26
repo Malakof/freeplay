@@ -31,7 +31,7 @@ Before a density or rotation change, moving the cursor and pinning steps alone k
 - A pattern buffer change, Live Rec or changing Pulse Avoid ends the preview. If an indirect edit changes the reserved positions, the current snapshot can remain audible until the next Pulse adjustment, manual Fill press or menu validation. A Pulse turn can report **Source changed**. A Fill press or menu validation may end the preview without a separate warning. Start a new preview to use the changed source.
 - **Shift + Move clockwise** while previewing Avoid shows **M1 Preview only / S1** in this example. No copy is armed. Cancel, switch Avoid off and prepare an ordinary Pulses preview to use [the existing variation copy](jam-j18.en.md#keeping-a-variation). A copy already prepared without Avoid remains an ordinary pending copy.
 
-The screenshots above come from the earlier isolated J61a build. ARM tests cover the map and its controls on Play+ 1.3.0 and Play 1.6.0 RT and K66. The front-panel test and screenshots use a stopped Play+ emulator with prepared steps. Physical controls, sustained playback on hardware and listening still need validation.
+The [front-panel test](../cfw/tests/vdev_j61_avoid.py) passed on all three C05 emulators with playback stopped. It checked the menu, row selection, four-hit preview, pin conflict, refusal to copy and cancellation. The Play+ run reproduced all four screenshots from the earlier J61a trial byte for byte.
 
 ## C05 measurements
 
@@ -49,4 +49,4 @@ The screenshots above come from the earlier isolated J61a build. ARM tests cover
 | Play RT | 15,803 | 16,157 | 31,520 | 1,116 B | 500 B |
 | Play K66 | 15,673 | 16,025 | 31,117 | 1,120 B | 7,056 B |
 
-The largest stack displacement observed within the handler grew by eight bytes, to 280 on Play+ and 284 on either Play target. These measurements do not establish timing or peak stack use on a real device. Test [the panel](../cfw/tests/vdev_j61_avoid.py), indirect changes during playback, rapid turns and sustained MIDI output separately.
+The largest stack displacement observed within the handler grew by eight bytes, to 280 on Play+ and 284 on either Play target. These measurements do not establish timing or peak stack use on a real device. Test indirect changes during playback, rapid turns and sustained MIDI output on hardware. Listening checks remain open.

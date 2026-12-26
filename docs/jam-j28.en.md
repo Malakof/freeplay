@@ -42,10 +42,10 @@ The [C04 source](https://github.com/Malakof/freeplay/commit/ed273b63ea3a15817005
 
 In a separate test of 40 simulated attacks per profile, the same loop kept the half gate at 67 ticks. A change of active pattern number before the next attack restored 135 ticks. Stop during an attack preserved that note and restored the next. The order of real transport events still needs checking.
 
-Recheck [both release orders with Shift](../cfw/tests/vdev_j28_gate.py), wake from sleep and [return to Vary](../cfw/tests/vdev_j28_vary.py) on the combined panel. A direct button test with a simulated screen checks routing only.
+All three C04 emulators passed [the Perform panel test](../cfw/tests/vdev_j28_gate.py), including both release orders with Shift and Jack note releases. The [return to Vary](../cfw/tests/vdev_j28_vary.py) also passed with a delayed release, two draws and both comparisons. Recheck wake from sleep and release timing on hardware.
 
 ## Earlier panel observations
 
-These Play+ captures show the earlier Perform screens and an experimental gate. They help identify the correct page. The first Jack timing check missed its tolerance. A 67-tick note lasted 46 audio blocks against a continuous estimate of 48.09. In a later Play RT run, a second track with the same length written explicitly gave the same 46 blocks. The combined build still needs a check of both tracks, Stop, screen wake and a return to Vary on each target.
+These Play+ captures show the earlier Perform screens and an experimental gate. They help identify the correct page. The first Jack timing check missed its tolerance. A 67-tick note lasted 46 audio blocks against a continuous estimate of 48.09. In a later Play RT run, a second track with the same length written explicitly gave the same 46 blocks.
 
 The feature remains experimental. Hardware timing, internal synth response and listening checks are outstanding. [Send a test report](TESTING.md#send-a-test-report).
