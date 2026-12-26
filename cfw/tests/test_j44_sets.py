@@ -21,7 +21,7 @@ EXTRA = slice(580, 588)
 
 def jam_layout(profile):
     """Ask the target compiler for field offsets, without adding test APIs to the firmware."""
-    fields = ('latch cycle_track line pulse_on auto_ref auto_len auto_warn pulse.state fill palette request cancel drop_latch '
+    fields = ('melody latch cycle_track line pulse_on auto_ref auto_len auto_warn pulse.state fill palette request cancel drop_latch '
               'reset_history loop_rows frozen dest hist[0].on hist[0].note hist[0].ch chord[0].held '
               'chord[0].n chord[0].sound chord[0].ch span gates accents').split()
     src = Path(__file__).resolve().parents[1]

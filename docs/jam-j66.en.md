@@ -42,7 +42,7 @@ attack plays its own note. Editing the settings writes no notes or project data.
   outside that scale or an interval greater than an octave. The period of
   either row can differ. The attack that reaches the route hook first wins
   when both rows start in the same block.
-- A rejected link leaves the target pitch alone. A missing Device or Chord
+- A rejected link leaves the target pitch alone. A missing Note, Device or Chord
   lock discards the reference. Re-entering the other response mode also
   waits for a new lead note. **Wait** is a snapshot when editing the menu. The examples assume C major
   without other pitch effects. Check the actual receiver before relying on

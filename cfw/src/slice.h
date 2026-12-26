@@ -91,6 +91,7 @@ int cfw_patch_render(void *w); /* patchedit.c */
 int cfw_patch_input(u32 kind, u32 id, u32 val);
 void cfw_patch_screen_update(void *scr); /* sliceview.c */
 void cfw_patch_screen_hide(void *scr);
+void cfw_rand_reset(void);
 void cfw_rand_do(void *ctx); /* synthrand.c, for Edit patch */
 #define ST_MIN (256u * 1024)  /* 16-bit data bytes from which a sample streams (Tracker CE's threshold) */
 #if defined(BEAT_SLICER) && ST_MAXCH == 1
@@ -303,6 +304,7 @@ void cfw_pts_zoom(struct cfw_pts *t, s32 d);
 #define ARENA_MAGIC 0x41524e41u /* the arena's header (hooks.c) */
 #define PH_MAGIC 0x50484541u    /* patchsw.c's patch heap's header at the pool's end, under the arena (the Play+) */
 void *cfw_state_new(u32 size);
+void *cfw_try_state_new(u32 size); /* arena only, no stock heap fallback */
 #else
 #define cfw_state_new fw_operator_new
 #endif

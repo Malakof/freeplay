@@ -1,4 +1,4 @@
-/* Randomize synth patch (Play+): Menu > Synths > <synth> > Randomize > Subtle / Medium / Wild / Undo.
+/* Randomize synth patch (Play+): Menu > Synths > <synth> > Randomize > Subtle / Medium / Wild / Undo / Compare A-B.
  *
  * Backstage "Randomise function for synth patch edit". Works on any PolySynth engine through the
  * patch's own metadata, the same way a knob turn in the patch editor does: for each parameter,
@@ -24,6 +24,14 @@ extern const u32 fw_topt_none; /* tiny_optional<float> "no value" bit pattern */
 #define RAND_MAX_PARAMS 128
 #define UNDO_MAGIC 0x554e444fu /* "UNDO" */
 
+/* Shares the one-level Undo record. A is the parent, B the last draw.
+ * The optional B snapshot never falls back to the small stock heap. */
+struct rand_pair {
+    void *meta, *owner, *instrument;
+    u32 active; /* 0 disabled, 1 playing A, 2 playing B */
+    u32 v[RAND_MAX_PARAMS];
+};
+
 struct rand_undo {
     u32 magic;
     void *patch; /* the patch object the values belong to */
@@ -32,6 +40,7 @@ struct rand_undo {
     u32 name; /* the patch's name (a hash): another patch loaded at the old one's address has its own */
     u32 v[RAND_MAX_PARAMS]; /* raw parameter values before the last randomize (float bits,
                                fw_topt_none = no value) */
+    struct rand_pair *pair;
 };
 
 enum { MODE_SUBTLE, MODE_MEDIUM, MODE_WILD, MODE_EDIT = 4 }; /* | MODE_EDIT: from Edit patch (patchedit.c) */
@@ -46,6 +55,13 @@ static struct cfw_rand *rand_state(void)
         r->undo = 0;
     }
     return r;
+}
+
+void cfw_rand_reset(void)
+{
+    struct rand_undo *u = rand_state()->undo;
+    if (u)
+        u->magic = 0;
 }
 
 static u32 next_rand(struct cfw_rand *r)
@@ -186,21 +202,29 @@ static u32 randomize_pass(struct cfw_rand *r, void *patch, int mode, int switche
     return changed;
 }
 
-static void restore_pass(void *patch, const struct rand_undo *u, int switches)
+static void restore_pass(void *patch, const u32 *values, u32 count, int switches)
 {
-    for (u32 i = 0; i < u->n; i++)
-        if ((U8(param_at(patch, i), PARAM_INVALIDATES) != 0) == (switches != 0) && u->v[i] != fw_topt_none)
-            set_raw(patch, i, u->v[i]);
+    for (u32 i = 0; i < count; i++)
+        if ((U8(param_at(patch, i), PARAM_INVALIDATES) != 0) == (switches != 0) && values[i] != fw_topt_none)
+            set_raw(patch, i, values[i]);
 }
 
 /* the values before an edit, for Undo (one level) */
 static struct rand_undo *snap(struct cfw_rand *r, void *patch)
 {
-    if (!r->undo) /* (once a boot: FreePlay's state arena, not stock's DTCM heap) */
-        r->undo = cfw_state_new(sizeof(struct rand_undo));
     struct rand_undo *u = r->undo;
+    if (!u) {
+        u = cfw_try_state_new(sizeof *u + sizeof(struct rand_pair));
+        if (u)
+            u->pair = (struct rand_pair *)(u + 1);
+        else if ((u = cfw_state_new(sizeof *u)))
+            u->pair = 0;
+        r->undo = u;
+    }
     if (u) {
         u->magic = 0;
+        if (u->pair)
+            u->pair->active = 0;
         u->n = param_count(patch);
         for (u32 i = 0; i < u->n; i++)
             u->v[i] = get_raw(patch, i);
@@ -225,6 +249,73 @@ static void keep(struct rand_undo *u, void *sb, u32 slot)
     }
 }
 
+static int pair_size(void *meta, u32 n)
+{
+    return n && U32(meta, META_PARAMS + 4) - U32(meta, META_PARAMS) == n * PARAM_SIZE;
+}
+
+static void remember_draw(struct rand_undo *u, void *sb)
+{
+    if (!u || !u->pair || !u->name)
+        return;
+    struct rand_pair *b = u->pair;
+    b->meta = VFN(u->patch, PATCH_VT_METADATA, void *)(u->patch);
+    if (!pair_size(b->meta, u->n))
+        return;
+    b->owner = PTR(sb, SLOT_PATCH_CB);
+    b->instrument = PTR(sb, SLOT_INST);
+    for (u32 i = 0; i < u->n; i++) {
+        b->v[i] = get_raw(u->patch, i);
+        if ((b->v[i] == fw_topt_none) != (u->v[i] == fw_topt_none))
+            return; /* No setter for changing a value back to unset. */
+    }
+    b->active = 2;
+}
+
+static int matches(void *patch, const u32 *values, u32 n)
+{
+    for (u32 i = 0; i < n; i++)
+        if (get_raw(patch, i) != values[i])
+            return 0;
+    return 1;
+}
+
+static void do_compare(void *ctx)
+{
+    struct rand_undo *u = rand_state()->undo;
+    u32 slot = U32(ctx, MENU_CTX_SYNTH_SLOT);
+    if (slot >= SYNTH_SLOTS || !u || u->magic != UNDO_MAGIC || slot != u->slot ||
+        !u->pair || !u->pair->active) {
+        toast(ctx, "No A/B pair");
+        return;
+    }
+    if (cfw_seq_playing(PTR(ctx, MENU_CTX_APP))) {
+        toast(ctx, "Stop first");
+        return;
+    }
+    struct rand_pair *b = u->pair;
+    void *sb = slot_base(ctx, slot), *patch = PTR(sb, SLOT_PATCH);
+    int to_a = b->active == 2;
+    if (patch != u->patch || PTR(sb, SLOT_PATCH_CB) != b->owner || PTR(sb, SLOT_INST) != b->instrument ||
+        name_of(sb) != u->name || VFN(patch, PATCH_VT_METADATA, void *)(patch) != b->meta ||
+        !pair_size(b->meta, u->n) || !matches(patch, to_a ? b->v : u->v, u->n)) {
+        u->magic = 0;
+        toast(ctx, "Patch changed / A/B off");
+        return;
+    }
+    const u32 *target = to_a ? u->v : b->v;
+    for (int pass = 1; pass >= 0; pass--)
+        restore_pass(patch, target, u->n, pass);
+    U8(sb, SLOT_MODIFIED) = 1;
+    if (!matches(patch, target, u->n)) {
+        u->magic = 0;
+        toast(ctx, "Check patch / A/B off");
+        return;
+    }
+    b->active = to_a ? 1 : 2;
+    toast(ctx, to_a ? "A / Original" : "B / Variation");
+}
+
 static void do_randomize(void *ctx, int mode)
 {
     struct cfw_rand *r = rand_state();
@@ -243,6 +334,7 @@ static void do_randomize(void *ctx, int mode)
         changed += randomize_pass(r, patch, mode & 3, pass);
     U8(sb, SLOT_MODIFIED) = 1;
     keep(u, sb, slot);
+    remember_draw(u, sb);
     if (mode & MODE_EDIT) {
         toast(ctx, "Randomized. Shift + Back: undo");
         return;
@@ -272,7 +364,7 @@ static void do_undo(void *ctx)
         return;
     }
     for (int pass = 1; pass >= 0; pass--)
-        restore_pass(patch, u, pass);
+        restore_pass(patch, u->v, u->n, pass);
     U8(sb, SLOT_MODIFIED) = 1;
     u->magic = 0; /* one level */
     toast(ctx, "Undone");
@@ -281,6 +373,7 @@ static void do_undo(void *ctx)
 static void inv_subtle(void *const *f) { do_randomize(f[0], MODE_SUBTLE); }
 static void inv_medium(void *const *f) { do_randomize(f[0], MODE_MEDIUM); }
 static void inv_wild(void *const *f) { do_randomize(f[0], MODE_WILD); }
+static void inv_compare(void *const *f) { do_compare(f[0]); }
 static void inv_undo(void *const *f) { do_undo(f[0]); }
 
 #ifdef PATCH_EDIT
@@ -307,6 +400,7 @@ void cfw_menu_build_rand(void *ctx, void *menu)
     cfw_add_action(ctx, menu, "Medium", inv_medium);
     cfw_add_action(ctx, menu, "Wild", inv_wild);
     cfw_add_action(ctx, menu, "Undo", inv_undo);
+    cfw_add_action(ctx, menu, "Compare A-B", inv_compare);
 }
 
 /* Replaces the per-synth submenu builder (3-argument pointer-to-member call, slot in r2). */

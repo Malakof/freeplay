@@ -91,16 +91,22 @@ static u32 *arena(void) /* its header, the arena taken now if not yet this boot 
     return a;
 }
 
-void *cfw_state_new(u32 size)
+void *cfw_try_state_new(u32 size)
 {
     u32 n = (size + 7) & ~7u, *a = arena();
     if (!size)
         return a && a[3] >= CFW_STREAM_RESERVE ? (char *)a + CFW_POOL_ARENA : 0; /* (0: streaming's block, stream.c) */
     if (!a || a[0] + n > CFW_POOL_ARENA)
-        return fw_operator_new(size);
+        return 0;
     void *p = (char *)a + a[0];
     a[0] += n;
     return p;
+}
+
+void *cfw_state_new(u32 size)
+{
+    void *p = cfw_try_state_new(size);
+    return p || !size ? p : fw_operator_new(size);
 }
 #endif
 

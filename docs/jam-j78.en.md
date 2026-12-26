@@ -1,12 +1,18 @@
-# Testing synth variants on Play+
+# Comparing synth variants on Play+
 
-The emulator calls the existing patch setter, Randomize and Undo functions directly. Only the model change uses the menu. Randomize has one Undo record. Undo can also discard changes you made after the draw. Keep a separate copy of a patch you want to retain.
+## J78 · Compare a draw with its original
 
-## J78 · Repeat a variation
+Choose **Menu → Synths → your synth → Randomize**. Draw **Subtle**, **Medium** or **Wild**. Stop playback and release held notes. Select **Compare A-B** to return to **A / Original**. Select it again for **B / Variation**. Each selection edits the actual patch. Play each version, then stop before switching again. Save only the version you want. **Undo** restores A and ends the comparison.
+
+Only the latest draw has a pair, shared across slots. Another draw, Init, Undo or a project reset retires it. There are no saved seeds or extra project files. If the second snapshot cannot fit in the reserved arena or the parameter list cannot be safely represented, Compare shows **No A/B pair**. Regular Randomize and Undo remain available.
+
+**Patch changed / A/B off** means the current slot, patch identity or parameter values no longer match the expected version. Compare leaves the current values alone and drops the stale Undo record. **Check patch / A/B off** means the patch did not read back exactly after a switch. Check the current sound before saving. Keep a separate copy of important patches. Ordinary Undo used directly after edits can still discard those edits.
+
+The check compares the slot, patch and owner pointers, instrument, name hash, parameter metadata and every raw value. A replacement with identical identifiers and values, or an edit changed back, may be indistinguishable. Each setter takes its own edit lock. Switching the whole patch is not atomic. Avoid concurrent edits and automation. Hardware listening and timing checks are pending.
+
+### Earlier repeatability probe
 
 A host test starts from the same raw parameter values and sets the temporary generator seed in emulator memory. The same seed gave the same raw result after Undo on the default VAP and PERC patches. A second VAP seed produced a different result. Changing from VAP to PERC showed the patch change warning and left all PERC values alone. The parameter counts differ in this case. It does not isolate the name or address checks.
-
-This test offers no pad bank or saved seeds. A name, parameter count and memory address are insufficient to recognise all replacements. A subsequent edit on the same patch was also withdrawn by Undo. Require a stronger identity and an explicit choice of which edits belong to the parent before allowing recall from pads.
 
 ## J50 · Existing percussion voices
 
@@ -20,4 +26,4 @@ This is a manual bridge in the emulator. It has no connection to the step macro 
 
 ## Reproduce
 
-Run `cfw/tests/vdev_j78_parent.py IMAGE` in the existing Play+ emulator environment with a fresh virtual boot copy matching that image. This test edits only the blank virtual project. The two original Play profiles have no internal synth patch interface, so only their existing sample modulation checks apply. No firmware, front panel or project layout changes are part of this test.
+Run `cfw/tests/vdev_j78_compare.py IMAGE` in the Play+ emulator with a fresh virtual boot copy matching that image. It drives Compare from the menu and checks raw parameter values and refusal messages. Use another clean copy for the earlier direct-call probes in `cfw/tests/vdev_j78_parent.py IMAGE`. The two original Play profiles have no internal synth patch interface.

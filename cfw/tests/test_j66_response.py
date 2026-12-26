@@ -20,7 +20,7 @@ def check(root, profile):
     e, b = p.e, p.b
     jam = p.call('cfw_jam_state')
     fields = jam_layout(profile)
-    ref = jam + 4116
+    ref = jam + fields['melody']
     pm = b.sym('fw_app_obj') + b.APP_PATMGR
     e.w32(pm + b.PM_PROJECT, p.project)
     major = next(i for i in range(39) if e.r16s(b.sym('fw_scale_masks') + 2*i) == 0xab5)

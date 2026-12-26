@@ -703,7 +703,7 @@ void cfw_jam_audio(u32 now, u32 beat)
     }
 }
 
-enum { SAME_ABOVE = 12, CONTRA_ABOVE, XY_PATH };
+enum { SAME_ABOVE = 12, CONTRA_ABOVE, XY_PATH, SHAPE8, SHAPE16 };
 
 /* A single lookup. Across a row the line moves horizontally, then starts
  * again on the next row. Both axes change on a row boundary. */
@@ -712,7 +712,22 @@ static s32 clock_pitch(u32 phrase, u32 pos)
     static const s8 xy[4][4] = {
         {0, 1, -1, 2}, {1, 2, 0, 3}, {-1, 0, -2, 1}, {-2, -1, -3, 0}
     };
-    return phrase == XY_PATH ? xy[(pos >> 2) & 3][pos & 3] : 0;
+    if (phrase == XY_PATH)
+        return xy[(pos >> 2) & 3][pos & 3];
+    if (phrase != SHAPE8 && phrase != SHAPE16)
+        return 0;
+    const struct mod_save *s = cfw_mod_save_data();
+    if (!s)
+        return 0;
+    /* Read the shape from LFO 4, never its audio clock. Four seeded
+     * anchor values per pattern keep Random and Drift moving. */
+    const struct mod_lfo *f = &s->l[3];
+    u32 phase = pos << (phrase == SHAPE8 ? 29 : 28);
+    u32 irregular = f->shape == LFO_RANDOM || f->shape == LFO_DRIFT;
+    s32 wave = cfw_lfo_sample(f, irregular ? phase << 2 : phase, phase >> 30);
+    s32 depth = f->depth > 100 ? 100 : f->depth;
+    s32 steps = ((wave < 0 ? -wave : wave) * depth * 7 + 1638400) / 3276800;
+    return wave < 0 ? -steps : steps;
 }
 
 static int above(const struct jam *j)
@@ -724,7 +739,7 @@ static int above(const struct jam *j)
  * Keep the original Grid/Hits counter independent of the pitch source. */
 static u32 melody_mode(const struct jam *j)
 {
-    return j->phrase == XY_PATH ? 128u : above(j) ? 32u << (j->phrase - SAME_ABOVE) : 0;
+    return j->phrase - XY_PATH <= 2 ? 128u : above(j) ? 32u << (j->phrase - SAME_ABOVE) : 0;
 }
 
 /* Require explicit monophonic external steps. Restrict the first version to
@@ -1157,6 +1172,10 @@ static void option_context(struct jam *j, u32 offset)
         return;
     }
     char msg[28], *p = msg;
+    if (!cycles && j->phrase - SHAPE8 <= 1) {
+        cfw_toast("LFO4 depth shared");
+        return;
+    }
     if (!cycles && j->phrase - SAME_ABOVE <= 1) {
         if (!above(j)) {
             cfw_toast("Choose MIDI 2-8");
@@ -1257,7 +1276,8 @@ void cfw_jam_menu(void *ctx, void *menu)
         "Off","Rise 5","Fall 3","Arch 7",
         "Deja 5 A","Deja 5 B","Deja 5 C","Deja 5 D",
         "Deja 7 A","Deja 7 B","Deja 7 C","Deja 7 D",
-        "Same Above","Contra Above","XY 4x4"
+        "Same Above","Contra Above","XY 4x4",
+        "LFO4 Shape 8","LFO4 Shape 16"
     };
     struct jam *j = cfw_jam_state();
     if (!j)
@@ -1441,6 +1461,8 @@ static const s8 contours[][8] = {
     {7,0,2,1,0,3,-1,1}, {7,0,-2,-1,0,-3,1,-1},
     {7,0,1,0,2,0,3,2}, {7,0,-1,0,-2,0,-3,-2}
 };
+
+_Static_assert(sizeof contours / sizeof *contours == SAME_ABOVE, "Check Phrase menu offsets");
 
 static s32 line_value(const s8 table[][8], u32 preset, u32 pos)
 {

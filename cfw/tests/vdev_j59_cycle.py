@@ -2,6 +2,7 @@
 """J59. Hear Rise 5 and Arch 7 across rests on two virtual MIDI tracks.
 
 Use VPLAY_PROFILE and a private VPLAY_DIR with a matching boot snapshot.
+Use --paths to cross the 210-count wrap with XY and both Shape options.
 No new boot, writes to Jam controls or simulated attacks. Only the step
 fixture uses direct writes. Only Jack MIDI events count as evidence.
 """
@@ -21,6 +22,11 @@ from vdev_options import SUB_CURSOR, _submenu, row_index
 PITCH = ((60,), (60, 61, 62, 59, 60), (60, 59, 58), (60, 61, 62, 63, 62, 61, 59))
 DEJA = '--deja' in sys.argv
 PITCH += ((), (60, 58, 60, 59, 61), (), (), (), (), (60, 61, 60, 62, 60, 63, 62))
+PATHS = '--paths' in sys.argv
+# Default LFO 4 is bipolar Random at full depth. Four seeded anchors.
+PITCH += ((), (), (), (60, 61, 59, 62, 61, 62, 60, 63, 59, 60, 58, 61, 58, 59, 57, 60),
+          (58, 58, 65, 65, 54, 54, 56, 56),
+          (58, 58, 58, 58, 65, 65, 65, 65, 54, 54, 54, 54, 56, 56, 56, 56))
 VELOCITY = (102, 80, 64, 94, 72)
 TICKS = (24, 48)
 LABELS = ('Line', 'Advance', 'Groove', 'Phrase')
@@ -39,7 +45,8 @@ def check(name, calls, events, hits, shapes):
         assert (target, advance, groove) == (9, hits, 2), c
         if row == 0 or (row == 1 and i % 2 == 0):
             pos = clocks[row] if hits else i % 16
-            note = PITCH[phrase][pos % len(PITCH[phrase])]
+            pitch_pos = len(sequences[row]) if PATHS and hits else pos
+            note = PITCH[phrase][pitch_pos % len(PITCH[phrase])]
             velocity = VELOCITY[pos % len(VELOCITY)]
             assert c['index'] == pos and c['notes'] == [(row, note, velocity)], c
             sequences[row].append((phrase, note, velocity))
@@ -140,9 +147,9 @@ def run(ppf, work):
             print(shot, d.texts()[-24:], flush=True)
             s.shot(str(work / (shot + '.png')))
 
-    five, seven = (5, 10) if DEJA else (1, 3)
+    five, seven = (14, 15) if PATHS else (5, 10) if DEJA else (1, 3)
     for i, setting in enumerate((9, 1, 2, five)):
-        adjust(i, setting, ('deja-five' if DEJA else 'rise') if i == 3 else None)
+        adjust(i, setting, ('xy' if PATHS else 'deja-five' if DEJA else 'rise') if i == 3 else None)
 
     trace = Trace(d, ppf, jam)
 
@@ -174,6 +181,26 @@ def run(ppf, work):
         return check(name, calls, events, hits, shapes)
 
     start()
+    if PATHS:
+        until(48)
+        adjust(3, 15, 'shape8')
+        until(100)
+        adjust(3, 16, 'shape16')
+        until(186)
+        adjust(3, 14)
+        until(224)
+        live = stop('path', 1, [14, 15, 16, 14])
+        assert live[0][210][1] == 59
+        start()
+        until(34)
+        again = stop('path-restart', 1, [14])
+        assert again[0][:20] == live[0][:20]
+        assert again[1][:10] == live[1][:10]
+        tap(BTN_BACK)
+        tap(BTN_BACK, 120)
+        assert not d.menu_is_open() and saved() == original
+        print('PASS XY, Shape 8 and 16, live return, rest, wrap, Stop, both gates, 1024 steps and 2376 bytes')
+        return not v.stopped
     until(82)
     adjust(3, seven, 'deja-seven' if DEJA else 'arch')
     until(199)

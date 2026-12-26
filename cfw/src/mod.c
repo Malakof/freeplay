@@ -946,6 +946,9 @@ static void settings_set(struct cfw_mod *m, const struct mod_save *src)
     j->auto_ref = j->auto_len = j->auto_warn = 0;
     cfw_zero(j->dest, sizeof j->dest);
     cfw_edit_unlock();
+#ifdef PATCH_EDIT
+    cfw_rand_reset();
+#endif
 }
 
 /* load() now also checks the project after a workspace restore. Keep
