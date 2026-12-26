@@ -13,7 +13,7 @@
 <link rel="icon" href="site/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="site/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="site/js/main.js">
-<link rel="stylesheet" href="site/css/site.css?v=c25-loop">
+<link rel="stylesheet" href="site/css/site.css?v=c25-generate">
 </head>
 <body>
 <nav class="nav">
@@ -36,7 +36,7 @@
     <div class="copy">
       <div class="kick">FreePlay Jam · C25 · Play &amp; Play+</div>
       <h1>Turn a kick<br>into a <em>fill.</em></h1>
-      <p>Press Play to hear your loop. Tap Fill for one bar or hold it down and release to return to your beat.</p>
+      <p>Play starts your loop. Set Density to 1–16 hits, then press Generate. Tap Fill for one bar or hold it for longer.</p>
       <div class="phrase" hidden>
         <div class="transport">
           <button type="button" class="listen">Play</button>
@@ -47,18 +47,26 @@
         <div class="beats" aria-hidden="true"><span>Beat 1</span><span>Beat 2</span><span>Beat 3</span><span>Beat 4</span></div>
         <div class="rhythm-label">Your loop <span></span></div>
         <div class="pads original" role="group" aria-label="Edit your kick drum loop"></div>
-        <div class="rhythm-label"><output></output><span></span></div>
+        <div class="rhythm-label"><output aria-live="off"></output><span></span></div>
         <div class="pads variation" role="group" aria-label="Edit the selected fill"></div>
         <div class="choices" role="group" aria-label="Choose a fill">
-          <button type="button" aria-pressed="true" data-color="var(--t3)" data-setting="Seed 2" data-hits="1,2,3,5,13">Fill Mutate</button>
-          <button type="button" aria-pressed="false" data-color="var(--t4)" data-setting="(2, 2)" data-hits="4,6,10,12,16">Fill XY</button>
+          <button type="button" aria-pressed="true" data-color="var(--t3)" data-mode="mutate">Fill Mutate</button>
+          <button type="button" aria-pressed="false" data-color="var(--t4)" data-mode="xy">Fill XY</button>
         </div>
+        <div class="generator">
+          <label class="density">Density <span></span><input type="range" min="1" max="16" value="5" aria-label="Density"></label>
+          <label class="seed">Seed <span></span><input type="range" min="0" max="128" value="2" aria-label="Seed"></label>
+          <div class="xy" role="radiogroup" aria-label="XY groove position" hidden></div>
+          <button type="button" class="generate">Generate</button>
+        </div>
+        <div class="generator-help" role="status"></div>
         <div class="audio-error" role="status"></div>
       </div>
       <noscript><p>Enable JavaScript to play the 16-step drum loop.</p></noscript>
       <details class="gesture">
         <summary>Play this fill on Play or Play+</summary>
-        <p><a href="https://github.com/Malakof/freeplay/blob/jam-c25-test.1/docs/jam-j63.en.md#try-a-temporary-fill">Prepare a Fill Mutate or Fill XY draft</a> and turn Auto Fill off. Start playback and release all pads. Hold Shift and touch Chance without turning it. Lift your finger from Chance to return to the original beat. <strong>Shift + Fill deletes steps.</strong></p>
+        <p>On a 16-step Sample row with a kick, choose <a href="https://github.com/Malakof/freeplay/blob/jam-c25-test.1/docs/jam-j63.en.md#try-a-temporary-fill">Jam → Pulse Tools → Fill Mutate or Fill XY</a>. Select the whole row. Hold Shift and turn Track Length for Density, then Filter for Seed or XY. Generate is a website shortcut. It skips repeated rhythms and wraps around at the end of the range.</p>
+        <p>Turn Auto Fill off. Start playback and release all pads. Hold Shift and touch Chance without turning it. Lift your finger from Chance to return to the original beat. <strong>Shift + Fill deletes steps.</strong></p>
       </details>
       <div class="btns"><a class="btn" href="#controls">What’s new in Jam ↓</a><a class="btn ghost" href="https://github.com/Malakof/freeplay/blob/jam-c25-test.1/docs/screenshots.md">243 screens</a></div>
       <p class="meta">Unofficial firmware · Tested in emulation<br>First Play+ hardware trial · Recovery unverified</p>
@@ -356,7 +364,7 @@
   <p class="legal">FreePlay Jam is unofficial and isn’t affiliated with or endorsed by Polyend in any way, shape or form. Play and Play+ are trademarks of Polyend.<br>This site contains no Polyend firmware.</p>
 </footer>
 
-<script defer src="site/js/jam.js?v=c25-loop"></script>
+<script type="module" src="site/js/jam.js?v=c25-generate"></script>
 <script type="module" src="site/js/main.js"></script>
 </body>
 </html>
