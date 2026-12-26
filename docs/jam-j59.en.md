@@ -28,7 +28,15 @@ Both tracks return to their starting positions after five passes, or 80 and 40 a
 - Stop away from the beginning of a shape and restart. Try both settings. **Arch 7** starts with pitches 60, 61, 62, 63, 62, 61 and 59. With **Skip 5**, pitch and velocity both return to the start on attack 36 of each track.
 - Set **Phrase → Off** to keep just the accents. Set **Line → Off** to hear the written pitches and velocities. Opening a project turns Line off. The shape names can still be visible. Save As keeps the live session. Back up older projects before opening them. The reader can rewrite an older FreePlay settings file in the current 2,376-byte format.
 
-On an instrument, record the board, firmware, tempo and routing. Listen to the tracks separately, then together. Check the physical note endings, the two attacks at pitch 60 and how the encoder feels during playback. Can you hear attack 36 and find the starting idea again after changing Phrase? These listening checks are still needed before choosing new Déjà Vu presets.
+On an instrument, record the board, firmware, tempo and routing. Listen to the tracks separately, then together. Check the physical note endings, the two attacks at pitch 60 and how the encoder feels during playback. Can you hear attack 36 and find the starting idea again after changing Phrase? The eight new shapes are available for this comparison in emulation.
+
+## Déjà Vu
+
+In **Menu → Jam**, pick a MIDI track under **Line**, choose **Advance → Hits** and turn **Phrase** past Arch 7. **Deja 5 A–D** cycle through five offsets and **Deja 7 A–D** through seven. Each starts on the written note. A and B mirror one another, as do C and D. The offsets are scale degrees. A note that cannot move the full distance stays at its original pitch.
+
+Try **Deja 5 B** on repeated chromatic C notes at 60. Listen for 60, 58, 60, 59, 61. Switch to **Deja 7 C** while playing and back again. Switching these shapes keeps your place, rests wait in Hits and Stop restarts both rows. **Hits Mirror** reverses the direction during Fill. With **Grid**, the column chooses the offset. The pitch LED appears only when Groove has no accent there.
+
+These are fixed session shapes. They leave the steps untouched and create no Undo entry. Set **Phrase → Off** to remove the contour independently of Groove. For a virtual panel check run `vdev_j59_cycle.py` with `--deja` on a fresh boot for each profile.
 
 ## What the tests check
 

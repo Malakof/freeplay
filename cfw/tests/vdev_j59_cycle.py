@@ -6,6 +6,7 @@ No new boot, writes to Jam controls or simulated attacks. Only the step
 fixture uses direct writes. Only Jack MIDI events count as evidence.
 """
 import hashlib
+import sys
 from pathlib import Path
 from statistics import median
 
@@ -18,6 +19,8 @@ from vdev_options import SUB_CURSOR, _submenu, row_index
 
 
 PITCH = ((60,), (60, 61, 62, 59, 60), (60, 59, 58), (60, 61, 62, 63, 62, 61, 59))
+DEJA = '--deja' in sys.argv
+PITCH += ((), (60, 58, 60, 59, 61), (), (), (), (), (60, 61, 60, 62, 60, 63, 62))
 VELOCITY = (102, 80, 64, 94, 72)
 TICKS = (24, 48)
 LABELS = ('Line', 'Advance', 'Groove', 'Phrase')
@@ -137,8 +140,9 @@ def run(ppf, work):
             print(shot, d.texts()[-24:], flush=True)
             s.shot(str(work / (shot + '.png')))
 
-    for i, setting in enumerate((9, 1, 2, 1)):
-        adjust(i, setting, 'rise' if i == 3 else None)
+    five, seven = (5, 10) if DEJA else (1, 3)
+    for i, setting in enumerate((9, 1, 2, five)):
+        adjust(i, setting, ('deja-five' if DEJA else 'rise') if i == 3 else None)
 
     trace = Trace(d, ppf, jam)
 
@@ -171,14 +175,14 @@ def run(ppf, work):
 
     start()
     until(82)
-    adjust(3, 3, 'arch')
+    adjust(3, seven, 'deja-seven' if DEJA else 'arch')
     until(199)
-    adjust(3, 1)
+    adjust(3, five)
     until(213)
-    live = stop('live', 1, [1, 3, 1])
+    live = stop('live', 1, [five, seven, five])
     for ch, seq in enumerate(live):
         rise = seq[:81 if ch == 0 else 41]
-        arch = [p for p in seq if p[0] == 3]
+        arch = [p for p in seq if p[0] == seven]
         assert period(rise) == 5 and rise[0] == rise[-1]
         assert len(arch) >= 57 and period(arch) == 35 and arch[0] == arch[35]
         assert period([x[1] for x in arch]) == 7
@@ -188,23 +192,23 @@ def run(ppf, work):
 
     start()
     until(13)
-    adjust(3, 3)
+    adjust(3, seven)
     until(32)
-    again = stop('rise-restart', 1, [1, 3])
+    again = stop('rise-restart', 1, [five, seven])
     for ch, seq in enumerate(again):
         assert seq[:7] == live[ch][:7]
         assert len(seq) % 7 and len(seq) % 5
 
     start()
     until(17)
-    arch = stop('arch-restart', 1, [3])
+    arch = stop('arch-restart', 1, [seven])
     assert arch[0][:8] == arch[1][:8]
 
-    adjust(3, 1)
+    adjust(3, five)
     adjust(1, 0)
     start()
     until(20)
-    grid = stop('grid', 0, [1])
+    grid = stop('grid', 0, [five])
     for ch, seq in enumerate(grid):
         assert seq[0] == seq[16 >> ch] != live[ch][16 >> ch]
     tap(BTN_BACK)

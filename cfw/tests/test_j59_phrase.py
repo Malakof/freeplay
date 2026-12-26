@@ -20,6 +20,9 @@ SOURCE, GRID_PITCH, LINE_STEP, LINE = 71, 1457, 1468, 1472
 ADVANCE, GROOVE, PHRASE = 1476, 1480, 1484
 PHASE, KEY, ATTACKED, INDEX = 4060, 4069, 4070, 4071
 PITCH = ((0,), (0, 1, 2, -1, 0), (0, -1, -2), (0, 1, 2, 3, 2, 1, -1))
+PITCH += ((0, 2, 0, 1, -1), (0, -2, 0, -1, 1), (0, 1, 3, 2, -2), (0, -1, -3, -2, 2),
+          (0, 2, 1, 0, 3, -1, 1), (0, -2, -1, 0, -3, 1, -1),
+          (0, 1, 0, 2, 0, 3, 2), (0, -1, 0, -2, 0, -3, -2))
 ACCENT = ((0,), (24, -12, 0), (22, 0, -16, 14, -8), (24, -8, 0, 16, -14, 8, -6))
 
 
@@ -80,7 +83,7 @@ def check(root, profile):
     ranks = [0, 0]
     points = []
     for pos in range(211):
-        shape = 1 if 43 <= pos < 87 else 3
+        shape = 10 if 43 <= pos < 87 else 5
         e.w32(jam+PHRASE, shape)
         for row, track in enumerate((8, 9)):
             st = cell(track, pos % 16)
@@ -100,9 +103,9 @@ def check(root, profile):
             assert list(e.mu.mem_read(jam+PHASE, 8)) == [k % 210 for k in ranks] + [0]*6
     assert ranks == [211, 106]
     assert payload() == original and bytes(e.mu.mem_read(p.save, SIZE)) == saved
-    # Cover all four presets at every valid phase. Index 210 wraps to 0.
+    # Cover all Phrase and Groove presets at every valid phase. Index 210 wraps to 0.
     st = cell(8, 0)
-    for shape, groove in product(range(4), repeat=2):
+    for shape, groove in product(range(len(PITCH)), range(len(ACCENT))):
         e.w32(jam+GROOVE, groove)
         e.w32(jam+PHRASE, shape)
         for index in range(210):
@@ -111,7 +114,33 @@ def check(root, profile):
             assert note == 60+PITCH[shape][index % len(PITCH[shape])]
             assert velocity == max(1, min(127, 80+ACCENT[groove][index % len(ACCENT[groove])]))
     assert payload() == original and bytes(e.mu.mem_read(p.save, SIZE)) == saved
-    print('PASS', profile, 'hits per track', ranks, '3360 preset positions', points)
+    # Pitch LEDs yield to accents in Grid. Hits has no fixed pitch column.
+    for shape, groove in product(range(len(PITCH)), range(len(ACCENT))):
+        e.w32(jam+GROOVE, groove)
+        e.w32(jam+PHRASE, shape)
+        for pos in range(64):
+            d = PITCH[shape][pos % len(PITCH[shape])]
+            g = ACCENT[groove][pos % len(ACCENT[groove])]
+            e.w32(jam+ADVANCE, 0)
+            ptr = p.call('cfw_line_led', 0, pos)
+            rgb = bytes(e.mu.mem_read(ptr, 3)).hex() if ptr else None
+            expected = 'ff1880' if g > 0 else '48085a' if g < 0 else '00af90' if d else None
+            assert rgb == expected, (shape, groove, pos, rgb, expected)
+            e.w32(jam+ADVANCE, 2)
+            assert not p.call('cfw_line_led', 0, pos)
+    e.w32(jam+GROOVE, 0)
+    e.w32(jam+PHRASE, 4)
+    e.w8(jam+KEY, 2)
+    assert values(st, 9, 209)[0] == 61  # Deja 5 A last degree reversed by Fill
+    e.w8(jam+KEY, 1)
+    e.w32(jam+1428, 1)  # Cycles MIDI 1
+    e.w32(jam+1432, 9)  # Up 1
+    e.w8(jam+1448, 1)
+    e.w8(jam+INDEX, 1)
+    assert values(st, 9, 1)[0] == 63  # Up 1 then Deja 5 A +2
+    assert payload() == original and bytes(e.mu.mem_read(p.save, SIZE)) == saved
+    print('PASS 3072 Grid LED reads, 3072 Hits Mirror LED reads, Mirror and Cycle plus Phrase')
+    print('PASS', profile, 'hits per track', ranks, len(PITCH)*len(ACCENT)*210, 'preset positions', points)
     return hashlib.sha256(repr(points).encode()).hexdigest()
 
 

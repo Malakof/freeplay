@@ -994,7 +994,11 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const references[] = {
         "Off", "Sample 1", "Sample 2", "Sample 3", "Sample 4", "Sample 5", "Sample 6", "Sample 7", "Sample 8",
         "MIDI 1", "MIDI 2", "MIDI 3", "MIDI 4", "MIDI 5", "MIDI 6", "MIDI 7", "MIDI 8"};
-    static const char *const phrases[] = {"Off","Rise 5","Fall 3","Arch 7"};
+    static const char *const phrases[] = {
+        "Off","Rise 5","Fall 3","Arch 7",
+        "Deja 5 A","Deja 5 B","Deja 5 C","Deja 5 D",
+        "Deja 7 A","Deja 7 B","Deja 7 C","Deja 7 D"
+    };
     struct jam *j = cfw_jam_state();
     if (!j)
         return;
@@ -1158,11 +1162,18 @@ s32 cfw_cycle_param(u32 id, s32 value)
 
 /* The first byte is the length. The combined phases repeat within 3*5*7. */
 static const s8 accents[][8] = {{1}, {3,24,-12,0}, {5,22,0,-16,14,-8}, {7,24,-8,0,16,-14,8,-6}};
-static const s8 contours[][8] = {{1}, {5,0,1,2,-1,0}, {3,0,-1,-2}, {7,0,1,2,3,2,1,-1}};
+/* Common downbeat. Adjacent A/B and C/D answer by changing direction. */
+static const s8 contours[][8] = {
+    {1}, {5,0,1,2,-1,0}, {3,0,-1,-2}, {7,0,1,2,3,2,1,-1},
+    {5,0,2,0,1,-1}, {5,0,-2,0,-1,1}, {5,0,1,3,2,-2}, {5,0,-1,-3,-2,2},
+    {7,0,2,1,0,3,-1,1}, {7,0,-2,-1,0,-3,1,-1},
+    {7,0,1,0,2,0,3,2}, {7,0,-1,0,-2,0,-3,-2}
+};
 
 static s32 line_value(const s8 table[][8], u32 preset, u32 pos)
 {
-    const s8 *p = table[preset & 3];
+    u32 count = table == accents ? sizeof accents / sizeof *accents : sizeof contours / sizeof *contours;
+    const s8 *p = table[preset < count ? preset : 0];
     return p[1 + pos % (u32)p[0]];
 }
 
