@@ -38,8 +38,10 @@ def run(ppf, work):
     open_jam(d)
     labels = ['Perform FX', 'Keep Selection', 'ARP Latch', 'Random Steps', 'Gate Pattern', 'Vel Pattern',
               'Cycles', 'Cycle 1', 'Cycle 2', 'Cycle 3', 'Cycle 4', 'Line', 'Advance', 'Groove', 'Phrase',
-              'Pulse Tools', 'Audio CPU', 'LED palette', 'Auto Fill', 'Pulse Avoid', 'Vary Links']
-    assert v.r32(_submenu(d) + SUB_COUNT) == len(labels)
+              'Pulse Tools', 'Audio CPU', 'LED palette', 'Auto Fill', 'Pulse Avoid', 'Vary Links',
+              'Chain', 'Energy', 'Accent Reply', 'TRG Half', 'Wander Home', 'Key Reply', 'USB Grid']
+    count = v.r32(_submenu(d) + SUB_COUNT)
+    assert count == len(labels), (count, len(labels))
     assert [row_index(d, label) for label in labels] == list(range(len(labels)))
     s.shot(str(work / 'jam.png'))
     adjust('Cycles', 1, 'M1 No effect --')
