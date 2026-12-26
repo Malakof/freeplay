@@ -30,7 +30,7 @@ MAX_DEPTH = 5
 REDRAWN = {'Menu/MIDI/CC Mapping'}   # FreePlay's own picture (the 32 channels as a grid, canvas 37): not stock's rows
 ALLOWED = {
     'Menu': ['LFO', 'Matrix', 'USB Audio'],
-    'Menu/MIDI/CC Mapping/*': ['Load Preset', 'Save Preset'],
+    'Menu/MIDI/CC Mapping/*': ['Load Preset', 'Save Preset', 'Preview CC'],
     'Menu/File': ['Delete Project'],
     'Menu/Samples': ['Slice'],
     'Menu/Settings': ['Screen Brightness', 'Screen Dim', 'Knob Touch', 'Screensaver', 'Screensaver After',

@@ -1,11 +1,11 @@
-/* MIDI > CC Mapping > (channel) > Load Preset / Save Preset (Backstage "CC presets for MIDI mode", Play+, Play RT).
+/* MIDI > CC Mapping > (channel) > Load Preset / Save Preset / Preview CC.
  *
  * The stock CC Mapping keeps 8 CC numbers per channel in the project (project + 0x201 + channel * 8, channels
  * Jack 1..16 then USB 1..16). A preset is those 8 numbers. Save Preset writes the channel's numbers to one of
  * eight slots, kept in /Projects/cfwCC for every project. Load Preset lists the used slots, then the synths
  * (ccpresets.h, slots marked 255 stay as they are). The stock rows show the new numbers when the list is
- * opened again: the menu goes back after a load. A file the card failed to read is read again before a save, never
- * written over. */
+ * opened again: the menu goes back after a load. Every save rechecks the file. If the read-open failed, only exclusive
+ * creation is allowed. Existing files are updated in place after a complete, valid read. */
 #include "slice.h"
 
 #include "ccpresets.h"
@@ -28,7 +28,6 @@ struct cc_ui {
     u32 magic;
     void *ctx;
     u32 channel;
-    u32 loaded; /* 1: the file read (or none), 2: the card failed */
     struct cc_store s;
     char names[CC_SLOTS][ROW_NAME_LEN];
 };
@@ -50,36 +49,48 @@ static struct cc_ui *ui(void)
     return cfw_state_get(cfw_pages_cc(1), sizeof(struct cc_ui), CC_MAGIC, 1);
 }
 
+/* 1: valid, 0: failed open (possibly missing), -1: failed read or close.
+ * Unknown data must survive both an unsuccessful open and a short read. */
+static int store_read(void *f, struct cc_store *s)
+{
+    if (!cfw_fopen(f, CC_FILE, FA_READ))
+        return 0;
+    int n = fw_file_read(f, s, sizeof *s);
+    return fw_file_close(f) && n == (int)sizeof *s && s->magic == CC_MAGIC ? 1 : -1;
+}
+
 static void store_load(struct cc_ui *u)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
-    if (u->loaded == 1)
-        return;
-    u->loaded = 1;
-    if (!cfw_fopen(f, CC_FILE, FA_READ))
-        return;
-    struct cc_store r;
-    int n = fw_file_read(f, &r, sizeof r);
-    if (n == (int)sizeof r && r.magic == CC_MAGIC)
-        cfw_copy(&u->s, &r, sizeof r);
-    else if (n < 0)
-        u->loaded = 2; /* the card failed: read again with the next list */
-    fw_file_close(f);
-}
-
-static int store_save(struct cc_ui *u) /* 0: not saved */
-{
-    u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
-    u->s.magic = CC_MAGIC;
-    if (u->loaded != 1 || !cfw_fopen(f, CC_FILE, FA_WRITE_NEW))
-        return 0;
-    int ok = fw_file_write(f, &u->s, sizeof u->s) == (int)sizeof u->s;
-    return fw_file_close(f) && ok;
+    if (store_read(f, &u->s) != 1)
+        u->s.used = 0;
 }
 
 static u8 *table(struct cc_ui *u)
 {
     return (u8 *)PTR(u->ctx, MENU_CTX_PROJ) + PROJ_CC + u->channel * 8;
+}
+
+#define CC_CREATE_NEW (FA_WRITE | 0x04) /* FatFs FA_CREATE_NEW refuses an existing path. */
+
+static int store_save(struct cc_ui *u, u32 k)
+{
+    u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
+    struct cc_store next;
+    int found = store_read(f, &next);
+    if (found < 0 || !cfw_fopen(f, CC_FILE, found ? FA_WRITE : CC_CREATE_NEW))
+        return 0;
+    if (!found) {
+        cfw_zero(&next, sizeof next);
+        next.magic = CC_MAGIC;
+    }
+    cfw_copy(next.cc[k], table(u), 8);
+    next.used |= 1u << k;
+    int ok = fw_file_write(f, &next, sizeof next) == (int)sizeof next;
+    if (!fw_file_close(f) || !ok)
+        return 0;
+    cfw_copy(&u->s, &next, sizeof next);
+    return 1;
 }
 
 static void user_name(struct cc_ui *u, u32 k)
@@ -126,30 +137,64 @@ static void inv_save(void *const *fnp)
     u32 k = (u32)fnp[0];
     if (!u || !u->ctx || k >= CC_SLOTS)
         return;
-    const u8 *src = table(u);
-    for (u32 i = 0; i < 8; i++)
-        u->s.cc[k][i] = src[i];
-    u->s.used |= 1u << k;
     char msg[32];
     *cfw_put_str(cfw_put_str(msg, "Saved as "), u->names[k]) = 0; /* (its row's name, build_save) */
-    cfw_menu_toast(u->ctx, store_save(u) ? msg : "Card error: not saved");
+    cfw_menu_toast(u->ctx, store_save(u, k) ? msg : "Card error: check file");
     fw_menu_back(PTR(PTR(u->ctx, MENU_CTX_UI), UI_MENU_SCREEN));
+}
+
+/* Preview resolves skipped slots against the live channel on every click.
+ * Eight three-digit numbers plus seven spaces fit the stock 32-byte toast. */
+#define CC_CURRENT (CC_SLOTS + CC_FACTORY_N)
+static void inv_preview(void *const *fnp)
+{
+    struct cc_ui *u = ui();
+    u32 idx = (u32)fnp[0];
+    if (!u || !u->ctx || idx > CC_CURRENT || u->channel >= DEV_SYNTH0)
+        return;
+    const u8 *dst = table(u);
+    const u8 *src = idx == CC_CURRENT ? dst : idx < CC_SLOTS ? u->s.cc[idx] : factory(idx - CC_SLOTS);
+    char msg[33], *p = msg;
+    for (u32 i = 0; i < 8; i++) {
+        if (i)
+            *p++ = ' ';
+        u32 value = src[i] < 128 ? src[i] : dst[i];
+        if (value < 128)
+            p = cfw_put_uint(p, value);
+        else
+            *p++ = '-';
+    }
+    *p = 0;
+    cfw_menu_toast(u->ctx, msg);
+}
+
+static void preset_rows(void *menu, void (*inv)(void *const *))
+{
+    struct cc_ui *u = ui();
+    if (!u)
+        return;
+    store_load(u);
+    if (inv == inv_preview)
+        add_row(menu, "Current", CC_CURRENT, inv);
+    for (u32 k = 0; k < CC_SLOTS; k++)
+        if (u->s.used & (1u << k)) {
+            user_name(u, k);
+            add_row(menu, u->names[k], k, inv);
+        }
+    for (u32 i = 0; i < CC_FACTORY_N; i++)
+        add_row(menu, (const char *)factory(i) + 8, CC_SLOTS + i, inv);
 }
 
 static void build_load(void *ctx, void *menu)
 {
-    struct cc_ui *u = ui();
     (void)ctx;
-    if (!u)
-        return;
-    store_load(u);
-    for (u32 k = 0; k < CC_SLOTS; k++)
-        if (u->s.used & (1u << k)) {
-            user_name(u, k);
-            add_row(menu, u->names[k], k, inv_load);
-        }
-    for (u32 i = 0; i < CC_FACTORY_N; i++)
-        add_row(menu, (const char *)factory(i) + 8, CC_SLOTS + i, inv_load);
+    preset_rows(menu, inv_load);
+}
+
+static void build_preview(void *ctx, void *menu)
+{
+    (void)ctx;
+    preset_rows(menu, inv_preview);
 }
 
 static void build_save(void *ctx, void *menu)
@@ -158,7 +203,6 @@ static void build_save(void *ctx, void *menu)
     (void)ctx;
     if (!u)
         return;
-    store_load(u);
     for (u32 k = 0; k < CC_SLOTS; k++) {
         user_name(u, k);
         add_row(menu, u->names[k], k, inv_save);
@@ -175,4 +219,5 @@ void cfw_cc_append(void *ctx, void *menu, u32 channel)
     u->channel = channel;
     cfw_add_submenu(menu, "Load Preset", (void *)build_load);
     cfw_add_submenu(menu, "Save Preset", (void *)build_save);
+    cfw_add_submenu(menu, "Preview CC", (void *)build_preview);
 }
