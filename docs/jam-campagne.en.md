@@ -629,11 +629,28 @@ Development images are for emulation. See [C23](#c23) for the latest changes. Th
 
 ### C23
 
+[Firmware source](https://github.com/Malakof/freeplay/commit/9556d24b3baf087e4cb81cd164a64365fdb26e5a) · [Build](DEVELOPING.md#c23-source-preview) · [Private Play+ emulator kit](jam-c23-install.en.md) · [Screenshots](screenshots.md)
+
 The [nineteen controls](jam-roadmap.en.md#c23-controls) include three Play+ features. BeatRAM needs a fresh import. LFO1 Filter Locks targets VAP on Synth 1. Patch comparison keeps a temporary reference. The other sixteen changes target all three profiles, with separate receiver checks for the MIDI tools.
 
 **Fill during playback.** Choose [Fill Mutate or Fill XY](jam-j63.en.md). Hold Shift and touch Chance without holding a step. Release Chance to return to the written rhythm. The physical Fill key opens the editor. Its second press applies the selected generator. Shift with Fill retains the original delete action.
 
 **Compatibility.** RAM layout 29 discards stale pointers. Jam occupies 4,196 bytes inside the 9,980-byte modulation block. The saved settings remain 2,376 bytes. New options start off. Short loops use four retired keyboard bytes with a marker and complement. Missing or unrecognised values leave looping off. Keep a separate copy before using a new Jam project on older firmware.
+
+**Existing projects.** The [factory test](../cfw/tests/vdev_factory_projects.py) passed all 63 openings. Play+ loaded 27 distinct projects. Each Play profile loaded the 18 shared projects. These checks cover loading and file integrity. They cannot tell whether a project sounds right. [Settings tests](../cfw/tests/test_j44_sets.py) exercised 11 project formats and 10 workspace formats per profile, including a factory set after a Jam project. New, a project with the same name and the first Save passed on separate virtual cards.
+
+**Live changes.** The [Pulse Tools test](../cfw/tests/test_j61_publication.py) switched modes 400 times per profile across both manual Fill states. No interrupt observed a mix of old and new decisions. The [panel test](../cfw/tests/vdev_j63_drafts.py) used a stopped Sample row. It checked the source of each step while holding and releasing Chance, then repeated the gesture with the other release order. The five-hit preview returned to step 1 alone without changing the saved row. Discarding the draft also kept the next Fill on step 1.
+
+**MIDI load.** On each profile [accelerated MIDI](../cfw/tests/vdev_midi_soak.py) ran 1,938 cycles and 1,240,320 audio blocks, just over one simulated hour. The Jack output delivered 15,502 note pairs and USB delivered 15,501. A separate [K66 test](../cfw/tests/vdev_jam_uart.py) verified the order of the bytes at the UART driver.
+
+**Build.** The embedded tests passed 7/7 on Play+, 7/7 on Play RT and 9/9 on Play K66. The appended blocks have 10,448, 6,860 and 3,500 bytes free respectively. The three font checks and 15 MIDI interrupt tests passed. The J19 comparison covered 1,792 LFO combinations and 1,536 USB audio blocks per profile. A fresh Git archive built with the [documented commands](DEVELOPING.md#c23-source-preview) reproduced both images byte for byte.
+
+| Local image | SHA-256 |
+|---|---|
+| Play+ 1.3.0 | `4956f616abdfc29019d633a5387533437ab10476e40dcd8be4514ede4798f1b6` |
+| Play 1.6.0 with RT and K66 | `0ed8fb70894801a2bc200c9d87711b141e4478f0cacd7d06ca4c8eab6aa08bc4` |
+
+**Limits.** These are emulator results. Verify audio peaks, stack margins, MIDI timing, cable loss and the physical controls on each board. Check loop joins and patch levels by ear. A USB message captured at the driver does not confirm delivery to a receiver. Keep a copy of the project and workspace before changing versions. Read the [recovery warnings](jam-j44.en.md#what-happens-at-restart).
 
 ### C22
 
