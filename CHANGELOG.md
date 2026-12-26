@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- The [Drift test](cfw/tests/test_j27_matrix.py) checks all 32 LFO and track pairs on C18 with staggered hits and a neighbouring voice.
 - The [USB meters](docs/jam-j48.en.md#following-a-quiet-return) refresh when a quiet signal appears or falls to zero. The Outputs page follows the Reverb and Delay order where those labels are shown.
 - C13 and C14 each passed all 63 factory project openings on isolated virtual cards. Opening a project does not establish playback quality.
 - The [Beat threshold checks](docs/jam-j33.en.md#later-c17-emulator-checks) cover wraparound, cached peaks, the delay before Apply and Undo across the three emulated profiles.

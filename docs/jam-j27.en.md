@@ -40,6 +40,8 @@ On J27-c, the [ARM test](../cfw/tests/test_j27_trg.py) compared two voices over 
 
 On J27-c, **Drift** could jump after 65,535 cycles without a new hit, about 23 minutes at rate 79. J27-d uses a 32-bit counter. The test crosses the 16-bit and 32-bit boundaries. Tracks use different starting points in the same pseudo-random sequence.
 
+On C18 P1, the [32-pair ARM test](../cfw/tests/test_j27_matrix.py) checked all three profiles with four **Drift** LFOs and eight simulated sample voices. Each pair changed its filter. Staggered hits restarted only the intended phases. The test set the phase and counter on track 8 just before each boundary, then checked the neighbouring voices throughout. This exercises the two transitions without waiting for the entire cycle. With one source left on two tracks, only the track using **TRG** restarted.
+
 The table counts ARM instructions observed by Unicorn for four target reads per hit for eight simultaneous hits followed by gain and modulation for all eight sample readers. This excludes the rest of the audio processing and DMA. Each of four unipolar **Drift** LFOs modulates the eight filters at +10. Only the number of LFO/track pairs with TRG enabled changes between J27-d columns.
 
 | Profile | J26-c | J27-d without TRG | J27-d with 1 TRG | J27-d with 32 TRG |
@@ -48,7 +50,7 @@ The table counts ARM instructions observed by Unicorn for four target reads per 
 | Play RT | 15,231 | 17,097 | 17,374 | 22,265 |
 | Play K66 | 15,239 | 17,105 | 17,382 | 22,273 |
 
-The modulation structure grows from 9,508 to 9,844 bytes, an increase of 336 bytes. The harness covers isolated routines. Actual CPU load, stack headroom and audio deadlines still need measuring.
+In the historical comparison, the modulation structure grew from 9,508 to 9,844 bytes, an increase of 336 bytes. The harness covers isolated routines. Actual CPU load, stack headroom and audio deadlines still need measuring.
 
 ## Hardware test plan
 

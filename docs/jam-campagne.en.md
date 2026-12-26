@@ -24,7 +24,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J31 | P0 | Preview and placement, prerequisite for J25 | Tested on all three emulated profiles | Initialise the pads before Play and after reloading. Cancel PLACE, then check Undo |
 | J25 | P0 | Slice Shuffle | Tested on all three emulated profiles | Stable preview and a single Undo of the assignments, without changing the steps or the cuts |
 | J26 | P0 | [Fixed Sample](jam-j26.en.md) | Prototype | Existing and future steps, exceptions, preview, Undo and recall |
-| J27 | P0 | [LFO TRG](jam-j27.en.md) | Prototype | Two tracks, one source, only one phase restarted |
+| J27 | P0 | [LFO TRG](jam-j27.en.md) | Prototype | C18 checked [all 32 filter contributions](../cfw/tests/test_j27_matrix.py) and the neighbouring track. A forced wrap does not measure continuous playback. |
 | J28 | P1 | Temporary MIDI gate | Tested on all three emulated profiles | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
 | J29 | P2 | LFO to CC | Under study | [Motion](jam-j29.en.md) stays silent after a refusal, even if a route becomes available. Check continuous control on both ports. |
 | J30 | P3 | LFO to internal Play+ macros | Under study | One destination, then other engines. Test locks, patch, internal modulation and manual return |
