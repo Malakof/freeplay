@@ -83,7 +83,7 @@ int cfw_pulse_input(u32 slot, u32 id, u32 val);
 void *cfw_pulse_source(void *step);
 const u8 *cfw_pulse_led(u32 t, u32 s);
 void cfw_auto_grid(void *step, void *ctx);
-void cfw_cycle_step(void *step, void *ctx);
+void cfw_cycle_step(void *track, u32 index);
 s32 cfw_line_param(void *step, u32 id, s32 value);
 const u8 *cfw_line_led(u32 row, u32 pos);
 s32 cfw_cycle_param(u32 id, s32 value);

@@ -428,8 +428,18 @@ void cfw_mod_lock(u32 t, void *st, void *data, char *buf)
         static const u8 pp[8] = {8, 7, 5, 4, 2, 3, 13, 14}; /* knobs 3, 8, 11, 12, top then bottom */
         for (u32 i = 0; i < 8; i++) {
             s16 v = 0;
-            if (VFN(st, STEP_VT_GET_PARAM, u32, u32, s16 *)(st, pp[i], &v) & 0xff)
-                VFN(st, STEP_VT_APPLY, u32, u32, void *, void *)(st, pp[i], buf + BUF_CTX + t * BUF_TRACK_STRIDE, data);
+            if (!(VFN(st, STEP_VT_GET_PARAM, u32, u32, s16 *)(st, pp[i], &v) & 0xff))
+                continue;
+            /* This lock runs before the next note sets up its repeats. Ignore
+             * the preceding note's filter ramp only for this controller.
+             * Keep the device mapping, Chance draws and live Randomize. */
+            u8 effect = pp[i] == SP_FILTER && data ? U8(data, PLAY_REPEAT_EFFECT) : 0;
+            int ramp = effect == REPEAT_FILTER_A || effect == REPEAT_FILTER_B;
+            if (ramp)
+                U8(data, PLAY_REPEAT_EFFECT) = 0;
+            VFN(st, STEP_VT_APPLY, u32, u32, void *, void *)(st, pp[i], buf + BUF_CTX + t * BUF_TRACK_STRIDE, data);
+            if (ramp && !U8(data, PLAY_REPEAT_EFFECT))
+                U8(data, PLAY_REPEAT_EFFECT) = effect;
         }
         return;
     }

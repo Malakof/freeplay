@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import struct
 import sys
-from vdev_midifx import Device, boot_snapshot, BTN_SHIFT, BTN_TOP, BTN_CLICK, BTN_BACK
+from vdev_midifx import Device, boot_snapshot, BTN_SHIFT, BTN_TOP, BTN_CLICK
 from vdev_sliceview import link_symbol
 from vdev_scale import TSC, NAMES
 from unicorn.arm_const import UC_ARM_REG_SP
@@ -70,7 +70,7 @@ def run(ppf, work):
     s.run_ms(350)
     s.tap(3, after_ms=200)
     s.knob(9, 40, after_ms=250)
-    s.knob(9, -1, after_ms=320)
+    s.knob(9, -2, after_ms=320)
     title('Note Length')
     tracks = (8, 9)
     cells = [(t, c) for t in tracks for c in range(8)]

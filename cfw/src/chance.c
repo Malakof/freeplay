@@ -108,12 +108,16 @@ u32 cfw_chance_more(void *st, void *data, u32 r)
     u32 a2 = act_val(t, c[4]), a3 = act_val(t, c[5]), /* (a pair with an action and no condition: Always) */
         p2 = c[1] ? fw_chance(st, c[1], data) & 0xff : a2 != 0, p3 = c[2] ? fw_chance(st, c[2], data) & 0xff : a3 != 0,
         plays = r || a1 || p2 || a2 || p3 || a3;
+    /* Bank 2 applies locked controllers through the ordinary randomizer.
+     * Give it the same per-pair decisions as a note for this call only.
+     * Sample locks use their stored values directly. */
+    w->cx_pass = (u8)(!!r | p2 << 1 | p3 << 2), w->cx_a[0] = (u8)a2, w->cx_a[1] = (u8)a3, w->cx_st = st;
     if (c[3]) {
         if (plays && t < NUM_TRACKS)
             cfw_mod_lock(t, st, data, buf); /* (t < NUM_TRACKS: buf is there) */
+        w->cx_st = 0;
         return 0;
     }
-    w->cx_pass = (u8)(!!r | p2 << 1 | p3 << 2), w->cx_a[0] = (u8)a2, w->cx_a[1] = (u8)a3, w->cx_st = st;
     return plays;
 }
 
@@ -130,6 +134,10 @@ static const struct cfw_view *dec_of(const void *st)
  * pair 1 passed (another pair may be why it plays) */
 u32 cfw_chance_act(void *st, u32 v)
 {
+    /* cfw_chance_more already sent the locks. A nonzero Rnd action
+     * would make the sequencer trigger a note and send them again. */
+    if (mask_of(st) & MASK_CXTL)
+        return 0;
     const struct cfw_view *w = dec_of(st);
     return w && !(w->cx_pass & 1) ? 0 : v;
 }

@@ -15,11 +15,11 @@ extern u32 fw_rnd_samples[], fw_rnd_synths[]; /* stock type records: 0x64 B, +0 
 
 #define RND_TYPE 0x0c
 enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_THIN,
-       T_SWAP, T_SCAT, T_GATE_LOOP, T_VEL_LOOP, T_BEAT, T_LOOSE, T_DEGREES, T_SCALE_PLUS, T_SCALE, T_LENGTH, T_REPLY, T_START, T_N };
+       T_SWAP, T_SCAT, T_GATE_LOOP, T_VEL_LOOP, T_BEAT, T_LOOSE, T_DEGREES, T_SCALE_PLUS, T_SCALE, T_LENGTH, T_REPLY, T_START, T_VARY, T_N };
 _Static_assert(T_THIN + 1 == RND_THIN && T_SWAP + 1 == RND_SWAP && T_SCAT + 1 == RND_SCAT, "step modes");
 static const char names[] = "Melodic Walk\0Octave Jump\0Mirror\0Humanize\0Accent\0Ratchet\0Chance Dice\0Action Dice\0"
                             "Thin Out\0Swap Steps\0Scatter Steps\0Loop Gate\0Loop Velocity\0Beat Accent\0Loose Timing\0Scale Walk\0"
-                            "In Scale+\0In Scale\0Note Length\0Call & Response\0Start Scatter";
+                            "In Scale+\0In Scale\0Note Length\0Call & Response\0Start Scatter\0Vary";
 
 static int bank(void *rnd) { return U8(PTR(rnd, RND_SEL), SEL_SYNTH_BANK) != 0; }
 static int smax(void *rnd) { return bank(rnd) ? 3 : 9; }
@@ -43,6 +43,8 @@ static u32 kind(void *rnd)
         if (pos >= T_LENGTH)
             pos++;
     }
+    if (bank(rnd) && pos == T_START)
+        pos++;
     return (u32)pos;
 }
 
@@ -77,7 +79,7 @@ static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {
                                {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_VOLUME, SP_VOLUME},
                                {SP_VOLUME, SP_VOLUME}, {SP_MICROMOVE, SP_MICROMOVE}, {SP_NOTE, SP_NOTE},
                                {SP_NOTE, SP_NOTE}, {SP_NOTE, SP_NOTE},
-                               {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}};
+                               {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}, {255, 255}};
 
 struct sel1 { /* a track of the selection */
     void *trk;
@@ -358,7 +360,8 @@ static u32 percent(void *rnd)
 u32 cfw_thin_amount(void *rnd)
 {
     u32 x = cfw_ram.rnd_x;
-    return x >= RND_THIN && x <= RND_SCAT && cfw_ptr_ok(PTR(rnd, RND_SEL)) && ours(rnd) ? percent(rnd) : 0;
+    return x >= RND_THIN && cfw_ptr_ok(PTR(rnd, RND_SEL)) &&
+           (x <= RND_SCAT ? ours(rnd) : kind(rnd) == T_VARY) ? percent(rnd) : 0;
 }
 
 /* the live preview (the audio interrupt, hooks.c): one of our types with its amount up */
@@ -369,6 +372,8 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
     u32 x = kind(rnd), off, t;
     u8 *pv = PTR(PTR(rnd, RND_SEL), SEL_PVIEW);
     struct sel1 q;
+    if (x == T_VARY)
+        return id == SP_NOTE && cfw_vary_live(rnd, st, v);
     if (x >= T_N || (x >= T_THIN && x <= T_SCAT) || (ids[x][0] != id && ids[x][1] != id) || !cfw_ptr_ok(pv))
         return 0;
     off = (u32)((u8 *)st - pv - BUF_STEP0), t = off / BUF_TRACK_STRIDE, off = off % BUF_TRACK_STRIDE / BUF_STEP_SIZE;
@@ -403,9 +408,16 @@ void cfw_rnd_apply(void *rnd, void *pattern)
         fw_rnd_apply(rnd, pattern);
         return;
     }
-    if (x >= T_THIN && x <= T_SCAT) {
-        if (a && CFW_EXT_CHECKED)
-            cfw_thin_apply(rnd, pattern);
+    if (x == T_VARY || (x >= T_THIN && x <= T_SCAT)) {
+        /* A second Save after a refusal (including a roundoff residue at
+         * 0%) must leave the draw available when the player turns back up. */
+        int applied = a && CFW_EXT_CHECKED && cfw_thin_apply(rnd, pattern);
+        if (x == T_VARY && !applied) {
+            /* The stock dispatcher has already announced a successful edit. */
+            if (!a && CFW_EXT_CHECKED)
+                cfw_toast("Vary 0% - No Redo");
+            return;
+        }
         AT(rnd, RND_AMOUNT, float) = 0;
         fw_rnd_reroll(rnd);
         return;

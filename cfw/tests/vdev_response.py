@@ -68,10 +68,11 @@ def run(ppf, work):
     s.touch(9)
     s.run_ms(320)
     s.tap(3, after_ms=200)
-    s.knob(9, 40, after_ms=350)
+    s.knob(9, 40, after_ms=200)
+    s.knob(9, -1, after_ms=350)
     name_buf = {'playplus-1.3.0': 0x2001dc78, 'play-1.6.0-rt': 0x2000e49c, 'play-1.6.0-k66': 0x20001f30}
     name = bytes(vp.mu.mem_read(name_buf[vp.profile['name']] + 0x21, 33)).split(b'\0')[0]
-    check('MIDI Randomize ends on Call & Response', name == b'Call & Response', name)
+    check('MIDI Call & Response precedes Vary', name == b'Call & Response', name)
     s.shot(str(work / 'response.png'))
     scale_names = [bytes(vp.mu.mem_read(vp.r32(NAMES + 4 * i), 24)).split(b'\0')[0] for i in range(39)]
     major = next(i for i, n in enumerate(scale_names) if n.lower().startswith(b'major'))
@@ -174,7 +175,8 @@ def run(ppf, work):
     s.touch(9)
     s.run_ms(400)
     s.tap(3, after_ms=250)
-    s.knob(9, 40, after_ms=450)
+    s.knob(9, 40, after_ms=200)
+    s.knob(9, -1, after_ms=450)
     s.tap(0, after_ms=200)
     s.knob(9, 120, after_ms=450)
     s.shot(str(work / 'amount.png'))

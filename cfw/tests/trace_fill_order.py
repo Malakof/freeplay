@@ -91,6 +91,15 @@ def run(ppf, work):
     def mark(kind, *args):
         trace.append((phase, getattr(v, 'audio_blocks', 0), kind, *args))
 
+    # B1C counts a physical visit before Live Rec can suppress its attack.
+    # Older images called cycle_step inside trigger, with a step pointer.
+    try:
+        sym('cycle_visit')
+        split_visit = True
+    except KeyError:
+        split_visit = False
+    visits = []
+
     def trigger(cpu, site, caller):
         st = cpu.mu.reg_read(UC_ARM_REG_R0)
         ctx = cpu.mu.reg_read(UC_ARM_REG_R1)
@@ -99,12 +108,28 @@ def run(ppf, work):
         on = bool(cpu.mu.mem_read(st + b.STEP_MASK + 3, 1)[0] & 128)
         pc = hex(caller)
         row = [phase, v.audio_blocks, t, i, on, pc, positions(), [], serial]
+        if split_visit and site == 'grid':
+            assert visits.pop() == (v.audio_blocks, t, i)
+            row[7].append('cycle_step')
         hits.append(row)
         active[:] = [row]
         event = cpu.mu.reg_read(UC_ARM_REG_R2)
         mark('step', t, i, on, pc, row[6], bytes(cpu.mu.mem_read(event, 16)).hex())
 
     def hook(cpu, kind):
+        if split_visit and kind == 'cycle_step':
+            track = cpu.mu.reg_read(UC_ARM_REG_R0)
+            if track:
+                t, rem = divmod(track - buf - 0x10, stride)
+                index = cpu.mu.reg_read(UC_ARM_REG_R1)
+                assert not visits and not rem and 0 <= t < 16 and index < 64
+                visits.append((cpu.audio_blocks, t + 1, index + 1))
+                mark(kind, t + 1, index + 1)
+                return
+            assert active
+            active[0][7].append(kind)
+            mark(kind, *active[0][2:4])
+            return
         if active:
             active[0][7].append(kind)
             mark(kind, *locate(cpu.mu.reg_read(UC_ARM_REG_R0)))
@@ -151,6 +176,7 @@ def run(ppf, work):
         with (work / 'order.json').open('w') as f:
             json.dump(dict(trace=trace, hits=hits), f)
         assert current and not v.stopped
+        assert not visits
         check_hooks(current)
 
     if '--edge' in sys.argv:
