@@ -13,7 +13,8 @@
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
 | Tested on all three emulated profiles | 1 | [J72 · Line](jam-j17.en.md) | Listen through all 35 attacks on hardware. |
 | Prototypes on main | 16 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md) and [Stack](jam-j62.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
-| Under study | 39 | J28 · temporary gate, J59 · Phrase presets, J60 · evolution, 10 P2, 15 P3 and 11 P4 items | Find a safe gesture for J28, verify J59 on a board and test J60 during playback. See every remaining feature [below](#priorities-by-lot). |
+| Separate prototype | 1 | [J28 · Temporary MIDI gate](jam-j28.en.md) | Verify the new Perform gesture, release timing, wake from sleep and return to Vary on the combined build. |
+| Under study | 38 | J59 · Phrase presets, J60 · evolution, 10 P2, 15 P3 and 11 P4 items | Verify J59 on a board and test J60 during playback. See every remaining feature [below](#priorities-by-lot). |
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
@@ -28,11 +29,11 @@
 | Priority | Items | Under study | Prototypes | Other states |
 |---|---:|---:|---:|---|
 | P0 · Reliability | 14 | 0 | 9 | 4 implemented, 1 needs board measurements |
-| P1 · Live play | 9 | 3 | 5 | 1 tested on all three emulated profiles |
+| P1 · Live play | 9 | 2 | 6 | 1 tested on all three emulated profiles |
 | P2 · Extensions | 12 | 10 | 2 | |
 | P3 · Specific uses | 15 | 15 | 0 | |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **39** | **16** | **7** |
+| **Total** | **62** | **38** | **17** | **7** |
 
 **Reading progress.** Under study includes designs with decisions already made but no complete working feature yet. A prototype still needs the checks in its acceptance column, even after integration. The [62-item table](#priorities-by-lot) gives the status, dependency and acceptance test for each item. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -56,7 +57,7 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 | 6 | J14 → J52a | [B2D](jam-campagne.en.md#b2d) tests four degree styles separately. Listen for shortened unisons and out-of-scale chord tones. Check Vary and non-linear play modes. |
 | 7 | J60a | [Four manual rerolls](jam-gestures.en.md#compare-four-draws-by-hand) passed. Test automatic passes during playback, freeze and disarm on page exit. Preserve both reroll gestures. |
 | 8 | J65a | Pin the kick in PLACE. [B1S](jam-campagne.en.md#b1s) covers the panel. [B2S](jam-campagne.en.md#b2s) ran Shuffle and Vary together with direct calls. Both panel orders passed in the isolated emulator trial. Repeat them after integration and measure audio under load. |
-| 9 | J28a | [Shift can clear the row or reset note lengths](jam-gestures.en.md#check-the-target-before-turning-length). Find a separate gesture for a temporary MIDI gate reduction. |
+| 9 | J28a | [Shift can clear the row or reset note lengths](jam-gestures.en.md#check-the-target-before-turning-length). Check the [hold in Perform](jam-j28.en.md) and the first encoder movement after leaving the page. |
 | 10 | J72a → J59a | Arch 7 with Skip 5 passed on all three emulated B01 profiles. [Try the 35-hit period](jam-j17.en.md) on hardware before choosing two fixed Phrase presets. |
 
 ### RAM check before each slice
@@ -66,7 +67,7 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 | Measured structure | Available | Requests to resolve before development |
 |---|---|---|
 | `jam` · C02 4,116 of 4,120 | **56 reserved inside, 4 left outside** | J57 adds 40 bytes. [Track offsets](jam-campagne.en.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
-| Same `jam`, other requests | **The same 56-byte reserve** | J28a about 2 before gesture handling. J39 1, J41 at least 2, J66 2, J61 4, J62 zero in C03, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 may also need an 8-byte mask. Assign each field once and check structure padding after each change. |
+| Same `jam`, other requests | **The same 56-byte reserve** | J28a uses 8 in a separate build, including gesture handling. J39 1, J41 at least 2, J66 2, J61 4, J62 zero in C03, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 may also need an 8-byte mask. Assign each field once and check structure padding after each change. |
 | `thin_state` · 2,096 inside modulation | No extra room proven | B02 r1 gives J58a exclusive use of both plans. J79a uses eight bytes for a seed and comparison state in C02. J60a estimates 4 bytes for evolution outside Jam. Prove placement and coexistence before implementation. |
 | `cfw_mod` · 9,892 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
 | `cfw_state` · 232 of 256 | 24 raw bytes | The K66 boot guard leaves 20 usable bytes. No allocation. Check alignment before moving anything. |
@@ -149,7 +150,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J25 | P0 | Prototype | 2 | S2 | Remix without moving the beat | `slicer` | J31 | Shuffle · fingerprint and preview for J65 | Same Undo and Redo, held step |
 | J26 | P0 | Prototype | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
 | J27 | P0 | Prototype | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
-| [J28](slices/j28.en.md) | P1 | Under study | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Reject Shift with the lower left key on Length. Test a separate gesture without changing the selection. | Release, Stop, page, Save excludes offset |
+| [J28](slices/j28.en.md) | P1 | Prototype | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Hold the lower left key on the empty Perform preset with one MIDI row selected. Check changes of page and pattern. | Release, Stop, page, Save excludes offset |
 | [J29](slices/j29.en.md) | P2 | Under study | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | Keep Motion momentary on Perform 13–14. Defer continuous CC74 until routing, release priority and base restoration are measured. | Jack and USB, duplicates, Off first |
 | J30 | P3 | Under study | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | a · Matrix target, patch locks | Switch patches with no residual value |
 | J31 | P0 | Prototype | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
