@@ -24,13 +24,24 @@ def run(ppf, work):
     s.pad(0, 19, hold_ms=40, after_ms=150)
     assert v.r32(d.sel + 12) == 256
 
-    def choose(distance):
+    # Count back from Vary using the visible MIDI types. Invert moved both
+    # loops one position. Verify the panel before exercising either contour.
+    midi_types = ('Vary', 'Call & Response', 'Note Length', 'Invert', 'In Scale',
+                  'In Scale+', 'Scale Walk', 'Loose Timing', 'Beat Accent',
+                  'Loop Velocity', 'Loop Gate')
+
+    def choose(name):
+        distance = midi_types.index(name)
         s.touch(9)
         s.run_ms(200)
         s.tap(3, after_ms=120)
         s.knob(9, 40, after_ms=150)
         s.knob(9, -distance, after_ms=220)
-        print(d.texts()[-12:])
+        labels = d.texts()
+        print(labels[-12:])
+        # A previous Undo toast can follow the latest type on the display.
+        shown = [value for label, value in zip(labels, labels[1:]) if label == 'RANDOMIZE TYPE']
+        assert shown and shown[-1] == name, labels[-12:]
         s.shot(str(work / f'loop-type-{distance}.png'))
         s.tap(0, after_ms=120)
 
@@ -41,8 +52,8 @@ def run(ppf, work):
     def read():
         return [bytes(v.mu.mem_read(st, 42)) for st in cells]
 
-    for distance, k, base in [(9, 1, 120), (8, 0, 76)]:
-        choose(distance)
+    for name, k, base in [('Loop Gate', 1, 120), ('Loop Velocity', 0, 76)]:
+        choose(name)
         before = read()
         assert preview(k, base, 0) == [base]*16
         s.knob(9, 100, after_ms=200)
@@ -66,7 +77,7 @@ def run(ppf, work):
     open_jam(d)
     set_row(d, 'Vel Pattern', 1)
     flows.close_menu(s)
-    choose(8)
+    choose('Loop Velocity')
     assert preview(0, 76, 1) != values
     v.w32(rnd + 0x30, 0)
     s.tap(BTN_BACK, after_ms=150)
@@ -76,7 +87,7 @@ def run(ppf, work):
     s.touch(9)
     s.run_ms(240)
     s.tap(3, after_ms=160)
-    for delta, name in [(40, b'Vary'), (-1, b'Start Scatter'), (-6, b'Beat Accent')]:
+    for delta, name in [(40, b'Vary'), (-1, b'Start Scatter'), (-7, b'Beat Accent')]:
         s.knob(9, delta, after_ms=240)
         title = bytes(v.mu.mem_read(widget[v.profile['name']] + 33,33)).split(b'\0')[0]
         print('sample',title)
