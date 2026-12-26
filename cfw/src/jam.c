@@ -611,9 +611,20 @@ void cfw_jam_decision(void *step, u32 pass)
         j->decision = 0;
 }
 
+#define PULSE_EDITED 1u
+#define PULSE_MANUAL 2u
+
+/* The menu writes its field before the callback runs. The sequencer must
+ * still see the previous Fill policy until the matching map is ready. */
+static u8 pulse_flags(const struct jam *j)
+{
+    u32 mode = j->pulse_on;
+    return (j->pulse.flags & PULSE_EDITED) | (mode - 2u <= 4 && !(mode & 1) ? PULSE_MANUAL : 0);
+}
+
 static int on_fill(const struct jam *j)
 {
-    return j->pulse_on - 2u <= 4 && !(j->pulse_on & 1);
+    return j->pulse.flags & PULSE_MANUAL;
 }
 
 void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int sequenced)
@@ -942,8 +953,12 @@ static void option_changed(void *const *f)
         j->pulse.state = 0;
     else if (j && j->pulse.state == 1) {
         cfw_pulse_validate(j);
-        if (j->pulse.state == 1 && (j->pulse.touched & (PULSE_FOLLOW | PULSE_STACK)) != pulse_style(j))
-            distribute(j, PULSE_REMAP, 0);
+        if (j->pulse.state == 1) {
+            if ((j->pulse.touched & (PULSE_FOLLOW | PULSE_STACK)) != pulse_style(j))
+                distribute(j, PULSE_REMAP, 0);
+            else if ((u32)*f == __builtin_offsetof(struct jam, pulse_on))
+                j->pulse.flags = pulse_flags(j); /* same map, one byte */
+        }
     }
     if (j && j->classic)
         j->request = 0;
@@ -1375,16 +1390,28 @@ void cfw_pulse_validate(struct jam *j)
     cfw_colors_refresh_pads();
 }
 
+/* Only the active positions are published. Keeping this copy out of line
+ * lets both ARM targets use post-indexed byte transfers under the lock. */
+static __attribute__((noinline)) void pulse_copy(volatile u8 *dst, const u8 *src, u32 n)
+{
+    do {
+        *dst++ = *src++;
+    } while (--n);
+}
+
 static void distribute(struct jam *j, u32 id, s32 delta)
 {
     struct pulses *p = &j->pulse;
     u32 n = p->length, free = 0, fixed = 0, seed = 0, rank = 0;
+    if (!n || n > NUM_STEPS)
+        return;
     u8 map[NUM_STEPS];
     u32 style = pulse_style(j);
     int follow = style == PULSE_FOLLOW;
     s32 d = delta > 64 ? 64 : delta < -64 ? -64 : delta;
+    u8 flags = pulse_flags(j);
     if (id < 12)
-        p->changed = 1;
+        flags |= PULSE_EDITED;
     if (id == 12)
         p->cursor = (p->cursor + n * 64 + d) % n;
     int old_pin = pulse_pinned(p, p->cursor);
@@ -1447,7 +1474,7 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     /* A displaced step can still seed later slots in Follow. */
     u32 last = seed;
     for (u32 i = 0; i < n; i++) {
-        if (!p->changed || pulse_pinned(p, i))
+        if (!(flags & PULSE_EDITED) || pulse_pinned(p, i))
             continue;
         if (follow && map[i])
             last = map[i];
@@ -1461,7 +1488,8 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     }
     p->touched = (p->touched & ~(PULSE_FOLLOW | PULSE_STACK)) | style;
     cfw_edit_lock();
-    cfw_copy(p->map, map, n);
+    pulse_copy(p->map, map, n);
+    p->flags = flags;
     p->state = 1;
     cfw_edit_unlock();
     if (id == PULSE_REMAP)
@@ -1623,7 +1651,7 @@ int cfw_pulse_input(u32 slot, u32 id, u32 val)
                     return 1;
                 }
             }
-            p->count = p->cursor = p->rotate = p->changed = 0;
+            p->count = p->cursor = p->rotate = p->flags = 0;
             cfw_zero(p->keep, sizeof p->keep);
             for (u32 i = 0; i < n; i++)
                 p->count += !!cfw_step_on(pulse_step(j, i));

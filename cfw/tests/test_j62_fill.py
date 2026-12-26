@@ -32,9 +32,10 @@ def check(root, profile):
         return 0
 
     e.stub(b.sym('fw_trigger_step'), trigger)
-    # Live map on row zero, with the original sound repeated on step two.
+    e.stub(d.sym['cfw_toast'], lambda *_: 0)
+    # Let the linked distributor publish the map and its manual Fill policy.
+    # Row zero has two positions and one written sound on the first step.
     p = j + 1492
-    e.write(p, bytes([1, 0, 16, 2]) + bytes(12) + bytes([1, 1]))
     checks = 0
     for gate in (3, 4):
         # Encode Fill / No Fill as in vdev_j57_fill.py.
@@ -44,6 +45,9 @@ def check(root, profile):
         assert d.call('cfw_gate_of', start) == gate
         for mode in range(1, 7):
             e.w32(j + 1488, mode)
+            e.write(p, bytes([0, 0, 2, 1]) + bytes(12))
+            d.call('distribute', j, 10, 1)
+            assert e.r8(p) == 1 and bytes(e.mu.mem_read(p + 16, 2)) == b'\1\1'
             for manual in (0, 1):
                 for auto in (0, 1):
                     e.write(j + 1464, bytes([manual, 16, auto, 0]))

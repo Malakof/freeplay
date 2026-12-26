@@ -2,7 +2,7 @@
 
 [Jam guide](../README.md) · [Pulses](jam-j18.en.md) · [Stack](jam-j62.en.md) · [Design note](slices/j61.en.md)
 
-**C05 emulator prototype.** Preview only. The public J19 build has no Pulse Avoid. Pulse Avoid reserves the steps written on one track and fits a Pulses rhythm into the gaps on another. It can work across the Sample and MIDI banks. The choice is temporary and starts at **Off**. Opening a project or starting a new one resets it to Off. Save As keeps the live session. Neither operation stores the choice in the project.
+**Tested on all three emulated profiles.** Preview only. The public J19 build has no Pulse Avoid. Pulse Avoid reserves the steps written on one track and fits a Pulses rhythm into the gaps on another. It can work across the Sample and MIDI banks. The choice is temporary and starts at **Off**. Opening a project or starting a new one resets it to Off. Save As keeps the live session. Neither operation stores the choice in the project.
 
 <p><a href="../screens/jam/j61-avoid-menu.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3515a7039ab3b237ae1c2b601659cbfa4528d879/screens/jam/j61-avoid-menu.png" width="50%" align="top" alt="Jam · Pulse Avoid set to Sample 1" title="Choose Sample 1 as the row to leave clear. Pulse Tools is on. The source supplies the written positions, while the selected target row supplies the sound."></a><a href="../screens/jam/j61-avoid.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3515a7039ab3b237ae1c2b601659cbfa4528d879/screens/jam/j61-avoid.png" width="50%" align="top" alt="MIDI 1 · Four pulses around Sample 1" title="With kicks on steps 1, 5, 9 and 13, the MIDI 1 preview plays on 2, 6, 10 and 14. Turn Shift + Move anticlockwise to hear the written line again."></a></p>
 
@@ -32,6 +32,12 @@ Before a density or rotation change, moving the cursor and pinning steps alone k
 - **Shift + Move clockwise** while previewing Avoid shows **M1 Preview only / S1** in this example. No copy is armed. Cancel, switch Avoid off and prepare an ordinary Pulses preview to use [the existing variation copy](jam-j18.en.md#keeping-a-variation). A copy already prepared without Avoid remains an ordinary pending copy.
 
 The [front-panel test](../cfw/tests/vdev_j61_avoid.py) passed on all three C05 emulators with playback stopped. It checked the menu, row selection, four-hit preview, pin conflict, refusal to copy and cancellation. The Play+ run reproduced all four screenshots from the earlier J61a trial byte for byte.
+
+## Live mode changes
+
+Set **Pulse Avoid** to the kick track, select the bass track and turn **Shift + Track Length** to preview a new rhythm. Rotate it, pin a rest and switch from **Stack** to **Fill Follow**. The reserved kick positions and the pinned rest stay clear. Hold a manual Fill to hear the Fill version. Returning to Stack restores the earlier distribution. This also works when the bass track comes before the kick track.
+
+The [row tests](../cfw/tests/test_j61_avoid.py) ran that change in both directions with 15 and 16 steps. The [menu test](../cfw/tests/test_j61_publication.py) checked both audio decisions while switching modes. Starting a preview by moving the cursor alone still shows the written steps. Use a density or rotation turn to redistribute them.
 
 ## C05 measurements
 

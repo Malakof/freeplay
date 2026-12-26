@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Beta progress](jam-roadmap.en.md#beta-progress) · [Pulse controls](jam-j20.en.md) · [Design and checks](slices/j62.en.md)
 
-**C03 · Emulator prototype.** These screenshots come from the earlier C62 Play+ trial. J19 has no Stack mode. [How to report a problem](TESTING.md#send-a-test-report).
+**Tested on all three emulated profiles.** These screenshots come from the earlier C62 Play+ trial. J19 has no Stack mode. [How to report a problem](TESTING.md#send-a-test-report).
 
 ## From four hits to five and back
 
@@ -26,6 +26,12 @@ If you turn through **Follow** with every source pinned, only the pinned notes p
 
 **Shift + Move left** discards the draft. To keep it, stop and [copy to an empty variation](jam-j22.en.md#keep-a-copy). Use Undo from the home screen after a copy. Work on a duplicate project.
 
+## Switching during playback
+
+Moving from **Fill Follow** to **Stack** used to let one trigger use the new Fill rule with the previous rhythm. Both decisions now change together. Switching back preserves the rotation, pinned hits and rests. The source row and saved settings stay unchanged.
+
+The [switch test](../cfw/tests/test_j61_publication.py) uses the linked menu callback and checks the states visible to audio before, during and after each round trip between the six active modes. With two seed hits, C18 mixed decisions on six transitions. All three profiles passed the same exercise with the fix, including [Pulse Avoid](jam-j61.en.md#live-mode-changes). The [Fill test](../cfw/tests/test_j62_fill.py) checks 96 gate decisions on each profile.
+
 ## C03 measurements
 
 [Source f1f2ccf](https://github.com/Malakof/freeplay/tree/f1f2ccf2a400b37481ba242f226bb09e52a6982c) · [C02 reference](jam-c02.en.md) · [Local emulator kit](jam-c03-install.en.md)
@@ -40,4 +46,4 @@ The first combined build lost the requested count when passing through Follow wi
 
 The [panel and copy exercise](../cfw/tests/vdev_pulses.py) with `--stack --repeat` and the [manual Fill exercise](../cfw/tests/vdev_fill_live.py) with `--stack` passed on all three C03 emulators. The copy exercise read the source and destination separately and checked a single Undo after Back.
 
-**Outstanding.** Check automatic protection on MIDI rows, transitions at nonzero rotation and the menu boundary. Check musical balance, audio load and recovery on hardware separately.
+**On the device**, check dense MIDI patterns, audio load, musical balance and recovery after rapid menu changes.

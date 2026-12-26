@@ -21,7 +21,8 @@ struct loop_note {
 };
 struct pulses {
     volatile u8 state; /* idle, live, stored, confirm */
-    u8 track, length, count, rotate, cursor, touched, changed;
+    u8 track, length, count, rotate, cursor, touched;
+    volatile u8 flags; /* density/rotation edited, manual Fill for the published map */
     u8 keep[NUM_STEPS / 8], map[NUM_STEPS];
     u8 body[NUM_STEPS][BUF_STEP_SIZE - 4]; /* never copy a vtable */
 };
@@ -156,6 +157,7 @@ _Static_assert(__builtin_offsetof(struct jam, auto_len) == 1465 &&
                __builtin_offsetof(struct jam, auto_pos) == 4082, "Update the grid phase probe");
 _Static_assert(NUM_STEPS % 8 == 0 && sizeof(struct pulses) == 2512, "Pulse pin and body layout");
 _Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
+               __builtin_offsetof(struct jam, pulse.flags) == 1499 &&
                __builtin_offsetof(struct jam, pulse.keep) == 1500 &&
                __builtin_offsetof(struct jam, pulse.map) == 1508 &&
                __builtin_offsetof(struct jam, pulse.body) == 1572 &&

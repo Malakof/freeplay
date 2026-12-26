@@ -123,6 +123,32 @@ def run(root, profile):
         e.w32(tmp, offset)
         d.call('option_changed', tmp)
 
+    # Change modes after the rotation, with a pinned rest and the source
+    # on either side of the target. An automatic accent is not a manual Fill.
+    for src, dst in ((0, 8), (8, 0), (15, 0), (0, 15)):
+        for length in (15, 16):
+            setup(src, dst, length, tool=1)
+            untouched = body(src), body(dst)
+            turn(10, 3)
+            turn(11, 2)
+            turn(12, 3)
+            turn(13, 1)
+            initial = data(p, 80)
+            for tool in (6, 3, 4, 5, 2, 1):
+                change(TOOLS, tool)
+                assert byte(p) == 1 and byte(p+4) == 2 and pins() == 8
+                assert not any(mapping(length)[i] for i in (0, 3, 4, 8, 12))
+                assert sum(bool(x) for x in mapping(length)) == 4
+                for manual in (1, 0):
+                    e.w8(j + 1464, manual)
+                    mapped = d.call('cfw_pulse_source', step(dst, 0))
+                    assert mapped == (0 if manual or tool % 2 else step(dst, 0))
+                    assert d.call('cfw_pulse_source', step(src, 0)) == step(src, 0)
+                assert (body(src), body(dst)) == untouched
+            assert data(p, 80) == initial
+            turn(14, -1)
+    print(profile, 'PASS both row orders, 15/16, mode round trip with rotation and pinned rest')
+
     setup()
     turn(10, 3)
     change(AVOID, 0)
