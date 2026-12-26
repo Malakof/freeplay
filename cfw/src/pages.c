@@ -536,6 +536,8 @@ void cfw_pages_tick(void *app)
     if (page == PG_ROWS && !fs && U32((char *)app + APP_CTRL, CTRL_KNOB) == 9 &&
         cfw_str_eq(g->val[1], "Vary")) {
         struct thin_state *x = cfw_thin_state();
+        if (cfw_vary_links(x))
+            g->title[1] = "Links";
         if (!U32((char *)app + APP_CTRL + CTRL_RND, RND_AMOUNT)) {
             g->val[0] = "0%";
             g->raw[0] = 0;

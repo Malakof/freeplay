@@ -63,7 +63,8 @@ struct jam {
      * offsets stable for the ARM probes and the enclosing modulation object. */
     u32 avoid_ref; /* Off, Sample 1..8, MIDI 1..8 */
     u8 avoid_mask[8], avoid_src, avoid_pattern, avoid_num, avoid_den;
-    u8 session_room[12];
+    u32 vary_links; /* next Vary audition, never saved */
+    u8 session_room[8];
     u16 loop_gap_at[8];    /* latest missing block per MIDI row */
     volatile u16 loop_cue; /* request tag and capture result for the foreground */
     volatile u8 loop_priority;
@@ -79,6 +80,21 @@ struct jam {
     volatile u8 auto_warn;
 };
 struct jam *cfw_jam_state(void);
+
+void cfw_links_reset(struct thin_state *x);
+
+/* A live audition keeps its rule across redraws, rerolls and seed swaps.
+ * Vary uses map 3 for this rule (1 = Links, 2 = refused before publication). */
+static inline int cfw_vary_links(struct thin_state *x)
+{
+    if (x) {
+        const struct thin_plan *p = &x->plan[x->index];
+        if (p->amount && p->mode > RND_SCAT)
+            return p->map[3][0] == 1;
+    }
+    struct jam *j = cfw_jam_state();
+    return j && j->vary_links == 1;
+}
 void cfw_meter_start(void);
 void cfw_meter_end(void);
 void cfw_iso_watch(struct jam *j);
@@ -137,7 +153,8 @@ _Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
                __builtin_offsetof(struct jam, pulse.body) == 1572 &&
                __builtin_offsetof(struct jam, avoid_ref) == 4004 &&
                __builtin_offsetof(struct jam, loop_gap_at) == 4032 &&
-               __builtin_offsetof(struct jam, session_room) == 4020 &&
+               __builtin_offsetof(struct jam, vary_links) == 4020 &&
+               __builtin_offsetof(struct jam, session_room) == 4024 &&
                __builtin_offsetof(struct jam, gate_epoch) == 4052 &&
                __builtin_offsetof(struct jam, gate_hold) == 4056 &&
                __builtin_offsetof(struct jam, phase_line) == 4060, "Update the Pulses, palette and Line probes");

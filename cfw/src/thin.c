@@ -25,6 +25,55 @@ static void pick(u8 *v, u32 n, u32 take, u32 *r)
     }
 }
 
+/* Three consecutive occurrences i,j,k of the same pitch delimit two
+ * trips back to that pitch. Exchange [i,j) with [j,k) to preserve every
+ * adjacent pair, including the wrap. Only unequal trips make an edit. */
+static void links(struct thin_plan *p, const u8 *hits, const u8 *notes, u32 n, u32 take, u32 seed)
+{
+    u32 first = 0, middle = 0, end = 0, count = 0;
+    for (u32 i = 0; i + 2 < n; i++) {
+        u32 j = i + 1;
+        while (j < n && notes[j] != notes[i])
+            j++;
+        u32 k = j + 1;
+        while (k < n && notes[k] != notes[i])
+            k++;
+        if (k >= n)
+            continue;
+        if (k - j == j - i) {
+            u32 a = i;
+            while (a < j && notes[a] == notes[a + j - i])
+                a++;
+            if (a == j)
+                continue;
+        }
+        p->map[3][0] = 1; /* feasible even if this prefix is too short */
+        if (k > take)
+            continue;
+        seed = seed * 1664525u + 1013904223u;
+        if (((seed >> 16) * ++count) >> 16 == 0)
+            first = i, middle = j, end = k;
+    }
+    for (u32 i = first, q = middle; i < end; i++) {
+        p->map[0][hits[i]] = notes[q++];
+        if (q == end)
+            q = first;
+    }
+}
+
+/* Open and New can reuse both the pattern address and its selection.
+ * Retire the published Links draw under settings_set's edit lock. */
+void cfw_links_reset(struct thin_state *x)
+{
+    struct thin_plan *p = &x->plan[x->index];
+    if (p->amount && p->mode > RND_SCAT && p->map[3][0] == 1) {
+        if (cfw_ram.rnd_x == p->mode)
+            U32(fw_app_obj + APP_CTRL + CTRL_RND, RND_AMOUNT) = 0;
+        p->amount = 0;
+        x->side = x->compare = x->armed_ms = 0;
+    }
+}
+
 /* One selected row. Vary owns the inactive plan instead of using a second
  * allocation. Map 0 is the audition, map 1 the original eligible pitches,
  * map 2 the track, length, 8-byte selection and whether a second pitch
@@ -48,15 +97,27 @@ static void vary(struct thin_plan *p, const u8 *pairs, u32 count, u32 amount, in
         return;
     row[0] = t + 1;
     row[1] = len;
+    int linked = cfw_vary_links(cfw_thin_state());
+    if (linked)
+        p->map[3][0] = 2;
     u8 hits[NUM_STEPS], pitches[NUM_STEPS];
     u32 n = 0;
     for (u32 s = 0; s < len; s++) {
         u8 *st = step_at(p->pv, t, s);
         s16 note, chord;
-        if (!(row[2 + s / 8] >> (s & 7) & 1) || !cfw_step_ok(st) || !cfw_step_on(st) ||
-            st[STEP_MASK + 3] & (MASK_CXTL >> 24) || !cfw_param(st, SP_NOTE, &note) ||
-            (u32)note > 127 || (t >= MOD_TRACKS && (note < 12 || !cfw_param(st, SP_CHORD, &chord) || chord)))
+        if (!(row[2 + s / 8] >> (s & 7) & 1) || !cfw_step_ok(st) || st[STEP_MASK + 3] & (MASK_CXTL >> 24)) {
+            if (linked)
+                return;
             continue;
+        }
+        if (!cfw_step_on(st))
+            continue;
+        if (!cfw_param(st, SP_NOTE, &note) || (u32)note > 127 ||
+            (t >= MOD_TRACKS && (note < 12 || !cfw_param(st, SP_CHORD, &chord) || chord))) {
+            if (linked)
+                return;
+            continue;
+        }
         hits[n] = (u8)s;
         pitches[n++] = src[s] = 128 + note;
         if (src[s] != pitches[0])
@@ -64,6 +125,8 @@ static void vary(struct thin_plan *p, const u8 *pairs, u32 count, u32 amount, in
     }
     u32 seed = p->seed ^ ((t + 1) * 2654435761u);
     u32 take = (n * amount + 50) / 100;
+    if (linked)
+        return links(p, hits, pitches, n, take, seed);
     pick(hits, n, take, &seed);
     /* One draw per destination, independent of how many other sites are
      * used. Repeated pitches get one entry for each original occurrence. */
@@ -325,6 +388,7 @@ void cfw_thin_tick(struct thin_state *x, void *rnd)
     if (next->mode > RND_SCAT) {
         const char *why = !next->map[2][0] ? "Select one track" :
             old->amount && old->mode == next->mode && !same_source(old, next) ? "Source changed" :
+            next->map[3][0] == 2 ? "No linked paths" :
             !next->map[2][VARY_CHOICES] ? "Need two pitches" : 0;
         if (why) {
             x->side = x->compare = x->armed_ms = 0;
@@ -498,7 +562,7 @@ int cfw_thin_apply(void *rnd, void *pattern)
         u32 t = p->map[2][0] - 1u;
         /* A nonzero knob edit can precede publication by one foreground
          * pass. Save the same plan the audio callback still sees. */
-        if (t >= NUM_TRACKS || p->pv != pattern || !current(old, rnd) || !same_source(old, p)) {
+        if (t >= NUM_TRACKS || p->pv != pattern || p->map[3][0] == 2 || !current(old, rnd) || !same_source(old, p)) {
             /* A stale plan cannot remain audible. Retain the seed so the
              * player can restore the source and try the same draw again. */
             const char *why = t >= NUM_TRACKS ? "Select one track" :

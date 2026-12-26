@@ -18,7 +18,7 @@ from test_j23_lfo import Probe, PLUS, RT, K66, SIZE
 
 def offsets(profile):
     fields = ('buf source request active mute classic write frozen loop_rows loop_gap_at loop_gap loop_cue '
-              'loop_priority session_room gate_epoch hist').split()
+              'loop_priority vary_links session_room gate_epoch hist').split()
     root = Path(__file__).resolve().parents[1]
     target = root / 'targets' / {PLUS: PLUS, RT: 'play-1.6.0/rt1062', K66: 'play-1.6.0/k66'}[profile]
     expr = ','.join(f'__builtin_offsetof(struct jam, {key})' for key in fields)
@@ -42,7 +42,7 @@ def exercise(root, profile, before):
     j = p.call('cfw_jam_state')
     assert j
     at = {k: j + v for k, v in offsets(profile).items()}
-    assert at['session_room'] == j + 4020 and at['gate_epoch'] == j + 4052
+    assert at['vary_links'] == j + 4020 and at['session_room'] == j + 4024 and at['gate_epoch'] == j + 4052
     app, mode, grid, buf = p.app, 0x20024000, 0x20026000, 0x20028000
     ctrl = app + b.APP_CTRL
     sel = ctrl + b.CTRL_SEL
@@ -56,7 +56,7 @@ def exercise(root, profile, before):
     e.stub(p.sym['cfw_jam_send'], lambda cpu, ch, kind, n, vel: sent.append((ch, kind, n, vel)) or 0)
     e.stub(p.sym['cfw_toast'], lambda cpu, text, *_: warnings.append(cpu.cstr(text)) or 1)
     original = bytes(e.mu.mem_read(p.save, SIZE))
-    e.write(at['session_room'], bytes(range(12)))
+    e.write(at['session_room'], bytes(range(8)))
     e.w32(at['buf'], buf)
     e.w32(ctrl + b.CTRL_MODE, mode)
     e.w32(ctrl + b.CTRL_MODE + 0x24, mode)
@@ -351,7 +351,7 @@ def exercise(root, profile, before):
     assert [r[3] for r in history()] == [36, *range(38, 68), 69]
     assert e.r8(at['loop_gap']) == 2
     print(profile, 'PASS selected muted row loses priority and cannot add attacks')
-    assert original == bytes(e.mu.mem_read(p.save, SIZE)) and bytes(e.mu.mem_read(at['session_room'], 12)) == bytes(range(12))
+    assert original == bytes(e.mu.mem_read(p.save, SIZE)) and bytes(e.mu.mem_read(at['session_room'], 8)) == bytes(range(8))
     print(profile, 'PASS priority, eviction, same-block selection, Off pairing, wrap, release, recapture, empty, Stop, project bytes')
 
 

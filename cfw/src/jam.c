@@ -894,6 +894,7 @@ void cfw_jam_menu(void *ctx, void *menu)
         ROW("LED palette", palette, palettes),
         ROW("Auto Fill", auto_ref, references),
         ROW("Pulse Avoid", avoid_ref, references),
+        ROW("Vary Links", vary_links, toggle),
 #undef ROW
     };
     (void)ctx;

@@ -43,5 +43,5 @@ if __name__ == '__main__':
     if not __debug__ or len(sys.argv) != 2:
         raise SystemExit('Pass a build root and keep assertions enabled')
     for board in (PLUS, RT, K66):
-        for previous in (21, 22):
+        for previous in (21, 22, 23):
             check(Path(sys.argv[1]), board, previous)

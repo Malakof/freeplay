@@ -63,9 +63,8 @@ def run(root, profile):
     e.w8(b.sym('cfw_ram') + SHIFT, 1)
     e.stub(d.sym['cfw_toast'], lambda cpu, text, *_: log.append(cpu.cstr(text)))
     e.stub(d.sym['cfw_colors_refresh_pads'], lambda *_: 0)
-    # Only twelve bytes are spare. The rest holds Loop loss and priority state.
-    e.write(j + 4020, bytes(range(12)))
-    adjacent = bytes(range(12)) + data(j + 4032, 20)
+    links, tail = data(j + 4020, 4), data(j + 4032, 20)
+    e.write(j + 4024, bytes(range(8)))
     save = data(d.save, SIZE)
 
     def set_hit(row, index, state):
@@ -255,10 +254,11 @@ def run(root, profile):
         assert d.call('cfw_pulse_source', step(0, 0)) == step(0, 0)
         turn(14, -1)
 
-    assert data(j + 4020, 32) == adjacent
+    assert data(j + 4020, 4) == links and data(j + 4032, 20) == tail
+    assert data(j + 4024, 8) == bytes(range(8))
     assert data(d.save, SIZE) == save
 
-    # The 32 bytes between Avoid and Gate must stay untouched. Establish
+    # Links, spare bytes and adjacent state must stay intact. Establish
     # a real preview, then supply the hold normally made in Perform.
     gate = j + 4052
     e.write(gate, bytes(8))
@@ -300,7 +300,8 @@ def run(root, profile):
     assert not byte(gate + 4) and byte(gate + 5)
     assert d.call('cfw_gate_input', b.IN_KEY, b.BTN_BOT, b.IN_RELEASE)
     assert not byte(gate + 5)
-    assert data(j + 4020, 32) == adjacent and (body(9), body(8)) == bodies
+    assert data(j + 4020, 4) == links and data(j + 4032, 20) == tail
+    assert data(j + 4024, 8) == bytes(range(8)) and (body(9), body(8)) == bodies
     print(profile, 'PASS Gate and Avoid isolation, Stop, project reset and paired release')
     print('PASS', profile, cases, 'maps, both banks, six modes, protected rests and hits, copy refusal')
 
