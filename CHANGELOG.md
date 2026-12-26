@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- The [roadmap](docs/jam-roadmap.en.md#prototype-checks) now distinguishes partial software checks from outstanding playback, project and physical panel tests.
 - The [emulator results](docs/jam-roadmap.en.md#emulator-results) identify the exact checks for Gate, Vary Links, Invert and Line, with separate follow-up work for each.
 - C10 and C11 each opened all 63 factory examples in emulation, covering 27 projects on Play+ and 18 on each original Play profile.
 - [Motion](docs/jam-j29.en.md) waits for a new press after a refusal. [Map and Matrix](docs/jam-j55.en.md#opening-map-or-matrix-with-a-track-selected) edit the selected Sample tracks from the first touch.

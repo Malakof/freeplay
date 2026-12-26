@@ -704,6 +704,8 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 The two MIDI tests compared the Jack output before and after Save on each profile. The Slicer test also covered Beat. Synthetic loading tests check that a pad is released and its display is refreshed when the sample pool becomes available. A press that spans a page change needs separate testing.
 
+All 63 factory project openings passed on C12 using isolated virtual cards. This covers 27 projects on Play+, 18 on Play RT and 18 on Play K66. Playback on the instruments remains unchecked.
+
 The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,456 / 10,224 / 5,976.
 
 - Play+ SHA-256 `2cbfbee17c45ed4f5386efc9357b7d80f9219af96f80648440d1503a7492c728`
