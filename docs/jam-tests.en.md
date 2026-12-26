@@ -1,6 +1,6 @@
 # J5 through J18 checks
 
-> Historical reference. See [C24 results](jam-campagne.en.md#c24), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c24-install.en.md).
+> Historical reference. See [C25 results](jam-campagne.en.md#c25), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c25-install.en.md).
 
 > These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
 

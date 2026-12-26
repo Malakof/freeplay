@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Roadmap](jam-roadmap.en.md) · [Measurements](jam-campagne.en.md#j43)
 
-**C24.** Check [the current firmware label](TESTING.md#first-session-on-play) before testing. The images below record earlier builds.
+**C25.** Check [the current firmware label](TESTING.md#first-session-on-play) before testing. The images below record earlier builds.
 
 **J43 display prototype.** In **Menu → Settings → Firmware**, turn the encoder one step to select the second row. The name, work item and base firmware version fit on a single line. Play+ shows **FreePlay Jam J43  1.3.0**. Both original Play models show **FreePlay Jam J43  1.6.0**.
 

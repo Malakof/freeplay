@@ -1,8 +1,8 @@
 # Beat Slicer for Play and Play+
 
-[C24 results](jam-campagne.en.md#c24) · [Beat on Play RT and K66](jam-j35b.en.md) · [Play+ BeatRAM imports](jam-j34.en.md#two-seconds-of-stereo-on-play)
+[C25 results](jam-campagne.en.md#c25) · [Beat on Play RT and K66](jam-j35b.en.md) · [Play+ BeatRAM imports](jam-j34.en.md#two-seconds-of-stereo-on-play)
 
-**C24.** Use a short resident mono sample on original Play in emulation. Play+ can also analyse stereo. A fresh qualifying BeatRAM import can extend its range. The screenshots and historical B1 checks below describe the original Play+ prototype.
+**C25.** Use a short resident mono sample on original Play in emulation. Play+ can also analyse stereo. A fresh qualifying BeatRAM import can extend its range. The screenshots and historical B1 checks below describe the original Play+ prototype.
 
 ## Try it on the virtual Play+
 
@@ -68,6 +68,17 @@ done
 
 The tests use generated PCM transients, real firmware button inputs and a virtual SD card. The detector tests check sensitivity ordering, onset spacing, boundary conditions, stereo and capacity. The device tests check display labels, pads, voice-reader boundaries, cancellation, placement and saved cut data. The safe-start test omits the extension from the virtual image. It cannot validate physical flashing or recovery.
 
-Before any J19 trial, read the [J19 test limits](jam-j19.en.md) and the [Play+ test and recovery precautions](jam-j19-install.en.md).
+For C25, read the [Play+ test and recovery precautions](jam-c25-install.en.md). The [J19 test limits](jam-j19.en.md) describe the earlier build.
 
 Before considering hardware, review the [Play+ emergency procedure, section 11.4](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf#page=237) and the [FreePlay recovery notes](../README.md#going-back-to-the-official-firmware). Keep a full SD backup and a separate recovery card containing only known-good official Play+ firmware in its Firmware folder. No test here establishes real-time headroom under full load, reliable physical controls, electrical stability or a guaranteed recovery.
+
+## Edit held steps
+
+Use a Slice track with sixteen equal slices and two occupied steps. Work on a copy with playback stopped.
+
+1. Hold the first step, open Start / End and tap slice 3. Release the step. Leave the second step playing the whole sample.
+2. With no steps held, tap slice 8. Return Home. Hold both steps and open Start / End. Turn the encoder one click right. The assigned hit advances to slice 4. The whole hit takes slice 8, whichever step comes first on the grid.
+3. Release both steps. Return Home and press Shift + Back once to restore the previous pair. Inside the Slicer this shortcut restores cuts instead.
+4. To check the first click separately, set two slices with the cut near the beginning. Select slice 1, return Home and hold a whole hit. Turn Sample Start one click right immediately. Expect TRIG and slice 1. Release, return Home and undo once to restore the whole hit. Repeat with a deliberate touch and pause before turning. Report any difference between the two gestures.
+
+[Compare C24 and C25](jam-campagne.en.md#c25)

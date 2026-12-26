@@ -42,36 +42,55 @@ stock_firmware/PolyendPlay_v1.6.0.ppf
 
 ## Play+ first hardware test
 
-Use the `jam-c24-test.1` source archive in a clean directory. Follow [Setting up](#setting-up) and supply only your own official Play+ 1.3.0 input. This path prepares a private kit without accessing any card. The site and browser patcher cannot build Jam.
+Use the `jam-c25-test.1` source archive in a clean directory. Follow [Setting up](#setting-up) and supply only your own official Play+ 1.3.0 input. This path prepares a private kit without accessing any card. The site and browser patcher cannot build Jam.
 
 ```sh
 . .venv/bin/activate
 export CC=clang CFW_RELEASE=1
 export PYTHONPATH="$PWD/cfw/vdev:$PWD/cfw/tests:$PWD/cfw/tools"
-python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/c24/playplus-1.3.0
-python3 cfw/tools/jam_kit.py cfw/build/c24/playplus-1.3.0 --version C24 --name PlayPlus-C24-Test1
-(cd cfw/build/PlayPlus-C24-Test1 && shasum -a 256 -c SHA256SUMS)
+python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/c25/playplus-1.3.0
+python3 cfw/tools/jam_kit.py cfw/build/c25/playplus-1.3.0 --version C25 --name PlayPlus-C25-Test1
+(cd cfw/build/PlayPlus-C25-Test1 && shasum -a 256 -c SHA256SUMS)
 ```
 
-The kit generator requires exact reference hashes and a passing build report. It refuses to overwrite an existing folder or ZIP. A different compiler may produce different bytes. Stop if the build or verification fails. Read [the complete procedure](jam-c24-install.en.md) before preparing recovery. Keep the ZIP, reports and both images private. Keep any C23 kits in their own folders. Only Play+ is in scope for the first hardware test.
+The kit generator requires exact reference hashes and a passing build report. It refuses to overwrite an existing folder or ZIP. A different compiler may produce different bytes. Stop if the build or verification fails. Read [the complete procedure](jam-c25-install.en.md) before preparing recovery. Keep the ZIP, reports and both images private. Keep any earlier kits in their own folders. Only Play+ is in scope for the first hardware test.
 
-### Reproduce the C24 checks
+### Reproduce the C25 checks
 
 With the Play+ build above and your own official Play 1.6.0 input in the location listed by the original Play target, run these commands from the same shell. The second image contains both original Play profiles for emulation.
 
 ```sh
-python3 cfw/tools/build.py cfw/targets/play-1.6.0-k66/target.json --out cfw/build/c24/play-1.6.0-k66
-python3 cfw/tests/test_jam_slicer_held.py cfw/build/c24
-python3 cfw/tests/test_j34_beat.py cfw/build/c24
-python3 cfw/tests/test_j35_preview.py cfw/build/c24
-python3 cfw/tests/test_j36_stream.py cfw/build/c24
-python3 cfw/tests/test_j36_pump.py cfw/build/c24
-python3 cfw/tests/test_j42_voices.py cfw/build/c24
-python3 cfw/tests/test_j60_reset.py cfw/build/c24
-python3 cfw/tests/test_j80_presence.py cfw/build/c24 --all-notes
+python3 cfw/tools/build.py cfw/targets/play-1.6.0-k66/target.json --out cfw/build/c25/play-1.6.0-k66
+python3 cfw/tests/test_jam_slicer_held.py cfw/build/c25
+python3 cfw/tests/test_j34_beat.py cfw/build/c25
+python3 cfw/tests/test_j35_preview.py cfw/build/c25
+python3 cfw/tests/test_j36_stream.py cfw/build/c25
+python3 cfw/tests/test_j36_pump.py cfw/build/c25
+python3 cfw/tests/test_j42_voices.py cfw/build/c25
+python3 cfw/tests/test_j60_reset.py cfw/build/c25
+python3 cfw/tests/test_j80_presence.py cfw/build/c25 --all-notes
 ```
 
 For panel tests, give each image, profile and scenario its own fresh `VPLAY_DIR`. The [busy display test](../cfw/tests/vdev_busy.py) changes the instruction budget and injects input events. It cannot measure physical key response. Run [tool tests](../cfw/tests/test_tools.py) with Clang and ld.lld available for the independent linker check. The ELF comparison no longer needs llvm-objcopy.
+
+For a direct comparison, keep the C24 builds at `cfw/build/c24` in the same workspace. Use the C25 test scripts for both versions. The panel test requires a fresh, separate virtual card directory for each run.
+
+```sh
+python3 cfw/tests/test_j36_pump.py cfw/build/c24 cfw/build/c25
+python3 cfw/tests/test_j36_pump.py --extended cfw/build/c24 cfw/build/c25
+python3 cfw/tests/test_j36_cost.py cfw/build/c24 cfw/build/c25
+for rev in c24 c25
+do
+  dir="$(mktemp -d)"
+  VPLAY_DIR="$dir" VPLAY_PROFILE=playplus-1.3.0 python3 cfw/tests/vdev_slicer.py "cfw/build/$rev/playplus-1.3.0/PlayPlus_FreePlay.ppf" --mixed --out "$dir"
+done
+```
+
+C24 should fail the two Slicer assignments and the final Undo check. Run each panel command separately if the shell exits on a failed check. See [streaming measurements](jam-j36.en.md#c25-streaming) for the limits of the synthetic workload.
+
+### Earlier C24 Test 1
+
+Use the [tagged C24 instructions](https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/DEVELOPING.md#play-first-hardware-test) and [C24 digests](jam-c24-install.en.md) to reproduce that kit.
 
 ### Earlier C23 Test 1
 

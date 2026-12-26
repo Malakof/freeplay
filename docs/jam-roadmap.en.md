@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**[C24 firmware source](https://github.com/Malakof/freeplay/commit/ec6638ea66e66ad3c23f987d45dee8c297146828) · 1.0 beta in development.** [C24 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c24-test.1) prepares a [first Play+ trial](jam-c24-install.en.md). Keep Play RT and K66 in emulation. Each new control has a defined scope. Hardware and listening checks remain open.
+**[C25 firmware source](https://github.com/Malakof/freeplay/commit/a748d7898d50877047e2f302ca13b5e5da12af5a) · 1.0 beta in development.** [C25 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c25-test.1) prepares a [first Play+ trial](jam-c25-install.en.md). Keep Play RT and K66 in emulation. Each new control has a defined scope. Hardware and listening checks remain open.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [12 remaining studies](#remaining-work) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -18,9 +18,9 @@
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C24](#upstream-changes) brings the upstream fixes into Jam. [C23](jam-campagne.en.md#c23) adds nineteen controls. See [project recovery](jam-j44.en.md#what-happens-at-restart) before switching versions.
+**Latest change.** [C25](jam-campagne.en.md#c25) fixes two [held-step Slicer gestures](beat-slicer.md#edit-held-steps) and shares [matching stream reads](jam-j36.en.md#c25-streaming). High pitches on independent streams still need card tests. [C24](#upstream-changes) brings the upstream fixes into Jam. [C23](jam-campagne.en.md#c23) adds nineteen controls. See [project recovery](jam-j44.en.md#what-happens-at-restart) before switching versions.
 
-**Compatibility.** [C24](jam-campagne.en.md#c24) opened 27 factory projects on Play+ and the 18 shared projects on each original Play profile. Missing Jam settings use neutral defaults. A new Jam project may depend on features absent from the original firmware. Use copies for all tests.
+**Compatibility.** [C25](jam-campagne.en.md#c25) opened 27 factory projects on Play+ and the 18 shared projects on each original Play profile. Missing Jam settings use neutral defaults. A new Jam project may depend on features absent from the original firmware. Use copies for all tests.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Check [Vary with held steps](jam-c0r.en.md#boundaries) and a note that follows [Repeat](jam-b2r.en.md). If **Project chosen** appears, [preserve both copies](jam-j44.en.md#what-happens-at-restart) before doing anything else.
 
@@ -79,7 +79,7 @@ C24 integrates selected changes from [FreePlay 1.0.3](https://github.com/sloppyj
 | Slicer | Hold a trig on a Slice track and choose a slice with the encoder or a pad in Start / End. | Release it, return Home and undo. Check latched selection, Beat and Shuffle separately. |
 | MIDI | Jam already displayed 60 ticks per step, paired note releases and stopped repeats. The ARP drawing now reads its held count once. | [Release the last held note](jam-j42.en.md) with the ARP page open. Check two identical pitches on one channel. |
 | Randomize | [Mirror](jam-j80.en.md) and Melodic Walk skip missing notes and controller-only steps. Octave Jump keeps exact octaves. A rounded 0% leaves the preview unchanged. | Compare the preview to Save, then Undo. |
-| Tools | The linker comparison reads ELF sections. Jam already handled missing private symbols, fixed compiler slots and both watchdog maps. | See [developer checks](DEVELOPING.md#reproduce-the-c24-checks). |
+| Tools | The linker comparison reads ELF sections. Jam already handled missing private symbols, fixed compiler slots and both watchdog maps. | See [developer checks](DEVELOPING.md#reproduce-the-c25-checks). |
 
 ## Prototype checks
 
@@ -266,7 +266,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J33 | P0 | Tested on all three emulated profiles | 1 | S2 | Find the right threshold | `beat` | [Play+ and resident mono on Play](jam-j35b.en.md) | [Distinct sensitivity levels](jam-j33.en.md) on Play+ and resident mono material on Play. Check the physical knob and transients by ear. | 16→1, no PCM reread |
 | [J34](slices/j34.en.md) | P2 | Implemented in C23 | 2 | L2 | Slice a whole loop | `beat` | + J33 | [BeatRAM](jam-j34.en.md#two-seconds-of-stereo-on-play). Play+ only. Opt in to a whole stereo loop below 131,072 frames. A pool edit cancels the scan. | 2 s stereo, same thresholds, cancel |
 | J35 | P3 | Tested on all three emulated profiles | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | [Beat on Play](jam-j35b.en.md) accepts short resident mono samples. Measure deadlines and listen for clicks on both original Play boards. | Same signal, same cuts as Play+ |
-| J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | [Controlled refill tests](jam-j36.en.md). Measure misses on real cards. | Above 105, several SD cards |
+| J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | [C25 shares aligned reads](jam-j36.en.md#c25-streaming). Measure misses on real cards. | Above 105, several SD cards |
 | J37 | P3 | Implemented in C23 | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | [Short loops](jam-j36.en.md#j37--resident-sample-boundaries). Repeat a resident forward region. Check the joins by ear. A tagged mask recalls eligible rows. | Seam and recall compatible with Slice |
 | J38 | P4 | Implemented in C23 | 1 | S2 | Reach more CCs | `ccpreset` | — | [Send CC](jam-j38.en.md). Send one of eight additional controllers over a known Jack or USB route. No additional lock bank. | Switch silently, preserve locks |
 | [J39](slices/j39.en.md) | P2 | Tested on all three emulated profiles | 2 | S2 | Isolate a dense phrase | `jam_loop` | — | [Loop priority](jam-j39.en.md) under contention. Listen for shortened releases at a unison. | 32 competing attacks and selection changes |

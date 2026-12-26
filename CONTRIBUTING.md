@@ -10,7 +10,7 @@ If you have an **original Play**, reports are especially welcome, whether it wor
 
 ## Things that would help most
 
-- **Testing on an original Play, RT or K66.** Use emulation for C24 on these profiles. See [C24 results](docs/jam-campagne.en.md#c24) and the checklist in [docs/TESTING.md](docs/TESTING.md).
+- **Testing on an original Play, RT or K66.** Use emulation for C25 on these profiles. See [C25 results](docs/jam-campagne.en.md#c25) and the checklist in [docs/TESTING.md](docs/TESTING.md).
 - **Checking CC presets.** If you own one of the synths in [`cfw/presets/cc_presets.csv`](cfw/presets/cc_presets.csv), load the preset and tell me if the controls do what the list says.
 - **Dropouts.** Include the settings, tracks, USB use and average shown by **Jam → Audio CPU**. Brief peaks can still be missed.
 - **Synth tracks and LFOs.** Distinguish the four global sample LFOs from the [Play+ synth patch LFOs](docs/jam-j11.en.md).

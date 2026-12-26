@@ -4,9 +4,9 @@ On Play+, open the Slicer for a resident sample. With SLICES selected, press the
 
 ## Two seconds of stereo on Play+
 
-To keep one longer file in memory, stop playback and import a 16-bit stereo WAV directly from **Samples**. Begin its file name with `BeatRAM_`, for example `/Samples/BeatRAM_Break.wav`. In C24, keep the filename within 121 bytes and the source path within 255 bytes. The browser may impose a shorter limit. Use fewer than 131,072 frames. A two-second loop uses 352,800 bytes at 44.1 kHz or 384,000 at 48 kHz. Leave that much sample memory free. This import requests the whole sample and can fail if it does not fit.
+To keep one longer file in memory, stop playback and import a 16-bit stereo WAV directly from **Samples**. Begin its file name with `BeatRAM_`, for example `/Samples/BeatRAM_Break.wav`. From C24 onward, keep the filename within 121 bytes and the source path within 255 bytes. The browser may impose a shorter limit. Use fewer than 131,072 frames. A two-second loop uses 352,800 bytes at 44.1 kHz or 384,000 at 48 kHz. Leave that much sample memory free. This import requests the whole sample and can fail if it does not fit.
 
-Only the latest qualifying import can use extended Beat. An insert, a deletion or a project reload ends that permission. Import again before making new cuts. C24 reserves an extra 16 KiB for streaming on Play+. Some long paths that previously forced the entire sample into memory can now stream. Import an eligible loop with the prefix again if Beat needs it resident. The project never stores the permission. An ordinary file name, an oversized file or playback during import leaves the normal loader rules in place.
+Only the latest qualifying import can use extended Beat. An insert, a deletion or a project reload ends that permission. Import again before making new cuts. Since C24, Jam reserves an extra 16 KiB for streaming on Play+. Some long paths that previously forced the entire sample into memory can now stream. Import an eligible loop with the prefix again if Beat needs it resident. The project never stores the permission. An ordinary file name, an oversized file or playback during import leaves the normal loader rules in place.
 
 ## Ordinary imports
 

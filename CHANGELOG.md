@@ -1,5 +1,12 @@
 # Changelog
 
+## [FreePlay Jam C25 · Play+ Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c25-test.1) · 26 December 2026
+
+- Apply the first Sample Start click from Home to the held Slice step before the standard Start control can move its boundary.
+- Use the original slice selection for every whole hit in a group. One Undo from Home restores both assigned and whole hits. [Try it](docs/beat-slicer.md#edit-held-steps).
+- Share matching reads across private voice buffers and rotate equal deadlines. [C24 and C25 measurements](docs/jam-j36.en.md#c25-streaming) cover aligned, paired, staggered and independent streams.
+- Keep the [Play+ kit](docs/jam-c25-install.en.md) private. Hardware tests remain open.
+
 ## [FreePlay Jam C24 · Play+ Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c24-test.1) · 26 December 2026
 
 - Port display, scanner, long path, stereo and sample pack fixes from FreePlay 1.0.3 and 1.0.4. [Upstream comparison](docs/jam-roadmap.en.md#upstream-changes).

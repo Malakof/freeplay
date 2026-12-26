@@ -1,23 +1,26 @@
 # Testing checklist
 
-**C24 Test 1 · Play+ only.** [Private kit and recovery](jam-c24-install.en.md) · [Emulator results](jam-campagne.en.md#c24) · [Audio CPU](jam-audio-cpu.en.md). Original Play RT and K66 remain in emulation. A passing build cannot establish physical updater, recovery or audio timing behaviour.
+**C25 Test 1 · Play+ only.** [Private kit and recovery](jam-c25-install.en.md) · [Emulator results](jam-campagne.en.md#c25) · [Audio CPU](jam-audio-cpu.en.md). Original Play RT and K66 remain in emulation. A passing build cannot establish physical updater, recovery or audio timing behaviour.
 
 ## First session on Play+
 
+- [ ] Complete the [manual update and version check](jam-c25-install.en.md#manual-update). With the unit off, remove the test PPF from the test card on a computer. Check that the card’s `/Firmware` folder is empty before restarting. Keep the official recovery card separate.
 - [ ] Record model, firmware label, build number, card, sample rate and connected ports. Check a cold start on a disposable project using the power adapter before connecting a computer or external MIDI.
 - [ ] Play one short kick, stop, restart and try [Fill Mutate and Fill XY](jam-j63.en.md#try-a-temporary-fill). Test both release orders. Listen for a return to the single kick. Shift + Fill deletes steps.
+- [ ] Try the [two Slicer edits](beat-slicer.md#edit-held-steps). Record whether you touched Sample Start before turning. Photograph TRIG and the orange step numbers. Release the pads, return Home and check one Undo.
 - [ ] Compare [Vary](jam-c0r.en.md), [Chain](jam-j56.en.md) and [Energy](jam-j67.en.md) individually. Check Back, Save, Undo and Stop. Start again from a known row after each exercise.
-- [ ] Load a factory copy, then a legacy copy. Save each under a new name. Reopen, compare settings and listen. Preserve both copies if a [recovery message](jam-j44.en.md) appears.
+- [ ] Load a factory copy, then a legacy copy. If a [recovery message](jam-j44.en.md) appears, stop and back up the entire card before any edit or save. Otherwise save each under a new name. Reopen, compare settings and listen.
 - [ ] Record peak load, overruns, any missed attacks and the last note after Stop. Increase load in stages. Stop at the first freeze, unexpected restart or uncontrolled output.
+- [ ] For a separate [streaming test](jam-j36.en.md#c25-streaming), start with one long sample. Compare two layers in sync, then offset one start. Note the card, file, pitch, voice count and first audible gap. Increase the load only while playback stays stable.
 - [ ] Track the [12 studies](jam-roadmap.en.md#remaining-work) separately. They are outside this release.
 
 ## Send a test report
 
 **A short video with sound is enough to start.** Keep the screen, hands and pads in frame. Say what you expected, then show what happened. When a screen freezes, take a photo and note the last gesture. If the device stops responding, a log may never be written.
 
-<p><a href="../screens/jam/c24-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@309f8cf0e95fa5f5495171e5346a3215bfad9a92/screens/jam/c24-version.png" width="50%" align="top" alt="Play+ · FreePlay Jam C24" title="In Settings, open Firmware and check the second line for FreePlay Jam C24 and 1.3.0. Several versions share build 2097. Photograph both lines before reporting a test."></a><a href="../screens/jam/c01-dump.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d01c88b214c384a15ae0b00355c2f1f2396a2ceb/screens/jam/c01-dump.png" width="50%" align="top" alt="Play+ · debug message after Undo" title="The diagnostic message appeared after three seconds in this emulator test. Shift and Back had already undone the last step. Send a photo or video first to preserve the performance."></a></p>
+<p><a href="../screens/jam/c25-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@dc8ea48c0e5703e5aed13e9261234b723c7b7411/screens/jam/c25-version.png" width="50%" align="top" alt="Play+ · FreePlay Jam C25" title="In Settings, open Firmware and check the second line for FreePlay Jam C25 and 1.3.0. Several versions share build 2097. Photograph both lines before reporting a test."></a><a href="../screens/jam/c01-dump.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d01c88b214c384a15ae0b00355c2f1f2396a2ceb/screens/jam/c01-dump.png" width="50%" align="top" alt="Play+ · debug message after Undo" title="The diagnostic message appeared after three seconds in this emulator test. Shift and Back had already undone the last step. Send a photo or video first to preserve the performance."></a></p>
 
-Read the second and third rows of **Settings → Firmware**. The first example shows a Play+ emulator running **FreePlay Jam C24  1.3.0** with **Build 2097**. The second shows a diagnostic on C01. Keep the revision label as well as the number. There is no need to open Update Firmware.
+Read the second and third rows of **Settings → Firmware**. The first example shows a Play+ emulator running **FreePlay Jam C25  1.3.0** with **Build 2097**. The second shows a diagnostic on C01. Keep the revision label as well as the number. There is no need to open Update Firmware.
 
 | What happened | What to include |
 |---|---|
@@ -31,7 +34,7 @@ Read the second and third rows of **Settings → Firmware**. The first example s
 
 Attach only the relevant reports and media. Keep firmware images, personal projects, sample packs and full card backups private. If sharing publicly, review names and anything visible in the recording first.
 
-> Play+ · FreePlay Jam C24 · factory set copy · 120 BPM
+> Play+ · FreePlay Jam C25 · factory set copy · 120 BPM
 >
 > MIDI 1 to Jack channel 1 · Vary at 100% → Back → Save
 >

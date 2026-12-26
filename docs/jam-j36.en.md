@@ -4,7 +4,32 @@ Use J37 on One Shot tracks to repeat a short resident region. J36 and J46 below 
 
 ## J36 · Streaming at high pitches
 
-On all three profiles the pump can service one 4,096-frame chunk per pass. The three original tests in this study use synthetic mono data and ARM calls. For an ideal sustained transfer after the initial lead runs out, the interval between pump passes must average no more than the following values in milliseconds. This calculation assumes a 44.1 kHz source at unity speed on note 60, identical pitches and no other work.
+### C25 streaming
+
+When several voices need the same chunk of the same sample in the same direction, C25 reads it once. Each voice keeps its own ring buffer. The most urgent voice receives the data first. Equal deadlines rotate after a successful read. Both C24 and C25 can request up to two 4,096-frame chunks per foreground tick. This change needs no new control or project field.
+
+The [comparison](../cfw/tests/test_j36_pump.py) measures 20 blocks after priming, with eight voices and one foreground tick per block. Each block requests 128 positions per voice at 44.1 kHz. The table counts unavailable positions out of 20,480, before interpolation. Notes 108 and 119 are 48 and 59 semitones above the reference pitch. Each cell compares C24 → C25. Forward and reverse give the same totals on all three mono profiles. The aligned Play+ stereo case agrees.
+
+| Eight voices | Missing at 108 | Missing at 119 | Reads at 108 | Reads at 119 |
+|---|---:|---:|---:|---:|
+| One sample, aligned | 3,328 → 0 | 11,256 → 0 | 70 → 14 | 70 → 22 |
+| Four files, one aligned pair each | 3,328 → 0 | 11,256 → 6,384 | 70 → 54 | 70 → 54 |
+| Eight separate files | 3,328 → 3,328 | 11,256 → 11,256 | 70 → 70 | 70 → 70 |
+| One sample, staggered by 4,359 frames | 3,328 → 3,328 | 11,256 → 11,256 | 70 → 70 | 70 → 70 |
+
+Reads include priming. For aligned voices, the count falls from 32 to 4 during priming and from 38 to 10 or 18 during playback. Pairs only save reads during priming, from 32 to 16. With separate files or staggered positions, the worst voice loses 512 instead of 768 positions at note 108 and 1,473 instead of 1,881 at note 119. With one tick **per voice** per block, both versions supply all requested positions.
+
+**Longer Play+ check.** With `--extended`, 120 blocks, one tick per block and a start near the middle of the file, the test requests 122,880 positions per eight-voice run. At notes 108 and 119 the aligned group drops from 54,528 and 86,456 unavailable positions to zero in both mono and stereo. Four mono pairs drop to zero and 54,384 respectively. At note 108 these pairs need all 8,192 frames available per tick, leaving no margin for a delay. Independent and staggered streams keep the C24 totals. Their worst voice improves from 13,568 to 6,912 unavailable positions at 108 and from 14,681 to 10,873 at 119. Both directions agree on unavailable positions and reads. The firmware miss counter can differ by direction because it includes neighbouring frames. This run covers about 0.35 seconds of nominal output.
+
+The [foreground cost test](../cfw/tests/test_j36_cost.py) holds the readers still and fills eight aligned Play+ rings with 8,192 frames each. For this amount of work C24 takes eight ticks and 16 reads. C25 takes one tick and two reads. Emulated ARM instruction counts fall from 1,113,572 to 86,421 in mono and from 1,572,324 to 225,581 in stereo. The work is more concentrated in stereo. The first tick rises from 196,595 to 225,581 instructions, about 15% more.
+
+The copy loop also matters when no read can be shared. C25 copies contiguous mono frames in runs, using aligned 64-byte copies where possible. With eight staggered Play+ mono voices, both versions use 16 reads, but the total falls from 1,113,572 to 148,336 instructions. For stereo, C25 separates the channels once per read. The first tick falls from 189,943 to 83,873 instructions for a single voice and from 196,595 to 91,031 for eight staggered voices.
+
+These are short synthetic runs with a memory-backed disk and zero simulated card latency. Missing positions do not measure audible silence. Instruction counts do not measure time on the device. Long runs, variable card delays, listening and peak load on the instrument remain open. See [how to reproduce the comparison](DEVELOPING.md#reproduce-the-c25-checks).
+
+### Earlier single-read experiment
+
+The original study assumed one 4,096-frame chunk per pass on all three profiles. The three original tests in this study use synthetic mono data and ARM calls. For an ideal sustained transfer after the initial lead runs out, the interval between pump passes must average no more than the following values in milliseconds. This calculation assumes a 44.1 kHz source at unity speed on note 60, identical pitches and no other work.
 
 | Note | One voice | Two voices | Eight voices |
 | --- | ---: | ---: | ---: |

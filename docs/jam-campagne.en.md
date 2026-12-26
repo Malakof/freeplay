@@ -1,6 +1,6 @@
 # FreePlay Jam · Tracking after J19
 
-[C24 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c24-test.1) · [Play+ first test](jam-c24-install.en.md) · [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
+[C25 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c25-test.1) · [Play+ first test](jam-c25-install.en.md) · [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
 For the current combined build, see [combined build checks](#combined-build-checks). Previous checks include [C06 Vary Run checks](jam-j60.en.md#c06-checks), [C05 Pulse Avoid checks](jam-j61.en.md#c05-measurements), [C04 MIDI gate checks](jam-j28.en.md#c04-measurements), [C03 Stack checks](jam-j62.en.md#c03-measurements), [C02 integration checks](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
 
@@ -625,11 +625,21 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 ## Combined build checks
 
-[C24 Test 1](#c24) prepares the first Play+ trial. C23 Test 1 used the exact C23 preview image. No physical result is recorded. Keep the two original Play profiles in emulation. See the [C23 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) and its [results](#c23). The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
+[C25 Test 1](#c25) prepares the first Play+ trial. C23 Test 1 used the exact C23 preview image. No physical result is recorded. Keep the two original Play profiles in emulation. See the [C23 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) and its [results](#c23). The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
+
+### C25
+
+[Source](https://github.com/Malakof/freeplay/commit/a748d7898d50877047e2f302ca13b5e5da12af5a) · [Play+ kit and recovery](jam-c25-install.en.md) · [Reproduce the checks](DEVELOPING.md#reproduce-the-c25-checks) · [C24 comparison](jam-j36.en.md#c25-streaming)
+
+**Slicer.** The [Play+ panel comparison](../cfw/tests/vdev_slicer.py) starts with slice 8 selected. Turn the encoder one click right while holding a hit assigned to slice 3 and a whole hit. C24 gave 4 and 4 in that order. C25 gives 4 and 8. In the second test, the last cut sits near the beginning. With slice 1 selected, turning Sample Start from Home without touching it first moved Start to 64 on C24. C25 assigns slice 1 on that first click. One Undo from Home restores each edit. The new first-click route is specific to Home. On other pages open Start / End before turning.
+
+**Streaming.** The [pump comparison](../cfw/tests/test_j36_pump.py) covers 152 paired cases across Play+, RT and K66, including Play+ stereo. Eight aligned voices at notes 108 and 119 miss zero positions in the short overload test. Four pairs still miss 6,384 at note 119. With eight independent streams C25 improves the worst voice and leaves the total unchanged. The [cost test](../cfw/tests/test_j36_cost.py) shows less total foreground work for aligned streams but a heavier first stereo tick for eight aligned voices on Play+. Hardware latency, sustained throughput and audio remain unverified.
+
+**Build and compatibility.** The embedded checks passed on Play+ (7), RT (7) and K66 (9). The appended blocks have 9,744, 6,128 and 3,524 bytes free respectively. The [linked Slicer checks](../cfw/tests/test_jam_slicer_held.py) cover held and latched hits, both orders, track selection and Undo. The three virtual panels passed the two gestures and firmware identification. All 63 [factory openings](../cfw/tests/vdev_factory_projects.py) passed while stopped, 27 on Play+ and the same 18 on each original Play profile. No project format or default changed.
 
 ### C24
 
-[Source](https://github.com/Malakof/freeplay/commit/ec6638ea66e66ad3c23f987d45dee8c297146828) · [Changes from upstream](jam-roadmap.en.md#upstream-changes) · [Local build](DEVELOPING.md#play-first-hardware-test) · [Play+ trial and recovery](jam-c24-install.en.md)
+[Source](https://github.com/Malakof/freeplay/commit/ec6638ea66e66ad3c23f987d45dee8c297146828) · [Changes from upstream](jam-roadmap.en.md#upstream-changes) · [Local build](DEVELOPING.md#earlier-c24-test-1) · [Play+ trial and recovery](jam-c24-install.en.md)
 
 **Build.** Play+ passed 7 embedded checks, RT passed 7 and K66 passed 9. The appended blocks have 10,352, 6,764 and 3,652 bytes free respectively. All three profiles passed the font checks and the J19 comparisons covering 1,792 LFO combinations and 1,536 USB blocks each. The 15 MIDI interrupt tests and 10 tool tests passed, including the independent linker comparison.
 
@@ -637,7 +647,7 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 **Factory projects in C24.** All 63 [project openings](../cfw/tests/vdev_factory_projects.py) passed while stopped, including 27 factory projects on Play+ and 18 shared projects each on RT and K66. The original copies stayed intact. Patterns, tracks, sample files and metadata matched in the workspace. Its settings file can be updated by the loader. These tests do not establish playback quality or compatibility of Jam saves with earlier firmware.
 
-**Slicing.** The [panel test](../cfw/tests/vdev_slicer.py) passed 56 checks on each profile, including changing a held step by encoder and pad and undoing the assignment. [Linked checks](../cfw/tests/test_jam_slicer_held.py) passed on all three profiles, including held and latched steps, early cuts, Shift, PLACE and Undo. Two selection edge cases remain possible. Turning knob 7 without touching it first can select the last slice if the last cut falls unusually early. When holding several steps together, the fallback slice for an unsliced hit can depend on their order. Use the encoder on one held step at a time.
+**Slicing.** The [panel test](../cfw/tests/vdev_slicer.py) passed 56 checks on each profile, including changing a held step by encoder and pad and undoing the assignment. [Linked checks](../cfw/tests/test_jam_slicer_held.py) passed on all three profiles, including held and latched steps, early cuts, Shift, PLACE and Undo. C24 has two selection edge cases addressed in [C25](#c25) for turns from Home and mixed selections. Turning knob 7 without touching it first can select the last slice if the last cut falls unusually early. When holding several steps together, the fallback slice for an unsliced hit can depend on their order. Use the encoder on one held step at a time.
 
 **Panel.** Each profile passed Firmware identification, MIDI effects (37 Play+, 26 RT, 26 K66), MIDI views (17 Play+, 14 RT, 14 K66) and the [draft checks](../cfw/tests/vdev_j63_drafts.py) for Loop and momentary Fill. The Play+ version screen reads FreePlay Jam C24 1.3.0, Build 2097. A fresh Play+ build from the published firmware source matched the emulated image byte for byte.
 
