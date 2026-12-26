@@ -665,6 +665,8 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 The three panels passed the HAND gesture, two refusal messages and track colour checks. A separate Play+ check covered CC mapping. The settings file is unchanged. The pending voice adds eight temporary bytes. A project change clears that record. Voice replacement during real playback and listening remain open.
 
+All 63 factory project openings passed on C09 using isolated virtual cards. This covers 27 projects on Play+, 18 on Play RT and 18 on Play K66. Playback on the instruments remains unchecked.
+
 The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,848 / 580 / 5,976.
 
 - Play+ SHA-256 `1370603ff11766870ac838b56d6e577d959b3012fca06f818971d192315ac748`

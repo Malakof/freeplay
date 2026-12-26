@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- C09 opened all 63 factory examples in emulation, including 27 on Play+ and 18 on each original Play profile.
 - The [CC preset guide](docs/jam-j38.en.md#can-i-reach-a-second-set-of-controls) explains which edits can send a note while stopped and how switching assignments redirects existing locks.
 - The [two-track Phrase guide](docs/jam-j59.en.md) shows when the new shape takes effect and how to return to the opening. It explains what happens to older settings on Open.
 - Two [Stack moves](docs/jam-j63.en.md#move-the-hit-on-step-10-to-step-11) now have panel checks for 15 and 16 steps. C08 opened all 63 factory examples in emulation.
