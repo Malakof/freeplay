@@ -18,7 +18,7 @@
  * LFO and the tracks being edited (the last knob: the LFO's Rate) and does nothing else until Back leaves the screen.
  * A parameter stays on or next to its own knob. The encoder does the same one cell at a time: turn to move, click to take
  * the cell, turn to change it (Shift: five times as far), click to let go. Shift + click: the cell back to 0.
- * The left keys do nothing there; Back goes back to the LFO view when the Matrix was opened from it, else leaves.
+ * Shift then top arms HAND for a zero-depth Note, Attack or Decay source. Top or Back withdraws it. Otherwise Back goes back to the LFO view when the Matrix was opened from it, else leaves.
  *
  * Play, Perform and the other pads stay stock, so it can be heard while it is set. */
 #include "slice.h"
@@ -71,6 +71,7 @@ void cfw_lfo_enter(int matrix)
 {
     struct mod_ui *u = cfw_mod_ui();
     if (u) {
+        cfw_hand_end();
         u->view = matrix ? VIEW_MATRIX : VIEW_LFO;
         u->grab = 0;
         u->held = 0;
@@ -104,7 +105,7 @@ static u32 panel_hash(const struct mod_ui *u, const struct mod_save *s)
         (cfw_ram.view.shift & 1); /* (Shift: the top key's label) */
     h ^= cfw_trg_mask(s, u->lfo) << 16;
     if (u->view == VIEW_MATRIX)
-        return h | 1; /* (no scope there) */
+        return (h ^ ((u32)u->hand << 1)) | 1; /* (no scope there) */
     u32 l = u->lfo, phase, cyc;
     cfw_lfo_where(l, &phase, &cyc);
     const struct mod_lfo *f = &s->l[l];
@@ -245,6 +246,35 @@ static void matrix_knob(struct mod_ui *u, struct mod_save *s, u32 knob, s32 d)
     }
 }
 
+/* One neutral source, one row. Other destinations can overwrite a step value
+ * equal to the last output, or move a sample boundary past its opposite end. */
+static int hand_arm(struct mod_ui *u, const struct mod_save *s)
+{
+    u32 l = u->lfo;
+    if (!u->focus || (u->focus & (u->focus - 1)) || u->pads || u->grab || u->bank || u->held ||
+        u->mx_held >= 0 || s->l[l].depth)
+        return 0;
+    u32 t = first_track(u), routes = 0;
+    if (!cfw_mod_reader(t))
+        return 0;
+    for (u32 q = 0; q < MOD_LFOS; q++)
+        if (s->rmod[l][q] || s->rmod[q][l])
+            return 0;
+    for (u32 i = 0; i < MOD_TARGETS; i++) {
+        if (!s->amt[l][t][i])
+            continue;
+        if (i != MT_NOTE && i != MT_ATTACK && i != MT_DECAY)
+            return 0;
+        for (u32 q = 0; q < MOD_LFOS; q++)
+            if (q != l && s->amt[q][t][i])
+                return 0;
+        routes++;
+    }
+    if (routes)
+        u->hand = (u16)HAND_TAG(l, t);
+    return routes != 0;
+}
+
 int cfw_lfo_input(u32 kind, u32 id, u32 val)
 {
     struct cfw_view *v = &cfw_ram.view;
@@ -252,6 +282,21 @@ int cfw_lfo_input(u32 kind, u32 id, u32 val)
     struct mod_save *s = cfw_mod_save_data();
     if (!u || !s || v->wmode != WMODE_LFO || !cfw_view_alive(v))
         return 0;
+    u32 h = u->hand;
+    if (h) {
+        if (kind == IN_ENC) {
+            if (!v->shift)
+                u->hand = (u16)((h & 0xff00u) | (u32)clamp((s32)(u8)h + (s32)val, 0, 100));
+            return 1;
+        }
+        if (kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BACK)) {
+            if (id != BTN_CLICK && val == IN_PRESS)
+                cfw_hand_end();
+            return 1;
+        }
+        if (kind == IN_KNOB || kind == IN_PAD || kind == IN_TOUCH)
+            cfw_hand_end();
+    }
     if (kind == IN_PAD && u->view == VIEW_MATRIX && id % LED_COLS < PAD_COLS)
         return mx_pad(u, s, id, val); /* the pad Matrix (the side pads stay as they are: select = the tracks edited) */
     if (kind == IN_PAD) { /* a row's select pad: the track being edited */
@@ -324,8 +369,15 @@ int cfw_lfo_input(u32 kind, u32 id, u32 val)
         }
         return 1;
     }
-    if (u->view == VIEW_MATRIX && (id == BTN_TOP || id == BTN_BOT))
-        return 1; /* the Matrix uses the whole screen: no left-key jobs */
+    if (u->view == VIEW_MATRIX && (id == BTN_TOP || id == BTN_BOT)) {
+        if (id == BTN_TOP && val == IN_PRESS && v->shift == 1) {
+            if (cfw_hand_waiting())
+                say(u, "Waiting for prior voice", "");
+            else if (!hand_arm(u, s))
+                say(u, "HAND: check Depth and routes", "");
+        }
+        return 1;
+    }
     if (id == BTN_BOT) { /* (the LFO view) tap: the Matrix. Held: the shortcut */
         if (val == IN_PRESS) {
             u->held = 1;
@@ -515,6 +567,10 @@ static u32 mx_state(const struct mod_ui *u, const struct mod_save *s)
 /* every pass (mod tick): the pads follow the Matrix; when it goes they go back to stock */
 static void mx_tick(void *ctrl, struct mod_ui *u, const struct mod_save *s)
 {
+    if (u->hand && (!mx_on(u) || u->bank || !u->focus ||
+                    u->focus != (1u << ((u->hand >> 8) & 7)) || u->lfo != ((u->hand >> 11) & 3) ||
+                    !cfw_mod_reader(first_track(u))))
+        cfw_hand_end();
     if (!mx_on(u)) {
         if (u->mx_lit) {
             u->mx_lit = 0;

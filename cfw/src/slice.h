@@ -181,7 +181,7 @@ struct cfw_meter {
  * (hooks.c) zero the whole block before first use after any reboot, and after a CFW update that
  * changed the layout. Bump CFW_RAM_VERSION whenever fields move. Heap pointers kept here (delproj,
  * randomize undo, slice points) are only valid within one boot. */
-#define CFW_RAM_VERSION 24u
+#define CFW_RAM_VERSION 25u
 #define CFW_RAM_LAYOUT (0xCF000000u | (CFW_RAM_VERSION << 16) | (u32)sizeof(struct cfw_state))
 struct cfw_state {
     u32 layout;              /* CFW_RAM_LAYOUT once checked in this boot */
@@ -526,6 +526,7 @@ struct mod_ui {
     u8 focus, pads;                     /* the tracks being edited; select pads held (bit = track) */
     u8 blink, lit;                      /* select pads: blue now; the tracks that were last drawn */
     u8 bank;                            /* the grid shows tracks 9..16: its select pads are not ours */
+    volatile u16 hand;                 /* optional Matrix override in the alignment gap before blink_ms */
     u32 blink_ms;
     u16 seen, pend, touched;            /* during this hold: parameters acted on, to free on release; knobs whose touch is ours */
     void *scr; /* the menu screen showing the panel */
@@ -541,6 +542,11 @@ struct mod_ui {
     u8 mx_from;     /* the Matrix was opened from the LFO view (Back goes back there) */
     u32 cx_ms;      /* the Chance page's last edit (chance.c: one undo step per gesture) */
 };
+/* Foreground publishes one aligned halfword. Low byte = 0..100, high byte = LFO + Sample track. */
+#define HAND_TAG(l, t) (0x8000u | (u32)(l) << 11 | (u32)(t) << 8)
+_Static_assert(__builtin_offsetof(struct mod_ui, hand) == 14 && sizeof(struct mod_ui) == 64, "Matrix layout");
+int cfw_hand_waiting(void);
+void cfw_hand_end(void);
 struct mod_save *cfw_mod_save_data(void);
 char *cfw_mod_file_path(char *buf, const char *name); /* mod.c: a project's settings file (buf: 49 bytes) */
 struct mod_ui *cfw_mod_ui(void);

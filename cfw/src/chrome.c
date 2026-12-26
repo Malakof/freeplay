@@ -328,7 +328,10 @@ static void bar_view(u32 set, struct bar_view *b)
         const struct mod_ui *mu = lv->wmode == WMODE_LFO && cfw_view_alive(lv) ? cfw_mod_ui() : 0;
         if (mu && mu->focus) { /* the LFO / Matrix screen: "LFO" and the track it edits, in that track's colour */
             u32 ft = cfw_first_track(mu->focus), col = ui_track_color(ft), cnt = (u32)__builtin_popcount(mu->focus);
-            ui_put_s(b->title, "LFO");
+            if (mu->hand)
+                ui_put_s(ui_put_u(ui_put_s(b->title, "HAND "), (u8)mu->hand), "%");
+            else
+                ui_put_s(b->title, "LFO");
             if (cnt > 1)
                 ui_put_s(ui_put_u(b->sub, cnt), " tracks");
             else

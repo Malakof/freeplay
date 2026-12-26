@@ -11,6 +11,7 @@
 usage: vdev_tcol.py <patched.ppf> [--snap BOOT.snap] [--out DIR]   (exit status 0 = all pass)
 """
 import argparse
+import hashlib
 import os
 import sys
 
@@ -34,7 +35,11 @@ def main():
     a = ap.parse_args()
     work = os.environ.setdefault('VPLAY_DIR', os.path.join('/tmp', 'vplay-' + str(os.getuid())))
     os.makedirs(work, exist_ok=True)
-    snap = a.snap or os.path.join(work, os.path.basename(a.ppf) + '.boot.snap')
+    # A release and a trial can share the same package name. Use the same
+    # per-image snapshot as the Jam panel tests unless explicitly overridden.
+    with open(a.ppf, 'rb') as image:
+        tag = hashlib.sha256(image.read()).hexdigest()[:10]
+    snap = a.snap or os.path.join(work, f'{os.path.basename(a.ppf)}.{tag}.boot.snap')
     if not os.path.exists(snap):
         boot_snapshot(a.ppf, snap)
     out = a.out or os.path.join(work, 'shots')

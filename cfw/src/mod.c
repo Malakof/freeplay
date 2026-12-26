@@ -132,6 +132,10 @@ struct cfw_mod {
         s16 out[MOD_TRACKS];
         u8 active, pending;
     } local[MOD_LFOS];
+    /* A voice may disappear from the playing buffer and return later. Remember
+     * only its identity and the two values. Never dereference a detached voice. */
+    u32 hand_voice;
+    s16 hand_base, hand_last;
 };
 
 /* These ARM tests inspect transient data by address, including the phase
@@ -140,7 +144,8 @@ _Static_assert(__builtin_offsetof(struct cfw_mod, thin) == 3088 && sizeof(struct
                __builtin_offsetof(struct cfw_mod, jam) == 5184 && sizeof(struct jam) == 4116 &&
                __builtin_offsetof(struct cfw_mod, crush_st) == 9300 &&
                __builtin_offsetof(struct cfw_mod, local) == 9556 &&
-               sizeof(((struct cfw_mod *)0)->local[0]) == 84 && sizeof(struct cfw_mod) == 9892,
+               sizeof(((struct cfw_mod *)0)->local[0]) == 84 &&
+               __builtin_offsetof(struct cfw_mod, hand_voice) == 9892 && sizeof(struct cfw_mod) == 9900,
                "Update the TRG, preview allocation and Slicer overlap probes");
 
 static inline struct cfw_mod *peek(void)
@@ -172,6 +177,8 @@ void cfw_mod_touch(void)
 {
     struct cfw_mod *m = peek();
     if (m) {
+        if (m->ui.hand)
+            cfw_hand_end();
         if (!m->dirty)
             m->dirty = 1; /* more edits must not clear a persistent write failure */
         m->dirty_ms = fw_millis;
@@ -345,6 +352,13 @@ static s32 mod_of(const struct cfw_mod *m, u32 i, u32 t, s32 lo, s32 hi)
             s32 out = i < MT_START && (m->local[l].active & (1u << t)) ? m->local[l].out[t] : m->out[l];
             sum += (out >> 1) * (s32)m->s.l[l].depth / 100 * (s32)m->s.amt[l][t][i] / 100; /* 14 bits + sign */
         }
+    /* The selected source is guaranteed silent. Add it once per destination,
+     * outside the four-source sum even when all other tracks are saturated. */
+    u32 hand = m->ui.hand;
+    if (hand && ((hand >> 8) & 7) == t) {
+        u32 l = (hand >> 11) & 3;
+        sum += 16384 * (s32)(u8)hand / 100 * (s32)m->s.amt[l][t][i] / 100;
+    }
     return (s32)((s64)sum * range >> 14); /* (four LFOs x a 16-bit range: past 32 bits) */
 }
 
@@ -353,6 +367,35 @@ static void *target_of(const struct cfw_mod *m, u32 i, u32 t)
     if (tgt[i].sink == 0)
         return m->inst[t] ? VFN(m->inst[t], INST_VT_TARGET, void *, int)(m->inst[t], tgt[i].id) : 0;
     return m->mix[t] ? VFN(m->mix[t], MIX_VT_TARGET, void *, int, int)(m->mix[t], m->slot[t], tgt[i].id) : 0;
+}
+
+int cfw_hand_waiting(void)
+{
+    struct cfw_mod *m = peek();
+    return m && m->hand_voice;
+}
+
+/* A panel release can precede the next refresh of the playing buffer.
+ * Only remember the offset here. The foreground tick can restore it once
+ * the Sample voice is known to be current. Envelope targets are read-only. */
+void cfw_hand_end(void)
+{
+    struct cfw_mod *m = peek();
+    u32 hand = m ? m->ui.hand : 0;
+    if (!hand)
+        return;
+    u32 t = (hand >> 8) & 7, bit = 1u << t;
+    cfw_edit_lock();
+    m->ui.hand = 0;
+    if (m->s.amt[(hand >> 11) & 3][t][MT_NOTE] && (m->active[MT_NOTE] & bit)) {
+        if (m->last[MT_NOTE][t] != m->base[MT_NOTE][t]) {
+            m->hand_voice = (u32)m->inst[t];
+            m->hand_base = m->base[MT_NOTE][t];
+            m->hand_last = m->last[MT_NOTE][t];
+        }
+        m->active[MT_NOTE] &= (u8)~bit;
+    }
+    cfw_edit_unlock();
 }
 
 /* what the LFOs add to parameter i of track t right now, in its units (the home shows a track that need not be the
@@ -500,6 +543,10 @@ static void lfo_write(struct cfw_mod *m)
             u32 bit = 1u << t;
             u32 on = any_amt(m, t, i);
             if (!on && !(m->active[i] & bit))
+                continue;
+            /* The foreground may have published a returning voice before
+             * it could undo the HAND offset. Do not adopt it as an LFO base. */
+            if (i == MT_NOTE && m->hand_voice && m->hand_voice == (u32)m->inst[t])
                 continue;
             void *g = target_of(m, i, t);
             if (!g)
@@ -878,6 +925,8 @@ static int same_name(const char *a, const char *b)
 static void settings_set(struct cfw_mod *m, const struct mod_save *src)
 {
     cfw_edit_lock();
+    m->ui.hand = 0;
+    m->hand_voice = 0;
     if (src)
         cfw_copy(&m->s, src, sizeof *src);
     else
@@ -1020,6 +1069,24 @@ void cfw_mod_tick(void *app)
         m->ms = fw_millis;
     }
     cfw_thin_tick(&m->thin, (char *)app + APP_CTRL + CTRL_RND);
+    /* Resolve project ownership before a returning voice can consume a
+     * pending restore. A Save As keeps the same instruments. */
+    void *proj = PTR((char *)app + APP_PATMGR, PM_PROJECT);
+    int valid_project = cfw_ptr_ok(proj);
+    char *name = valid_project ? (char *)proj + PROJ_NAME : 0;
+    const char *path = valid_project ? (const char *)proj + PROJ_DIR : 0;
+    u32 len = 0;
+    while (name && len < PROJ_NAME_LEN && name[len])
+        len++;
+    int same = name && m->loaded && (len >= PROJ_NAME_LEN - 1 || (u8)name[PROJ_NAME_LEN - 1] == NAME_MARK) &&
+               same_name(m->name, name);
+    int ondisk = path && path[0] == '/' && path[1] != 0;
+    int carry = !same && m->loaded && ondisk && U32(proj, PROJ_OP) == OP_SAVE;
+    if (valid_project && !same && !carry) {
+        m->hand_voice = 0;
+        if (m->ui.hand)
+            cfw_hand_end();
+    }
     /* the voices */
     void *seq = PTR(app, APP_SEQ_PTR);
     int sq = cfw_ptr_ok(seq) && cfw_ptr_ok(*(void **)seq);
@@ -1030,14 +1097,14 @@ void cfw_mod_tick(void *app)
     for (u32 t = 0; t < MOD_TRACKS; t++) {
         void **ctx = buf ? (void **)(buf + BUF_CTX + t * BUF_TRACK_STRIDE) : 0;
         void *inst = ctx ? ctx[0] : 0, *mix = ctx ? ctx[1] : 0;
-        if (!cfw_ptr_ok(inst) || !cfw_ptr_ok(mix) || U32(inst, 0) != (u32)fw_inst_vt_sample) {
-            m->inst[t] = 0; /* never keep a voice the engine no longer has: the interrupt calls into it */
-            m->mix[t] = 0;
-            continue;
-        }
+        if (!cfw_ptr_ok(inst) || !cfw_ptr_ok(mix) || U32(inst, 0) != (u32)fw_inst_vt_sample)
+            inst = mix = 0;
+        if (m->ui.hand && ((m->ui.hand >> 8) & 7) == t && m->inst[t] != inst)
+            cfw_hand_end();
         m->inst[t] = inst;
         m->mix[t] = mix;
-        m->slot[t] = (u8)(u32)ctx[2];
+        if (inst)
+            m->slot[t] = (u8)(u32)ctx[2];
     }
     if (sq) { /* a new play from the start: phases that restart with it */
         u8 pl = VFN(seq, SEQ_VT_PLAYING, u8)(seq) & 1;
@@ -1049,8 +1116,11 @@ void cfw_mod_tick(void *app)
                     m->cyc[l] = 0;
                     cfw_edit_unlock();
                 }
-        if (!pl && m->playing)
+        if (!pl && m->playing) {
+            if (m->ui.hand)
+                cfw_hand_end();
             cfw_jam_stop();
+        }
         m->playing = pl;
     }
     /* the track of the last step pad touched */
@@ -1066,8 +1136,7 @@ void cfw_mod_tick(void *app)
     if (cfw_ram.view.wmode == WMODE_LFO && fu->focus)
         m->cur = (u8)cfw_first_track(fu->focus);
     /* rates */
-    void *proj = PTR((char *)app + APP_PATMGR, PM_PROJECT);
-    float bpm = cfw_ptr_ok(proj) ? AT(proj, PROJ_TEMPO, float) : 120.0f;
+    float bpm = valid_project ? AT(proj, PROJ_TEMPO, float) : 120.0f;
     if (!(bpm > 10.0f && bpm < 1000.0f))
         bpm = 120.0f;
     for (u32 l = 0; l < MOD_LFOS; l++) {
@@ -1083,6 +1152,18 @@ void cfw_mod_tick(void *app)
     /* nothing sounding: the interrupt doesn't run this; keep the LFOs moving for the screen (the time read under the
      * lock: the interrupt moves m->ms too) */
     cfw_edit_lock();
+    if (m->hand_voice) {
+        for (u32 t = 0; t < MOD_TRACKS; t++) {
+            if ((u32)m->inst[t] != m->hand_voice)
+                continue;
+            void *g = target_of(m, MT_NOTE, t);
+            if (g && AT(g, TG_CUR, s16) == m->hand_last)
+                fw_tgt_set(g, 1, m->hand_base);
+            m->active[MT_NOTE] &= (u8)~(1u << t);
+            m->hand_voice = 0;
+            break;
+        }
+    }
     u32 now = fw_millis, dt = now - m->ms;
     if (dt > 20) {
         m->ms = now;
@@ -1111,17 +1192,9 @@ void cfw_mod_tick(void *app)
      * starts with everything off and keeps no file until it is saved; Save As (stock's last file operation a save,
      * PROJ_OP) keeps the LFOs under the new name; Open loads that project's file (none = everything off). (User,
      * 2026-11-20: the LFOs stayed on in a new project.) */
-    if (cfw_ptr_ok(proj)) {
-        char *name = (char *)proj + PROJ_NAME;
-        const char *path = (const char *)proj + PROJ_DIR;
-        u32 len = 0;
-        while (len < PROJ_NAME_LEN && name[len])
-            len++;
-        int same = m->loaded && (len >= PROJ_NAME_LEN - 1 || (u8)name[PROJ_NAME_LEN - 1] == NAME_MARK) && same_name(m->name, name);
-        int ondisk = path[0] == '/' && path[1] != 0;
+    if (valid_project) {
         if (!same) {
             cfw_slicer_unlatch(); /* includes active pad readers, even on a project-wide pool reset */
-            int carry = m->loaded && ondisk && U32(proj, PROJ_OP) == OP_SAVE; /* Save As (or a new project's first save) */
             /* A saved project without settings may still be clean after boot.
              * Only Save As needs to resolve that uncertainty before choosing
              * whether to allow an update of an existing destination. */
