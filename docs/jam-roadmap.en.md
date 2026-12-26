@@ -36,7 +36,7 @@ B01 measurements cover all three profiles. Requests are alternatives. Never add 
 | Measured structure | Available | Requests to resolve before development |
 |---|---|---|
 | `jam` · A01 4,076, B01 4,116 of 4,120 | **4 bytes** | J57 adds 40 bytes. [Track offsets](jam-campagne.fr.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
-| Same `jam`, other requests | **The same 4 bytes** | J28a about 2 before gesture handling. J39 1, J41 at least 2, J66 2, J61 and J62 4 each, J29 4 before route tracking, J69 at least 5 before logs. J61 may also need an 8-byte mask. They cannot all fit. The experimental 16-byte saving needs fresh qualification. |
+| Same `jam`, other requests | **The same 4 bytes** | J28a about 2 before gesture handling. J39 1, J41 at least 2, J66 2, J61 and J62 4 each, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 may also need an 8-byte mask. They cannot all fit. The experimental 16-byte saving needs fresh qualification. |
 | `thin_state` · 2,088 inside modulation | No extra room proven | B02 p2 gives J58a exclusive use of both plans. J79a would need a 4-byte seed plus context outside Jam. J60a estimates 4 bytes for evolution outside Jam. Prove placement and coexistence before implementation. |
 | `cfw_mod` · 9,884 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
 | `cfw_state` · 232 of 256 | 24 raw bytes | No allocation. Check alignment and restart layout before moving anything. |
@@ -80,7 +80,7 @@ B01 measurements cover all three profiles. Requests are alternatives. Never add 
 | Pulses | One track and a playable template. Stack then Avoid against a frozen source grid. | Protect hits and rests. Editing the track cancels the preparation visibly. Manual Fill wins. |
 | Line and Cycles | Try Arch 7 with Skip 5 before adding Phrase presets. Try one degree per pass. | One Line configuration with a phase per track. Distinguish Hits, Grid and passes. Off restores the base. |
 | SLICES → PLACE | Pin the slices to keep before Shuffle. Fixed Sample still changes the dominant sound. | Back cancels, click applies. Shift + Back in Slicer restores cuts. At Home, Shift + Back then Shift + Perform undo and redo a sequence edit. |
-| Jam, Perform and Loop | All 48 MIDI pads retain their functions. Try mutes before Energy. J69a targets one complete monophonic track pass. | Release the last pad to exit the effect. For future capture, reject incomplete passes and confirm on an empty variation while stopped. |
+| Jam, Perform and Loop | All 48 MIDI pads retain their functions. Try mutes before Energy. J69a targets one complete monophonic track pass. | In Creative with a valid MIDI selection, release the last held pad. In stock Perform, watch for the selection prompt and tap a latched effect again, including Loop without a selection. For future capture, reject incomplete passes and confirm on an empty variation while stopped. |
 | Matrix and editors | Try one manual A/B source on Sample. Read one LFO at the onset for J77. | Back restores the latest base. Touching a knob can still edit a route. |
 | Variations | Follow Actions selects a section at a boundary. J70 weights the options. | Manual selection wins, empty destinations are skipped. |
 
