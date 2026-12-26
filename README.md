@@ -82,6 +82,7 @@ To develop the pattern, try [neighbour conditions](docs/jam-j16.en.md) or [Groov
 | J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) |
 | J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) |
 | J34 | [Check which loops fit at 170 BPM](docs/jam-j34.en.md) |
+| J59 and J74 | [Compare two Phrase tracks with different attack counts](docs/jam-j59.en.md) |
 | J32 | [Undo the last cut edit](docs/jam-j32.en.md) |
 | J31 | [Audition a slice before Play](docs/jam-j31.en.md) |
 | J25 | [Shuffle assigned slices](docs/jam-j25.en.md) |

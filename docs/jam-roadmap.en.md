@@ -20,7 +20,7 @@
 
 **Latest change.** [C05](jam-j61.en.md#c05-measurements) adds Pulse Avoid to [C04](jam-j28.en.md). All three C05 emulators passed the Avoid panel test, including pin conflicts, copy refusal and cancellation. Opening a project resets Avoid to Off. An indirect edit can leave the old preview active until the next adjustment.
 
-**In testing.** The [factory set campaign](jam-c02.en.md#factory-sets-and-panel-checks) passed 63 openings each on C02 and C03. C05 passed 15 focused emulator checks across all three profiles. The C04 and C05 factory campaigns are running. Separate builds test [automatic Vary changes](jam-j60.en.md) and [protect Redo on Save at 0%](jam-c0r.en.md).
+**Compatibility.** C02, C03, C04 and C05 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. C05 also passed 15 focused emulator checks. Separate builds test [automatic Vary changes](jam-j60.en.md) and [protect Redo on Save at 0%](jam-c0r.en.md).
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save at zero can discard Redo](jam-b2l.en.md). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -70,7 +70,7 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 | 7 | J60a | [Four manual rerolls](jam-gestures.en.md#compare-four-draws-by-hand) passed. The separate [Vary Run build](jam-j60.en.md) switched twice in playback and froze on all three emulators. Verify Save during integration. Preserve both reroll gestures. |
 | 8 | J65a | Pin the kick in PLACE. [B1S](jam-campagne.en.md#b1s) covers the panel. [B2S](jam-campagne.en.md#b2s) ran Shuffle and Vary together with direct calls. Both panel orders passed in the isolated emulator trial. Repeat them after integration and measure audio under load. |
 | 9 | J28a | [Shift can clear the row or reset note lengths](jam-gestures.en.md#check-the-target-before-turning-length). Check the [hold in Perform](jam-j28.en.md) and the first encoder movement after leaving the page. |
-| 10 | J72a → J59a | Arch 7 with Skip 5 passed on all three emulated B01 profiles. [Try the 35-hit period](jam-j17.en.md) on hardware before choosing two fixed Phrase presets. |
+| 10 | J72a → J59a | Arch 7 with Skip 5 passed on all three emulated B01 profiles. [Try the 35-hit period on two tracks](jam-j59.en.md) on hardware before choosing two fixed Phrase presets. |
 
 ### RAM check before each slice
 
@@ -193,7 +193,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J56 | P3 | Under study | 1 | L3 | Chain sections | `jam+hooks` | — | a · arbitrate at variation boundary | Two nonempty variations, manual wins |
 | [J57](slices/j57.en.md) | P1 | Prototype | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | Keep manual Fill available. Report release independently of the automatic pass. Test 15/16, Repeat and restart. | Manual priority, Stop and restart |
 | [J58](slices/j58.en.md) | P1 | Prototype | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | Select one row, choose Vary at the Type stop and turn Amount. Save only the published pitches. Check Jack, Undo and Redo. | Jack, Undo, Redo. Clear on exit |
-| [J59](slices/j59.en.md) | P1 | Under study | 3 | M2 | Keep a melody for this session | `jam` | MIDI | Compare repeatable five- or seven-hit Phrase presets. All MIDI shares settings, each track keeps its own phase. | Five values over sixteen, rest and resume |
+| [J59](slices/j59.en.md) | P1 | Under study | 3 | M2 | Keep a melody for this session | `jam` | MIDI | [Compare the existing shapes on two tracks](jam-j59.en.md) before choosing new Phrase presets. All MIDI shares settings and each track keeps its own phase. | Five values over sixteen, rest and resume |
 | [J60](jam-j60.en.md) | P1 | Prototype | 2 | M2 | Evolve a phrase in either bank | `rnd+thin` | J58a,J57a | The separate build changes the draw every four loops. Repeat the gesture to freeze. Verify exit and Save together with the other previews. | Four passes, freeze, return, no automatic Undo |
 | [J61](slices/j61.en.md) | P2 | Prototype | 2 | M2 | Make space for bass | `jam` | — | Pick the source in Jam and the target with Select. Reject self-links, stale sources and incompatible clocks. | Same with reversed order, preserve protections |
 | [J62](slices/j62.en.md) | P2 | Prototype | 2 | M2 | Build drum density gradually | `jam` | J22 | Choose Stack before play, then Shift + Track Length. Verify nested hits and protected rests in both directions. | Nested positions, rotation, protections |
@@ -208,7 +208,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J71 | P4 | Covered by existing controls | 1 | S1 | Regenerate one parameter | `rnd` | — | Use existing types, defer slides | Only selected field changes |
 | [J72](slices/j72.en.md) | P1 | Tested on all three emulated profiles | 2 | M2 | Offset pitch and accents | `jam` | MIDI | B01, three emulated profiles. [Arch 7 with Skip 5](jam-j17.en.md) in All MIDI over 211 hits. | Minimum period of 35, return on 211 |
 | J73 | P4 | Under study | 1 | L3 | Answer a human phrase | `midifx+jam` | J53 | a · silence after final Off, Call & Response | Human input interrupts reply without feedback |
-| J74 | P4 | Under study | 1 | M2 | Explore a two-axis contour | `jam` | J59 | a · 4 × 4 index in Line | Both axes simultaneous, single read |
+| J74 | P4 | Under study | 1 | M2 | Explore a two-axis contour | `jam` | J59 | Check a separate 4 × 4 clock. [Wrapping at 210 hits](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) would skip two positions. | Both axes simultaneous, single read |
 | J75 | P4 | Under study | 1 | M2 | Mutate a rhythm | `jam` | J62 | a · frozen mask and Pulses protections | 15 and 16 steps, reset to seed |
 | J76 | P3 | Under study | 1 | M3 | Answer an accent | `jam` | J51,J42b | a · positive delay on Echo voice, block recursion | One generation, silent at Stop |
 | [J77](slices/j77.en.md) | P2 | Under study | 2 | M2 | Use an LFO for pitch | `jam+mod` | MIDI | Sample one existing modulation LFO per attack. Compare timing with MIDI alone and with samples. Check shared Depth before admitting this mode. | Hold pitch and release correctly through modulation |

@@ -55,7 +55,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J56 | P3 | Follow Actions | Under study | Weight after four passes, ignore anything empty, priority to manual changes |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Prototype | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
 | J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C05 can still lose Redo](jam-b2l.en.md). A [separate Save trial](jam-c0r.en.md) protects both rows at 0% with the editor open. Save at home remains a risk. |
-| J59 | P1 | Déjà Vu in Line with J72 | Under study | [J59 design note](slices/j59.en.md) · Design reduced to reproducible sequences in Line. One configuration, separate positions per track. |
+| J59 | P1 | Déjà Vu in Line with J72 | Under study | [Two-track test](jam-j59.en.md) · The linked functions kept separate positions over 211 and 106 attacks. Listen on hardware before choosing new presets. |
 | J60 | P1 | Step Evolve in Vary | Prototype | [Design](slices/j60.en.md) · The separate [Vary Run trial](jam-j60.en.md) changes the draw every four loops. Verify Save and exit in the combined build. |
 | J61 | P2 | Rhythmic links in Pulses | Prototype | [Design](slices/j61.en.md) · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits. |
 | J62 | P2 | Stack and Fill Stack | Prototype | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
@@ -70,7 +70,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J71 | P4 | Acid per parameter | Absorbed | Check the existing Randomize types field by field. No dedicated menu |
 | J72 | P1 | Cycles of independent lengths | Tested on all three profiles | [J72 design note](slices/j72.en.md) · [Arch 7 and Skip 5 in Line](#j72a) realign every 35 onsets. The creation of free lengths remains to be studied. |
 | J73 | P4 | Response to an incoming MIDI phrase | Under study | Wait for silence after the note ends, interrupt the response when human playing returns and exclude any MIDI feedback |
-| J74 | P4 | 4 × 4 Cartesian path | Under study | Cross two divisions of the same clock. At the same instant, change both coordinates before a single read. Stop returns to the origin |
+| J74 | P4 | 4 × 4 Cartesian path | Under study | [Clock constraints](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) · The existing 210-hit counter cannot drive all sixteen positions continuously. Check both axes and Stop. |
 | J75 | P4 | Rhythmic cellular automaton | Under study | Advance one generation at a time over 15 and 16 steps, with protections. Check the return to the seed and that nothing changes outside the length |
 | J76 | P3 | Ripple · response to an accent | Under study | A strong onset can produce a delayed response. Forbid any retrigger by this response, test a full queue and Stop |
 | J77 | P2 | Melody derived from an LFO | Under study | [J77 design note](slices/j77.en.md) · Study limited to one reading per onset. The rate in MIDI-only use remains to be qualified. |
