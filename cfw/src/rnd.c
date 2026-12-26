@@ -82,7 +82,6 @@ static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {
                                {SP_NOTE, SP_NOTE}, {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}, {255, 255}};
 
 struct sel1 { /* a track of the selection */
-    void *trk;
     u8 *st0;  /* its step 0 */
     u32 t, m[2]; /* its selected steps */
 };
@@ -98,16 +97,13 @@ static int pick(void *rnd, u8 *pv, u32 t, u32 only, struct sel1 *q)
             if ((u32)pr[2 * i + 1] == only)
                 break;
         }
-    q->trk = q->m[0] | q->m[1] ? VFN(pv, PV_VT_TRACK, void *, int)(pv, (int)t) : 0;
-    return cfw_ptr_ok(q->trk);
+    return (q->m[0] | q->m[1]) != 0;
 }
 static void *trig(const struct sel1 *q, u32 s) /* step s, 0 if it is no selected trig */
 {
     void *p = q->st0 + s * BUF_STEP_SIZE;
     return (q->m[s >> 5] >> (s & 31) & 1) && cfw_step_on(p) ? p : 0;
 }
-/* Read only from a step. At the same vtable offset a track returns
- * the speed numerator and never writes an output parameter. */
 static void draws(void *rnd, u32 t, u32 s, u32 *d)
 {
     u32 x = U32(rnd, RND_SEED) ^ (t * NUM_STEPS + s + 1) * 2654435761u;
@@ -333,37 +329,38 @@ static void invert(const struct sel1 *q, u32 amount, u32 last, s32 *preview)
 /* trig s's new value of parameter id (v: now) at a %: its own three draws, so the others don't move it */
 static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32 v)
 {
-    void *st = trig(q, s), *p;
+    void *st = trig(q, s);
     s16 lo = 0, hi = 0, w;
     s32 n = -1, r = 1 + (s32)a / 25;
     u32 d[3], k = 0, i = 0, j;
-    if (!st)
+    if (!st || (id == SP_NOTE && !sounding(q, st, &w)))
         return v;
-    if (x == T_WALK) { /* each note a small step from the last (up to 1 + amount / 25 semitones) */
-        for (j = 0; j <= s; j++)
-            if ((p = trig(q, j)) && cfw_param(p, id, &w)) {
-                draws(rnd, q->t, j, d);
-                VFN(p, STEP_VT_RANGE, void, int, s16 *, s16 *)(p, (int)id, &lo, &hi);
-                n = n < 0 ? w : n + (s32)below(d[1], (u32)(2 * r + 1)) - r;
-                n = n < lo ? lo : n > hi ? hi : n;
-            }
-        return n < 0 ? v : n;
-    }
     if (x == T_MIRROR) { /* the notes backwards, as far in as the amount says */
         for (j = 0; j < NUM_STEPS; j++)
-            if (trig(q, j))
+            if (sounding(q, trig(q, j), &w))
                 i += j < s, k++;
         j = k - 1 - i; /* (the partner) */
         if ((i < j ? i : j) >= (k / 2 * a + 99) / 100)
             return v;
         /* Bound the second pass even if the partner disappears between reads. */
         for (k = 0; k < NUM_STEPS; k++)
-            if ((p = trig(q, k)) && !j--)
-                return cfw_param(p, id, &w) ? w : v;
+            if (sounding(q, trig(q, k), &w) && !j--)
+                return w;
         return v;
     }
-    draws(rnd, q->t, s, d);
     VFN(st, STEP_VT_RANGE, void, int, s16 *, s16 *)(st, (int)id, &lo, &hi);
+    if (id == SP_NOTE && q->t >= MOD_TRACKS && lo < 12)
+        lo = 12; /* zero is MIDI No Note */
+    if (x == T_WALK) { /* each note a small step from the last (up to 1 + amount / 25 semitones) */
+        for (j = 0; j <= s; j++)
+            if (sounding(q, trig(q, j), &w)) {
+                draws(rnd, q->t, j, d);
+                n = n < 0 ? w : n + (s32)below(d[1], (u32)(2 * r + 1)) - r;
+                n = n < lo ? lo : n > hi ? hi : n;
+            }
+        return n < 0 ? v : n;
+    }
+    draws(rnd, q->t, s, d);
     int hit = below(d[0], 100) < a;
     if (x == T_GATE_LOOP || x == T_VEL_LOOP) {
         if (!a || q->t < MOD_TRACKS || v <= 0 || !sounding(q, st, &w))
@@ -396,8 +393,6 @@ static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32
         if (!a || (U8(st, STEP_MASK + 3) & (MASK_CXTL >> 24)))
             return v;
         if (x != T_LENGTH) {
-            if (q->t >= MOD_TRACKS && lo < 12)
-                lo = 12;
             if (!hit || v < lo || v > hi)
                 return v;
             if (x == T_SCALE || x == T_SCALE_PLUS)
@@ -464,6 +459,9 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
         return id == SP_NOTE && cfw_vary_live(rnd, st, v);
     if (x >= T_N || (x >= T_THIN && x <= T_SCAT) || (ids[x][0] != id && ids[x][1] != id) || !cfw_ptr_ok(pv))
         return 0;
+    u32 amount = percent(rnd);
+    if (!amount) /* Save ignores sub-percent residue that displays as zero. */
+        return 0;
     off = (u32)((u8 *)st - pv - BUF_STEP0), t = off / BUF_TRACK_STRIDE, off = off % BUF_TRACK_STRIDE / BUF_STEP_SIZE;
     /* These modes use other selected notes on the same row. The range
      * check on x above also bounds the shift for the stock type. */
@@ -477,13 +475,13 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
     if (needs_value(id) && !cfw_param(st, id, &current))
         return 0;
     if (v && x == T_DEGREES)
-        degrees(rnd, &q, percent(rnd), off, v);
+        degrees(rnd, &q, amount, off, v);
     else if (v && x == T_INVERT)
-        invert(&q, percent(rnd), off, v);
+        invert(&q, amount, off, v);
     else if (v && x == T_REPLY)
-        respond(rnd, &q, percent(rnd), off, v);
+        respond(rnd, &q, amount, off, v);
     else if (v)
-        *v = val(rnd, &q, x, percent(rnd), off, id, *v);
+        *v = val(rnd, &q, x, amount, off, id, *v);
     return 1;
 }
 /* ... the action it gives this step, -1 none. Every parameter read of a trig asks (the action's changes are in them), all

@@ -85,7 +85,7 @@ def run(ppf, work):
         assert stream and tail == stream + 0xC0000 - 256
         voices = v.r32(stream + 64)
         end = v.r32(voices + 7 * 32 + 28) + 16384 * 2
-        assert tail - end == 23352
+        assert tail - end == 6840
         print('Mono streaming reserve', hex(stream), hex(end), hex(tail), flush=True)
     before = row(), settings()
 

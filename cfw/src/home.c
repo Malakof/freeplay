@@ -81,30 +81,21 @@ void *cfw_pad_step(void *app, u32 pad)
     return s < NUM_STEPS ? cfw_app_step(app, (int)t, (int)s) : 0;
 }
 
-/* one waveform column: the lowest and highest sample of frames [a, b) (at most ~48 read), in 8 bits */
-#if defined(BEAT_SLICER) && ST_MAXCH > 1
-__attribute__((noinline))
-#else
-__attribute__((always_inline))
-#endif
-static void pcm_col(const s16 *x, u32 n, u32 a, u32 b, s8 *o)
+/* one waveform column: both channels' lowest and highest sample of frames [a, b) (at most ~48 read each), in 8 bits */
+__attribute__((noinline)) static void mm_col(const struct sample *sm, u32 a, u32 b, s8 *o)
 {
+    if (cfw_st_minmax(sm->ch[0], a, b, o)) /* streamed past the pool's start: its waveform parts */
+        return;
     u32 step = (b - a) / 48 + 1;
     s32 lo = 0, hi = 0;
-    for (u32 i = a; i < b && i < n; i += step) {
-        s32 v = x[i] >> 8;
-        lo = v < lo ? v : lo;
-        hi = v > hi ? v : hi;
-    }
+    for (u32 c = 0; c < ST_MAXCH; c++) /* mono uses the same plane twice on Play+ */
+        for (u32 i = a; i < b && i < sm->frames; i += step) {
+            s32 v = sm->ch[c][i] >> 8;
+            lo = v < lo ? v : lo;
+            hi = v > hi ? v : hi;
+        }
     o[0] = (s8)(lo < -127 ? -127 : lo);
     o[1] = (s8)(hi > 127 ? 127 : hi);
-}
-
-__attribute__((noinline)) static void mm_col(const s16 *x, u32 n, u32 a, u32 b, s8 *o)
-{
-    if (cfw_st_minmax(x, a, b, o)) /* streamed past the pool's start: its waveform parts */
-        return;
-    pcm_col(x, n, a, b, o);
 }
 
 static void wave_for(struct home *h, const struct sample *smp, s32 si, s16 a, s16 z)
@@ -123,7 +114,7 @@ static void wave_for(struct home *h, const struct sample *smp, s32 si, s16 a, s1
         f1 = f0 + WAVE_W < n ? f0 + WAVE_W : n;
     u32 span = f1 > f0 ? f1 - f0 : 1;
     for (u32 c = 0; c < WAVE_W; c++)
-        mm_col(x, n, f0 + span * c / WAVE_W, f0 + span * (c + 1) / WAVE_W, h->mm + 2 * c);
+        mm_col(smp, f0 + span * c / WAVE_W, f0 + span * (c + 1) / WAVE_W, h->mm + 2 * c);
 }
 
 static void waveform(struct home *h) { wave_for(h, &h->smp, h->lo[SP_SAMPLE], h->lo[SP_START], h->hi[SP_END]); }
@@ -547,24 +538,10 @@ void cfw_home_wave_cols(const struct sample *sm, u32 v0, u32 sp, int x0, int y0,
     if (x1 <= x0 || !sp)
         return;
     w = w > SW_MAX ? SW_MAX : w;
-#if defined(BEAT_SLICER) && ST_MAXCH > 1
-    /* Right-only hits must be visible at their cuts. Streamed peaks are keyed by channel 0. */
-    int stereo = sm->channels == 2 && sm->ch[1] != sm->ch[0] && cfw_beat_resident(sm);
-#endif
     u32 g0 = v0 * w / sp;
     for (u32 c = 0; c < w; c++) {
         u32 g = g0 + c, fa = (u32)(((u64)(g * sp * 16u / w) * n) >> 19), fb = (u32)(((u64)((g + 1) * sp * 16u / w) * n) >> 19);
-        mm_col(sm->ch[0], n, fa, fb > fa ? fb : fa + 1, mm + 2 * c);
-#if defined(BEAT_SLICER) && ST_MAXCH > 1
-        if (stereo) {
-            s8 right[2], *col = mm + 2 * c;
-            pcm_col(sm->ch[1], n, fa, fb > fa ? fb : fa + 1, right);
-            if (right[0] < col[0])
-                col[0] = right[0];
-            if (right[1] > col[1])
-                col[1] = right[1];
-        }
-#endif
+        mm_col(sm, fa, fb > fa ? fb : fa + 1, mm + 2 * c);
     }
     s32 ca = xa - x0, cb = xb - x0;
     ca = ca < 0 ? 0 : ca > (s32)w ? (s32)w : ca;

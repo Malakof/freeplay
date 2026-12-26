@@ -89,7 +89,7 @@ def main():
         return Image.open(p).convert('L').resize((320, 240))
 
     from vdev_sliceview import link_symbol
-    version = os.environ.get('VPLAY_EXPECT_VERSION', '1.0.2-C23')
+    version = os.environ.get('VPLAY_EXPECT_VERSION', '1.0.2-C24')
     base = '1.3.0' if vp.profile['name'].startswith('playplus') else '1.6.0'
     label = f'FreePlay Jam {version.split("-")[-1]}  {base}'
     ptr = link_symbol(a.ppf, 'cfw_version')

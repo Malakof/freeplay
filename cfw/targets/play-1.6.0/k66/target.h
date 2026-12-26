@@ -6,6 +6,7 @@
 #define TARGET_H
 #include "../play160.h"
 
+#define CFW_SCANNER_OFFSET (-0xb84) /* input scanner relative to the display manager */
 #define MIDI_EXPIRY_RETURN 0x4b244u /* PC after the gate queue calls device slot 0 */
 #define CFW_BASE_VERSION "1.6.0"
 

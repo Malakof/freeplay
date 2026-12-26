@@ -21,7 +21,8 @@ from vdev_length import JACK
 
 
 ORIGINAL = ((60, 0, 67, 64), (12, 127, 61, 64), (66, 64, 67, None), (66, 64, 67, 62))
-STORED = ((64, 67, 0, 60), (64, 61, 127, 12), (66, 67, 64, None), (62, 67, 64, 66))
+C05 = ((64, 67, 0, 60), (64, 61, 127, 12), (66, 67, 64, None), (62, 67, 64, 66))
+STORED = ((64, 0, 67, 60), (64, 61, 127, 12), (67, 64, 66, None), (62, 67, 64, 66))
 
 
 def digest(path):
@@ -98,10 +99,13 @@ def run(ppf, work):
     s.knob(9, 4 if walk else 6, after_ms=155)
     s.tap(0, after_ms=95)
     s.knob(9, 100, after_ms=185)
-    play('preview', None if walk else STORED)
+    expected = C05 if before else STORED
+    play('preview', None if walk else expected)
     assert notes() == ORIGINAL and selection() == selected
     s.tap(4, hold_ms=35, after_ms=145)
-    stored = notes() if walk else STORED
+    stored = notes() if walk else expected
+    if not before:
+        assert stored[0][1] == 0
     assert stored != ORIGINAL and stored[2][3] is None
     assert notes() == stored and d.is_on(10, 3) and not v.r32(d.ctrl+0x190)
     play('saved', stored)

@@ -8,6 +8,7 @@ Memory-backed reads encode the source position in each frame. A reader stub samp
 from pathlib import Path
 import struct
 import sys
+from vdev_stream import ENT0, ENT
 from test_j36_stream import Probe, PLUS, RT, K66, A, RING, HEAD, BLOCK, step
 
 N = 20
@@ -17,13 +18,13 @@ def run(root, profile):
     p = Probe(root, profile)
     e, b = p.e, p.b
     st, rd, v, ring, win, h, base, rdmem, runs = [
-        e.alloc(n) for n in (166000, 8 * 256, 256, 8 * RING * 2, 65536, 2 * HEAD * 2 * 48 + 48 * 8, 2, 0x4800, 8)
+        e.alloc(n) for n in (ENT0 + 255 * ENT + 16, 8 * 256, 256, 8 * RING * 2, 65536, 2 * HEAD * 2 * 48 + 48 * 8, 2, 0x4800, 8)
     ]
     app = b.sym('fw_app_obj') + b.APP_ENGINE + 4
     e.w32(b.sym('cfw_ram') + 160, st)
     e.w32(st, 0x5354524D)
     e.write(st + 60, struct.pack('<IIIII', rdmem, v, win, h, runs))
-    e.write(st + 164, struct.pack('<IIIIBBH', 0x100000, 32768, base, 0, 1, 1, 1))
+    e.write(st + ENT0, struct.pack('<IIIIBBH', 0x100000, 32768, base, 0, 1, 1, 1))
     e.write(runs, struct.pack('<II', 128, 4096))
     e.write(h, b'\xff' * (2 * HEAD * 2 * 48 + 48 * 8))
     e.w8(b.sym('fw_fatfs'), 1)

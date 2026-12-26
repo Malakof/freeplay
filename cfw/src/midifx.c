@@ -752,11 +752,13 @@ static void roll(const struct mfx *x, u32 ch, u32 c, u32 fx, int x0, int y0, int
 {
     static const u8 demo[3] = {0, 4, 7};
     const struct arp *a = arp_of(x, ch);
-    u32 on = c >> fx & 1, n = a ? a->n : 3, lo = a && !fx ? a->note[0] : 60, cw = (u32)(x1 - x0 - 4) / 16;
+    /* Read the count once after lookup. A release interrupt can empty the slot. */
+    u32 n = a ? *(const volatile u8 *)&a->n : 0;
+    if (!n || n > HELD)
+        a = 0, n = 3;
+    u32 on = c >> fx & 1, lo = a && !fx ? a->note[0] : 60, cw = (u32)(x1 - x0 - 4) / 16;
     int sc = fx ? 1 : (int)fld(c, ARP_OCT) + 1; /* (the held notes on the steps' scale, both kept in the box) */
 #define ROLL_Y(nt) ({ int y_ = y1 - 8 - (int)((nt) - lo) * 3 / sc; y_ < y0 + 4 ? y0 + 4 : y_ > y1 - 4 ? y1 - 4 : y_; })
-    if (!n || n > HELD) /* the last note can disappear between arp_of() and the read above */
-        return;
     for (u32 i = 0; i < n && !fx; i++) {
         int y = ROLL_Y(a ? a->note[i] : 60 + demo[i]);
         ui_rect(UI_GRID, x0 + 2, y, x1 - 2, y + 2, 1);

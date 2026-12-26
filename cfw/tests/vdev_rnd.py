@@ -68,12 +68,12 @@ def snapshot(ids):
     return [[d.param(0, c, i) for i in ids] for c in STEPS]
 
 
-def heard(c, pid, v):
+def heard(c, pid, v, track=0):
     """parameter pid of step c as the sequencer reads it (value v), through the randomizer's modulator (its vtable slot 0:
     the live preview while the amount is up)"""
     from unicorn.arm_const import UC_ARM_REG_SP
     vp.w32((vp.mu.reg_read(UC_ARM_REG_SP) - 0x80) & ~7, 0)  # its fifth argument (call_fn's stack): no action passed
-    r = vp.call_fn(vp.r32(vp.r32(rnd)), rnd, d.step(0, c), pid, v)
+    r = vp.call_fn(vp.r32(vp.r32(rnd)), rnd, d.step(track, c), pid, v)
     return struct.unpack('<i', struct.pack('<I', r & 0xffffffff))[0]
 
 
@@ -98,6 +98,12 @@ for x, nm in enumerate(names):
             st = d.step(0, c)
             vp.call_fn(d.vfn(st, 0x10), st, 6, 48 + j)
     before = snapshot(PIDS[x])
+    if x == 0:
+        vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 0.004))
+        quiet = [[heard(c, 6, n)] for c, (n,) in zip(STEPS, before)]
+        vp.call_fn(apply, rnd, pv)
+        check('Walk rounded to zero leaves both preview and Save alone',
+              quiet == before == snapshot(PIDS[x]), str((before, quiet)))
     vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 1.0))
     base = [[as_read(c, i) for i in ALL] for c in STEPS]
     prev = [[heard(c, i, b) for i, b in zip(ALL, bs)] for c, bs in zip(STEPS, base)]
@@ -155,5 +161,64 @@ for pct, n in [(50, 2), (100, 7)]:
 vp.call_fn(apply, rnd, pv)
 after = [c for c in STEPS if not d.is_on(0, c)]
 check('sample Apply matches the last preview', after == silent, str(after))
+
+# Upstream 1.0.4 issues 9 and 12. Restore the sample hits removed by Thin Out.
+vp.w32(pairs + 0x800, 0)
+for c in after:
+    s.pad(0, c, hold_ms=40, after_ms=60)
+vp.inputs.button(BTN_SHIFT, 0)
+s.run_ms(50)
+s.tap(2, after_ms=200)
+vp.inputs.button(BTN_SHIFT, 1)
+s.run_ms(200)
+for c in STEPS:
+    s.pad(0, c, hold_ms=40, after_ms=60)
+pv = vp.r32(d.sel + 0x5c)
+for t, top in ((0, 119), (8, 127)):
+    check(f'track {t + 1} has eight hits', all(d.is_on(t, c) for c in STEPS))
+    for x in (0, 1, 2):
+        if not t:
+            notes = [115, 119, 3, 0, 60, 60, 108, 12]
+        elif x == 0:
+            notes = [0, 13, 0, 12, 60, 60, 13, 23]  # Walk must start on the second hit.
+        else:
+            notes = [115, 127, 0, 12, 60, 60, 13, 23]
+        vp.call_fn(step, rnd, 40)
+        last = vp.r32(rnd + 0xc)
+        vp.call_fn(step, rnd, -40)
+        vp.call_fn(step, rnd, last + x + 1)
+        pairs = vp.r32(vp.r32(rnd + 4) + 4)
+        for j, c in enumerate(STEPS):
+            vp.mu.mem_write(pairs + 2 * j, bytes([t, c]))
+        vp.w32(pairs + 0x800, len(STEPS))
+        bad, seen = [], set()
+        for seed in range(1, 9):
+            for j, c in enumerate(STEPS):
+                st = d.step(t, c)
+                vp.call_fn(d.vfn(st, 0x10), st, 6, notes[j])
+            lock = d.step(t, STEPS[4]) + 0x29   # step mask + 3, lock-only trig
+            vp.mu.mem_write(lock, bytes([vp.mu.mem_read(lock, 1)[0] | 0x10]))
+            own = d.step(t, STEPS[5]) + 0x26    # missing Note parameter
+            vp.mu.mem_write(own, bytes([vp.mu.mem_read(own, 1)[0] & ~0x40]))
+            vp.w32(rnd + 0x10, seed)
+            vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 1.0))
+            prev = [heard(c, 6, n, t) for c, n in zip(STEPS, notes)]
+            vp.call_fn(apply, rnd, pv)
+            now = [d.param(t, c, 6) for c in STEPS]
+            kept = now[5] is None and prev[5] == notes[5]
+            now[5] = notes[5]
+            mute = {4, 5} | {j for j, note in enumerate(notes) if t and not note}
+            play = [j for j in range(len(STEPS)) if j not in mute]
+            if (not kept or prev != now or any(now[j] != notes[j] for j in mute)
+                    or any(now[j] is None or not (12 if t else 0) <= now[j] <= top for j in play)
+                    or (x == 0 and now[play[0]] != notes[play[0]])
+                    or (x == 0 and any(abs(now[b] - now[a]) > 5 for a, b in zip(play, play[1:])))
+                    or (x == 1 and any(abs(now[j] - notes[j]) != 12 for j in play))
+                    or (x == 2 and [now[j] for j in play] != [notes[j] for j in play][::-1])):
+                bad.append((seed, notes, prev, now))
+            seen.add(tuple(now))
+        check(f'{names[x]}, track {t + 1}: no note and lock-only hits untouched, preview matches Save' +
+              (', exactly an octave' if x == 1 else ''), not bad and (x == 2 or len(seen) > 1), str(bad[:2]))
+        vp.w32(pairs + 0x800, 0)
 print(f'{sum(res)}/{len(res)} passed')
 sys.exit(0 if all(res) else 1)

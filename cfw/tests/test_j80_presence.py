@@ -12,10 +12,14 @@ from pathlib import Path
 from test_j23_lfo import Probe, PLUS, RT, K66, SIZE
 
 
-def expected(notes, count):
+def expected(notes, bank, half, before):
+    # C05 paired physical positions, including No Note and missing locks.
+    # C24 pairs only pitched hits. Sample note zero is still a valid pitch.
+    play = [i for i, n in enumerate(notes) if before or (n is not None and (not bank or n >= 12))]
+    pairs = len(play) // 2
     result = list(notes)
-    for i in range(count):
-        j = len(notes)-1-i
+    for k in range((pairs + 1) // 2 if half else pairs):
+        i, j = play[k], play[-1-k]
         if notes[i] is not None and notes[j] is not None:
             result[i], result[j] = notes[j], notes[i]
     return tuple(result)
@@ -110,6 +114,8 @@ def check(root, profile, before, modes=False, old=False, seeds=16):
                             p.call('cfw_rnd_apply', rnd, buf)
                             got = [e.r8(st+4) for st in cells]
                             assert got == want, (name, bank, seed, mask, got, want)
+                            if bank and not old:
+                                assert all(got[i] == 0 for i in range(4) if mask >> i & 1 and not notes[i])
                             changed += any(v != 255 and v != notes[i] for i, v in enumerate(got))
                             calls += 1
                 assert changed, name
@@ -137,7 +143,7 @@ def check(root, profile, before, modes=False, old=False, seeds=16):
                     e.w32(st+b.STEP_MASK, (1 << 31) | ((n is not None) << b.SP_NOTE))
                 source = read(first, width*b.BUF_STEP_SIZE)
                 for amount, count in ((0x3f000000, 1), (0x3f800000, 2)):
-                    want = expected(notes, count)
+                    want = expected(notes, bank, amount == 0x3f000000, before)
                     e.w32(rnd+b.RND_AMOUNT, amount)
                     for i, (st, note) in enumerate(zip(cells, notes)):
                         e.w32(out, 47 if note is None else note)

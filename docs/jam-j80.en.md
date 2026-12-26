@@ -27,11 +27,12 @@ resets Amount. To reverse it again, leave the same hits selected, turn
 back to 100% and press Save. With both passes at 100%, the original
 pitch order returns.
 
-An explicit MIDI **No Note** value moves with its pair. If a hit has no
-Note parameter at all, its pair stays unchanged. For example, on a row
-with 66, 64, 67 and a fourth hit missing its Note parameter, you hear
-66, 67, 64 in the preview and after Save. This distinction matters when
-a step carries other data.
+**From C24**, Mirror pairs only the selected hits that carry a pitch.
+MIDI **No Note**, lock-only steps and hits with a missing Note parameter
+stay in place and do not count towards a pair. For example, a row with
+66, 64, 67 and a fourth hit missing its Note parameter becomes 67, 64, 66
+and the unchanged fourth hit at 100%. The preview and Save use the same
+pairs. On a Sample track, zero is a valid pitch and takes part.
 
 **Mirror** reverses pitch order. It does not reflect intervals around
 a chosen pitch. [Hits Mirror](jam-j21.en.md) changes offsets during Fill.
@@ -53,7 +54,7 @@ Hardware listening remains open.
 
 Select four active steps. Give the first three pitches and leave the last one without a Note parameter. In **Melodic Walk**, listen for three attacks on this row. Press **Save** and replay it. Before C12 the preview could add a fourth note that Save would skip.
 
-A step with **No Note** explicitly stored is different. Walk can treat that value as a pitch, play it or start a line too low to hear. Check the preview before saving a row that carries controller data.
+C12 through C23 could treat an explicit MIDI **No Note** as a pitch. C24 skips it in Melodic Walk, Mirror and Octave Jump. Melodic Walk starts at the first sounding pitch and keeps MIDI notes in range. Octave Jump tries the other direction at a boundary so an octave stays twelve semitones.
 
 The [linked tests](../cfw/tests/test_j80_presence.py) with `--all-notes` cover 21,504 combinations across both banks and the three profiles. They check Melodic Walk, Octave Jump, Mirror, Scale Walk, In Scale+, In Scale and Call & Response. A missing Note stays missing. The [virtual Jack test](../cfw/tests/vdev_j80_absent.py) checks Mirror and, with `--walk`, Melodic Walk. It exercises MIDI playback only.
 

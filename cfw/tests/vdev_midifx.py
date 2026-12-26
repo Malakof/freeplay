@@ -223,20 +223,32 @@ def main():
     on = [x for x in sent if x[1] == 4]
     check('a trig on a MIDI track is echoed', len(on) >= 2 and len({x[3] for x in on}) >= 2, str(on[:5]))
 
-    if not PLAY:
-        # Stop via the actual transport, before the first repeat. Observe past the last
-        # scheduled Off, including the case where a new note would share its pitch.
-        s.run_ms(1700)
+    # Upstream 1.0.4 issues 5, 7 and 11. Stop before and during the first repeat.
+    s.run_ms(1700)
+    for wait in (60, 420):
         sent.clear()
         jack_cc.clear()
-        s.tap(BTN_PLAY, hold_ms=40, after_ms=100)
+        s.tap(BTN_PLAY, hold_ms=40, after_ms=wait)
         s.tap(BTN_PLAY, hold_ms=40, after_ms=1850)
-        end = next((i for ch, i in jack_cc if not ch), None)
-        check('Stop forwards Jack CC123 after the original note', end is not None and
-              any(x[1] == 4 for x in sent[:end]), str((jack_cc, sent)))
-        check('Stop cancels the four pending Ons and their Offs', end is not None and
-              not [x for x in sent[end:] if x[2] == 0], str(sent[end:]))
+        end = [i for ch, i in jack_cc if not ch]
+        ons = [x[3] for x in sent if x[1] == 4 and not x[2]]
+        offs = [x[3] for x in sent if x[1] == 5 and not x[2]]
+        check(f'Stop at {wait} ms forwards CC123 and ends the notes on Jack 1',
+              len(end) == 1 and len(ons) == (2 if wait == 420 else 1)
+              and set(ons) == set(offs) and len(ons) <= len(offs)
+              and not [x for x in sent[end[0]:] if not x[2] and (x[1] == 4 or x[3] != ons[0])],
+              str((jack_cc, sent)))
+    sent.clear()
+    s.tap(BTN_PLAY, hold_ms=40, after_ms=60)
+    s.tap(BTN_PLAY, hold_ms=40, after_ms=20)
+    n0 = len(sent)
+    s.tap(BTN_PLAY, hold_ms=40, after_ms=700)
+    again = [x[3] for x in sent[n0:] if x[1] == 4]
+    s.tap(BTN_PLAY, hold_ms=40, after_ms=300)
+    check('Play again at once: no repeat from the first run',
+          len(again) >= 2 and len(set(again[:3])) == len(again[:3]), str(sent))
 
+    if not PLAY:
         # Same channel on two outputs, and a second channel on the first output.
         usb = next((r0 + i for i in range(0, len(m) - 3, 4)
                     if struct.unpack_from('<I', m, i)[0] == USB_VT), None)
@@ -283,6 +295,84 @@ def main():
             check('USB CC123 ends the sounding arp and clears held notes',
                   [(x[0], x[6]) for x in usb_out if x[0] in (4, 5, 6)] == [(5, 67), (6, 123)], str(usb_out[:8]))
 
+    # the arp on channel 1: two notes of one pitch, one let go
+    ms = vp.call_fn(sym['cfw_mod_save_data'] | 1)
+    vp.w32(ms + 588, arp_on_cfg)
+    s.run_ms(300)
+    note(0, 60, 100), note(0, 60, 100)
+    s.run_ms(300)
+    note(0, 60, 0, on=False)
+    del sent[:]
+    s.run_ms(400)
+    n1 = sum(1 for x in sent if x[1] == 4)
+    note(0, 60, 0, on=False)
+    s.run_ms(50)
+    del sent[:]
+    s.run_ms(400)
+    check('two notes of a pitch: one let go, the arp plays on; both: it stops', n1 >= 3 and not sent, f'{n1} {sent}')
+
+    # Stop, then a new arp on another key: the first run's late note off (its trig's gate) leaves the arp's own note alone
+    vp.w32(ms + 588, arp_on_cfg & ~(3 << 7) | 1 << 7)        # 2 octaves: 36 plays 36, 48
+    note(0, 48, 100)
+    s.run_ms(300)
+    vp.mu.mem_write(SCRATCH, struct.pack('<IBBBB', 6, 0, 0, 123, 0))
+    vp.call_fn(sym['cfw_midi_jack'] | 1, dev, SCRATCH)
+    del sent[:]
+    note(0, 36, 100)
+    n = 0
+    while n < 400 and not (sent and sent[-1][1] == 4 and sent[-1][3] == 48):
+        s.run_ms(3)
+        n += 1
+    t48 = sent[-1][0] if sent else 0
+    del sent[:]
+    note(0, 48, 0, on=False)
+    late = list(sent)
+    s.run_ms(100)  # 60% of 1/16 at 120 BPM. Stop before the next gate.
+    ended = [x for x in sent if x[1] == 5 and x[3] == 48]
+    check('J42 defers a late release to the new arp gate and sends both Offs',
+          n < 400 and not late and sent == ended and len(ended) == 2 and ended[0][0] == ended[1][0]
+          and abs(ended[0][0] - t48 - 3307) <= 128, f'{n} {t48} {late} {sent}')
+    note(0, 36, 0, on=False)
+    s.run_ms(50)
+    vp.w32(ms + 588, arp_on_cfg)
+
+    # the editor's picture while the interrupt lets the last note go: the arp's count reads 0 after its first read
+    from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
+    from unicorn import arm_const
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_ARM, capstone.CS_MODE_THUMB | capstone.CS_MODE_MCLASS)
+    note(0, 60, 100)
+    s.run_ms(100)
+    mx = vp.r32(ram + MFX_PTR)
+    arps = mx + 28
+    a0 = next(a for a in range(arps, arps + 4 * 36, 36) if vp.mu.mem_read(a + 1, 1)[0])
+    reads, zero = [0], []
+
+    def rd(mu, acc, addr, size, val, _):
+        reads[0] += 1
+        if reads[0] == 2:
+            mu.mem_write(a0 + 1, b'\0')
+
+    def code(mu, addr, size, _):
+        if size == 4 and mu.mem_read(addr, 2)[1] == 0xfb and mu.mem_read(addr, 2)[0] & 0xd0 == 0x90:
+            i = next(md.disasm(bytes(mu.mem_read(addr, 4)), addr), None)
+            if i and i.mnemonic in ('udiv', 'sdiv'):
+                r = i.op_str.split(', ')[-1]
+                if mu.reg_read(getattr(arm_const, 'UC_ARM_REG_' + r.upper())) == 0:
+                    zero.append(hex(addr))
+    x_ed = vp.mu.mem_read(mx + 24, 1)
+    vp.mu.mem_write(mx + 24, b'\1')                  # the ARP editor (its roll reads the held notes)
+    h1 = vp.mu.hook_add(UC_HOOK_MEM_READ, rd, None, a0 + 1, a0 + 1)
+    h2 = vp.mu.hook_add(UC_HOOK_CODE, code)
+    try:
+        vp.call_fn(sym['cfw_mfx_draw'] | 1, 0)
+    finally:
+        vp.mu.hook_del(h1)
+        vp.mu.hook_del(h2)
+        vp.mu.mem_write(mx + 24, bytes(x_ed))
+    check('the last note let go while the ARP picture is drawn: no division by 0', reads[0] >= 2 and not zero, f'{reads} {zero[:4]}')
+
+    sent.clear()
     if not PLAY and not K66:  # the Play+'s synths: their input (`.data` vtable 0x200022c4 slot 3, the secondary's slot 0)
         SYN_OBJ, SYN_VT, SYN_VT2, SYN_STOCK, O_MFX, O_SMFX = 0x20042390, 0x200022c4, 0x200022e0, 0x600ddf44, 588, 1332
         check('the synths\' input points at FreePlay', vp.r32(SYN_VT + 12) == sym['cfw_synth_in'] and

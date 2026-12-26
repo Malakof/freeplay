@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Slicer (slicer.c, redesign 2026-12-05) on the virtual Play+ / Play RT / K66, driven as a user would: a track is
 One Shot or Slice (Start / End page, Shift + top = ENGINE, the encoder picks); a Slice track keeps its own cut list and
-the sequence only changes when PLACE writes the slices to steps.
+PLACE and held-step gestures assign slices to trigs.
   1. a Slice track without a sample says so; on SLICES the encoder click is stock's Menu,
   2. ENGINE: Shift shows ENGINE / END; Slice changes nothing in the sequence; the Slicer (SLICES / CUT, the four boxes),
      16 equal slices,
@@ -13,7 +13,7 @@ the sequence only changes when PLACE writes the slices to steps.
   6. PLACE: the ghost on the pads, the trigs untouched until the click; Back cancels; the click writes them, one undo
      step,
   7. after placing, a cut move updates only the trigs playing the two slices it joins,
-  8. held trigs (held before the page came up): the encoder gives them the next slice,
+  8. held trigs (held before the page came up): the encoder steps through slices, a pad assigns one directly,
   9. One Shot and back: the trigs play the whole sample, the cut list stays,
  10. the cut list is saved (the workspace copy),
  11. an older file's Slice track (no cut list, its count / layout bytes): its trigs' slices are taken over,
@@ -453,6 +453,76 @@ def main():
     cl = cutlist(d)
     check('trigs 1, 2 held, Start / End page (TRIG), encoder +1: trig 1 plays the next slice',
           'TRIG' in t and k0 == [edges(cl, 0)] and se(d, [TRIGS[0]]) == [edges(cl, 1)], f'{k0} {se(d, [TRIGS[0]])} vs {edges(cl, 1)} {t[-6:]}')
+
+    # one trig held (user, 2026-12-25: the picker instead of its Start / End editor)
+    def held(c, on):
+        vp.inputs.pad(0, c, 0 if on else 1)
+        s.run_ms(300)
+
+    def plays(c):                                    # the slice (1 ..) step c plays, 0 none
+        e = se(d, [c])[0]
+        return next((k + 1 for k in range(len(cl) + 1) if e == edges(cl, k)), 0)
+
+    s.tap(BTN_BACK, after_ms=400)
+    rest = se(d, [0, 4, 12])
+    held(TRIGS[2], True)
+    t = page(d, SE_KNOB)
+    k0, got = plays(TRIGS[2]), []
+    for way in (1, 1, -1):
+        s.turn(way, after_ms=300)
+        got.append(plays(TRIGS[2]))
+    t2 = texts(d)
+    s.shot(os.path.join(out, 'slicer-held.png'))
+    held(TRIGS[2], False)
+    check('one trig held, Start / End page: the Slicer (TRIG), encoder +1 +1 -1: its slice follows, it stays, the others untouched',
+          'TRIG' in t2 and 'START' not in t + t2 and k0 and got == [k0 + 1, k0 + 2, k0 + 1] and on_steps(d) == TRIGS and
+          se(d, [0, 4, 12]) == rest, f'{k0} {got} {on_steps(d)} {t2[-6:]}')
+    s.tap(BTN_BACK, after_ms=400)
+    shift_tap(d, BTN_BACK)
+    check('one Undo from home restores the held trig, other steps and cuts stay put',
+          plays(TRIGS[2]) == k0 and se(d, [0, 4, 12]) == rest and cutlist(d) == cl and on_steps(d) == TRIGS,
+          f'{k0} {plays(TRIGS[2])} {on_steps(d)}')
+    # a slice pad tapped meanwhile gives the trig that slice
+    held(TRIGS[2], True)
+    page(d, SE_KNOB)
+    got = []
+    for c in (6, 1, 3):
+        s.pad(0, c, hold_ms=60, after_ms=200)
+        got.append(plays(TRIGS[2]))
+    shift(d, True)
+    s.pad(0, 6, hold_ms=60, after_ms=200)
+    shift(d, False)
+    check('Shift + slice pad leaves the held assignment alone', plays(TRIGS[2]) == 4 and cutlist(d) == cl)
+    held(TRIGS[2], False)
+    check('one trig held, slice pads 7, 2, 4 tapped: it plays 7, 2, 4 and stays; no other step changed',
+          got == [7, 2, 4] and on_steps(d) == TRIGS and se(d, [0, 4, 12]) == rest, f'{got} {on_steps(d)}')
+    s.pad(0, 6)                                      # nothing held: only the selection
+    check('no trig held, a slice pad: no trig changes', plays(TRIGS[2]) == 4 and se(d, [0, 4, 12]) == rest and on_steps(d) == TRIGS,
+          f'{plays(TRIGS[2])} {on_steps(d)}')
+    s.pad(0, 0)                                      # (slice 1 selected: not the trig's)
+    s.tap(BTN_BACK, after_ms=400)
+    k0 = plays(TRIGS[2])
+    held(TRIGS[2], True)
+    s.knob(SE_KNOB, 1, after_ms=300)                 # not touched first: stock's click, its Start moves
+    off = plays(TRIGS[2])
+    s.knob(SE_KNOB, 1, after_ms=300)
+    k1 = plays(TRIGS[2])
+    s.knob(SE_KNOB, 1, after_ms=300)
+    k2 = plays(TRIGS[2])
+    held(TRIGS[2], False)
+    check("knob 7 turned without a touch: back on the trig's own slice (not the selected one), then the next",
+          k0 > 1 and not off and (k1, k2) == (k0, k0 + 1), f'{k0} {off} {k1} {k2}')
+    s.pad(0, 5)                                      # slice 6 selected
+    s.tap(BTN_BACK, after_ms=400)
+    held(2, True)                                    # an empty step: its new trig
+    page(d, SE_KNOB)
+    s.turn(1, after_ms=300)
+    held(2, False)
+    check('an empty step held: its new trig gets the selected slice', on_steps(d) == sorted(TRIGS + [2]) and plays(2) == 6,
+          f'{on_steps(d)} {plays(2)} {se(d, [2])}')
+    s.tap(BTN_BACK, after_ms=400)
+    s.pad(0, 2)                                      # (away again)
+    check('(step 3 empty again)', on_steps(d) == TRIGS, str(on_steps(d)))
 
     # --- 9. One Shot and back ----------------------------------------------------------------------------
     cl = cutlist(d)

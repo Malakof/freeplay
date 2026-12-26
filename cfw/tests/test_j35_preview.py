@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
 from emu import Emu
+from vdev_stream import ENT0
 from test_j32_cuts import Slicer, PLUS, RT, K66
 from test_j34_beat import impulses
 
@@ -106,7 +107,8 @@ def check(root, profile):
         assert tail == st + ROOM - TAIL and not any(e.mu.mem_read(tail, TAIL))
         voices = e.r32(st + 64)
         end = e.r32(voices + 7 * 32 + 28) + 16384 * 2
-        assert end - st == 762824 and end < tail
+        # C24 includes the 144-byte workspace paths and a 256-byte source path.
+        assert end - st == 779336 and end < tail
         guard = bytes(e.mu.mem_read(end - 64, tail - end + 64))
         print(profile, 'stream end', end - st, 'Beat', tail - st, 'gap', tail - end, flush=True)
     else:
@@ -194,7 +196,7 @@ def check(root, profile):
         if channels == 2 and plus:
             e.w32(table + 4, 0)
         e.w32(st + 20, 0)
-        e.write(st + 164, struct.pack('<III', frames if truncated else 0, 32768, 0x90000000))
+        e.write(st + ENT0, struct.pack('<III', frames if truncated else 0, 32768, 0x90000000))
         d.tap(b.BTN_TOP)
         tick()
         bp = e.r32(d.slots + 12) + 104 if plus else tail
@@ -203,7 +205,7 @@ def check(root, profile):
         assert not activated() and d.image() == before
         if preview():
             d.tap(b.BTN_BOT)
-    e.w32(st + 164, 0)
+    e.w32(st + ENT0, 0)
     for reason in ('rename', 'busy', 'other plane', 'cancel'):
         before = load()
         d.tap(b.BTN_TOP)

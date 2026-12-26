@@ -33,7 +33,7 @@ extern int fw_disk_read(u32 pdrv, void *buf, u32 sector, u32 count);
 #define ST_RES 32768u         /* frames per channel kept in the pool (~0.74 s at 44.1 kHz, as Tracker CE) */
 #define ST_RUNS 8192u         /* cluster runs of all the streamed samples, one table (a copy in more pieces than the room
                                * left: its start only plays, as a copy that is missing) */
-#define ST_PATH 80
+#define ST_PATH 144            /* a workspace copy's path: "workspace/samples/", "NNN ", a name of up to 121 characters */
 #define ST_SLOTS POOL_SLOTS   /* the table of streamed samples, by pool slot (as many as the pool has) */
 #define ST_PK 256             /* waveform parts of a streamed sample (home.c mm_col past the pool's start) */
 #define ST_MAGIC 0x5354524du
@@ -60,7 +60,7 @@ struct st_ent {
     u32 r0;
     char ws[ST_PATH];                      /* the workspace copy */
     u32 pk_done;                           /* frames folded into pk (the pump, when no voice needs the card) */
-    s8 pk[ST_PK][2];                       /* channel 1's lowest / highest (>> 8) in ST_PK equal parts: the waveform */
+    s8 pk[ST_PK][2];                       /* the channels' lowest / highest (>> 8) in ST_PK equal parts: the waveform */
 };
 #define ST_VOICES 8              /* the sample tracks' voices (engine: app + APP_ENGINE + 4, instrument pointers) */
 #define ST_RING 16384u           /* frames per channel per voice (~0.37 s) */
@@ -119,16 +119,16 @@ struct st {
     struct st_head *h;                     /* [ST_HEADS] */
     struct st_run *run;                    /* [ST_RUNS]: the bound samples' cluster runs (st_ent r0, nruns) */
     u32 nrun;                              /* runs in use (pack()) */
-    char src[ST_PATH];                     /* the last streamed import's source (its workspace copy is made from it) */
+    char src[0x100];                     /* the last streamed import's source (its workspace copy is made from it) */
     struct st_ent e[ST_SLOTS];                  /* (tests: ENT0 = its offset) */
 #ifdef PATCH_STEP
     struct whole_loop loop;
 #endif
 };
-_Static_assert(__builtin_offsetof(struct st, e) == 164 && sizeof(struct st_ent) == 620 &&
+_Static_assert(__builtin_offsetof(struct st, e) == 340 && sizeof(struct st_ent) == 684 &&
                    __builtin_offsetof(struct st_ent, r0) == 20 && __builtin_offsetof(struct st_ent, ws) == 24 &&
                    __builtin_offsetof(struct st, run) == 76,
-               "tests/vdev_stream.py: ENT0 164, ENT 620, sent()'s r0 20 / ws 24, the run table +76");
+               "tests/vdev_stream.py: ENT0 340, ENT 684, sent()'s r0 20 / ws 24, the run table +76");
 /* after the table, 32-aligned: tmp, rd, run, win, h, then v (placed from h at run time) */
 #define ST_TMP 0x4800u /* s16s */
 #define ST_BIG (ST_TMP * 2 + 0x4800 + ST_MAXCH * ST_WIN * 2 + ST_RUNS * sizeof(struct st_run) + \
@@ -276,19 +276,6 @@ int cfw_whole_loop(const struct sample *sm)
            w->frames == sm->frames && w->channels == sm->channels &&
            (sm->channels == 1 || sm->ch[1] == sm->ch[0] + sm->frames);
 }
-
-/* Opt in with an external file name. Stock reloads of project and workspace
- * copies keep their normal streaming budget, including after a downgrade. */
-static int whole_path(const char *path)
-{
-    const char *b = path + (*path == '/');
-    if (!cfw_str_is(b, "Samples/"))
-        return 0;
-    for (const char *q = b; *q; ++q)
-        if (*q == '/')
-            b = q + 1;
-    return cfw_str_is(b, "BeatRAM_") && !cfw_seq_playing(fw_app_obj);
-}
 #endif
 
 int cfw_st_insert(void *pool, u32 slot, const char *path, u32 a4, void *progress)
@@ -300,14 +287,22 @@ int cfw_st_insert(void *pool, u32 slot, const char *path, u32 a4, void *progress
     s->e[slot].full = 0;
     forget(s, slot);
     s->pend_ok = s->pend_full = 0;
-    u32 n = 0;
-    while (path[n] && n < ST_PATH - 18)
-        n++;
-    s->pend_on = !path[n]; /* (a path its names below might not fit: loaded whole, as stock does) */
+    const char *b = path, *q; /* the file's name */
+    for (q = path; *q; q++)
+        if (*q == '/')
+            b = q + 1;
+    int own = cfw_str_is(path + (*path == '/'), "workspace/"); /* (stock's own copy; not a folder of that name elsewhere) */
+    int proj = cfw_str_is(path, "/Projects/"); /* (a project's own samples; not any folder starting "/P") */
+    /* the copy's path fits ws (an import's name gets "NNN " in front), the source's src; else whole, as stock (1.0.2 and
+     * before: 62 characters in all, so a longer path, or a copy's name over 40 at the next boot or in a project opened,
+     * loaded whole: "Not enough sample memory", samples missing) */
+    s->pend_on = (u32)(q - b) < ST_PATH - (own || proj ? 18u : 22u) && (u32)(q - path) < (own ? ST_PATH : sizeof s->src);
 #ifdef PATCH_STEP
     struct whole_loop *w = whole(s);
     w->left = 0;
-    if (s->pend_on && whole_path(path))
+    /* Only a fresh Samples import can opt in. Workspace and project reloads still stream. */
+    if (s->pend_on && cfw_str_is(path + (*path == '/'), "Samples/") && cfw_str_is(b, "BeatRAM_") &&
+        !cfw_seq_playing(fw_app_obj))
         s->pend_on = 2;
 #endif
     int r = fw_pool_insert(pool, slot, path, a4, progress);
@@ -327,16 +322,12 @@ int cfw_st_insert(void *pool, u32 slot, const char *path, u32 a4, void *progress
         forget(s, slot); /* (a voice that met the new data during the insert took it for no streamed sample) */
         /* the workspace copy: this file when it is one, the project file's name under workspace/samples (stock copies
          * the project's samples there after loading them), or the import's (set by its copy, wswrite()) */
-        const char *b = path, *q;
-        for (q = path; *q; q++)
-            if (*q == '/')
-                b = q + 1;
-        if (cfw_str_is(path + (*path == '/'), "workspace/")) /* (stock's own copy; not a folder of that name elsewhere) */
+        if (own)
             cfw_put_strn(e->ws, path, ST_PATH);
-        else if (cfw_str_is(path, "/Projects/")) /* (a project's own samples; not any folder starting "/P") */
+        else if (proj)
             cfw_put_strn(cfw_put_str(e->ws, "workspace/samples/"), b, ST_PATH - 18);
         else
-            e->ws[0] = 0, cfw_put_strn(s->src, path, ST_PATH);
+            e->ws[0] = 0, cfw_put_strn(s->src, path, sizeof s->src);
     }
     view(s, pool, 0);
     return r;
@@ -678,7 +669,7 @@ static void bind(struct st *s, struct st_ent *e) /* e: not bound yet (bound 0), 
     e->bound = ok ? 1 : 2;
 }
 
-static void pump(struct st *s);
+static int pump(struct st *s);
 
 /* main loop, every pass */
 void cfw_st_tick(void)
@@ -692,8 +683,9 @@ void cfw_st_tick(void)
         for (u32 i = 0; i < ST_SLOTS; i++)
             s->e[i].bound = 0;
     }
-    pump(s);
-    if ((u16)(fw_millis - s->bind_ms) < 50)  /* (the table is 255 entries of 620 bytes: not scanned on every pass) */
+    if (pump(s))                             /* (a voice short of frames: a slow pass, cfw_catch_up's, would leave the */
+        pump(s);                             /* card idle; the sound before the screen) */
+    if ((u16)(fw_millis - s->bind_ms) < 50)  /* (the table is 255 entries of 684 bytes: not scanned on every pass) */
         return;
     for (u32 i = 0; i < ST_SLOTS; i++)
         if (s->e[i].full && !s->e[i].bound && s->e[i].ws[0]) {
@@ -996,11 +988,13 @@ static void peaks(struct st *s)
         }
         const s16 *x = (const s16 *)s->rdp;
         u32 bk = (e->full + ST_PK - 1) / ST_PK;     /* frames a part */
-        for (u32 j = 0; j < k; j++, x += e->nch) {
+        for (u32 j = 0; j < k; j++) {
             s8 *p = e->pk[(f + j) / bk];
-            s32 y = *x >> 8; /* (-128..127) */
-            p[0] = (s8)(y < p[0] ? y : p[0]);
-            p[1] = (s8)(y > p[1] ? y : p[1]);
+            for (u32 c = 0; c < e->nch; c++) {
+                s32 y = *x++ >> 8; /* (-128..127) */
+                p[0] = (s8)(y < p[0] ? y : p[0]);
+                p[1] = (s8)(y > p[1] ? y : p[1]);
+            }
         }
         if ((e->pk_done = f + k) >= e->full)
             s->pk_gen++;
@@ -1009,7 +1003,7 @@ static void peaks(struct st *s)
     s->pk_ms = (u16)fw_millis;
 }
 
-static void pump(struct st *s)
+static int pump(struct st *s) /* 1: read, for a voice with less than half its ring left */
 {
     void **inst = (void **)(fw_app_obj + APP_ENGINE + 4);
     struct st_voice *best = 0;
@@ -1070,7 +1064,7 @@ static void pump(struct st *s)
     if (!best) {
         if (!heads(s))
             peaks(s);
-        return;
+        return 0;
     }
     struct st_voice *v = best;
     struct st_ent *e = best_e;
@@ -1080,21 +1074,22 @@ static void pump(struct st *s)
             v->lo = v->hi + k - ST_RING;
             __asm__ volatile("dmb" ::: "memory");
         }
-        if (fill(s, e, v, f, k)) {
-            __asm__ volatile("dmb" ::: "memory");
-            v->hi = f + k;
-        }
+        if (!fill(s, e, v, f, k))
+            return 0; /* (the card failed: not tried twice a pass) */
+        __asm__ volatile("dmb" ::: "memory");
+        v->hi = f + k;
     } else {
         u32 k = v->lo - e->res < ST_CHUNK ? v->lo - e->res : ST_CHUNK, f = v->lo - k;
         if (v->hi - v->lo + k > ST_RING) {
             v->hi = v->lo + ST_RING - k;
             __asm__ volatile("dmb" ::: "memory");
         }
-        if (fill(s, e, v, f, k)) {
-            __asm__ volatile("dmb" ::: "memory");
-            v->lo = f;
-        }
+        if (!fill(s, e, v, f, k))
+            return 0; /* (the card failed: not tried twice a pass) */
+        __asm__ volatile("dmb" ::: "memory");
+        v->lo = f;
     }
+    return t_best < ST_RING / 2;
 }
 
 /* ---- the screens and stock's audition ---------------------------------------------------------------------------- */
@@ -1122,7 +1117,7 @@ int cfw_st_minmax(const s16 *x, u32 a, u32 b, s8 *o)
         s32 y = x[i] >> 8;
         lo = y < lo ? y : lo, hi = y > hi ? y : hi;
     }
-    u32 bk = (e->full + ST_PK - 1) / ST_PK, p0 = (a > e->res ? a : e->res) / bk, p1 = (b - 1) / bk;
+    u32 bk = (e->full + ST_PK - 1) / ST_PK, p0 = a / bk, p1 = (b - 1) / bk;
     for (u32 p = p0; p <= p1 && p < ST_PK; p++)
         lo = e->pk[p][0] < lo ? e->pk[p][0] : lo, hi = e->pk[p][1] > hi ? e->pk[p][1] : hi;
     o[0] = (s8)(lo < -127 ? -127 : lo), o[1] = (s8)hi;

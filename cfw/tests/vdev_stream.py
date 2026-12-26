@@ -35,7 +35,8 @@ def state_at(vp, board, pool):
         return B.ST_STATE_AT
     return vp.r32(pool + B.POOL_DATA) + vp.r32(pool + B.POOL_CAP) * 2 + B.get('CFW_POOL_ARENA', 32)
 ST_MAGIC = 0x5354524d
-ENT, ENT0, RUNS = 620, 164, 76  # struct st_ent size, offset of e[0] in struct st (its small fields, the big buffers' pointers,
+WS, ST_PATH = 24, 144  # st_ent.ws immediately precedes the pk_done counter
+ENT, ENT0, RUNS = 684, 340, 76  # struct st_ent size, offset of e[0] in struct st (its small fields, the big buffers' pointers,
                                 # src), the run table's pointer in it (stream.c's _Static_assert)
 WAVS = {'a_st16.wav': (2, 2, 20.0), 'b_m24.wav': (1, 3, 12.0)}   # channels, bytes per sample, seconds
 
@@ -157,8 +158,8 @@ def replaced(ppf, snap, src, check):
     load(4000)
     sd = wav_data(src)[1]
     x1, full, E = slot0(), len(sd) // 2, st + ENT0
-    for _ in range(40):                              # slot 0's stream entry bound (+17) and its waveform read (+104)
-        if vp.r32(E) == full and vp.mu.mem_read(E + 17, 1)[0] == 1 and vp.r32(E + 104) >= full:
+    for _ in range(40):                              # slot 0's stream entry bound (+17) and its waveform read (pk_done)
+        if vp.r32(E) == full and vp.mu.mem_read(E + 17, 1)[0] == 1 and vp.r32(E + WS + ST_PATH) >= full:
             break
         s.run_ms(500)
     cp = [wav_data(b)[1] or b'' for k, b in files_under(vp.card.path, '/workspace').items() if k.endswith('long.wav')]
@@ -339,7 +340,7 @@ def main():
         nch, bound, nruns, r0 = struct.unpack('<BBHI', vp.mu.mem_read(b + 16, 8))
         t = vp.r32(st + RUNS) + 8 * r0             # (its runs in the shared table)
         runs = [struct.unpack_from('<2I', vp.mu.mem_read(t + 8 * k, 8)) for k in range(nruns)]
-        ws = bytes(vp.mu.mem_read(b + 24, 80)).split(b'\0')[0].decode()
+        ws = bytes(vp.mu.mem_read(b + WS, ST_PATH)).split(b'\0')[0].decode()
         return dict(full=full, res=res, d0=d0, off=off, nch=nch, bound=bound, runs=runs, ws=ws)
 
     src = {n: open(os.path.join(wavdir, n), 'rb').read() for n in WAVS}

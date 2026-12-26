@@ -9,6 +9,7 @@ from pathlib import Path
 import math
 import struct
 import sys
+from vdev_stream import ENT0, ENT
 from test_j23_lfo import Probe, PLUS, RT, K66, A
 
 BLOCK = 128
@@ -25,12 +26,12 @@ def check(root, profile):
     p = Probe(root, profile)
     e, b = p.e, p.b
     st, rd, voice, ring, win, heads, base = [
-        e.alloc(size) for size in (1024, 256, 256, RING * 4, 65536, 4096 * 2 * 48 + 48 * 8, 2)
+        e.alloc(size) for size in (ENT0 + 255 * ENT + 16, 256, 256, RING * 4, 65536, 4096 * 2 * 48 + 48 * 8, 2)
     ]
     e.w32(b.sym('cfw_ram') + 160, st)
     e.w32(st, 0x5354524D)
     e.write(st + 64, struct.pack('<III', voice, win, heads))
-    e.write(st + 164, struct.pack('<IIIIBB', 0x100000, 32768, base, 0, 1, 1))
+    e.write(st + ENT0, struct.pack('<IIIIBB', 0x100000, 32768, base, 0, 1, 1))
     e.w8(rd + b.RD_ACTIVE, 1)
     e.w32(rd + b.RD_DATA, base)
     e.write(voice, struct.pack('<III', rd, base, 0))

@@ -141,14 +141,13 @@ static struct pg *pg_valid(void)
     return ram && !(a & 3) && g->magic == PG_MAGIC ? g : 0;
 }
 
-/* a Slice track's Start / End page unless exactly one trig is held (that trig's own points): the Slicer view
- * (slicer.c). Its Sample page stays Sample / Folder (hardware 2026-12-12: the Slicer there took the Folder row). The
+/* a Slice track's Start / End page: the Slicer view (slicer.c; trigs held, one or more: the encoder picks their slice,
+ * user 2026-12-25). Its Sample page stays Sample / Folder (hardware 2026-12-12: the Slicer there took the Folder row). The
  * track: the home's (held / selected / last selected) */
 static int slicer_view(void *app, void *home, u32 page)
 {
     u32 t = cfw_home_track(home);
-    void *one[2];
-    return app && t < MOD_TRACKS && page == PG_SE && cfw_slicer_on(t) && cfw_held_steps(app, one, 0, 2) != 1;
+    return app && t < MOD_TRACKS && page == PG_SE && cfw_slicer_on(t);
 }
 /* the menu's highlighted row reads `want` (its label: menu tree, RE_NOTES) */
 static int menu_row_is(void *ms, const char *want)
@@ -2180,9 +2179,9 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
         return 1;
     }
     if (slicer_view(g->app, g->home, g->page)) {
-        /* Holding Shift on Home temporarily draws the last knob page. It must not
-         * steal stock Undo. A deliberately opened panel still owns cut Undo. */
-        if (!g->in_view && kind == IN_KEY && id == BTN_BACK && !(cfw_slicer_state() & 3))
+        /* A temporary Shift layer on Home keeps stock pad selection and Undo.
+         * A deliberately opened panel still owns slice pads and cut Undo. */
+        if (!g->in_view && (kind == IN_PAD || (kind == IN_KEY && id == BTN_BACK)) && !(cfw_slicer_state() & 3))
             return 0;
         return cfw_slicer_input(g->app, cfw_home_track(g->home), kind, id, val);
     }

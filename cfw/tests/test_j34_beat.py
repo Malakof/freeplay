@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 from emu import Emu
+from vdev_stream import ENT0
 from test_j32_cuts import Slicer, PLUS, RT, K66
 
 LIMIT = 256 * 1024
@@ -61,7 +62,7 @@ def check(root):
         e.w32(d.entries + b.ENT_FRAMES, frames)
         e.write(d.entries + b.ENT_RATE, struct.pack('<f', rate))
         e.w32(STREAM + 20, 0)
-        e.write(STREAM + 164, struct.pack('<III', frames if truncated else 0, 32768, x))
+        e.write(STREAM + ENT0, struct.pack('<III', frames if truncated else 0, 32768, x))
         before = d.image()
         d.tap(b.BTN_TOP)
         layer = e.r32(d.slots + 12)
@@ -125,7 +126,7 @@ def check(root):
     print('PASS exact mono and stereo limits and a truncated short entry', flush=True)
     # Exercise the actual insertion, header, loader and panel code separately.
     # Stock file calls are stubbed. State offsets are checked by stream.c.
-    name, nout, cout, rout = (e.alloc(n) for n in (96, 4, 4, 4))
+    name, nout, cout, rout = (e.alloc(n) for n in (257, 4, 4, 4))
     pool = e.r32(d.project + b.PROJ_POOL)
     pending = STREAM + 40
     modes = []
@@ -141,10 +142,26 @@ def check(root):
     e.stub(d.fw['fw_wav_hdr'], lambda *_: 1)
     result = [0]
     e.stub(d.fw['fw_wav_load'], lambda *_: result[0])
-    for folder in ('/workspace/', '/Projects/', '/Samples/'):
-        e.write(name, (folder + 'BeatRAM_Test.wav').encode() + b'\0')
+    # Exercise exact byte limits before stock touches a card. A fresh import
+    # gains "NNN " on copying. A workspace or project file already has it.
+    for path, want in (
+        ('/workspace/BeatRAM_Test.wav', 1),
+        ('/Projects/BeatRAM_Test.wav', 1),
+        ('/Samples/' + 'a' * 117 + '.wav', 1),
+        ('/Samples/' + 'a' * 118 + '.wav', 0),
+        ('workspace/samples/' + 'a' * 121 + '.wav', 1),
+        ('workspace/samples/' + 'a' * 122 + '.wav', 0),
+        ('/Projects/Test/samples/' + 'a' * 121 + '.wav', 1),
+        ('/Projects/Test/samples/' + 'a' * 122 + '.wav', 0),
+        ('/Samples/' + 'a' * 240 + '/x.wav', 1),
+        ('/Samples/' + 'a' * 241 + '/x.wav', 0),
+        ('/Samples/' + 'a' * 60 + '/BeatRAM_Test.wav', 2),
+        ('/Samples/BeatRAM_Test.wav', 2),
+    ):
+        e.write(name, path.encode() + b'\0')
         e.call(d.cfw['ext_st_insert'], pool, 0, name, 0, 0)
-    assert modes == [1, 1, 2], modes
+        assert modes[-1] == want, (path, want, modes[-1])
+    print('PASS stream path boundaries and long explicit BeatRAM import')
 
     def load(n, cap, fail=0):
         result[0] = fail
