@@ -6,9 +6,30 @@
 
 [Priorities by lot](#priorities-by-lot) · [Architecture and walkthroughs in French](jam-integration.fr.md) · [Test record in French](jam-campagne.fr.md) · [21 design notes and control map in French](jam-ergonomie-live.fr.md#tranches)
 
+**[B2R trial](jam-b2r.en.md).** After Repeat, the locked filter follows Chance. The global Filter CC preview can still override this value. Test ordinary notes separately. [Measurements in French](jam-campagne.fr.md#b2r).
+
+**[B2L correction](jam-b2l.en.md).** Replay locks, Chance actions and Save feedback before adding features. A regression in the final cutoff value under Rnd Repeat blocks the p3 kit. [Measurements in French](jam-campagne.fr.md#b2l).
+
+**[B02 trial](jam-b02.en.md).** Vary clears its amount on a stale source. Save at zero keeps the draw but can discard Redo. Cycles counts first-step visits before Live Rec suppresses a hit. B2D isolates the J52 degree styles. Previous is still under study. [Test log](jam-campagne.fr.md#b02).
+
 ## Criteria for the 1.0 beta
 
-The proposed baseline includes J19, J20–27, J31–33 and wave A. Later musical slices enter individually after review, tests and listening. Remaining proposals keep their IDs. Rank **1a** qualifies emulation. Rank **1b** measures boot and recovery, projects, LEDs, latency, stack, audio load, MIDI throughput and receiver behaviour on each board. A failed board cannot ship. J29, J41, J51 and J69 require those measurements. Ranks 2–10 can proceed in emulation.
+**The 1.0 beta covers all 62 items after J19**, from J20 through J80 plus J24M. Priority defines the order of work. Intermediate builds are for testing. The 21 P1 and P2 specifications are part of these 62 items. J71 reuses Randomize and still requires a per-parameter check.
+
+| Priority | Items | Under study | Prototypes | Other states |
+|---|---:|---:|---:|---|
+| P0 · Reliability | 14 | 0 | 9 | 4 implemented, 1 needs board measurements |
+| P1 · Live play | 9 | 4 | 4 | 1 tested on all three emulated profiles |
+| P2 · Extensions | 12 | 11 | 1 | |
+| P3 · Specific uses | 15 | 15 | 0 | |
+| P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
+| **Total** | **62** | **41** | **14** | **7** |
+
+**Reading progress.** Under study includes designs with decisions already made but no complete working feature yet. A prototype may be a separate experiment such as Cycles degrees or Slicer pins. The [62-item table](#priorities-by-lot) gives the status, dependency and acceptance test for each item. [B2R measurements](jam-campagne.fr.md#b2r) apply only to that build.
+
+**To finish**, implement and integrate the features, test existing projects and neutral defaults on the combined build, then play the [eight live scenarios](jam-ergonomie-live.fr.md#concerts). The live test is to evolve two tracks over ten minutes without reopening the menu, return to the original pattern and keep a usable idea. Identify the supported hardware and demonstrate each research feature before counting it as delivered.
+
+Rank **1a** qualifies emulation. Rank **1b** measures boot and recovery, projects, LEDs, latency, stack, audio load, MIDI throughput and receiver behaviour on each board. A failed board cannot ship. J29, J41, J51 and J69 require those measurements. Ranks 2–10 can proceed in emulation.
 
 **Existing sets.** Missing settings take neutral defaults. Preserve recognised values. Without saved settings, use bipolar polarity, Fixed and TRG off, automatic Fill and generators off, no offsets, links, CC output or capture. Each extension must test opening after another set, restart, first edit and saving. Compatibility runs from factory and legacy sets into FreePlay Jam. New sets made with Jam features may require this firmware. Keep originals and save experiments under another name. Preserve unknown or unreadable files. See the [compatibility protocol in French](jam-integration.fr.md#compatibilité-des-sets).
 
@@ -23,11 +44,11 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 | 3 | J44a | Open factory and legacy sets and isolate unknown files. Separate session settings from future recall without writing any new field. |
 | 4 | J57a | One Fill every fourth return to the first step, with manual priority. A first musical gain for both banks. |
 | 5 | J58a → J79a | Hear Vary on one track, return to 0%, Save, Undo and Redo. Previous needs a proven gesture and memory budget. |
-| 6 | J14 → J52a | Distinguish first-step visits from Repeat and Live Rec before adding degree styles. |
+| 6 | J14 → J52a | [B2D](jam-campagne.fr.md#b2d) tests four degree styles separately. Listen for shortened unisons and out-of-scale chord tones. Check Vary and non-linear play modes. |
 | 7 | J60a | Test four passes and freeze on Randomize only. Disarm on exit. Preserve the Vary reroll gesture. |
-| 8 | J65a | Pin the kick in PLACE and shuffle only the free slices. |
+| 8 | J65a | Pin the kick in PLACE. [B1S](jam-campagne.fr.md#b1s) covers the panel. [B2S](jam-campagne.fr.md#b2s) ran Shuffle and Vary together with direct calls. Repeat the combined test from the pads. |
 | 9 | J28a | As for J55 and J79, first check Shift alone and both release orders on the actual page. Only then try a held MIDI gate reduction on one track. |
-| 10 | J72a → J59a | Check Arch 7 against Skip 5 in parallel with other tests. Then compare two repeatable Phrase presets. |
+| 10 | J72a → J59a | Arch 7 with Skip 5 passed on all three emulated B01 profiles. [Try the 35-hit period](jam-j17.en.md) on hardware before choosing two fixed Phrase presets. |
 
 ### RAM check before each slice
 
@@ -37,10 +58,10 @@ B01 measurements cover all three profiles. Requests are alternatives. Never add 
 |---|---|---|
 | `jam` · A01 4,076, B01 4,116 of 4,120 | **4 bytes** | J57 adds 40 bytes. [Track offsets](jam-campagne.fr.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
 | Same `jam`, other requests | **The same 4 bytes** | J28a about 2 before gesture handling. J39 1, J41 at least 2, J66 2, J61 and J62 4 each, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 may also need an 8-byte mask. They cannot all fit. The experimental 16-byte saving needs fresh qualification. |
-| `thin_state` · 2,088 inside modulation | No extra room proven | B02 p2 gives J58a exclusive use of both plans. J79a would need a 4-byte seed plus context outside Jam. J60a estimates 4 bytes for evolution outside Jam. Prove placement and coexistence before implementation. |
+| `thin_state` · 2,088 inside modulation | No extra room proven | B02 r1 gives J58a exclusive use of both plans. J79a would need a 4-byte seed plus context outside Jam. J60a estimates 4 bytes for evolution outside Jam. Prove placement and coexistence before implementation. |
 | `cfw_mod` · 9,884 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
-| `cfw_state` · 232 of 256 | 24 raw bytes | No allocation. Check alignment and restart layout before moving anything. |
-| Slicer | No margin proven for J65 | Compare an 8-byte mask with a local encoding checked at every Shuffle access. |
+| `cfw_state` · 232 of 256 | 24 raw bytes | The K66 boot guard leaves 20 usable bytes. No allocation. Check alignment before moving anything. |
+| Slicer | Standalone B1S, +8 bytes | [J65a](slices/j65.fr.md) uses 912 / 664 / 664 bytes on Play+ / RT / K66. RT has 580 bytes left in the appended block. Measure again before integration. |
 | Stack and scratch space | No transfer between budgets | A01 uses a 28-byte local menu buffer. Check concurrent high-water marks including interrupts. The 2,432-byte Pulses payload is busy while copying. |
 
 ## Playable milestones
@@ -94,70 +115,70 @@ J43a groups existing settings by use. A text indicator identifies track, state a
 
 Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** lists requirements for the slice or qualification. — means standalone. + means Play+ only, RT,K the two original boards. MIDI indicates bank 2, requiring external gear on RT and K66, with internal synths available on Play+. Other rows target all three profiles, with audio timing checks on K66 and placement checks on RT. J44b* applies only to first persistence of a new setting. Some sequencing decisions reflect musical use independently of code dependencies.
 
-| Lot | P | Use | Cost | Benefit | Owner | Needs | First adaptation and reuse | Acceptance test |
-|---|---|---|---|---|---|---|---|---|
-| J20 | P0 | 2 | S1 | Fill without losing the kick | `jam` | J24M | On Fill · single Pulses map | 1→5→1 at next step |
-| J21 | P0 | 1 | S1 | Answer a bass line | `jam` | J24M | Hits Mirror · Line phase | Chord, rest, right release |
-| J22 | P0 | 2 | S1 | Reliable copy and linked fill | `jam` | J24M | Repeat · single touch, Follow template | Two detents, one copy, Undo |
-| J23 | P0 | 3 | S1 | Open or close a filter | `mod` | J24M | TRG and Matrix · signed depth | Old project remains bipolar |
-| [J24](slices/j24.fr.md) | P2 | 2 | S2 | See protected steps | `jam+colors` | J24M | Preserve all three palettes. Verify locks, muted pads and adjacent tracks at several physical brightness levels. | Three palettes, physical LEDs |
-| J24M | P0 | 3 | M3 | Avoid dropouts and overload | `jam+mod` | — | Bench · peaks, stack, per-port events | Measure all three boards under load |
-| J25 | P0 | 2 | S2 | Remix without moving the beat | `slicer` | J31 | Shuffle · fingerprint and preview for J65 | Same Undo and Redo, held step |
-| J26 | P0 | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
-| J27 | P0 | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
-| [J28](slices/j28.fr.md) | P1 | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Test release orders on Length before assigning a gesture. Reject any selection loss. | Release, Stop, page, Save excludes offset |
-| [J29](slices/j29.fr.md) | P2 | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | Keep Motion momentary on Perform 13–14. Defer continuous CC74 until routing, release priority and base restoration are measured. | Jack and USB, duplicates, Off first |
-| J30 | P3 | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | a · Matrix target, patch locks | Switch patches with no residual value |
-| J31 | P0 | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
-| J32 | P0 | 2 | S2 | Recover a lost cut | `slicer` | J24M | Local Undo · edges and locks together | APPLY, held step, stale fingerprint |
-| J33 | P0 | 1 | S2 | Find the right threshold | `beat` | + | Beat · distinct levels for J34 | 16→1, no PCM reread |
-| [J34](slices/j34.fr.md) | P2 | 2 | L2 | Slice a whole loop | `beat` | + J33 | Keep resident Beat on Play+ and manual slicing on Play. Qualify stream and audition before extending the window. | 2 s stereo, same thresholds, cancel |
-| J35 | P3 | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | a · adapt windows and placement by board | Same signal, same cuts as Play+ |
-| J36 | P3 | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | a · count misses before adding buffers | Above 105, several SD cards |
-| J37 | P3 | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | a · resident boundaries, then fade | Seam and recall compatible with Slice |
-| J38 | P4 | 1 | S2 | Reach more CCs | `ccpreset` | — | a · shortcut bank, keep actual number | Switch silently, preserve locks |
-| [J39](slices/j39.fr.md) | P2 | 2 | S2 | Isolate a dense phrase | `jam_loop` | — | Select before holding Loop 15 or 16. Test priority for recent selected attacks against 32 competing notes. | 32 competing attacks and selection changes |
-| J40 | P3 | 1 | L3 | Replay longer takes | `jam_loop` | J24M | a · compare compact ring and short window | Over 32 attacks, no lost releases |
-| [J41](slices/j41.fr.md) | P2 | 2 | L3 | Play Echo with Loop | `jam+jam_loop` | J42b,J24M | Keep one Perform effect. Qualify Loop plus Echo with both release orders, NEI, shared routes and wire timing before combining them. | Count overload, Stop drains all |
-| J42 | P0 | 3 | M2 | Preserve note tails | `jam_chord+midifx` | — | a · stock origin and existing counter, b · stress | Two Offs at block 396, live pad immediate |
-| J43 | P0 | 3 | M2 | See what is playing | `jam+ui` | — | a · group descriptors and show target | Back during playback, no lost release |
-| J44 | P0 | 3 | M3 | Reopen projects safely | `mod+fixed` | — | a · neutral defaults and protection, b · first required recall | Factory and old→Jam, preserve unknowns |
-| J45 | P3 | 1 | L3 | More independent motion | `mod+lfoui` | J24M,J44b\* | a · measure four saturated sources before banks | Legacy routes, stack and CPU |
-| J46 | P4 | 1 | L3 | Granular textures | `stream` | J24M | a · one resident track, grain limit | Bounded peaks, no audio SD access |
-| J47 | P3 | 1 | M3 | Carve out frequencies | `svf` | J24M | a · SVF notch, other filters P4 | Resonance and level on eight tracks |
-| J48 | P4 | 1 | L3 | Separate USB mix channels | `usbaudio` | J24M | a · one route before multiple devices | Returns, startup, Windows transfers |
-| J49 | P4 | 1 | L3 | Control another instrument | `hooks+jam` | Norns | a · explicit panel ownership, common exit | Restore pads and notes after disconnect |
-| J50 | P4 | 1 | L3 | Expand percussion | `synthed` | + J24M | a · compare two sounds to PERC before a new engine | Listening, peaks, Undo and recall |
-| J51 | P3 | 1 | M2 | Accelerating echoes | `jam` | J42b,J24M | a · variable interval on one Perform voice | Six taps, reserved release, tail cut |
-| [J52](slices/j52.fr.md) | P1 | 2 | S2 | Raise the bass each pass | `jam+jam_chord` | MIDI | Choose Up or Down as a Cycle style. Prove the first-step counter with Repeat and Live Rec before enabling pitch changes. | 15 against 16, release the right pitch |
-| J53 | P4 | 1 | L3 | Transform incoming playing | `hooks+midifx` | J42b,J24M | a · one isolated route and release tracking | Clock loss, disconnect without feedback |
-| J54 | P3 | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | a · transient depth before saved locks | Other steps and phases unchanged |
-| [J55](slices/j55.fr.md) | P2 | 3 | M3 | Move between two textures | `mod+jam` | J28a | Check Shift and selection before a manual Sample Matrix source. Return to the latest base when leaving the page. Verify both endpoints and no stored morph. | Endpoints and return, CC only after J29 |
-| J56 | P3 | 1 | L3 | Chain sections | `jam+hooks` | — | a · arbitrate at variation boundary | Two nonempty variations, manual wins |
-| [J57](slices/j57.fr.md) | P1 | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | Keep manual Fill available. Report release independently of the automatic pass. Test 15/16, Repeat and restart. | Manual priority, Stop and restart |
-| [J58](slices/j58.fr.md) | P1 | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | Select one row, choose Vary at the Type stop and turn Amount. Save only the published pitches. Check Jack, Undo and Redo. | Jack, Undo, Redo. Clear on exit |
-| [J59](slices/j59.fr.md) | P1 | 3 | M2 | Keep a melody for this session | `jam` | MIDI | Compare repeatable five- or seven-hit Phrase presets. All MIDI shares settings, each track keeps its own phase. | Five values over sixteen, rest and resume |
-| [J60](slices/j60.fr.md) | P1 | 2 | M2 | Evolve a phrase in either bank | `rnd+thin` | J58a,J57a | Try a page-bound four-pass evolution. Freeze the last published plan. Cancel on exit, with no autonomous run. | Four passes, freeze, return, no automatic Undo |
-| [J61](slices/j61.fr.md) | P2 | 2 | M2 | Make space for bass | `jam` | — | Pick the source in Jam and the target with Select. Reject self-links, stale sources and incompatible clocks. | Same with reversed order, preserve protections |
-| [J62](slices/j62.fr.md) | P2 | 2 | M2 | Build drum density gradually | `jam` | J22 | Choose Stack before play, then Shift + Track Length. Verify nested hits and protected rests in both directions. | Nested positions, rotation, protections |
-| J63 | P4 | 1 | L3 | Explore grooves by movement | `jam` | J62 | a · interpolate original weights before ranking | Corners, centre, independent densities |
-| J64 | P3 | 1 | M2 | Recall familiar transitions | `rnd` | J58a | a · observed successors in Vary selection | Maximum fidelity invents no edge |
-| [J65](slices/j65.fr.md) | P1 | 2 | S2 | Change snares and keep the kick | `slicer` | J25,J31 | Hold BG in PLACE to hear and pin the original slice. Check every occurrence across 50 rerolls and one Undo. | Multiplicities, no valid swap, Undo |
-| [J66](slices/j66.fr.md) | P2 | 2 | M3 | Make one line answer another | `jam` | MIDI | Defer a single monophonic reply to the track above. Prove event ordering and reject shared routes. | Unison and contrary motion, 15 against 16 |
-| [J67](slices/j67.fr.md) | P2 | 3 | M2 | Build intensity by bringing tracks in | `jam` | J43a | Use Mute 17 and Solo 18 first. Reconsider Energy only after timed cross-bank transitions. Preserve manual mutes. | Keep mutes across banks |
-| J68 | P3 | 1 | M2 | Bring motion home | `mod` | J55a | a · bound Drift and recall Home | Immediate then 1, 2 or 4 bars |
-| [J69](slices/j69.fr.md) | P2 | 2 | L3 | Keep the last complete pass | `jam_loop+jam` | J42b,J24M | Study one complete monophonic track pass, after Line and Cycles and before effects. Refuse conflicts with Pulses and occupied variations. | Reject loss, occupied variation or held note |
-| J70 | P4 | 1 | L3 | Shape tension across a piece | `jam` | J56 | a · weight Follow Actions | Minimum repeats, manual priority |
-| J71 | P4 | 1 | S1 | Regenerate one parameter | `rnd` | — | Use existing types, defer slides | Only selected field changes |
-| [J72](slices/j72.fr.md) | P1 | 2 | M2 | Offset pitch and accents | `jam` | MIDI | Check Arch 7 against Skip 5 in Hits over 211 attacks. Verify the 35-hit period before adding counters. | Minimum period of 35, return on 211 |
-| J73 | P4 | 1 | L3 | Answer a human phrase | `midifx+jam` | J53 | a · silence after final Off, Call & Response | Human input interrupts reply without feedback |
-| J74 | P4 | 1 | M2 | Explore a two-axis contour | `jam` | J59 | a · 4 × 4 index in Line | Both axes simultaneous, single read |
-| J75 | P4 | 1 | M2 | Mutate a rhythm | `jam` | J62 | a · frozen mask and Pulses protections | 15 and 16 steps, reset to seed |
-| J76 | P3 | 1 | M3 | Answer an accent | `jam` | J51,J42b | a · positive delay on Echo voice, block recursion | One generation, silent at Stop |
-| [J77](slices/j77.fr.md) | P2 | 2 | M2 | Use an LFO for pitch | `jam+mod` | MIDI | Sample one existing modulation LFO per attack. Check MIDI-only timing and shared Depth before admitting this mode. | Hold pitch and release correctly through modulation |
-| J78 | P3 | 1 | M2 | Compare timbre variants | `synthrand+synthed` | + | a · parent and seed per pad, no bank clone | Cancel, change patch, recover parent |
-| [J79](slices/j79.fr.md) | P1 | 3 | S2 | Compare two ideas before Save | `rnd` | J58a | Keep one previous seed only with matching context. Prove both release orders retain the row before assigning PREV. | A ↔ B, invalidate on edit |
-| J80 | P3 | 1 | M2 | Invert a phrase | `rnd` | — | a · test Mirror, add only useful pitch inversion | Double reversal identical, scale and limits |
+| Lot | P | Status | Use | Cost | Benefit | Owner | Needs | First adaptation and reuse | Acceptance test |
+|---|---|---|---|---|---|---|---|---|---|
+| J20 | P0 | Implemented | 2 | S1 | Fill without losing the kick | `jam` | J24M | On Fill · single Pulses map | 1→5→1 at next step |
+| J21 | P0 | Implemented | 1 | S1 | Answer a bass line | `jam` | J24M | Hits Mirror · Line phase | Chord, rest, right release |
+| J22 | P0 | Implemented | 2 | S1 | Reliable copy and linked fill | `jam` | J24M | Repeat · single touch, Follow template | Two detents, one copy, Undo |
+| J23 | P0 | Implemented | 3 | S1 | Open or close a filter | `mod` | J24M | TRG and Matrix · signed depth | Old project remains bipolar |
+| [J24](slices/j24.fr.md) | P2 | Prototype | 2 | S2 | See protected steps | `jam+colors` | J24M | Preserve all three palettes. Verify locks, muted pads and adjacent tracks at several physical brightness levels. | Three palettes, physical LEDs |
+| J24M | P0 | Hardware required | 3 | M3 | Avoid dropouts and overload | `jam+mod` | — | Bench · peaks, stack, per-port events | Measure all three boards under load |
+| J25 | P0 | Prototype | 2 | S2 | Remix without moving the beat | `slicer` | J31 | Shuffle · fingerprint and preview for J65 | Same Undo and Redo, held step |
+| J26 | P0 | Prototype | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
+| J27 | P0 | Prototype | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
+| [J28](slices/j28.fr.md) | P1 | Under study | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Test release orders on Length before assigning a gesture. Reject any selection loss. | Release, Stop, page, Save excludes offset |
+| [J29](slices/j29.fr.md) | P2 | Under study | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | Keep Motion momentary on Perform 13–14. Defer continuous CC74 until routing, release priority and base restoration are measured. | Jack and USB, duplicates, Off first |
+| J30 | P3 | Under study | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | a · Matrix target, patch locks | Switch patches with no residual value |
+| J31 | P0 | Prototype | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
+| J32 | P0 | Prototype | 2 | S2 | Recover a lost cut | `slicer` | J24M | Local Undo · edges and locks together | APPLY, held step, stale fingerprint |
+| J33 | P0 | Prototype | 1 | S2 | Find the right threshold | `beat` | + | Beat · distinct levels for J34 | 16→1, no PCM reread |
+| [J34](slices/j34.fr.md) | P2 | Under study | 2 | L2 | Slice a whole loop | `beat` | + J33 | Keep resident Beat on Play+ and manual slicing on Play. Qualify stream and audition before extending the window. | 2 s stereo, same thresholds, cancel |
+| J35 | P3 | Under study | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | a · adapt windows and placement by board | Same signal, same cuts as Play+ |
+| J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | a · count misses before adding buffers | Above 105, several SD cards |
+| J37 | P3 | Under study | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | a · resident boundaries, then fade | Seam and recall compatible with Slice |
+| J38 | P4 | Under study | 1 | S2 | Reach more CCs | `ccpreset` | — | a · shortcut bank, keep actual number | Switch silently, preserve locks |
+| [J39](slices/j39.fr.md) | P2 | Under study | 2 | S2 | Isolate a dense phrase | `jam_loop` | — | Select before holding Loop 15 or 16. Test priority for recent selected attacks against 32 competing notes. | 32 competing attacks and selection changes |
+| J40 | P3 | Under study | 1 | L3 | Replay longer takes | `jam_loop` | J24M | a · compare compact ring and short window | Over 32 attacks, no lost releases |
+| [J41](slices/j41.fr.md) | P2 | Under study | 2 | L3 | Play Echo with Loop | `jam+jam_loop` | J42b,J24M | Keep one Perform effect. Qualify Loop plus Echo with both release orders, NEI, shared routes and wire timing before combining them. | Count overload, Stop drains all |
+| J42 | P0 | Prototype | 3 | M2 | Preserve note tails | `jam_chord+midifx` | — | a · stock origin and existing counter, b · stress | Two Offs at block 396, live pad immediate |
+| J43 | P0 | Prototype | 3 | M2 | See what is playing | `jam+ui` | — | a · group descriptors and show target | Back during playback, no lost release |
+| J44 | P0 | Prototype | 3 | M3 | Reopen projects safely | `mod+fixed` | — | a · neutral defaults and protection, b · first required recall | Factory and old→Jam, preserve unknowns |
+| J45 | P3 | Under study | 1 | L3 | More independent motion | `mod+lfoui` | J24M,J44b\* | a · measure four saturated sources before banks | Legacy routes, stack and CPU |
+| J46 | P4 | Under study | 1 | L3 | Granular textures | `stream` | J24M | a · one resident track, grain limit | Bounded peaks, no audio SD access |
+| J47 | P3 | Under study | 1 | M3 | Carve out frequencies | `svf` | J24M | a · SVF notch, other filters P4 | Resonance and level on eight tracks |
+| J48 | P4 | Under study | 1 | L3 | Separate USB mix channels | `usbaudio` | J24M | a · one route before multiple devices | Returns, startup, Windows transfers |
+| J49 | P4 | Under study | 1 | L3 | Control another instrument | `hooks+jam` | Norns | a · explicit panel ownership, common exit | Restore pads and notes after disconnect |
+| J50 | P4 | Under study | 1 | L3 | Expand percussion | `synthed` | + J24M | a · compare two sounds to PERC before a new engine | Listening, peaks, Undo and recall |
+| J51 | P3 | Under study | 1 | M2 | Accelerating echoes | `jam` | J42b,J24M | a · variable interval on one Perform voice | Six taps, reserved release, tail cut |
+| [J52](slices/j52.fr.md) | P1 | Prototype | 2 | S2 | Shift bass pitch on one pass | `jam+jam_chord` | MIDI | Up and Down tested only in B2D. A key played during Live Rec can return at a different pitch. | 15 against 16, release the right pitch |
+| J53 | P4 | Under study | 1 | L3 | Transform incoming playing | `hooks+midifx` | J42b,J24M | a · one isolated route and release tracking | Clock loss, disconnect without feedback |
+| J54 | P3 | Under study | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | a · transient depth before saved locks | Other steps and phases unchanged |
+| [J55](slices/j55.fr.md) | P2 | Under study | 3 | M3 | Move between two textures | `mod+jam` | J28a | Check Shift and selection before a manual Sample Matrix source. Return to the latest base when leaving the page. Verify both endpoints and no stored morph. | Endpoints and return, CC only after J29 |
+| J56 | P3 | Under study | 1 | L3 | Chain sections | `jam+hooks` | — | a · arbitrate at variation boundary | Two nonempty variations, manual wins |
+| [J57](slices/j57.fr.md) | P1 | Prototype | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | Keep manual Fill available. Report release independently of the automatic pass. Test 15/16, Repeat and restart. | Manual priority, Stop and restart |
+| [J58](slices/j58.fr.md) | P1 | Prototype | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | Select one row, choose Vary at the Type stop and turn Amount. Save only the published pitches. Check Jack, Undo and Redo. | Jack, Undo, Redo. Clear on exit |
+| [J59](slices/j59.fr.md) | P1 | Under study | 3 | M2 | Keep a melody for this session | `jam` | MIDI | Compare repeatable five- or seven-hit Phrase presets. All MIDI shares settings, each track keeps its own phase. | Five values over sixteen, rest and resume |
+| [J60](slices/j60.fr.md) | P1 | Under study | 2 | M2 | Evolve a phrase in either bank | `rnd+thin` | J58a,J57a | Try a page-bound four-pass evolution. Freeze the last published plan. Cancel on exit, with no autonomous run. | Four passes, freeze, return, no automatic Undo |
+| [J61](slices/j61.fr.md) | P2 | Under study | 2 | M2 | Make space for bass | `jam` | — | Pick the source in Jam and the target with Select. Reject self-links, stale sources and incompatible clocks. | Same with reversed order, preserve protections |
+| [J62](slices/j62.fr.md) | P2 | Under study | 2 | M2 | Build drum density gradually | `jam` | J22 | Choose Stack before play, then Shift + Track Length. Verify nested hits and protected rests in both directions. | Nested positions, rotation, protections |
+| J63 | P4 | Under study | 1 | L3 | Explore grooves by movement | `jam` | J62 | a · interpolate original weights before ranking | Corners, centre, independent densities |
+| J64 | P3 | Under study | 1 | M2 | Recall familiar transitions | `rnd` | J58a | a · observed successors in Vary selection | Maximum fidelity invents no edge |
+| [J65](slices/j65.fr.md) | P1 | Prototype | 2 | S2 | Change snares and keep the kick | `slicer` | J25,J31 | Hold BG in PLACE to hear and pin the original slice. Check every occurrence across 50 rerolls and one Undo. | Multiplicities, no valid swap, Undo |
+| [J66](slices/j66.fr.md) | P2 | Under study | 2 | M3 | Make one line answer another | `jam` | MIDI | Defer a single monophonic reply to the track above. Prove event ordering and reject shared routes. | Unison and contrary motion, 15 against 16 |
+| [J67](slices/j67.fr.md) | P2 | Under study | 3 | M2 | Build intensity by bringing tracks in | `jam` | J43a | Use Mute 17 and Solo 18 first. Reconsider Energy only after timed cross-bank transitions. Preserve manual mutes. | Keep mutes across banks |
+| J68 | P3 | Under study | 1 | M2 | Bring motion home | `mod` | J55a | a · bound Drift and recall Home | Immediate then 1, 2 or 4 bars |
+| [J69](slices/j69.fr.md) | P2 | Under study | 2 | L3 | Keep the last complete pass | `jam_loop+jam` | J42b,J24M | Study one complete monophonic track pass, after Line and Cycles and before effects. Refuse conflicts with Pulses and occupied variations. | Reject loss, occupied variation or held note |
+| J70 | P4 | Under study | 1 | L3 | Shape tension across a piece | `jam` | J56 | a · weight Follow Actions | Minimum repeats, manual priority |
+| J71 | P4 | Covered by existing controls | 1 | S1 | Regenerate one parameter | `rnd` | — | Use existing types, defer slides | Only selected field changes |
+| [J72](slices/j72.fr.md) | P1 | Tested on all three emulated profiles | 2 | M2 | Offset pitch and accents | `jam` | MIDI | B01, three emulated profiles. [Arch 7 with Skip 5](jam-j17.en.md) in All MIDI over 211 hits. | Minimum period of 35, return on 211 |
+| J73 | P4 | Under study | 1 | L3 | Answer a human phrase | `midifx+jam` | J53 | a · silence after final Off, Call & Response | Human input interrupts reply without feedback |
+| J74 | P4 | Under study | 1 | M2 | Explore a two-axis contour | `jam` | J59 | a · 4 × 4 index in Line | Both axes simultaneous, single read |
+| J75 | P4 | Under study | 1 | M2 | Mutate a rhythm | `jam` | J62 | a · frozen mask and Pulses protections | 15 and 16 steps, reset to seed |
+| J76 | P3 | Under study | 1 | M3 | Answer an accent | `jam` | J51,J42b | a · positive delay on Echo voice, block recursion | One generation, silent at Stop |
+| [J77](slices/j77.fr.md) | P2 | Under study | 2 | M2 | Use an LFO for pitch | `jam+mod` | MIDI | Sample one existing modulation LFO per attack. Check MIDI-only timing and shared Depth before admitting this mode. | Hold pitch and release correctly through modulation |
+| J78 | P3 | Under study | 1 | M2 | Compare timbre variants | `synthrand+synthed` | + | a · parent and seed per pad, no bank clone | Cancel, change patch, recover parent |
+| [J79](slices/j79.fr.md) | P1 | Under study | 3 | S2 | Compare two ideas before Save | `rnd` | J58a | Keep one seed with its context. Simulated handling of the upper left key retains the row. Test the reverse press order and release of every contact before assigning PREV. | A ↔ B, invalidate on edit |
+| J80 | P3 | Under study | 1 | M2 | Invert a phrase | `rnd` | — | a · test Mirror, add only useful pitch inversion | Double reversal identical, scale and limits |
 
 **J44a prototype.** The appended block has 2,312, 1,636 and 8,396 bytes free on Play+, RT and K66. Jam has 44 bytes left. See [measurements and qualification conditions](jam-campagne.fr.md#j44a).
 

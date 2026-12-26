@@ -2,9 +2,11 @@
 
 [English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md) · [Jouer en concert et retrouver son motif](docs/jam-ergonomie-live.fr.md)
 
-**[B01 · Auto Fill](docs/jam-b01.fr.md) est un prototype distinct en cours d’essais.** À l’arrêt, choisis une piste de référence dans **Menu → Jam → Auto Fill**. Tous les quatre tours, remplace une caisse claire **No Fill** par une frappe **Fill held** ou inverse le contour d’une basse MIDI avec **Hits Mirror**. Choisis **Off** pour revenir au Fill manuel.
+**[B2R · Essai en émulation](docs/jam-b2r.fr.md)** protège le filtre d’un pas verrouillé après une répétition. Une note ordinaire peut encore hériter du changement de filtre. Garde les effets Repeat désactivés sur les pistes qui exigent des valeurs précises à chaque note. Ne pas installer.
 
-**[FreePlay Jam A01](docs/jam-a01.fr.md) en développement.** Dans le menu **Jam**, change un réglage de Cycles ou de Line pour lire la piste, la phase et la dernière sortie MIDI observée. Le relâchement d’un pad reste immédiat pendant un renversement. [Reconnaître sa version](docs/jam-j43.fr.md) · [Step ARP et Slicer](docs/jam-j42.fr.md)
+Pour préparer un morceau, choisis une piste de référence dans [Auto Fill](docs/jam-b01.fr.md), écoute une autre ligne avec [Vary](docs/jam-b02.fr.md) et reviens à 0 % pour comparer. Après **Back**, **Save** peut encore inscrire Vary. [Retrouver son motif](docs/jam-b2l.fr.md#retrouver-son-motif-après-vary) explique les confirmations **Session saved** et **Session recalled**.
+
+**Anciennes versions de travail.** Sur [A01](docs/jam-a01.fr.md), B01 et B02, une action aléatoire sur un [P-Lock](docs/jam-campagne.fr.md#verrous) peut relancer une note. B2L p3 peut laisser une valeur de filtre erronée. Ces versions restent des références d’essai.
 
 **[Sets d’usine et anciens projets](docs/jam-j44.fr.md).** Un réglage absent garde le comportement d’origine. Si **Settings unsaved** apparaît, arrête la lecture et choisis **Save Project As** avec un nom inédit. Garde une copie des originaux. Les créations qui utilisent les fonctions de Jam peuvent nécessiter ce firmware.
 
@@ -40,6 +42,9 @@ Consulte le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des
 
 | Lot | English | Français |
 |---|---|---|
+| B2R | [Repeat and filter locks](docs/jam-b2r.en.md) | [Répétitions et filtre](docs/jam-b2r.fr.md) |
+| B2L | [P-Lock and Chance](docs/jam-b2l.en.md) | [P-Lock et Chance](docs/jam-b2l.fr.md) |
+| B02 | [Vary one track](docs/jam-b02.en.md) | [Varier une piste](docs/jam-b02.fr.md) |
 | B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) | [Une relance tous les quatre tours](docs/jam-b01.fr.md) |
 | A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) | [Commandes Jam, fins de notes et récupération des projets](docs/jam-a01.fr.md) |
 | J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) | [Anciens projets et message Settings unsaved](docs/jam-j44.fr.md) |

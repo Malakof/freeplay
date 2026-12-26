@@ -2,7 +2,7 @@
 
 [Français](jam-b01.fr.md) · [Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md) · [Progress in French](jam-campagne.fr.md#j57a)
 
-**J57a prototype under test** for Play+ 1.3.0 and Play 1.6.0 (RT and K66). Look for **FreePlay Jam B01** in **Settings → Firmware**. Hardware and listening tests are pending. The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) and [A01](jam-a01.en.md) offer manual Fill only.
+**J57a prototype tested in emulation** for Play+ 1.3.0 and Play 1.6.0 (RT and K66). Look for **FreePlay Jam B01** in **Settings → Firmware**. Hardware and listening tests are pending. The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) and [A01](jam-a01.en.md) offer manual Fill only.
 
 ## A turnaround every fourth pass
 
@@ -21,7 +21,7 @@ Start with a copy of a project. Use 16-step tracks playing forwards at **1/1** s
 
 ## Take over by hand
 
-On the grid, with no step held, hold **Shift** and touch **Chance** without turning it. You can release Shift. [Manual Fill](jam-j16.en.md) adds to the scheduled passes without shifting them. Lift your finger from Chance to end the manual Fill. If **Fill off** appears during the fourth pass, Auto Fill still runs to the end of that pass.
+On the grid, with no step held, hold **Shift** and touch **Chance** without turning it. You can release Shift. [Manual Fill](jam-j16.en.md) adds to the scheduled passes without shifting them. Lift your finger from Chance to end the manual Fill. If **Fill off** appears during the fourth pass in B01, Auto Fill still runs to the end of that pass. [B02](jam-b02.en.md) shows **Fill released** when you release the manual control.
 
 - **Fill held** lets a step through during Fill and **No Fill** outside it. Chance still applies afterwards. With no Fill conditions or active mirror, the fourth pass can sound the same as the others.
 - To make a MIDI bass answer, set **Line → MIDI 1**, **Advance → Hits Mirror**, **Groove → Push 3** and **Phrase → Rise 5** in **Jam**. During Fill, [Hits Mirror](jam-j21.en.md) reverses velocity and pitch offsets while keeping its place in the phrase.

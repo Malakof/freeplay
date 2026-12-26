@@ -4,9 +4,11 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[B01 · Auto Fill](docs/jam-b01.en.md) is a separate prototype under test.** With playback stopped, choose a reference track in **Menu → Jam → Auto Fill**. On every fourth pass, swap a **No Fill** snare for a **Fill held** hit or reverse a MIDI bass contour with **Hits Mirror**. Choose **Off** to return to manual Fill.
+**[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
 
-**[FreePlay Jam A01](docs/jam-a01.en.md) in development.** Change a Cycles or Line setting in **Jam** to see the track, phase and last observed MIDI output. Live pad releases stay immediate during chord inversions. [Check your version](docs/jam-j43.en.md) · [Step ARP and Slicer](docs/jam-j42.en.md)
+To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), try another line with [Vary](docs/jam-b02.en.md) and turn it down to 0% to compare. After **Back**, **Save** can still write Vary. [Find your starting pattern](docs/jam-b2l.en.md#find-your-starting-pattern-after-vary) explains the **Session saved** and **Session recalled** confirmations.
+
+**Earlier development builds.** On [A01](docs/jam-a01.en.md), B01 and B02, a random action on a [P-Lock](docs/jam-campagne.fr.md#verrous) can retrigger a note. B2L p3 may leave the filter at the wrong value. These builds are test references.
 
 **[Factory sets and older projects](docs/jam-j44.en.md).** Missing settings preserve the original behaviour. If **Settings unsaved** appears, stop playback and use **Save Project As** with an unused name. Keep a backup of your originals. Projects that use Jam features may require Jam.
 
@@ -43,6 +45,9 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 | Stage | English | Français |
 |---|---|---|
+| B2R | [Repeat and filter locks](docs/jam-b2r.en.md) | [Répétitions et filtre](docs/jam-b2r.fr.md) |
+| B2L | [P-Lock and Chance](docs/jam-b2l.en.md) | [P-Lock et Chance](docs/jam-b2l.fr.md) |
+| B02 | [Vary one track](docs/jam-b02.en.md) | [Varier une piste](docs/jam-b02.fr.md) |
 | B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) | [Une relance tous les quatre tours](docs/jam-b01.fr.md) |
 | A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) | [Commandes Jam, fins de notes et récupération des projets](docs/jam-a01.fr.md) |
 | J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) | [Anciens projets et message Settings unsaved](docs/jam-j44.fr.md) |
