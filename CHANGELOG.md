@@ -6,6 +6,7 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - [Pulse Avoid](docs/jam-j61.en.md#live-mode-changes) and [Stack](docs/jam-j62.en.md#switching-during-playback) now switch the rhythm and Fill rule together. Rotated previews retain their pinned rests.
 - With [Vary](docs/jam-c0r.en.md) open, Back cancels the preview. Save at Home stores the session again. A draw with unchanged pitches keeps Redo available. [Previous](docs/jam-j79.en.md) passed held-note checks.
+- [Auto Fill](docs/jam-b01.en.md#quick-restarts) starts a fresh count even when the panel restarts before the next screen refresh. The fourth pass still respects Repeat and manual holds.
 ## [FreePlay Jam C18 · Source preview 1](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1) · 26 December 2026
 
 [Build for emulation](docs/DEVELOPING.md#c18-source-preview) · [Results and limits](docs/jam-campagne.en.md#c18) · [Gallery](docs/screenshots.md)

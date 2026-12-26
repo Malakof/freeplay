@@ -11,8 +11,8 @@
 | Where things stand | Count | Features | What remains |
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
-| Tested on all three emulated profiles | 20 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked), [J60 · Vary Run](jam-j60.en.md#c17-panel-checks), [J27 · LFO TRG](jam-j27.en.md), [J52 · Cycles by degree](jam-j52.en.md), [J61 · Pulse Avoid](jam-j61.en.md#live-mode-changes), [J62 · Stack](jam-j62.en.md#switching-during-playback), [J58 · Vary](jam-c0r.en.md), [J79 · Vary A/B](jam-j79.en.md) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
-| Prototypes on main | 5 | Fixed Sample, note releases, project recovery, Auto Fill and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
+| Tested on all three emulated profiles | 21 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked), [J60 · Vary Run](jam-j60.en.md#c17-panel-checks), [J27 · LFO TRG](jam-j27.en.md), [J52 · Cycles by degree](jam-j52.en.md), [J61 · Pulse Avoid](jam-j61.en.md#live-mode-changes), [J62 · Stack](jam-j62.en.md#switching-during-playback), [J58 · Vary](jam-c0r.en.md), [J79 · Vary A/B](jam-j79.en.md), [J57 · Auto Fill](jam-b01.en.md#quick-restarts) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
+| Prototypes on main | 4 | Fixed Sample, note releases, project recovery and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
 | Under study | 31 | 1 P1, 7 P2, 12 P3, 11 P4 | See every remaining feature [below](#priorities-by-lot). |
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
@@ -59,6 +59,7 @@ The table names the build used for each check. A panel test uses virtual control
 | [J62 · Stack](jam-j62.en.md#switching-during-playback) | [Stack](../cfw/tests/test_j62_stack.py) checked 33,288 maps per profile. The [mode switch test](../cfw/tests/test_j61_publication.py) found six inconsistent transitions in C18 and none in 144 changes per profile with the fix, checking manual Fill both ways. | Listen to successive density changes. Measure the audio interrupt while turning controls. |
 | [J58 · Vary](jam-c0r.en.md) | In the [panel test](../cfw/tests/vdev_j58_return.py), two unchanged writes at 1% preserved Redo. Back returned to 0% and kept the selection. Home Save showed **Session saved**. [Both banks](../cfw/tests/test_j58_save.py) refused stale previews at the press. | A held step owns Save. An artificial change after the history entry opens can still cost Redo. Check rapid edits on a panel. |
 | [J79 · Vary A/B](jam-j79.en.md) | [Three switches during held notes](../cfw/tests/vdev_j79_held.py) kept releases paired and saved draw A. The [linked test](../cfw/tests/test_j58_save.py) rejected a changed source in both banks. | Compare the two lines by ear and check receiver behaviour on close unisons. |
+| [J57 · Auto Fill](jam-b01.en.md#quick-restarts) | The [sequencer](../cfw/tests/vdev_j57_order.py) restarted after a 1 ms stop without a foreground update, even after an accented pass. The first accent returned on turn four. Live Rec stayed manual. [All Notes Off](../cfw/tests/vdev_j57_bounds.py) alone did not start a new count. | Check external sync, timing under load and the physical hold across a loop boundary. |
 
 ## Parallel work
 
@@ -79,11 +80,11 @@ The 37 items that were under study at the start of this round are grouped below.
 | Priority | Items | Under study | Prototypes | Other states |
 |---|---:|---:|---:|---|
 | P0 · Reliability | 14 | 0 | 3 | 4 implemented, 6 tested on all three emulated profiles, 1 needs board measurements |
-| P1 · Live play | 9 | 1 | 1 | 7 tested on all three emulated profiles |
+| P1 · Live play | 9 | 1 | 0 | 8 tested on all three emulated profiles |
 | P2 · Extensions | 12 | 7 | 0 | 5 tested on all three emulated profiles |
 | P3 · Specific uses | 15 | 12 | 1 | 2 tested on all three emulated profiles |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **31** | **5** | **26** |
+| **Total** | **62** | **31** | **4** | **27** |
 
 **Reading progress.** A prototype is already on `main`. Its row names the behaviour that passed and the next check or fix. An item under study may have a working part while the main use case is still missing. [Emulator results](#emulator-results) identify the exact behaviour and build tested on all three profiles. The final combined build and physical checks are separate. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -229,7 +230,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J54 | P3 | Under study | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | [Temporary depth on a local retrigger](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base). Distinguish a played hit from a read. | Other steps and phases unchanged |
 | [J55](slices/j55.en.md) | P2 | Tested on all three emulated profiles | 3 | M3 | Move between two textures | `mod+jam` | J28a | [HAND](jam-j55.en.md) on one Sample track. Check feel and audio deadlines. Continuous MIDI control still depends on J29. | Endpoints and return, CC only after J29 |
 | J56 | P3 | Under study | 1 | L3 | Chain sections | `jam+hooks` | — | [Cancel a queued variation](jam-j56-cancel.en.md) with a short tap. Automatic section changes remain open. | Two nonempty variations, manual wins |
-| [J57](slices/j57.en.md) | P1 | Prototype | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | [Auto Fill](jam-b01.en.md) allows a manual hold during an automatic pass. Recheck manual release, Repeat and restart with 15 and 16 steps together. | Manual priority, Stop and restart |
+| [J57](slices/j57.en.md) | P1 | Tested on all three emulated profiles | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | [Auto Fill](jam-b01.en.md#quick-restarts) checks stopped transport on Play. Test external clock starts and rapid changes on hardware. | Manual priority, Stop and restart |
 | [J58](slices/j58.en.md) | P1 | Tested on all three emulated profiles | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | [Back cancels the draw](jam-c0r.en.md) and Home Save stores a session. Check held steps and physical key releases. | Jack, Undo, Redo. Clear on exit |
 | [J59](slices/j59.en.md) | P1 | Under study | 3 | M2 | Keep a melody for this session | `jam` | MIDI | [Two-track Phrase test](jam-j59.en.md) on C13. Compare shape changes, rests and note endings on a physical MIDI receiver. | Five values over sixteen, rest and resume |
 | [J60](jam-j60.en.md) | P1 | Tested on all three emulated profiles | 2 | M2 | Evolve a phrase in either bank | `rnd+thin` | J58a,J57a | [C17](jam-j60.en.md#c17-panel-checks) changed the preview twice, froze it and returned to zero in both banks. Check the physical gesture, timing and the sound. | Four passes, freeze, return, no automatic Undo |

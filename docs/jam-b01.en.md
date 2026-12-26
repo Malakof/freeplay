@@ -1,8 +1,8 @@
-# FreePlay Jam · B01 · Auto Fill
+# FreePlay Jam · Auto Fill
 
 [Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md) · [Progress](jam-campagne.en.md#j57a)
 
-**J57a prototype tested in emulation** for Play+ 1.3.0 and Play 1.6.0 (RT and K66). Look for **FreePlay Jam B01** in **Settings → Firmware**. Hardware and listening tests are pending. The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) and [A01](jam-a01.en.md) offer manual Fill only.
+**Tested in emulation** on Play+ 1.3.0 and Play 1.6.0 (RT and K66). The screenshots below come from B01. The [J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) predates Auto Fill. Hardware and listening checks are pending.
 
 ## A turnaround every fourth pass
 
@@ -10,7 +10,7 @@ Start with a copy of a project. Use 16-step tracks playing forwards at **1/1** s
 
 1. Place a kick on step 1 of **Sample 1**. On **Sample 2**, place snare hits on steps 13 and 16. Leave their probability at 100%.
 2. Hold step 13, press **Shift** and turn **Chance** to **No Fill**. Release everything. Repeat on step 16 and choose **Fill held**.
-3. With playback stopped, open **Menu → Jam → Auto Fill** at the bottom of the menu. Choose **Sample 1**. Use **Back** to return to the grid and start playback from step 1.
+3. With playback stopped, open **Menu → Jam → Auto Fill**. Choose **Sample 1**. Use **Back** to return to the grid and start playback from step 1.
 4. Listen for eight passes. The snare should play on step 13 for three passes, then on step 16 on the fourth. The sequence repeats, with another turnaround on pass eight. The kick stays in place.
 
 **Sample 1** sets the length of a pass for all tracks. Choose any reference from **Sample 1** to **Sample 8** or **MIDI 1** to **MIDI 8**. Each track counts its own grid steps, including rests. **Repeat** hits and notes played on the keyboard leave the count unchanged. With a 16-step reference, Fill covers steps 49 to 64 from the start, even on a 15-step track. On that track it starts on step 4 of its fourth local pass. Microtiming still applies.
@@ -25,7 +25,7 @@ On the grid, with no step held, hold **Shift** and touch **Chance** without turn
 
 - **Fill held** lets a step through during Fill and **No Fill** outside it. Chance still applies afterwards. With no Fill conditions or active mirror, the fourth pass can sound the same as the others.
 - To make a MIDI bass answer, set **Line → MIDI 1**, **Advance → Hits Mirror**, **Groove → Push 3** and **Phrase → Rise 5** in **Jam**. During Fill, [Hits Mirror](jam-j21.en.md) reverses velocity and pitch offsets while keeping its place in the phrase.
-- During an [On Fill](jam-j20.en.md) or [Fill Follow](jam-j22.en.md) preview, **only the previewed track** uses manual Fill alone for its rhythm, conditions and mirror. Other tracks keep Auto Fill. Plain **Follow** plays the preview continuously.
+- During an [On Fill](jam-j20.en.md), [Fill Follow](jam-j22.en.md) or [Fill Stack](jam-j62.en.md) preview, **only the previewed track** uses manual Fill alone for its rhythm, conditions and mirror. Other tracks keep Auto Fill. Plain **Follow** plays the preview continuously.
 
 ## Restart or switch off
 
@@ -38,7 +38,11 @@ On the grid, with no step held, hold **Shift** and touch **Chance** without turn
 
 Check **all 16 tracks, including empty ones**. Each must start on step 1, play forwards at **1/1**, stay on its first variation with no change queued and keep its length of 1 to 64 steps. Turn off **Reverse**, **Live Rec** and effects that change playback order or speed, including **Perform → Rearrange**. A pattern change can suspend Auto Fill without a message. MIDI **All Notes Off** (CC123) can also interrupt the count.
 
-**If you press Stop and Play in quick succession**, Jam can miss the stop and stay in manual Fill. A 1 ms stop reproduced this in emulation on Play RT and K66. Stop again, wait until the display shows playback has stopped, then restart from step 1.
+## Quick restarts
+
+Press **Stop**, then **Play**. The first pass starts without a Fill, even if you stopped during the previous Fill. On the fourth pass the automatic accent returns. Jam checks for a stop when you press Play, even if the screen has had no time to refresh. Repeated notes still count as one step.
+
+The [transport test](../cfw/tests/vdev_j57_order.py) checked a 1 ms stop, a stop during the automatic pass and a normal restart. With **Live Rec** active, the same press keeps Fill manual. A MIDI All Notes Off message can interrupt an active count. It cannot start one by itself.
 
 To exit, release Chance and choose **Auto Fill → Off**. This session setting leaves steps untouched and returns to **Off** when you open a project, including [factory sets and older projects](jam-j44.en.md). Conditions you added to steps remain in place. Set them to **Gate Off** to hear both hits on every pass. **Shift + Back** undoes the last step edit.
 
@@ -48,4 +52,4 @@ To exit, release Chance and choose **Auto Fill → Off**. This session setting l
 
 If in doubt, leave the transport stopped before restarting. With an external clock, check all four passes on a copy. If Jam misses both the stop and the MIDI All Notes Off message, the count can continue from its old position.
 
-[Private Play+ kit and checks](jam-b01-install.en.md)
+[Historical B01 emulator kit](jam-b01-install.en.md) · [Send a test report](TESTING.md#send-a-test-report)

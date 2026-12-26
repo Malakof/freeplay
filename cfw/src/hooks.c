@@ -839,7 +839,7 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
     }
     if (left)
         v->slicer_keys |= (u8)left; /* before stock can dispatch nested input */
-    if (ok && a == BTN_PERFORM)
+    if (ok && (a == BTN_PERFORM || (a == BTN_PLAY && b == IN_PRESS)))
         cfw_jam_button(l, a, b, c);
     else
         fw_in_button(l, a, b, c);

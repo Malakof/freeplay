@@ -67,6 +67,14 @@ def run(ppf, work):
     assert not v.mu.mem_read(jam + 1465, 1)[0], 'CC123 silently restarted Auto Fill'
     print('PASS CC123 with no stopped foreground cannot restart on step 1')
 
+    arm(16)
+    assert not v.call_fn(msg, scratch + 8, scratch, b.sym('fw_midi_jack'), 0)
+    v.call_fn(audio, 576, 8192)
+    assert v.mu.mem_read(jam + 1465, 1)[0] == 255
+    v.call_fn(grid, first, ctx)
+    check(16, 0)
+    print('PASS pending CC123 preserves an independently armed count')
+
     for n in (1, 2, 3, 5, 15, 16, 63, 64):
         arm(n)
         for i in range(4 * n + 1):

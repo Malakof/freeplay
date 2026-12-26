@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """J57a on the virtual Play. Use a fresh clone per invocation.
 
-vdev_j57_order.py IMAGE.ppf [--long|--64|--refuse|--changes]
+vdev_j57_order.py IMAGE.ppf [--long|--64|--refuse|--changes|--restart]
 Default: early/late steps, Repeat and fast restart. --long: references 1
 and 16 over 15 against 16. --64: 257 ranks including Repeat at both
 ends of a 64-step row. --refuse: speed, length, Reverse and Perform.
@@ -31,10 +31,10 @@ def stopped_observer(v, ppf):
     # Observe the actual return of the transport query inside the edit
     # lock, before the foreground writes READY. Its result is independent
     # of the Auto Fill state, unlike testing auto_len before and after Play.
-    main_pc = link_symbol(ppf, 'cfw_jam_main') & ~1
+    main_pc = link_symbol(ppf, 'auto_arm') & ~1
     fields = [line.split() for path in Path(ppf).parent.glob('link*.map')
-              for line in path.read_text().splitlines() if 'cfw_jam_main' in line or 'cfw_seq_playing' in line]
-    size, = (int(r[2], 16) for r in fields if r[0] == 'section' and r[3] == '.text.cfw_jam_main'
+              for line in path.read_text().splitlines() if 'auto_arm' in line or 'cfw_seq_playing' in line]
+    size, = (int(r[2], 16) for r in fields if r[0] == 'section' and r[3] == '.text.auto_arm'
              and int(r[1], 16) == main_pc)
     sites = sorted(int(r[1], 16) for r in fields if r[0] == 'reloc' and r[2:4] == ['THM_CALL', 'cfw_seq_playing']
                    and main_pc <= int(r[1], 16) < main_pc + size)
@@ -159,7 +159,7 @@ def run(ppf, work):
                 for rank in (3*n - 1, 3*n, 4*n - 1, 4*n):
                     assert events['repeat', t, rank] == 2, (phase, rank, events['repeat', t, rank])
         if shifted:
-            for rank in (3*n, 4*n):
+            for rank in (3*n, 4*n) if last_rank >= 4*n else (3*n,):
                 assert due[8, rank] < due[0, rank] < due[15, rank], (phase, rank, due)
         if not shifted and last_rank >= 4 * n:
             for rank in (3*n - 1, 3*n, 4*n - 1, 4*n):
@@ -200,7 +200,7 @@ def run(ppf, work):
         for t in range(16):
             set_size(t, 2)
         # Fill-only step on sample 1. Its stock call must occur on turn 4
-        # and stay absent at restart, including the manual fallback.
+        # and stay absent at restart, including the shortest restart.
         sample = d.step(0, 0)
         v.call_fn(d.vfn(sample, 8), sample, 1)
         v.mu.mem_write(sample + b.STEP_CX2, b'\x03')
@@ -221,25 +221,86 @@ def run(ppf, work):
         verify(first, [2] * 16, 2, 8, repeat=True, shifted=True)
         assert observed and len(accents) == 1, (observed, accents)
         assert accents[0][1] == next(row[1] for row in log if row[3] == 0 and row[6] & 1)
-        for label, wait in [('fast-restart', 1), ('normal-restart', 65)]:
+        for label, wait, play_ms in [('fast-restart', 1, 850), ('stop-during-fill', 1, 1100),
+                                      ('normal-restart', 65, 1100)]:
+            if label == 'stop-during-fill':
+                assert v.mu.mem_read(j + AUTO_LEN + 1, 1)[0] & 1
             observed.clear()
             s.tap(BTN_PLAY, hold_ms=wait, after_ms=wait)
+            assert not playing()
+            prior = len(observed)
+            if label == 'fast-restart':
+                assert prior == 0, 'foreground already armed before the quick Play press'
             phase = label
-            first = len(log)
-            tap(BTN_PLAY, 175)
+            first, hits = len(log), len(accents)
+            tap(BTN_PLAY, play_ms)
             assert playing() and len(log) > first
-            print(label, 'foreground Stop blocks', observed, 'before/after grid', log[first][-1], length(),
+            print(label, 'stops before Play', prior, 'confirmed stops', observed,
                   'first grid', log[first][:8], flush=True)
-            assert len(accents) == 1 and not log[first][6], (accents, log[first])
-            if observed:
-                assert log[first][-1] == 255 and length() == 2, log[first]
-                verify(first, [2] * 16, 2, 0)
-            else:
-                assert wait == 1 and length() == 0
-                assert all(not row[-1] and not row[5] and not row[6] for row in log[first:])
-                assert len({row[8] for row in log[first:]}) == 1
-                print('PASS no foreground Stop, manual only and no accent', flush=True)
+            assert observed and log[first][-1] == 255 and length() == 2, log[first]
+            assert not log[first][6] and len(accents) == hits + 1, (accents, log[first])
+            assert accents[-1] == (label, next(row[1] for row in log[first:] if row[3] == 0 and row[6] & 1))
+            verify(first, [2] * 16, 2, 6 if play_ms < 1000 else 8, shifted=True)
         stop()
+
+    def restart():
+        # Dispatch straight to the linked input hook. No foreground tick
+        # can run between release and the next press. The stopped Live Rec
+        # flag is a fixture so this also exercises hosts that disarm on Stop.
+        nonlocal phase
+        mode = v.r32(d.ctrl + b.CTRL_STEP_MODE)
+        listener = v.profile['app'] + b.APP_LISTENER
+        button = link_symbol(ppf, 'cfw_in_button')
+        observed = stopped_observer(v, ppf)
+        for t in range(16):
+            set_size(t, 2)
+        v.w32(j + AUTO_REF, 1)
+        for rec in (1, 0):
+            phase = 'restart-live-rec' if rec else 'restart-no-tick'
+            assert not playing()
+            v.mu.mem_write(mode + b.MODE_LIVE_REC, bytes([rec]))
+            v.mu.mem_write(j + AUTO_LEN, bytes(3))
+            observed.clear()
+            first = len(log)
+            assert not observed and not length()
+            v.call_fn(button, listener, BTN_PLAY, b.IN_PRESS, 0)
+            assert bool(observed) == (not rec) and length() == (0 if rec else 255), (phase, observed, length())
+            v.call_fn(button, listener, BTN_PLAY, b.IN_RELEASE, 0)
+            s.run_ms(240 if rec else 1120)
+            assert playing() and len(log) > first
+            if rec:
+                assert not length() and all(not row[5] and not row[6] for row in log[first:])
+            else:
+                assert log[first][-1] == 255
+                verify(first, [2] * 16, 2, 8)
+                # No foreground tick between the four edges. Play+ may
+                # dispatch the transport change on its audio callback.
+                observed.clear()
+                for running in (False, True):
+                    for edge in (b.IN_PRESS, b.IN_RELEASE):
+                        v.call_fn(button, listener, BTN_PLAY, edge, 0)
+                    if not running:
+                        for _ in range(16):
+                            if not playing():
+                                break
+                            v.irq_handlers[v.profile.get('audio_irq', 0)](v)
+                        assert not playing() and not observed, (playing(), observed)
+                assert len(observed) == 1 and length() == 255, (observed, length())
+                begin = len(log)
+                s.run_ms(200)
+                assert playing() and len(log) > begin and log[begin][-1] == 255 and length() == 2
+                verify(begin, [2] * 16, 2, 0)
+                scratch = 0x0ffe1000
+                v.mu.mem_map(scratch, 4096)
+                v.w32(scratch, 6)
+                v.w32(scratch + 4, 123 << 16)
+                assert not v.call_fn(link_symbol(ppf, 'cfw_mfx_msg'), scratch + 8, scratch,
+                                     b.sym('fw_midi_jack'), 0)
+                s.run_ms(275)
+                assert playing() and not length()
+                print('PASS immediate Stop and Play, CC123 while running', flush=True)
+            print('PASS', phase, 'stopped queries', observed, 'initial grid', log[first][:8], flush=True)
+            stop()
 
     def rejected():
         assert playing() and length() == 0, (phase, length(), log[-1:])
@@ -353,7 +414,9 @@ def run(ppf, work):
 
     hle.enable_audio(v)
     try:
-        if '--refuse' in sys.argv:
+        if '--restart' in sys.argv:
+            restart()
+        elif '--refuse' in sys.argv:
             refuse()
         elif '--changes' in sys.argv:
             changes()
@@ -367,6 +430,6 @@ def run(ppf, work):
 
 
 if __name__ == '__main__':
-    if not __debug__ or len(sys.argv) < 2 or sys.argv[2:] not in ([], ['--long'], ['--64'], ['--refuse'], ['--changes']):
-        raise SystemExit('Run without -O: vdev_j57_order.py IMAGE.ppf [--long|--64|--refuse|--changes]')
+    if not __debug__ or len(sys.argv) < 2 or sys.argv[2:] not in ([], ['--long'], ['--64'], ['--refuse'], ['--changes'], ['--restart']):
+        raise SystemExit('Run without -O: vdev_j57_order.py IMAGE.ppf [--long|--64|--refuse|--changes|--restart]')
     main(run)

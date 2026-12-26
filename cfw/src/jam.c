@@ -51,9 +51,20 @@ int cfw_jam_select(void *l, u32 pad, u32 action)
     return 1;
 }
 
+static void auto_arm(struct jam *j, void *app, void *grid);
+
 void cfw_jam_button(void *l, u32 a, u32 b, u32 c)
 {
     u8 *ctrl = (u8 *)l - APP_LISTENER + APP_CTRL, *sel = ctrl + CTRL_SEL;
+    if (a == BTN_PLAY) {
+        /* A quick Stop/Play can fit between foreground ticks. Sample
+         * transport before stock handles this press, even in Perform. */
+        struct jam *j = cfw_jam_state();
+        if (j)
+            auto_arm(j, (u8 *)l - APP_LISTENER, PTR(ctrl, CTRL_STEP_MODE));
+        fw_in_button(l, a, b, c);
+        return;
+    }
     void *before = PTR(ctrl, CTRL_MODE);
     u32 bank = !!U8(sel, SEL_SYNTH_BANK), rows = U32(sel, SEL_TRACKS) >> (8 * bank) & 255;
     int was = performing(ctrl);
@@ -492,7 +503,7 @@ void cfw_auto_grid(void *step, void *ctx)
     j->auto_pos[t] = pos + 1 == 4 * len ? 0 : (u8)(pos + 1);
 }
 
-static void auto_main(struct jam *j, void *app, void *grid)
+static __attribute__((noinline)) void auto_arm(struct jam *j, void *app, void *grid)
 {
     if (!j->auto_ref)
         return;
@@ -509,8 +520,6 @@ static void auto_main(struct jam *j, void *app, void *grid)
         }
         cfw_edit_unlock();
     }
-    if (j->auto_warn && cfw_toast("Manual Fill only"))
-        j->auto_warn = 0;
 }
 
 void cfw_jam_audio(u32 now, u32 beat)
@@ -765,7 +774,9 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         j->buf = buf;
         cfw_edit_unlock();
     }
-    auto_main(j, app, grid);
+    auto_arm(j, app, grid);
+    if (j->auto_ref && j->auto_warn && cfw_toast("Manual Fill only"))
+        j->auto_warn = 0;
     cfw_iso_watch(j);
     if (!performing(ctrl) || keyboard(ctrl)) {
         j->lit = 0;
