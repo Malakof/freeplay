@@ -19,7 +19,7 @@ Le [texte initial](https://github.com/Malakof/freeplay/blob/2c7250211e65d894c650
 | Préparation Pulses | Grille, piste entière, sans pas tenu, Shift + Move à gauche. | Le motif écrit. La rotation et les protections du brouillon sont perdues. |
 | Mauvaise édition | Revenir à l’accueil, lire les libellés sous Shift. Shift + touche gauche sous l’écran pour Undo, Shift + droite pour Redo. | L’historique d’édition. Une tenue et une édition sont deux choses différentes. |
 | Mauvaise section | Variations, pad de la variation de départ pour le cycle suivant, Shift + pad pour le prochain pas. | Les réglages de session, les mutes et les autres pistes. Le rappel collectif par encodeur tenu + pad ne convient que si la colonne a été préparée sur toutes les pistes. |
-| État du motif à rappeler | Hors Randomize, en contexte de motif, Save fixe le repère et Shift + Save le rappelle. Vérifier la page et la portée sur une copie. | La conservation du repère après Save dans Randomize est à vérifier. Ce geste ne récupère pas une prise de sortie et ne recharge pas le projet. |
+| État du motif à rappeler | Toucher Note sans tourner puis Back. Save fixe le repère avec **Session saved**. Pour le rappeler après Randomize, toucher de nouveau Note puis Back et Shift + Save. Attendre **Session recalled**. | Dans l’essai B02 p3, Back seul laisse Shift + Save affecté à Randomize. **Randomization reset** conserve les notes inscrites. Le rappel du motif ne recharge pas le projet. |
 
 **Lecture de la façade.** HG et BG sont les touches à gauche des deux cadres de l’écran. Sous l’écran, lire le libellé de la touche gauche avant d’appuyer. Back peut fermer une page sans armer Live Rec. Vérifier le témoin REC. Au centre, Play ou Stop, et sous Shift la chaîne de motifs. À droite, Perform ou Redo. Sur la grille, les colonnes 17, 18, 19 et 20 sont Mute, Solo, Variation et Select. Shift en change la fonction. L’encodeur est la molette cliquable. Les potentiomètres tactiles gardent leur propre rôle.
 
@@ -35,7 +35,7 @@ Chaque fiche indique l’accès physique, la cible, la sortie pendant la lecture
 
 ### Randomize
 
-Sur la page à deux cadres, garder la main sur Randomize pendant l’écoute. La rangée choisie est **la source et la destination**. Comparer à 0 % avant Save. Relever les notes envoyées, pas seulement la position du potentiomètre. Dans l’essai B02, le raccourci d’origine Shift + Save relance aussi le tirage sur cette page. De retour à l’accueil, son sens change.
+Sur la page à deux cadres, garder la main sur Randomize pendant l’écoute. La rangée choisie est **la source et la destination**. Comparer à 0 % avant Save. Relever les notes envoyées, pas seulement la position du potentiomètre. Dans l’essai B02, le raccourci d’origine Shift + Save relance aussi le tirage sur cette page. L’accueil seul ne signale pas le retour à la commande de motif. Dans l’essai sur les trois profils, il a fallu toucher Note sans tourner puis revenir par Back pour obtenir **Session recalled**. Voir le [test des deux retours](jam-campagne.fr.md#retour-randomize).
 
 Dans le test de tenue sur les trois profils, Shift relâché seul, ou avec une touche de cadre, pouvait retirer les 64 pas de la sélection. Aussi, aucune promesse d’A/B par Shift + HG. Il faut encore distinguer le geste entier du raccourci d’origine et traiter la libération de Shift. Evolve ne peut pas prendre le cran de relance en butée sans une nouvelle décision explicite.
 
@@ -261,7 +261,7 @@ Ces partitions de test viennent de la simulation contradictoire de Fable. Les co
 
 1. Pendant la lecture, choisir volontairement un mauvais dosage, puis une mauvaise cible. Relâcher le geste en cours. Lire la cible avant d’agir. Sur Randomize, ramener le dosage à zéro. Sur la grille Pulses, **Shift + Move à gauche** abandonne la préparation, protections comprises.
 2. Pour une écriture déjà faite, revenir à l’accueil, contrôler le libellé et utiliser Undo. Essayer Redo séparément. Pour une autre section, rappeler la variation d’origine. Ne jamais utiliser Reset par réflexe sur une page de paramètre.
-3. À l’accueil, poser un repère de motif par Save. Ouvrir Vary, doser puis Save. Quitter et essayer Shift + Save. Comparer les octets au repère dans l’émulateur sans présumer du résultat. Compter les contacts, les sorties de page et les notes restées actives. Un retour à la bonne variation ne rend pas un réglage de session perdu. En cas de note bloquée, arrêter l’essai et consigner le port, le canal et le dernier geste.
+3. Toucher Note sans tourner, puis Back et Save. Vérifier **Session saved**. Ouvrir Vary, doser puis Save. Sur une copie, comparer les deux retours après Back. Essayer Shift + Save directement, puis recommencer en intercalant le toucher de Note et Back avant Shift + Save. Comparer les messages et la grille au repère. Compter les contacts, les sorties de page et les notes restées actives. Un retour à la bonne variation ne rend pas un réglage de session perdu. En cas de note bloquée, arrêter l’essai et consigner le port, le canal et le dernier geste.
 
 ### 8 · Garder une mesure avec plusieurs traitements
 
