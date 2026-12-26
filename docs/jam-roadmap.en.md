@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C11 on main](https://github.com/Malakof/freeplay/commit/39d77168e078ae31523dc95c9714a3bade5d7ad8) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C12 on main](https://github.com/Malakof/freeplay/commit/aba841102aac245a0b53d2fe883c4565314d280c) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -17,9 +17,9 @@
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C11](jam-j38.en.md) adds **Preview CC** below Load Preset and Save Preset. A failed read can no longer make Save recreate an existing preset file. A write failure can still damage data.
+**Latest change.** [C12](jam-j80.en.md#missing-pitches-in-c12) keeps missing pitches silent in the Randomize preview and clears a held pad after a visit to the Slicer during loading. Explicit MIDI **No Note** values can still change.
 
-**Compatibility.** C11 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C12 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 

@@ -52,6 +52,8 @@ REFERENCES = {
             '08a7bc2a9c5a63c56b8905b69b0801e39ab080fae7e124b157d939528a15e67f'),
     'C11': ('39d77168e078ae31523dc95c9714a3bade5d7ad8',
             'c2dec53f8fd0f198e2768046862bf8e6d361d750fa2bff1bb77ac7e2042bde29'),
+    'C12': ('aba841102aac245a0b53d2fe883c4565314d280c',
+            '2cbfbee17c45ed4f5386efc9357b7d80f9219af96f80648440d1503a7492c728'),
 }
 DEFAULT = 'J19'
 

@@ -687,3 +687,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `c2dec53f8fd0f198e2768046862bf8e6d361d750fa2bff1bb77ac7e2042bde29`
 - Universal Play SHA-256 `c4ded861156f9edb635ac1317f753ec772ed7783c7663711f0baae6b3f65c0fe`
+
+### C12
+
+[Source](https://github.com/Malakof/freeplay/commit/aba841102aac245a0b53d2fe883c4565314d280c) · [Guide](jam-j80.en.md#missing-pitches-in-c12) · [Private Play+ kit](jam-c12-install.en.md)
+
+The two MIDI tests compared the Jack output before and after Save on each profile. The Slicer test also covered Beat. Synthetic loading tests check that a pad is released and its display is refreshed when the sample pool becomes available. A press that spans a page change needs separate testing.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,456 / 10,224 / 5,976.
+
+- Play+ SHA-256 `2cbfbee17c45ed4f5386efc9357b7d80f9219af96f80648440d1503a7492c728`
+- Universal Play SHA-256 `523917a289bf9f935f090c70b478a805cd279666b4966e6ac870b60d6a929c4c`

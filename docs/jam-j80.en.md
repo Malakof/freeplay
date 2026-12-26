@@ -43,4 +43,12 @@ Hardware listening remains open.
 
 ## C07 checks
 
-[The missing-Note test](../cfw/tests/test_j80_presence.py) checks 448 probes per profile. No missing value changed. This fix applies to Mirror. In a separate Play RT emulator check with one missing Note, Melodic Walk preview sent four attacks and playback after Save sent three. Check the preview against playback before relying on other modes.
+[The missing-Note test](../cfw/tests/test_j80_presence.py) checks 448 probes per profile. No missing value changed. This C07 change applied to Mirror. [C12 extends it to all seven pitch types](#missing-pitches-in-c12). In a separate Play RT emulator check with one missing Note, Melodic Walk preview sent four attacks and playback after Save sent three. Check the preview against playback before relying on other modes.
+
+## Missing pitches in C12
+
+Select four active steps. Give the first three pitches and leave the last one without a Note parameter. In **Melodic Walk**, listen for three attacks on this row. Press **Save** and replay it. Before C12 the preview could add a fourth note that Save would skip.
+
+A step with **No Note** explicitly stored is different. Walk can treat that value as a pitch, play it or start a line too low to hear. Check the preview before saving a row that carries controller data.
+
+The [linked tests](../cfw/tests/test_j80_presence.py) with `--all-notes` cover 21,504 combinations across both banks and the three profiles. They check Melodic Walk, Octave Jump, Mirror, Scale Walk, In Scale+, In Scale and Call & Response. A missing Note stays missing. The [virtual Jack test](../cfw/tests/vdev_j80_absent.py) checks Mirror and, with `--walk`, Melodic Walk. It exercises MIDI playback only.

@@ -43,4 +43,6 @@ The virtual panel test used a resident mono sample. It checked the entry gesture
 
 The [44.1 kHz and 48 kHz tests](../cfw/tests/test_j35_detector.py) compare the detector across profiles. In a separate calibration test, a train of 32 synthetic attacks yielded 32 cuts at 44.1 kHz and 31 cuts at 48 kHz. A matching result on three profiles does not guarantee every transient is found.
 
-**While samples load**, wait for the pool to finish updating before opening the Slicer. Entering and leaving during the same load can leave a pad marked as held in C10. A normal entry and exit clears it. Verify repeated entry, LED feedback and allocation under load before using a controller on stage.
+**While samples load**, wait for the pool to finish updating before opening the Slicer. In C10 and C11, opening and leaving during a single load can leave a pad marked as held until the next normal exit. C12 clears that state and redraws the pads once loading finishes. Physical checks under audio load are still needed.
+
+Release the two left panel keys before moving from Vary to the Slicer. In a simulated page change, the original handler could receive the press and miss the release. The same test reproduced this on C05. A physical panel check is still needed.

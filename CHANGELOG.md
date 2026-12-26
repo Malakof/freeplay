@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- C12 keeps [missing pitches](docs/jam-j80.en.md#missing-pitches-in-c12) out of the preview and clears held pads on a [Slicer](docs/jam-j35b.en.md) exit during a sample load.
 - C11 adds [Preview CC](docs/jam-j38.en.md) and prevents [Save Preset](docs/jam-j38-save.en.md) from replacing a file after a failed read. An interrupted write can still damage the file.
 - C10 brings [Beat](docs/jam-j35b.en.md) to resident mono samples on Play RT and K66. Wait for sample loading to finish before entering the Slicer.
 - C09 adds [HAND](docs/jam-j55.en.md) for one Sample track. A pitch returns on the next foreground update for the same voice, unless a newer edit has replaced it.
