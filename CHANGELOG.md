@@ -4,6 +4,8 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md), [feuille de route 1.0](docs/jam-roadmap.fr.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- [Live controls and test sessions](docs/jam-ergonomie-live.fr.md) map the controls, conflicts and exit gestures across 21 development proposals. The individual notes in French distinguish existing features, experimental branches and hardware checks. [English roadmap](docs/jam-roadmap.en.md#priorities-by-lot)
+
 ### B01 · Auto Fill prototype (J57a)
 
 - [Auto Fill](docs/jam-b01.en.md) uses a sample or MIDI track as the reference for a Fill every fourth pass. The setting defaults to **Off** and resets when a project opens. The project format is unchanged. [Guide français](docs/jam-b01.fr.md)

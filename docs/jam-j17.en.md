@@ -23,3 +23,5 @@ Play+ MIDI rows include the internal synths. Unselected synth steps may retain t
 | Groove and Phrase |
 |---|
 | [![Groove and Phrase](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png) |
+
+Separate design and test notes in French · [J72](slices/j72.fr.md) · [J59](slices/j59.fr.md) · [J66](slices/j66.fr.md) · [J77](slices/j77.fr.md)

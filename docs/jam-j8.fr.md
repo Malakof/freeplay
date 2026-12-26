@@ -28,3 +28,5 @@ La modulation vise au plus quatre canaux par port Jack ou USB. Deux pistes enten
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_motion.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.
 
 [Résultats et limites des essais](jam-tests.fr.md)
+
+Essais de développement à distinguer de cette version · [J29](slices/j29.fr.md)

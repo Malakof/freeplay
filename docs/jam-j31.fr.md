@@ -23,3 +23,5 @@ Le lecteur accepte moins de 256 Kio de PCM 16 bits, de 8 à 192 kHz. La Play cha
 Le test du lecteur `cfw/tests/slicer_audition.py` appelle les méthodes ARM du firmware avec une table de gain et des signaux de test. Il vérifie la progression de la lecture et compare le rendu de la note suivante. Une répétition sur machine reste nécessaire pour évaluer les clics, le niveau et la latence.
 
 **Prototype réservé aux essais virtuels.** Les premières versions laissaient le lecteur actif après la suppression du sample. Le prototype coupe désormais la préécoute avant de déplacer sa zone mémoire. Un fichier trop long affiche **Short samples only**. Attends la fin de la préécoute avant toute modification du pool. Voir les [réserves de validation](jam-campagne.fr.md#intégration-du-slicer).
+
+Essais de développement à distinguer de cette version · [J34](slices/j34.fr.md)

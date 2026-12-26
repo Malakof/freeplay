@@ -23,3 +23,5 @@ Sur Play+, les lignes MIDI incluent les synthés internes. Les couleurs spécifi
 | Groove et Phrase |
 |---|
 | [![Groove et Phrase](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png) |
+
+Essais de développement à distinguer de cette version · [J72](slices/j72.fr.md) · [J59](slices/j59.fr.md) · [J66](slices/j66.fr.md) · [J77](slices/j77.fr.md)

@@ -28,3 +28,5 @@ In the [four-peak example](jam-refinements.en.md), levels 1–6 give three slice
 Beat offers up to 32 slices for a sample with less than 256 KiB of PCM fully in memory. If the sample is too long, leave the preview and use manual slicing for up to 64 slices.
 
 The virtual Play+ passed **26 of 26 stereo checks** covering both directions of **Sample Start**, pad audition, cancellation, **APPLY**, **PLACE**, silence and an oversized sample. The [progress log in French](jam-campagne.fr.md) also records **18 passing mono checks** on the isolated J33 prototype. Physical controls and musical results still need testing on hardware.
+
+Separate design and test notes in French · [J34](slices/j34.fr.md)

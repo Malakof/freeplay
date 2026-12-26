@@ -30,3 +30,5 @@ Utilise des notes simples pour commencer. Le moteur mémorise les départs du s�
 Sur Play+ 1.3.0 et Play 1.6.0 RT et K66, lancer `cfw/tests/vdev_loop.py` avec le PPF du profil et sa carte SD virtuelle. Les essais concernent le firmware émulé. Les gestes, la latence et le rendu musical restent à vérifier sur la machine.
 
 [Résultats et limites des essais](jam-tests.fr.md)
+
+Essais de développement à distinguer de cette version · [J39](slices/j39.fr.md) · [J41](slices/j41.fr.md) · [J69](slices/j69.fr.md)

@@ -35,3 +35,5 @@ Only the Jam indicators change. The blue side selection, playhead, Matrix, synth
 The [RGB test](../cfw/tests/test_j24_palette.py) compares commands sent to the LEDs. It cannot measure physical brightness. On each board, compare bright and dim pairs in stage lighting and daylight, then check Perform indicators with and without mute, ideally with affected musicians. Physical LED readability still needs validation.
 
 Inspired by [envyu’s settings](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/usbmenu.c).
+
+Separate design and test notes in French · [J24](slices/j24.fr.md)

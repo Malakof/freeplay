@@ -6,6 +6,15 @@ If you've installed FreePlay, try these and [tell me what happened](https://gith
 
 Start with a project you don't mind losing, and load a loop or break into it.
 
+## Review each live control
+
+Each slice owner runs Claude Fable at high effort twice through `crystal-global:llm-call`. Review the physical gesture, conflicting controls and cost before implementation. Review the final code, actual panel screenshots, release builds, memory, stack, timing and interaction tests on all three profiles afterwards. Document the decisions, fix blocking findings and repeat affected checks. See the [slice process](jam-integration.fr.md#revue-et-livraison-de-chaque-tranche) and [live scenarios](jam-ergonomie-live.fr.md#concerts).
+
+- [ ] Start from saved settings, play for ten minutes and evolve two tracks without reopening the configuration menu.
+- [ ] Check both release orders, overlapping contacts, short, long and double presses, page changes, failed selection, Stop and restart.
+- [ ] Return to the original pattern, keep a separate idea without interrupting playback and verify what was actually captured. Record any step requiring Stop or another hand.
+- [ ] Separate emulator evidence, hardware measurements and musical assessment. Repeat on the combined build after integration.
+
 ## Wave A hardware checks
 
 [A01](jam-a01.en.md) is a private development build. Keep the kit on the computer pending a separate hardware session. Record each model, base firmware, image digest, card, receiver and tempo. Use copies for all project tests.

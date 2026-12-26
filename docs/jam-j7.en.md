@@ -26,3 +26,5 @@ New sequencer notes feed the repeats. The most recent pad takes over. Release it
 Run `cfw/tests/vdev_scene_echo.py` with the profile’s PPF and virtual SD on Play+ 1.3.0 and Play 1.6.0 RT and K66. These checks cover emulated firmware. Controls, latency and musical results still need testing on hardware.
 
 [Test results and limits](jam-tests.en.md)
+
+Separate design and test notes in French · [J41](slices/j41.fr.md)

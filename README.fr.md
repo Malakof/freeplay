@@ -1,6 +1,6 @@
 # FreePlay Jam · Play et Play+
 
-[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md)
+[English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md) · [Jouer en concert et retrouver son motif](docs/jam-ergonomie-live.fr.md)
 
 **[B01 · Auto Fill](docs/jam-b01.fr.md) est un prototype distinct en cours d’essais.** À l’arrêt, choisis une piste de référence dans **Menu → Jam → Auto Fill**. Tous les quatre tours, remplace une caisse claire **No Fill** par une frappe **Fill held** ou inverse le contour d’une basse MIDI avec **Hits Mirror**. Choisis **Off** pour revenir au Fill manuel.
 

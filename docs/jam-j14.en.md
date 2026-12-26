@@ -20,3 +20,5 @@ Each track advances when it reaches its first step, even a rest. Tracks of 15 an
 On Play+, the eight MIDI bank tracks include internal synths. During a live pattern change, if the first step has already played when the new pattern is detected, the track stays in Base until the next first step.
 
 On repeated notes, **Long** can put a release on the next attack. Shorten the original gate if the note is cut off. With a chain of single-pass patterns, each pattern change can prevent the next cycle from starting.
+
+Separate design and test notes in French · [J52](slices/j52.fr.md)
