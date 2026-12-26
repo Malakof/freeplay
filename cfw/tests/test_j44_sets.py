@@ -282,11 +282,17 @@ def failed_opens(p):
     p.fault = ('open', PROJECT, create)
     p.switch('Other', SAVE_AS)
     assert p.fault is None and PROJECT not in p.files and p.files[foreign] == valid
-    p.e.write(p.project + p.b.PROJ_DIR, b'/\0')
-    p.start({foreign: valid}, True, LOAD_WORKSPACE)
-    p.e.write(p.project + p.b.PROJ_DIR, b'/Projects\0')
-    p.switch('Other', SAVE_AS)
-    assert PROJECT not in p.files and p.files[foreign] == defaults
+    # A true New is named Project. A nondefault root name without
+    # a readable project folder is an uncertain legacy restore.
+    for source in ('Project', 'Probe'):
+        p.e.write(p.project + p.b.PROJ_DIR, b'/\0')
+        p.start({foreign: valid}, True, LOAD_WORKSPACE, source)
+        p.e.write(p.project + p.b.PROJ_DIR, b'/Projects\0')
+        p.switch('Other', SAVE_AS)
+        assert '/Projects/cfwMod.' + source not in p.files
+        assert p.files[foreign] == (defaults if source == 'Project' else valid)
+        p.switch('Copy', SAVE_AS)
+        assert p.files[COPY] == defaults
     print('PASS clean boot Save As, refused source creation, plain Open and unsaved source')
 
     # No workspace and no edit yet. Saving under another name immediately

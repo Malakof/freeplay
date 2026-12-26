@@ -9,6 +9,8 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 - [Auto Fill](docs/jam-b01.en.md#quick-restarts) starts a fresh count even when the panel restarts before the next screen refresh. The fourth pass still respects Repeat and manual holds.
 - [Beat](docs/jam-j35b.en.md#checking-a-preview-during-playback) cancels obsolete cuts when the sample pool changes. A louder tail in the previous window no longer pulls the next cut backwards.
 - [Echo and ARP](docs/jam-j42.en.md#keep-an-echo-ringing-after-stop) handle delayed note endings after Stop, including a fifth group of interrupted notes. New gates retain their release velocity.
+- [Project recovery](docs/jam-j44.en.md#what-happens-at-restart) compares settings layouts when a working copy shares the project name. If **Project chosen** appears, back up both files before editing, saving or switching projects.
+- [Fixed Sample](docs/jam-j26.en.md#projects-that-used-erode) passed a legacy project check through Undo, Redo, Save As and a fresh reopen. Keep a backup before using the bytes that once stored ERODE.
 ## [FreePlay Jam C18 · Source preview 1](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1) · 26 December 2026
 
 [Build for emulation](docs/DEVELOPING.md#c18-source-preview) · [Results and limits](docs/jam-campagne.en.md#c18) · [Gallery](docs/screenshots.md)

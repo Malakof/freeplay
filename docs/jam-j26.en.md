@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Progress](jam-campagne.en.md)
 
-**Prototype `29ef868` for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Fixed Sample replaces the most common sound on a sample track while keeping hits that use other samples. New hits added with a pad can then follow the track’s most common sound. The J19 beta and J24M kit lack this feature.
+**For Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Fixed Sample replaces the most common sound on a sample track while keeping hits that use other samples. New hits added with a pad can then follow the track’s most common sound. The J19 beta and J24M kit lack this feature.
 
 [![Fixed Sample shortcut · Play+](https://cdn.jsdelivr.net/gh/Malakof/freeplay@1537f813d84de1961b383277285bca91ad71920a/screens/jam/fixed-shift.png)](../screens/jam/fixed-shift.png)
 
@@ -40,6 +40,12 @@ On the **Sample** page, **FIXED** without **Shift** means follow is active. The 
 - To undo the step replacements, press **Shift + Back** from home before any other edit. **Shift + Perform** redoes them. Follow stays active and picks up the most common sound among the restored steps. Use **OFF** to stop following.
 - **Place a trig first** calls for an initial hit with a sample. If **Sample missing** or **Source changed** appears, check the sample and pattern, then reopen **FIXED**.
 
+## Projects that used ERODE
+
+Back up the card before opening an old project. Jam ignores the old ERODE values. They cannot turn on Fixed Sample or LFO trigger links. The first Fixed Sample or TRG edit reuses those eight bytes. CRUSH and the other settings are separate.
+
+**Undo** restores the steps. Follow stays enabled after a replacement, even if you immediately undo it. To keep the restored steps with follow active, choose **File → Save Project As** with an unused name and reopen the copy. The original settings file can also be updated automatically. Keep your backup to recover the old ERODE values.
+
 ## Tests
 
-The [ARM test](../cfw/tests/test_j26_fixed.py) covers cancellation, replacement with an exception and a new hit. The controls, project reload and musical results still need testing on hardware.
+The [ARM test](../cfw/tests/test_j26_fixed.py) covers cancellation, replacement with an exception and a new hit. The [legacy project test](../cfw/tests/vdev_j26_erode.py) constructs a 1,332-byte project settings file with eight populated ERODE values and uses a private virtual card with three silent samples. It checks Cancel, replacement, Undo, Redo and a second Undo, then saves a copy from the panel. Reopening on a clean virtual card checks both tracks over 64 steps each and all 2,376 bytes of Jam settings. The controls, project reload and musical results still need testing on hardware.

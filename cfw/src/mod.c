@@ -105,9 +105,9 @@ struct cfw_mod {
     u8 cur;      /* the track of the last step pad touched */
     u8 playing;
     u8 loaded;   /* s holds this project's settings */
-    u8 ondisk;   /* 0 unsaved project, 1 saved project, 2 its settings were validated or created by us */
+    u8 ondisk;   /* 0 unsaved, 1 saved or uncertain, 2 validated */
     u8 dirty;    /* 1 pending, 2..4 retries (warn on the third failure, then keep retrying) */
-    u8 ws_read;  /* the initial workspace restore was attempted, even if its file was missing */
+    u8 ws_read;  /* 0 pending, 1 consumed, 2 project chosen or 3 cache skipped pending notice */
     u8 unread;   /* rejected project file: 1..254 warning attempts, 255 done. Only update the workspace. */
     u32 dirty_ms;
     char name[PROJ_NAME_LEN];
@@ -839,7 +839,7 @@ char *cfw_mod_file_path(char *buf, const char *name)
 }
 
 /* a project of that name is saved on the card: /Projects/<name>/settings opens */
-static int project_saved(const char *name)
+static __attribute__((noinline)) int project_saved(const char *name)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
     char path[80], *p = cfw_put_str(path, "/Projects/");
@@ -948,33 +948,36 @@ static void settings_set(struct cfw_mod *m, const struct mod_save *src)
 
 /* load() now also checks the project after a workspace restore. Keep
  * these two large temporary buffers in consecutive, disjoint frames. */
-static __attribute__((noinline)) int load_ws(struct cfw_mod *m, const char *name)
+static __attribute__((noinline)) u32 load_ws(struct cfw_mod *m, const char *name)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
     struct ws_file r;
     if (!cfw_fopen(f, WS_PATH, FA_READ))
         return 0;
     int n = fw_file_read(f, &r, sizeof r) - PROJ_NAME_LEN; /* (the copies before LFO -> rate, Filter TYPE, ...) */
+    u32 generation = n >= 4 ? r.s.magic : 0;
     int ok = widen(&r.s, n) == (int)sizeof r.s && valid(&r.s) && same_name(r.name, name);
     fw_file_close(f);
     if (ok)
         settings_set(m, &r.s);
-    return ok;
+    return ok ? generation : 0;
 }
 
-/* A restart may recover edits made after a failed read. A different valid
- * project file must survive until an explicit Open or Save As to a new name. */
-enum load_mode { OPEN_PROJECT, SAVE_PROJECT, RESTORE_WORKSPACE };
+/* On restart, mode is the original workspace magic. Only validated layouts
+ * have ordered generations. Equal generations tell us nothing about age. */
+enum { OPEN_PROJECT, SAVE_PROJECT };
 
 /* a settings file (an older one widened; the two-LFO one: LFO 3 and 4 get the defaults); anything out of range = none */
-static void load(struct cfw_mod *m, enum load_mode mode)
+static u32 load(struct cfw_mod *m, u32 mode)
 {
     u8 f[FILE_OBJ_SIZE] __attribute__((aligned(4)));
     char path[64];
     struct mod_save r; /* what the file holds, then the settings */
     int ok = 0, there = cfw_fopen(f, cfw_mod_file_path(path, m->name), FA_READ);
     if (there) {
-        int n = widen(&r, fw_file_read(f, &r, sizeof r));
+        int n = fw_file_read(f, &r, sizeof r);
+        u32 generation = n >= 4 ? r.magic : 0;
+        n = widen(&r, n);
         if (n == (int)SAVE_SIZE_2 && r.magic == SAVE_MAGIC_2) { /* widen in place: sus / rel / l[0..1] stay */
             u8 *b = (u8 *)&r;
             const u32 old_amt = 36, n_amt = 2 * MOD_TRACKS * MOD_TARGETS, new_amt = (u32)((u8 *)r.amt - b);
@@ -988,10 +991,13 @@ static void load(struct cfw_mod *m, enum load_mode mode)
         }
         ok = n == (int)sizeof r && valid(&r);
         fw_file_close(f);
-        if (ok && mode == RESTORE_WORKSPACE)
+        if (ok && mode > SAVE_PROJECT)
             for (u32 i = 0; i < sizeof r; i++)
                 if (((const u8 *)&r)[i] != ((const u8 *)&m->s)[i]) {
-                    ok = 0;
+                    if (generation > mode)
+                        mode = OPEN_PROJECT;
+                    else
+                        ok = 0; /* keep the working edits, protect the saved project */
                     break;
                 }
     }
@@ -999,6 +1005,28 @@ static void load(struct cfw_mod *m, enum load_mode mode)
     m->unread = (u8)(there && !ok);
     if (mode == OPEN_PROJECT)
         settings_set(m, ok ? &r : 0);
+    return mode;
+}
+
+/* A named legacy workspace at / can belong to a saved project
+ * even without a readable Jam cache. Never infer ownership for
+ * the default unsaved "Project" or for the boot placeholder. */
+static __attribute__((noinline)) u32 restore_workspace(struct cfw_mod *m, u32 restored, int ondisk)
+{
+    if (ondisk || !cfw_str_eq(m->name, "Project")) {
+        if (ondisk || project_saved(m->name)) {
+            u32 cache = restored;
+            restored = load(m, cache); /* zero means Open */
+            if (cache && !restored)
+                m->ws_read = 2; /* an older layout may hold recent edits */
+        } else {
+            if (!restored)
+                settings_set(m, 0);
+            m->unread = 1; /* unresolved root, keep ondisk at zero until Save */
+        }
+    } else if (!restored)
+        settings_set(m, 0);
+    return restored;
 }
 
 #define FA_CREATE_NEW 0x04 /* FatFs, verified on all three profiles by vdev_j44_file.py */
@@ -1082,6 +1110,10 @@ void cfw_mod_tick(void *app)
     int same = name && m->loaded && (len >= PROJ_NAME_LEN - 1 || (u8)name[PROJ_NAME_LEN - 1] == NAME_MARK) &&
                same_name(m->name, name);
     int ondisk = path && path[0] == '/' && path[1] != 0;
+    /* First Save may change the directory without rewriting the name.
+     * An unresolved root source can only create a new destination. */
+    if (ondisk && !m->ondisk && m->unread)
+        same = 0;
     int carry = !same && m->loaded && ondisk && U32(proj, PROJ_OP) == OP_SAVE;
     if (valid_project && !same && !carry) {
         m->hand_voice = 0;
@@ -1191,6 +1223,12 @@ void cfw_mod_tick(void *app)
      * PROJ_OP) keeps the LFOs under the new name; Open loads that project's file (none = everything off). (User,
      * 2026-11-20: the LFOs stayed on in a new project.) */
     if (valid_project) {
+        if (m->ws_read > 1) {
+            /* Wait for the UI before autosaving, but never block Open or New. */
+            if (!cfw_toast(m->ws_read == 2 ? "Project chosen" : "Cache skipped") && same)
+                return;
+            m->ws_read = 1;
+        }
         if (!same) {
             cfw_slicer_unlatch(); /* includes active pad readers, even on a project-wide pool reset */
             /* A saved project without settings may still be clean after boot.
@@ -1200,23 +1238,20 @@ void cfw_mod_tick(void *app)
                 save(m); /* the project left behind keeps its settings */
             /* the first project seen after a boot (the boot may name a placeholder first): read the workspace copy */
             int boot = !m->ws_read && now < WS_BOOT_MS;
-            int create_only = carry && m->ondisk == 1;
-            int blocked = create_only && m->unread && same_name(m->name, name);
+            int create_only = carry && (m->ondisk == 1 || m->unread);
+            int blocked = create_only && m->ondisk && m->unread && same_name(m->name, name);
             for (u32 i = 0; i < PROJ_NAME_LEN; i++)
                 m->name[i] = i + 1 < PROJ_NAME_LEN ? name[i] : 0;
             m->ondisk = m->dirty = m->unread = 0; /* load() sets the new project's file state */
-            int restored = boot && !carry && load_ws(m, m->name);
+            u32 restored = boot && !carry && name[0] ? load_ws(m, m->name) : 0;
             /* New also reports OP_WORKSPACE. Consume the boot opportunity on
              * the first named workspace, even if the settings did not load. */
-            if (restored || (name[0] && U32(proj, PROJ_OP) == OP_WORKSPACE))
-                m->ws_read = 1;
-            if (restored) {
-                /* Saved projects normally restore with /Projects. Support older
-                 * root-path workspaces only after a matching, valid restore.
-                 * "Project" at / can be an unrelated unsaved New. */
-                if (ondisk || (!cfw_str_eq(m->name, "Project") && project_saved(m->name)))
-                    load(m, RESTORE_WORKSPACE);
-                /* the restart reopened the workspace: its copy is the newest (saved project or not) */
+            int workspace = name[0] && U32(proj, PROJ_OP) == OP_WORKSPACE;
+            if (restored || workspace || (!boot && name[0]))
+                m->ws_read = !m->ws_read && !boot && workspace ? 3 : 1;
+            int named_root = !ondisk && workspace && !cfw_str_eq(m->name, "Project");
+            if (restored || named_root) {
+                restored = restore_workspace(m, restored, ondisk);
             } else if (carry) { /* Save As: the settings go with the project, written under the new name (over a file
                                  * already there: protect unrecognised settings even on a same-name save) */
                 if (create_only) {
@@ -1234,7 +1269,9 @@ void cfw_mod_tick(void *app)
                 settings_set(m, 0);
             }
             m->loaded = 1;
-            if (!boot || restored) { /* the workspace copy follows the open project */
+            /* A rejected working copy, or one we could not compare, must
+             * retain its original generation until the next edit or save. */
+            if ((!boot && name[0] && !named_root && m->ws_read != 3) || (restored && m->ondisk == 2)) {
                 m->dirty = 1;
                 m->dirty_ms = now;
             }

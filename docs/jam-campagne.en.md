@@ -23,7 +23,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J24 | P2 | Accessible palettes | Tested on all three emulated profiles | [J24 design note](slices/j24.en.md) · Implemented for the Jam markers. Legibility on the device remains to be checked. |
 | J31 | P0 | Preview and placement, prerequisite for J25 | Tested on all three emulated profiles | Initialise the pads before Play and after reloading. Cancel PLACE, then check Undo |
 | J25 | P0 | Slice Shuffle | Tested on all three emulated profiles | Stable preview and a single Undo of the assignments, without changing the steps or the cuts |
-| J26 | P0 | [Fixed Sample](jam-j26.en.md) | Prototype | Existing and future steps, exceptions, preview, Undo and recall |
+| J26 | P0 | [Fixed Sample](jam-j26.en.md) | Tested on all three emulated profiles | [Older projects](jam-j26.en.md#projects-that-used-erode) passed Cancel, replacement, history and a fresh reopen after Save As. |
 | J27 | P0 | [LFO TRG](jam-j27.en.md) | Tested on all three emulated profiles | C18 checked [all 32 filter contributions](../cfw/tests/test_j27_matrix.py) and the neighbouring track. A separate [single-hit Drift run](../cfw/tests/test_j27_steady.py) checked 480,910 consecutive blocks on each profile. |
 | J28 | P1 | Temporary MIDI gate | Tested on all three emulated profiles | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
 | J29 | P2 | LFO to CC | Under study | [Motion](jam-j29.en.md) stays silent after a refusal, even if a route becomes available. Check continuous control on both ports. |
@@ -40,7 +40,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J41 | P2 | Perform combinations | Under study | [Echo hands over to Loop](jam-j41.en.md) without a late Echo release. Playing both effects together remains open. |
 | J42 | P0 | Note ends and J19 limits | Tested on all three emulated profiles | [Echo after Stop](jam-j42.en.md#keep-an-echo-ringing-after-stop), full queue, held inputs and restart passed. Check physical MIDI receivers and unisons. |
 | J43 | P0 | Menu ergonomics | Tested on all three emulated profiles | [Identification](#j43), control groups and contextual messages [A01](#a01). |
-| J44 | P0 | Compatibility then preferences | Prototype | [Old formats](#j44a), neutral defaults and [project protection](#a01). J44b waits for the first justified recall. |
+| J44 | P0 | Compatibility then preferences | Tested on all three emulated profiles | [Project recovery](jam-j44.en.md#what-happens-at-restart) passed paired layouts, file errors and slow starts. Preserve backups across downgrades. |
 | J45 | P3 | Eight LFOs and Multi LFO | Under study | Two banks, store the source per track and check the four original LFOs |
 | J46 | P4 | Granular | Under study | One resident track, bounded grains. Density, position, spread, direction, length, envelope and modulation |
 | J47 | P3 | Notch, Ladder, MS-20, Vowel | Under study | Measure the resonance, levels and peaks of each filter separately on eight tracks |
