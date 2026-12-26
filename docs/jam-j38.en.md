@@ -21,7 +21,15 @@ Previewing sends no MIDI and writes nothing to the project or card. If an expect
 
 **Stop playback before loading a different mapping.** A step with locked values still uses the same eight slots. The new numbers can redirect those values to other controllers. The C05 virtual player sent those messages even with the track muted.
 
-This trial keeps eight assignments per channel. A shortcut for switching banks while keeping existing locks on their original controller numbers remains under study.
+## Can I reach a second set of controls?
+
+Each MIDI channel on each port has eight slots. **Load Preset** replaces assignments on that channel. Swapping two different numbers redirects both locked values. Leaving a slot blank in a preset keeps its current assignment. Assigning two slots to the same number can send two different values to the same controller. Use **Preview CC** to compare without applying the change.
+
+If your receiver can route two channels to the same sound, prepare one track per channel and set up each mapping before adding locks. On the stopped MIDI grid, tap the rightmost pad of the selected track to deselect it. Then tap the rightmost pad of the other track. Check that only the intended track is selected before turning a knob. Tapping the new track first can leave both selected and edit both sets of locks.
+
+**A knob edit can send a note while stopped.** In a virtual test, selecting a track was silent. Adding a lock on a held pad triggered an audition. Turning Filter on one selected track with a lock-only step sent every locked CC twice, followed by Note On and Note Off. With no track selected and the keyboard at its default, the same turn sent CC74 at 0 and a note on Play RT and K66. That value can close the receiver’s filter. We saw no Jack or USB message for that turn on Play+. Other device settings can change this result. For silent editing, stop playback and let notes end before disconnecting the receiver. Internal synths can still sound. A second bank on a single channel remains under study.
+
+The [bank test](../cfw/tests/vdev_j38_banks.py) compares messages at the Jack and USB drivers with the stored lock values. It sets up the mappings and first-step locks in virtual memory and flips the trigger bit there to reactivate a step. The [audition test](../cfw/tests/vdev_j38_audition.py) starts on an empty step and checks stopped edits separately from playback. Both use the firmware’s input handlers and audio blocks directly. Physical controls, timing and synth response still need checking.
 
 ## C11 checks
 

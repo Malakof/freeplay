@@ -34,7 +34,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J35 | P3 | Beat on Play RT and K66 | Prototype | [Beat on Play](jam-j35b.en.md) uses resident mono samples. Verify sample loading and cuts under audio load. |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
 | J37 | P3 | Loop Start, Loop End and fade | Under study | Click-free joins and recall of the points per project |
-| J38 | P4 | Additional CC banks | Under study | [Preview CC](jam-j38.en.md) and [Save Preset](jam-j38-save.en.md) are in C11. Switching banks while preserving the original controller numbers remains open. |
+| J38 | P4 | Additional CC banks | Under study | [Bank and audition tests](jam-j38.en.md#can-i-reach-a-second-set-of-controls) on the C17 emulator candidate. A slot keeps its value when the channel mapping changes. Verify the receiver before changing assignments. |
 | J39 | P2 | Selection on the Loop take | Prototype | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
 | J40 | P3 | Extended MIDI history | Under study | [Check 32 shared slots](jam-j40.en.md). A late release from an evicted note can shorten a newer note of the same pitch and channel. |
 | J41 | P2 | Perform combinations | Under study | [J41 design note](slices/j41.en.md) · Postponed until the load and MIDI note-end measurements. Today the last scene pad takes over. |
