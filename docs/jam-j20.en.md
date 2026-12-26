@@ -1,6 +1,6 @@
 # J20 · Pulses On Fill
 
-[Français](jam-j20.fr.md) · [Guide](../README.md) · [Pulses and Rotate](jam-j18.en.md) · [Hits Mirror](jam-j21.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Pulses and Rotate](jam-j18.en.md) · [Hits Mirror](jam-j21.en.md) · [Progress in French](jam-campagne.fr.md)
 
 **In development for Play+, Play RT and Play K66.** The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) offers continuous preview. J20 lets you prepare a transition on the pads while the original pattern plays.
 

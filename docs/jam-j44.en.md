@@ -1,6 +1,6 @@
 # J44a · Open an older project or factory set
 
-[Français](jam-j44.fr.md) · [Guide](../README.md) · [Step ARP and Slicer](jam-j42.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Step ARP and Slicer](jam-j42.en.md) · [Progress in French](jam-campagne.fr.md)
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** The version string ends in **J44**, but the narrow **Settings → Firmware** row clips the suffix. Verify the kit digest on your computer. This candidate includes the J42a changes. The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) is unchanged.
 

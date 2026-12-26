@@ -1,6 +1,6 @@
 # J26 · Fixed Sample
 
-[Français](jam-j26.fr.md) · [Guide](../README.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Progress in French](jam-campagne.fr.md)
 
 **Prototype `29ef868` for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Fixed Sample replaces the most common sound on a sample track while keeping hits that use other samples. New hits added with a pad can then follow the track’s most common sound. The J19 beta and J24M kit lack this feature.
 

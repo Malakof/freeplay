@@ -1,6 +1,6 @@
 # J3 · Echo and Thin Out
 
-[Français](jam-j3.fr.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
+[J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
 
 This [experimental revision](https://github.com/Malakof/freeplay/tree/357cecdccbe2bdf2c6fc37b6b02599b00ab7af9e) brings two echoes and a rhythm generator from [play-envyu](https://github.com/envyuu/play-envyu/tree/f82b95f) to **Play+ 1.3.0** and **Play 1.6.0** (RT and K66). The screenshots come from the virtual Play+ panel. The features still need testing on hardware.
 

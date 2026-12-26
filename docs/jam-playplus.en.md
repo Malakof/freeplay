@@ -2,7 +2,7 @@
 
 **[After J18 · envyu, Torso T‑1 and Elektron](jam-roadmap.en.md)**
 
-[Français](jam-playplus.fr.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
+[J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
 
 This ranking reflects the experimental J2 branch, based on [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) and [envyu f82b95f](https://github.com/envyuu/play-envyu/tree/f82b95f). **[J2](jam-j2.en.md) includes the first five entries on all three profiles** and keeps the [J1 MIDI fixes](jam-j1.en.md#midi-fixes). Beat Slicer remains exclusive to the Play+. All 13 entries come from envyu’s source code. Ideas from other instruments appear separately.
 

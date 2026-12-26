@@ -1,6 +1,6 @@
 # J18 · Live Pulses and Rotate
 
-[Français](jam-j18.fr.md) · [Groove and Phrase](jam-j17.en.md) · [What envyu could add to Play+](jam-j18-envyu.en.md) · [Preparing Play+](jam-j18-install.en.md)
+[Groove and Phrase](jam-j17.en.md) · [What envyu could add to Play+](jam-j18-envyu.en.md) · [Preparing Play+](jam-j18-install.en.md)
 
 For a transition, put a kick on the first step of a 16-step track. Enable **Menu → Jam → Pulse Tools → On**, return to the grid and select **one whole track** with its rightmost pad. With no step held, hold **Shift** and turn one of the five bottom knobs, from left to right.
 

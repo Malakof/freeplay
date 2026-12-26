@@ -1,6 +1,6 @@
 # J16 · Neighbour conditions and momentary Fill
 
-[Français](jam-j16.fr.md) · [Jam menu](jam-j11.en.md)
+[Jam menu](jam-j11.en.md)
 
 Put a kick at 50% probability on track 1 and a snare one step later on track 2. Hold the snare step, hold **Shift** and turn **Chance**. Touch the knob with the same keys held to read the condition.
 

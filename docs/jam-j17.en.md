@@ -1,6 +1,6 @@
 # J17 · Two cycles on one MIDI line
 
-[Français](jam-j17.fr.md) · [Conditions](jam-j16.en.md)
+[Conditions](jam-j16.en.md)
 
 In **Menu → Jam**, choose **Line → MIDI 1**, **Advance → Hits**, **Groove → Push 3** and **Phrase → Rise 5**. Enter a line with rests. Velocity follows three accents while pitch follows five degrees of the track scale. The combination repeats every 15 attacks. Try a Play+ bass or external MIDI hardware.
 
@@ -24,7 +24,7 @@ Play+ MIDI rows include the internal synths. Unselected synth steps may retain t
 2. Open **Menu → Jam**. For each row, click the encoder, turn it and click again to confirm. Choose **Line → MIDI 1**, **Advance → Hits**, **Groove → Skip 5** and **Phrase → Arch 7**. The two lengths are built into the presets.
 3. Press **Back** to return to the grid and start playback. Pitch follows **60, 61, 62, 63, 62, 61, 59**. Velocity follows **102, 80, 64, 94, 72**. Count two passes of 16 steps and three more attacks. The **36th** attack returns to the start on step four of the third pass.
 
-Add a rest. In **Hits**, a rest or a Chance rejection holds the position. A chord counts once. **Repeat** retriggers and [Pulses](jam-j18.en.md) hits count whenever they trigger a note. **Grid** follows the step positions, including rests, and restores the grid colours. [Hits Mirror](jam-j21.en.md) reverses the offsets during Fill.
+Add a rest. In **Hits**, a rest or a Chance rejection holds the position. A chord counts once. **Repeat** retriggers and [Pulses](jam-j18.en.md) hits count whenever they trigger a note. **Grid** follows the step positions, including rests, and restores the Line colours. [Hits Mirror](jam-j21.en.md) reverses the offsets during Fill.
 
 To hear just the pitch contour, set **Groove → Off**. To hear just the accents, keep **Skip 5** and set **Phrase → Off**. **Line → Off** restores the original line. Press **Stop**, then **Play**, to realign the positions. No Undo is needed.
 
@@ -40,6 +40,6 @@ Stored steps and project settings in memory stay intact during playback. The tes
 
 | Groove and Phrase |
 |---|
-| [![Groove and Phrase](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@d112a3b91a256642e048c37dd7d39f4eb8893437/screens/jam/line.png) |
+| [![Groove and Phrase](https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/jam/line.png) |
 
 Separate design and test notes in French · [J72](slices/j72.fr.md) · [J59](slices/j59.fr.md) · [J66](slices/j66.fr.md) · [J77](slices/j77.fr.md)

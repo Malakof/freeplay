@@ -1,6 +1,6 @@
 # J10 · MIDI Loop and reverse
 
-[Français](jam-j10.fr.md) · [envyu · fx.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/fx.c)
+[envyu · fx.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/fx.c)
 
 On a MIDI track, place four different notes on consecutive sixteenth notes. Select the track and enter **Perform**. During playback hold the upper left **Loop** pad just after the fourth note. The Play repeats the most recent beat. While holding that pad press another pad in the group to shorten or reverse the fragment. Release the latest pad to resume the sequencer. The pattern stays intact.
 

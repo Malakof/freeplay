@@ -1,6 +1,6 @@
 # J4 · Swap Steps, Scatter Steps and In Scale+
 
-[Français](jam-j4.fr.md) · [Tested revision](https://github.com/Malakof/freeplay/tree/58298924104859b9a7534e4875ab1c13613d8435) · [J3, Echo and Thin Out](jam-j3.en.md)
+[Tested revision](https://github.com/Malakof/freeplay/tree/58298924104859b9a7534e4875ab1c13613d8435) · [J3, Echo and Thin Out](jam-j3.en.md)
 
 These three [Randomize modes from envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c) work on both sample and MIDI tracks in FreePlay. The screenshots come from the virtual Play+ panel. So far, testing on Play 1.6.0 (RT and K66) and Play+ 1.3.0 has been limited to emulation.
 

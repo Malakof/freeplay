@@ -1,6 +1,6 @@
 # J32 · Undo the last cut edit
 
-[Français](jam-j32.fr.md) · [Guide](../README.md) · [Beat on Play+](beat-slicer.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Beat on Play+](beat-slicer.md) · [Progress in French](jam-campagne.fr.md)
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** In **CUT** or **SLICES**, release any held steps and press **Shift + Back**. **Cuts restored** confirms that the previous cuts are back. Do this before another edit, leaving the page or confirming **PLACE**. The J19 beta and J24M kit lack this gesture.
 

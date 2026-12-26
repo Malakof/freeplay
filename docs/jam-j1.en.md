@@ -1,6 +1,6 @@
 # J1 · Playing with Call & Response
 
-[Français](jam-j1.fr.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
+[J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
 
 [Revision J1](https://github.com/Malakof/freeplay/tree/33ec72fdde344f2e27f33a63fc2377f086f465ba) brings **Call & Response** and two MIDI fixes to the Play+ running 1.3.0 and both versions of the original Play running 1.6.0. [Beat Slicer](beat-slicer.md) remains exclusive to the Play+. Testing used emulated firmware. No physical unit was flashed. The 1.0.2 installers in this repository do not include J1.
 
@@ -46,7 +46,7 @@ These figures show the block FreePlay adds to each firmware image, in bytes, inc
 | Play 1.6.0 RT1062 | 65,536 | 56,672 | **8,864** |
 | Play 1.6.0 K66 | 71,936 | 60,448 | **11,488** |
 
-B1 left 1,808 bytes free on Play+. J1 moves the icons into space FreePlay reclaims by compressing fonts. The same layout works on Play RT. K66 already stored its icons there. The block limits stay the same. On Play+, the figures show the space left before padding the block to 140 KiB. The new Randomize type uses space reclaimed from the Auto Name lists elsewhere in flash.
+B1 left 1,808 bytes free on Play+. J1 moves the icons into space FreePlay reclaims by compressing fonts. The same layout works on Play RT. K66 already stored its icons there. The block limits stay the same. On Play+, the figures show the space left before padding the block to 140 KiB. On Play+, the new Randomize type sits elsewhere in flash, in space reclaimed from the Auto Name lists.
 
 To test the linker, three temporary builds included an extra 36 KiB (36,864 bytes, 4-byte alignment) in the font area. The block fit on all three profiles and was then removed. This test showed that constant data fits. Running a synth also requires processing code, voice memory and enough time to finish each audio block.
 

@@ -1,6 +1,6 @@
 # J19 · Preparing the Play+ and the official recovery image
 
-[Français](https://github.com/Malakof/freeplay/blob/main/docs/jam-j19-install.fr.md) · [Polyend Play+](https://polyend.com/downloads/play-plus-downloads/) · [Manual 1.3, sections 11.3 and 11.4](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf)
+[Polyend Play+](https://polyend.com/downloads/play-plus-downloads/) · [Manual 1.3, sections 11.3 and 11.4](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf)
 
 **Experimental image for Play+ only.** Built on official firmware 1.3.0. Offline checks and virtual boot leave the physical updater, on-device audio timing and emergency recovery untested. The device could become unusable and data could be lost. The upstream FreePlay installer produces a different build.
 

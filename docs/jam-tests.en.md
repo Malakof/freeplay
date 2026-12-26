@@ -4,8 +4,6 @@
 
 > **Historical results.** See the [final checks](jam-qualification.en.md) for J18-labelled files, extended MIDI tests and hardware limitations. Earlier digests below identify the images used at each stage.
 
-[Français](jam-tests.fr.md)
-
 Each row represents a separate build and Fable high design and code review. Counts are assertions from scenarios run against emulated ARM firmware. Regression checks may repeat across rows.
 
 | Stage | Play+ 1.3.0 | Play 1.6.0 RT | Play 1.6.0 K66 | Checks |
@@ -17,9 +15,9 @@ Each row represents a separate build and Fable high design and code review. Coun
 | [J9](jam-j9.en.md) | 32 | 29 | 29 | Plain chord, Strum, arpeggio, overlapping gates, foreign data and Play+ synth |
 | [J10](jam-j10.en.md) | 179 | 176 | 179 | Forward and reverse loops, resizing, Stop, project reload, J5–J9 regressions and memory |
 | [J11](jam-j11.en.md) | 101 | 101 | 101 | Jam menu, stock controls, injected audio average and Perform tests |
-| [J12](jam-j12.en.md) | 108 | 108 | 108 | Periodic gates and velocities, seed changes, undo and Randomize regressions |
+| [J12](jam-j12.en.md) | 108 | 108 | 108 | Periodic gates and velocities, pattern letter and seed changes, undo and Randomize regressions |
 | [J13](jam-j13.en.md) | 24 | 24 | 24 | Keyboard latch, re-strikes, two-pad unison, chord replacement and stop |
-| [J14](jam-j14.en.md) | 39 | 38 | 38 | Simulated 15/16 tracks, five sequencer passes, Play+ synth and allocation with menu open |
+| [J14](jam-j14.en.md) | 39 | 38 | 38 | Cycles on simulated 15- and 16-step tracks, five sequencer passes, Play+ synth and allocation with menu open |
 | [J15](jam-j15.en.md) | 116 | 102 | 105 | Inversions, overlapping notes, MIDI boundaries, project reload, memory and Perform, menu and VAP LFO checks |
 | [J16](jam-j16.en.md) | 74 | 70 | 70 | NEI, Not NEI, Fill, No Fill, touch without deletion, lock-only steps, Chance, chords and cycles |
 | [J17](jam-j17.en.md) | 70 | 67 | 67 | Grid and Hits, velocity and pitch, matched Note On and Off, restart, Play+ internal synth and loops |
@@ -81,7 +79,7 @@ done
 
 ## J11–J15
 
-Scenarios count functional checks, sometimes grouped. The J11 reading of 50% is simulated. In J14 the 15/16 tracks call the ARM functions directly. A second scenario runs the sequencer for five two-step loops starting with a rest. J15 saves and reloads Inv Down Strum on the virtual card. Both inverted strums also run through the Play+ synth driver. Audible results require hardware verification.
+Scenarios count functional checks, sometimes grouped. The J11 reading of 50% is simulated. In J14 the tests for 15- and 16-step tracks call the ARM functions directly. A second scenario runs the sequencer for five two-step loops starting with a rest. J15 saves and reloads Inv Down Strum on the virtual card. Both inverted strums also run through the Play+ synth driver. Audible results require hardware verification.
 
 The [upstream unison issue](https://github.com/sloppyjoo/freeplay/issues/11) was reproduced on the Play+ J11 build. Following two identical Note Ons, one Note Off stopped the arp. On all three J15 targets the first release leaves four attacks over the next 160 blocks. The second release stops playback. The test captures the Jack handler before physical transmission.
 

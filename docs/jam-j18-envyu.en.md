@@ -1,6 +1,6 @@
 # What envyu could still add to the Play+
 
-[Français](jam-j18-envyu.fr.md) · [Roadmap](jam-roadmap.en.md) · [Tests](jam-tests.en.md)
+[Roadmap](jam-roadmap.en.md) · [Tests](jam-tests.en.md)
 
 For a MIDI jam I would start with **accessible colours** and **unipolar modulation**. For drum variations I would choose **Fixed**. For sound design **Granular** offers the most distinctive new possibilities. Its audio load needs measuring before expanding it.
 

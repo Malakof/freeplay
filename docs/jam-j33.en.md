@@ -1,6 +1,6 @@
 # J33 · Compare Beat slice layouts on Play+
 
-[Français](jam-j33.fr.md) · [Guide](../README.md) · [Beat in J19](beat-slicer.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Beat in J19](beat-slicer.md) · [Progress in French](jam-campagne.fr.md)
 
 **Prototype for Play+ 1.3.0 only.** In **BEAT PREVIEW**, turn **Sample Start** one click to jump straight to a different set of cuts. The encoder still selects any of the 16 sensitivity levels. In the J19 beta and J24M kit, both controls move through the levels one by one.
 

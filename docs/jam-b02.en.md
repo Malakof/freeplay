@@ -1,6 +1,6 @@
 # FreePlay Jam · B02 · Vary
 
-[Français](jam-b02.fr.md) · [Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md) · [Test record in French](jam-campagne.fr.md#b02)
+[Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md) · [Test record in French](jam-campagne.fr.md#b02)
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Check for **FreePlay Jam B02** in **Settings → Firmware**. Hardware and listening tests are pending. Work on a copy of your set.
 

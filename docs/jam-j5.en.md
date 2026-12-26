@@ -1,6 +1,6 @@
 # J5 · Beat Accent, Loose Timing and Scale Walk
 
-[Français](jam-j5.fr.md) · [envyu · nis.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c)
+[envyu · nis.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/nis.c)
 
 On a sixteen-step track, enter eight notes and tap the rightmost pad to select the track. Open **Randomize → Type** and turn past **Scatter Steps**. These three variants join the existing modes in both sample and MIDI banks.
 

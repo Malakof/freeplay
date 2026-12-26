@@ -2,7 +2,7 @@
 
 > These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
 
-[Français](jam-qualification.fr.md) · [Guide](../README.md) · [Earlier tests](jam-tests.en.md) · [CPU](jam-performance.en.md) · [Code size](jam-size.en.md) · [Play+ recovery](jam-j18-install.en.md)
+[Guide](../README.md) · [Earlier tests](jam-tests.en.md) · [CPU](jam-performance.en.md) · [Code size](jam-size.en.md) · [Play+ recovery](jam-j18-install.en.md)
 
 **Emulation only.** No freeze was observed during these runs. One release timing issue is reproducible. Audio deadlines, physical MIDI ports, the actual SD card, installation and recovery still require hardware testing. These checks do not establish that flashing is safe.
 

@@ -21,7 +21,7 @@ Both lines should show `OK`. To compare the digests directly, open `SHA256SUMS` 
 
 Keep the images in separate folders. The official file is the 1.3.0 base. It contains neither your projects nor a backup of your installed version. Keep the official file for your current version as well if it differs. Do not publish the PPF files or the archive.
 
-`REVISION` identifies the source revision. `PlayPlus_FreePlay.md` describes image changes and build checks. The `Licences` folder includes attributions. The French instructions are in `LIRE-AVANT.md`.
+`REVISION` identifies the source revision. `PlayPlus_FreePlay.md` describes image changes and build checks. The `Licences` folder includes attributions. New kits include these instructions in `READ-FIRST.md`. Older archives may also contain a French copy in `LIRE-AVANT.md`.
 
 ## Outstanding checks
 

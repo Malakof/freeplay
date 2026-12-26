@@ -2,7 +2,7 @@
 
 ## FreePlay Jam · Unreleased
 
-In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md), [feuille de route 1.0](docs/jam-roadmap.fr.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
+In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
 - [Live controls and test sessions](docs/jam-ergonomie-live.fr.md) map the controls, conflicts and exit gestures across 21 development proposals. The individual notes in French distinguish existing features, experimental branches and hardware checks. [English roadmap](docs/jam-roadmap.en.md#priorities-by-lot)
 
@@ -10,7 +10,7 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - Keep the previous note’s Repeat filter ramp out of the locked filter send on bank two. The device mapping, the individual Chance decisions and live Randomize still apply. Set Filter CC to 0% in Randomize to hear the step without that override. The test compares received CC values and note ends on three emulated profiles.
 - Ordinary notes may still inherit a filter change. Hardware, timing and listening checks are outstanding.
-- [Filter walkthrough](docs/jam-b2r.en.md) · [Essai en français](docs/jam-b2r.fr.md) · [Measures and limitations](docs/jam-campagne.fr.md#b2r)
+- [Filter walkthrough](docs/jam-b2r.en.md) · [Measures and limitations](docs/jam-campagne.fr.md#b2r)
 
 ### B2L · Locked steps and Vary feedback
 
@@ -18,7 +18,7 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - Keep P-Lock steps silent during playback even with Rnd Note. Apply the cutoff action of each passing Chance pair on the second bank. Sample locks still use the stored value. Avoid Rnd Repeat for precise controller automation.
 - Identify Vary when Save writes no notes and Redo is no longer available. Flag a changed source, a missing second pitch or a multiple-track selection with a warning.
-- [Play a held note](docs/jam-b2l.en.md) · [Automatiser le filtre](docs/jam-b2l.fr.md) · [Test record](docs/jam-campagne.fr.md#b2l)
+- [Play a held note](docs/jam-b2l.en.md) · [Test record](docs/jam-campagne.fr.md#b2l)
 
 ### B02 · Vary and first-step counting (J58a and J14)
 
@@ -31,54 +31,54 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 ### B01 · Auto Fill prototype (J57a)
 
-- [Auto Fill](docs/jam-b01.en.md) uses a sample or MIDI track as the reference for a Fill every fourth pass. The setting defaults to **Off** and resets when a project opens. The project format is unchanged. [Guide français](docs/jam-b01.fr.md)
+- [Auto Fill](docs/jam-b01.en.md) uses a sample or MIDI track as the reference for a Fill every fourth pass. The setting defaults to **Off** and resets when a project opens. The project format is unchanged.
 - **Fill held**, **No Fill** and **Hits Mirror** follow the schedule. Manual Fill can add a turnaround without resetting the count. During an **On Fill** or **Fill Follow** preview, the previewed track responds to manual Fill alone.
 - The prototype requires all 16 tracks to play forwards at 1/1 on their first variation. After a timing or pattern change, restore those settings and restart from a full stop. All 141 regression runs, nine additional step tests and 63 factory project openings passed in emulation. Hardware and listening tests are pending.
 
 ### A01 · Development build for wave A
 
-- [Jam controls](docs/jam-a01.en.md) group performance, pattern, variation and diagnostic settings. Editing Cycles or Line briefly shows the target, phase and last observed MIDI output. [Guide français](docs/jam-a01.fr.md)
+- [Jam controls](docs/jam-a01.en.md) group performance, pattern, variation and diagnostic settings. Editing Cycles or Line briefly shows the target, phase and last observed MIDI output.
 - Inversions preserve live pad releases and their velocity. Only a scheduled release from the same track can follow a displaced pitch. A full eight-input chord passes releases through.
 - A failed settings read can no longer authorise overwriting the file. A differing workspace is kept separate on restart. The project format, neutral defaults and backwards reader are unchanged.
 
 ### J43 · Display prototype
 
-- [Settings → Firmware](docs/jam-j43.en.md) now shows FreePlay Jam, the work item and the base version on a single row. The full system identifier retains the upstream FreePlay version. [Guide français](docs/jam-j43.fr.md)
+- [Settings → Firmware](docs/jam-j43.en.md) now shows FreePlay Jam, the work item and the base version on a single row. The full system identifier retains the upstream FreePlay version.
 - This display build follows J44a. Project formats are unchanged. J43 and J44 refer to work items, independent of release order.
 
 ### J44a · Local prototype
 
-- [Opening older projects and factory sets](docs/jam-j44.en.md) clears active Jam transformations while keeping session preferences. Missing settings get neutral defaults. The firmware menu label contains the **J44** suffix but clips it on screen. This build includes J42a. [Guide français](docs/jam-j44.fr.md)
+- [Opening older projects and factory sets](docs/jam-j44.en.md) clears active Jam transformations while keeping session preferences. Missing settings get neutral defaults. The firmware menu label contains the **J44** suffix but clips it on screen. This build includes J42a.
 - **Settings unsaved** warns that Jam rejected the project settings file and will skip writing it. Use **Save Project As** with an unused name. Older firmware may overwrite newer formats.
 - In-memory ARM checks passed for 11 project formats and 10 workspace formats on Play+, RT and K66. All 63 factory demo and board combinations loaded in emulation. The project directories stayed intact. The firmware updated some workspace settings. Listening and hardware checks are pending.
 
 ### J42a · Step ARP and Slicer
 
-- [Step ARP overlap](docs/jam-j42.en.md) addresses [issue #2](https://github.com/Malakof/freeplay/issues/2) during uninterrupted playback. A scheduled release from the same track can wait for the generated upper note to end. The Jack test passed in emulation on all three profiles. Hardware checks are pending. [Guide français](docs/jam-j42.fr.md)
+- [Step ARP overlap](docs/jam-j42.en.md) addresses [issue #2](https://github.com/Malakof/freeplay/issues/2) during uninterrupted playback. A scheduled release from the same track can wait for the generated upper note to end. The Jack test passed in emulation on all three profiles. Hardware checks are pending.
 - The Slicer shows **Release steps** when a held step blocks Shuffle or cut undo. Cut undo distinguishes **No cut undo** from **Source changed**.
 
 ### Live performance and modulation
 
-- [J20 · Pulses On Fill](docs/jam-j20.en.md) keeps the prepared rhythm on the pads and plays it only while Chance is held with the momentary Fill gesture. Rotate and pinned steps remain available. [Guide français](docs/jam-j20.fr.md)
-- [J21 · Hits Mirror](docs/jam-j21.en.md) reverses Groove accents and Phrase pitch offsets during Fill while keeping the attack count. [Guide français](docs/jam-j21.fr.md)
-- [J22 · Follow and Repeat](docs/jam-j22.en.md) lets new hits follow the last unpinned playable source continuously or during Fill. A successful Repeat confirmation consumes one touch to prevent accidental further edits. [Guide français](docs/jam-j22.fr.md)
-- [J23 · Unipolar LFO](docs/jam-j23.en.md) adds a POL setting per global LFO. Each route keeps its own sign. The project layout stays the same. [Guide français](docs/jam-j23.fr.md)
-- [J24 · Jam LED palettes](docs/jam-j24.en.md) adds two session options for Pulses, Groove, Phrase, Perform flashes and Randomize previews. Physical LED contrast remains unverified. [Guide français](docs/jam-j24.fr.md)
-- [Audio CPU in development](docs/jam-audio-cpu.en.md) adds average and peak block load, overruns and rejected MIDI channel echo pairs. Hardware timing remains unverified. [Guide français](docs/jam-audio-cpu.fr.md)
+- [J20 · Pulses On Fill](docs/jam-j20.en.md) keeps the prepared rhythm on the pads and plays it only while Chance is held with the momentary Fill gesture. Rotate and pinned steps remain available.
+- [J21 · Hits Mirror](docs/jam-j21.en.md) reverses Groove accents and Phrase pitch offsets during Fill while keeping the attack count.
+- [J22 · Follow and Repeat](docs/jam-j22.en.md) lets new hits follow the last unpinned playable source continuously or during Fill. A successful Repeat confirmation consumes one touch to prevent accidental further edits.
+- [J23 · Unipolar LFO](docs/jam-j23.en.md) adds a POL setting per global LFO. Each route keeps its own sign. The project layout stays the same.
+- [J24 · Jam LED palettes](docs/jam-j24.en.md) adds two session options for Pulses, Groove, Phrase, Perform flashes and Randomize previews. Physical LED contrast remains unverified.
+- [Audio CPU in development](docs/jam-audio-cpu.en.md) adds average and peak block load, overruns and rejected MIDI channel echo pairs. Hardware timing remains unverified.
 
 ### Sample, LFO and Slicer prototypes
 
-- [J25 · Slice Shuffle](docs/jam-j25.en.md) previews a new order for slices already assigned to steps. **REROLL** changes the proposal. Confirm once to update assignments while keeping timing, accents and cuts intact. [Guide français](docs/jam-j25.fr.md)
-- [J26 · Fixed Sample](docs/jam-j26.en.md) previews replacements and keeps hits with other samples. Enable follow for new pads on this track. [Guide français](docs/jam-j26.fr.md)
-- [J27 · LFO TRG](docs/jam-j27.en.md) restarts continuous sample modulation on each hit of a chosen track. Other tracks keep their own phase. [Guide français](docs/jam-j27.fr.md)
-- [J31 · Pad audition before Play](docs/jam-j31.en.md) lets Play and Play+ preview slices before the first track playback. The sample must be fully in RAM with less than 256 KiB of PCM. [Guide français](docs/jam-j31.fr.md)
+- [J25 · Slice Shuffle](docs/jam-j25.en.md) previews a new order for slices already assigned to steps. **REROLL** changes the proposal. Confirm once to update assignments while keeping timing, accents and cuts intact.
+- [J26 · Fixed Sample](docs/jam-j26.en.md) previews replacements and keeps hits with other samples. Enable follow for new pads on this track.
+- [J27 · LFO TRG](docs/jam-j27.en.md) restarts continuous sample modulation on each hit of a chosen track. Other tracks keep their own phase.
+- [J31 · Pad audition before Play](docs/jam-j31.en.md) lets Play and Play+ preview slices before the first track playback. The sample must be fully in RAM with less than 256 KiB of PCM.
 
-- [J32 · Cut undo](docs/jam-j32.en.md) restores the last cut edit and the affected steps’ Sample Start and End locks with **Shift + Back** on Play and Play+. This also covers Beat **APPLY** on Play+ until another edit or placement. [Guide français](docs/jam-j32.fr.md)
-- [J33 · Beat preview on Play+](docs/jam-j33.en.md) lets **Sample Start** jump between distinct cut layouts in either direction. The encoder keeps all 16 sensitivity levels. All 26 stereo checks passed on a virtual Play+. [Guide français](docs/jam-j33.fr.md)
+- [J32 · Cut undo](docs/jam-j32.en.md) restores the last cut edit and the affected steps’ Sample Start and End locks with **Shift + Back** on Play and Play+. This also covers Beat **APPLY** on Play+ until another edit or placement.
+- [J33 · Beat preview on Play+](docs/jam-j33.en.md) lets **Sample Start** jump between distinct cut layouts in either direction. The encoder keeps all 16 sensitivity levels. All 26 stereo checks passed on a virtual Play+.
 
 ## FreePlay Jam J19 · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
-Source release for Play+ 1.3.0 and Play 1.6.0 (RT and K66). The tag identifies the same firmware as the [J19 verification record](docs/jam-j19.en.md). No hardware validation yet. The source archives exclude the legacy 1.0.2 patches. [Guide français](README.fr.md) · [Known Step ARP overlap](https://github.com/Malakof/freeplay/issues/2)
+Source release for Play+ 1.3.0 and Play 1.6.0 (RT and K66). The tag identifies the same firmware as the [J19 verification record](docs/jam-j19.en.md). No hardware validation yet. The source archives exclude the legacy 1.0.2 patches. [Guide](README.md) · [Known Step ARP overlap](https://github.com/Malakof/freeplay/issues/2)
 
 - Protect sounding octave echoes and transposed arp notes against late sequencer releases after Stop. Preserve release counts, including unisons and another Stop. Publish each pair of echo events together.
 - Reduce work in the LFO lookup, MIDI queue scan and USB meters. Keep the 17 Jam controls in a table. Reduce display code on Play and check all six compressed font streams using the linked decoder on each board.
@@ -86,7 +86,7 @@ Source release for Play+ 1.3.0 and Play 1.6.0 (RT and K66). The tag identifies t
 
 ## FreePlay Jam J18 · experimental source build
 
-Based on [upstream 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18). [English guide](README.md) · [Guide français](README.fr.md) · [Test record and limitations](docs/jam-qualification.en.md)
+Based on [upstream 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18). [Guide](README.md) · [Test record and limitations](docs/jam-qualification.en.md)
 
 - Play+ gains automatic Beat slicing and stereo onset detection.
 - J1–J5 add MIDI fixes, Call & Response, arpeggio orders, echo variations, Thin Out and generative step, scale and timing tools.

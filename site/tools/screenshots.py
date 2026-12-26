@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check both GitHub galleries against a release tag or the current commit, then package the original screens for offline use."""
+"""Check the English GitHub gallery against a release tag or the current commit, then package the original screens for offline use."""
 import argparse
 import hashlib
 import html
@@ -31,39 +31,39 @@ class Gallery(HTMLParser):
         path = (self.link or '').removeprefix('../')
         if not re.fullmatch(r'(?:site/)?screens/[a-zA-Z0-9_/-]+[.]png', path) or path in self.images:
             raise ValueError(f'Unexpected image or duplicate: {path}')
-        if not attrs['title'] or attrs['alt'] != attrs['title'] or not attrs['src'].endswith('/' + path):
+        if not attrs['title'].strip() or not attrs['alt'].strip() or not attrs['src'].endswith('/' + path):
             raise ValueError(f'Check title, alternative text and source: {path}')
-        self.images[path] = attrs['title']
+        self.images[path] = (attrs['alt'], attrs['title'])
 
     def handle_endtag(self, tag):
         if tag == 'a':
             self.link = None
 
 
-def read_gallery(suffix):
+def read_gallery(rev):
     parser = Gallery()
-    parser.feed((ROOT / f'docs/screenshots{suffix}.md').read_text(encoding='utf-8'))
+    parser.feed(git('show', f'{rev}:docs/screenshots.md').decode('utf-8'))
+    parser.close()
     return parser.images
 
 
-def page(names, lang, version):
-    other, label, title = ('index.html', 'English', 'Captures d’écran') if lang == 'fr' else (
-        'fr.html', 'Français', 'Screenshots')
+def page(names, version):
     cards = []
-    for path, name in names.items():
-        tip = html.escape(name)
-        cards.append(f'<a href="{path}"><img width="640" height="480" src="{path}" alt="{tip}" title="{tip}"></a>')
+    for path, (alt, title) in names.items():
+        cards.append(f'<a href="{path}"><img width="640" height="480" src="{path}" '
+                     f'alt="{html.escape(alt)}" title="{html.escape(title)}"></a>')
     return f"""<!doctype html>
-<html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FreePlay Jam · {title} · {version}</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreePlay Jam · Screenshots · {version}</title>
 <style>
 body{{margin:0 auto;background:#0d1117;color:#e6edf3;font:1rem system-ui;max-width:1280px}}
-header{{display:flex;align-items:center;justify-content:space-between;padding:1rem}}
-h1{{font-size:clamp(1rem,3vw,1.6rem)}}a{{color:#79c0ff}}
+header{{padding:1rem}}
+h1{{font-size:clamp(1rem,3vw,1.6rem)}}
 main{{display:grid;grid-template-columns:repeat(4,1fr)}}img{{display:block;width:100%;height:auto}}
 @media(max-width:820px){{main{{grid-template-columns:repeat(2,1fr)}}}}
+@media(max-width:480px){{main{{grid-template-columns:1fr}}}}
 </style>
-<header><h1>FreePlay Jam · {title} · {version}</h1><a href="{other}">{label}</a></header>
+<header><h1>FreePlay Jam · Screenshots · {version}</h1></header>
 <main>{''.join(cards)}</main></html>
 """.encode()
 
@@ -76,12 +76,12 @@ def package(tag, destination):
         tag = f'dev-{rev[:12]}'
     else:
         rev = git('rev-parse', '--verify', f'refs/tags/{tag}^{{commit}}').decode().strip()
-    en, fr = read_gallery(''), read_gallery('.fr')
+    en = read_gallery(rev)
     tracked = git('ls-tree', '-r', '--name-only', rev, 'screens', 'site/screens').decode().splitlines()
     expected = {p for p in tracked if p.endswith('.png') and not p.startswith('site/screens/rec/')}
-    if not expected or set(en) != expected or list(en) != list(fr):
-        raise ValueError(f'Gallery and release differ: EN {set(en) ^ expected}, FR {set(fr) ^ expected}. Check order.')
-    files = {'index.html': page(en, 'en', tag), 'fr.html': page(fr, 'fr', tag)}
+    if not expected or set(en) != expected:
+        raise ValueError(f'Gallery and release differ: {set(en) ^ expected}')
+    files = {'index.html': page(en, tag)}
     for path in [*en, 'LICENSE', 'NOTICE.md']:
         data = git('show', f'{rev}:{path}')
         if path in en and (data != (ROOT / path).read_bytes() or not data.startswith(b'\x89PNG\r\n\x1a\n')):

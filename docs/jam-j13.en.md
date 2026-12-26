@@ -1,6 +1,6 @@
 # J13 · ARP Latch
 
-[Français](jam-j13.fr.md) · [Jam menu](jam-j11.en.md)
+[Jam menu](jam-j11.en.md)
 
 1. Use one destination for all steps on a MIDI track. On **Repeat**, hold **Shift**, open **ARP** with the upper key and enable it.
 2. Turn on **Menu → Jam → ARP Latch**. Return to the grid and tap **View** twice to open the isometric keyboard.

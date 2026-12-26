@@ -118,15 +118,21 @@ Use a fresh boot for each run. Keep B2R on the computer. These are [emulator sce
 
 ## Screenshot delivery
 
-Keep the English and French galleries in the same order. Check that the README and site point to the dedicated gallery. Capture each new panel on the matching virtual firmware and inspect it before publishing. Only include the original PNGs from `screens/` and the stills directly under `site/screens/`. The recordings and LED textures serve the interactive model separately.
+Use the [English gallery](screenshots.md) as the reference for new archives. Check that the README and site link to it. Capture each new panel on the matching virtual firmware and inspect it before publishing. Only include the original PNGs from `screens/` and the stills directly under `site/screens/`. The recordings and LED textures serve the interactive model separately.
 
-From the matching release checkout, with both galleries up to date, build the offline archive in an empty local output folder.
+Build a local snapshot from a clean checkout in an empty output folder.
 
 ```sh
-mkdir -p cfw/build/gallery-j19
-python3 site/tools/screenshots.py jam-j19-beta.1 cfw/build/gallery-j19
+mkdir -p cfw/build/gallery-dev
+python3 site/tools/screenshots.py HEAD cfw/build/gallery-dev
 ```
 
-For a local snapshot of a development commit, use `HEAD` in place of the tag. Keep the resulting `dev-` archive separate from release assets.
+Keep the resulting `dev-` archive separate from release assets. For a new release, use its matching checkout, substitute the release tag for `HEAD` and choose a new output directory. The tool checks the PNGs against that revision.
 
-Substitute the new tag and output directory for each release. The tool checks the PNGs against the tag and writes an archive with a local English and French gallery, revision, notices and checksums. Extract it locally. Open `index.html` and `fr.html` at narrow and wide widths and verify every thumbnail, tooltip and full-size link. Check `SHA256SUMS`. Attach the screenshot ZIP to the matching GitHub release and compare the downloaded bytes. Update both gallery download links, the release notes and the site. Recheck all images in both rendered GitHub galleries. Keep firmware, factory content and private files out of the archive.
+Extract the archive locally. Open the English gallery in `index.html` at narrow and wide widths. Verify every thumbnail, tooltip and full-size link. Check the revision, notices and `SHA256SUMS`. Keep firmware, factory content and private files out of the archive.
+
+Attach the screenshot ZIP to the matching GitHub release and compare the downloaded bytes. Update the download link in the gallery, the release notes and the site. Recheck all images in the rendered GitHub gallery. Leave previously published archives unchanged, including any older bilingual galleries.
+
+## Local development kits
+
+For new private Play+ kits, check that `READ-FIRST.md` contains the English instructions for that exact build. Check the source revision in `REVISION` and verify both image digests against `SHA256SUMS` before using the kit for emulation. Older archives may also contain `LIRE-AVANT.md`. Leave them intact. Keep firmware images and private kit archives out of public releases.

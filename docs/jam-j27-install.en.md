@@ -21,7 +21,7 @@ Both lines should show `OK`. To compare the digests directly, open `SHA256SUMS` 
 
 Keep the images in separate folders. The official file is the 1.3.0 base. It contains neither your projects nor a backup of your installed version. Keep the official file for your current version as well if it differs. Do not publish the PPF files or the archive.
 
-`REVISION` identifies the source revision. `PlayPlus_FreePlay.md` describes image changes and build checks. The `Licences` folder includes attributions. The French instructions are in `LIRE-AVANT.md`.
+`REVISION` identifies the source revision. `PlayPlus_FreePlay.md` describes image changes and build checks. The `Licences` folder includes attributions. New kits include these instructions in `READ-FIRST.md`. Older archives may also contain a French copy in `LIRE-AVANT.md`.
 
 ## Outstanding checks
 
@@ -32,6 +32,6 @@ Use the following notes to examine the build in emulation. Use project copies an
 - [LFO](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-j23.en.md) offers **POL → Bi / Uni**. Compare positive and negative amounts and check project recall. [Jam palettes](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-j24.en.md) are temporary. Readability on physical LEDs remains unverified.
 - [Audio CPU](https://github.com/Malakof/freeplay/blob/4a1a2cbc854efbc7bc4f92797d680ec8c3ebc56a/docs/jam-audio-cpu.en.md) distinguishes average and peak load, overruns and rejected echo repeats. **Off** disables measurement. Emulation cannot measure physical audio timing or Jack and USB output saturation.
 - [Shuffle](https://github.com/Malakof/freeplay/blob/fc8719caa8d77ac02f63a3e3d826623a8cc99e97/docs/jam-j25.en.md) redistributes slices without moving hits. Audition a short loop before Play. **Shift + Back** in the Slicer undoes the last cut edit. From Home it undoes placement or Shuffle.
-- [Fixed Sample](https://github.com/Malakof/freeplay/blob/fc8719caa8d77ac02f63a3e3d826623a8cc99e97/docs/jam-j26.en.md) previews the affected steps. Keep an exception and check a newly added hit. With [LFO TRG](https://github.com/Malakof/freeplay/blob/fc8719caa8d77ac02f63a3e3d826623a8cc99e97/docs/jam-j27.en.md), verify that retriggering a kick filter leaves the bass alone. Measure the load before drawing conclusions about audio headroom.
+- [Fixed Sample](https://github.com/Malakof/freeplay/blob/fc8719caa8d77ac02f63a3e3d826623a8cc99e97/docs/jam-j26.en.md) shows the affected steps before confirmation. Check that an exception keeps its sample, then add a hit on an empty step and check which sample it stores. With [LFO TRG](https://github.com/Malakof/freeplay/blob/fc8719caa8d77ac02f63a3e3d826623a8cc99e97/docs/jam-j27.en.md), verify that retriggering a kick filter leaves the bass alone. Measure the load before drawing conclusions about audio headroom.
 
 [Overlapping Step ARP chords](https://github.com/Malakof/freeplay/issues/2) may still shorten a note. Hardware boot, recovery, card saves and the audible result need validation. Matching digests and a successful build report are insufficient to install this image.
