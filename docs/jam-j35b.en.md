@@ -24,6 +24,8 @@ A change of track, slot, length, channels, audio address, name or rate can also 
 
 ## Checking a preview during playback
 
+<p><a href="../screens/jam/j35-beat-clock.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@0213933f81601df7140ff889669f477a263e9b0f/screens/jam/j35-beat-clock.png" width="70%" align="top" alt="Beat Preview during playback on Play RT" title="The sequencer is running at 120 BPM. With sensitivity at 8 of 16, Beat proposes eight slices in this resident mono sample. Apply replaces the cuts. Cancel leaves the original cuts in place."></a></p>
+
 The [panel test](../cfw/tests/vdev_j35_beat.py) with `--clock` runs the sequencer at 120 BPM. It simulates a busy sample pool during analysis, checks that the scan stops, then runs a fresh preview and cancels it. All three profiles kept the step order for at least two bars. After the first partial interval, every step took 43 or 44 audio blocks. The emulator counted zero missed blocks during playback and detected one deliberately missed block after Stop.
 
 The [direct test](../cfw/tests/test_j35_preview.py) uses a loud tail before a softer attack. Beat searches inside the new window and leaves about a millisecond before the attack. The three profiles produced the same cuts for each calibration signal at 8, 44.1, 48, 96 and 192 kHz across all 16 sensitivity levels. Physical loading times and the sound at each cut remain unchecked.

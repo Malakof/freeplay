@@ -20,6 +20,8 @@ For Play+ 1.3.0 and Play 1.6.0 (RT and K66). Check the kit digest on your comput
 
 ## What happens at restart?
 
+<p><a href="../screens/jam/j44-project-chosen.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@0213933f81601df7140ff889669f477a263e9b0f/screens/jam/j44-project-chosen.png" width="50%" align="top" alt="Project chosen at a cold start" title="Archive has two different sets of Jam settings. The saved project uses the newer layout. An older working copy can still contain recent edits, so back up both files before changing anything."></a><a href="../screens/jam/j44-cache-skipped.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@0213933f81601df7140ff889669f477a263e9b0f/screens/jam/j44-cache-skipped.png" width="50%" align="top" alt="Cache skipped during a slow startup" title="The workspace arrived at least 30 seconds after startup in this test. Jam kept the working copy untouched and loaded the saved settings. Back up the card before any edit, Save, Open or New."></a></p>
+
 The instrument resumes its working pattern. Jam checks its own settings separately. The saved project uses `/Projects/cfwMod.<name>`. The working copy uses `/workspace/cfwMod` and must match the name.
 
 - **Cache skipped** means the first named workspace arrived at least 30 seconds after startup. Jam leaves the working copy untouched while idle. It uses saved settings when available or defaults otherwise. Before the 30-second cutoff an unreadable or rejected working copy can also be skipped silently. Back up the card before any edit, Save, Open or New if you need that copy.
