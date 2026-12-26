@@ -18,7 +18,7 @@ from trace_fill_order import hook_triggers
 from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1
 from vdev_cycles_grid import VISIT
-from vdev_jam import device, link_symbol, main, midi
+from vdev_jam import device, link_symbol, main, midi, vary_mode
 
 
 def digest(data):
@@ -116,7 +116,7 @@ class Vary:
         p = self.plan()
         if active:
             assert self.amount() == 0x3F800000
-            assert struct.unpack_from('<IIII', p) == (self.pv, self.seed(), self.amount(), 21 if self.t else 19)
+            assert struct.unpack_from('<IIII', p) == (self.pv, self.seed(), self.amount(), vary_mode(self.t))
             assert p[80:144] == bytes([176, 180, 183, 188]).ljust(64, b'\0')
             assert p[144:155] == bytes([self.t + 1, 4] + [255] * 8 + [1])
             assert set(p[16:20]) <= set(p[80:84]) and not any(p[20:80])

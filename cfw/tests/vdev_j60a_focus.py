@@ -6,7 +6,7 @@ import json
 import struct
 import sys
 import boards
-from vdev_jam import device, link_symbol, main, midi
+from vdev_jam import device, link_symbol, main, midi, vary_mode
 from vdev_j60a import digest
 
 
@@ -55,7 +55,7 @@ def run(ppf, work):
         assert idx in (0, 1)
         plan = bytes(v.mu.mem_read(state + 8 + idx * 1040, 1040))
         ptr, draw, amount, mode = struct.unpack_from("<IIII", plan)
-        assert ptr == pv and mode == (21 if t else 19)
+        assert ptr == pv and mode == vary_mode(t)
         assert amount == v.r32(rnd + b.RND_AMOUNT) and draw == v.r32(rnd + b.RND_SEED)
         assert plan[80:144] == bytes(128 + n for n in source).ljust(64, b"\0")
         assert pairs() == selection and grid() == original and not applies and not v.stopped

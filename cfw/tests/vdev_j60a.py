@@ -12,7 +12,7 @@ import sys
 
 import boards
 from unicorn.arm_const import UC_ARM_REG_SP
-from vdev_jam import device, link_symbol, main, midi
+from vdev_jam import device, link_symbol, main, midi, vary_mode
 
 
 def digest(data):
@@ -134,7 +134,7 @@ def run(ppf, work):
             assert keys == selection and mask == 1 << t, rec
         assert steps == (original if data is None else data), rec
         if kind == 'active':
-            assert (pointer, draw, amount, mode) == (pv, seed(), pct100, 21 if t else 19)
+            assert (pointer, draw, amount, mode) == (pv, seed(), pct100, vary_mode(t))
             assert dose() == amount
             assert src == bytes(128 + n for n in source)
             assert context == bytes([t+1, 64]+[255]*8+[1]).ljust(len(context), b'\0')

@@ -12,7 +12,7 @@ import sys
 import boards
 import hle
 from unicorn.arm_const import UC_ARM_REG_R1
-from vdev_jam import device, link_symbol, main, midi
+from vdev_jam import device, link_symbol, main, midi, vary_mode
 from vdev_j60a import digest
 
 
@@ -134,8 +134,12 @@ def run(ppf, work):
             assert set(zip(keys[::2], keys[1::2])) == {(k, i) for k in (t, t + 1) for i in range(64)}
         else:
             assert keys == selection and mask == 1 << t
+        if label in ("initial", "playing", "after-two"):
+            assert amount == 0x3F800000, (label, amount)
+        if label.startswith("filter-"):
+            assert not dose and not amount, (label, dose, amount)
         if amount:
-            assert (ptr, draw, amount, mode) == (pv, fixed, 0x3F800000, 21 if t else 19)
+            assert (ptr, draw, amount, mode) == (pv, fixed, 0x3F800000, vary_mode(t))
             assert dose == amount and plan[80:144] == bytes(128 + n for n in source).ljust(64, b"\0")
             assert set(plan[16:20]) <= set(plan[80:84]) and not any(plan[20:80])
         return plan

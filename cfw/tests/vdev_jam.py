@@ -13,6 +13,14 @@ import hle
 import viewer
 
 
+def vary_mode(track):
+    """One-based Vary position in a published plan, after Invert was added."""
+    assert 0 <= track < 16
+    # Of 23 Jam types, MIDI omits Start Scatter. Sample omits both
+    # loops and Note Length. Vary is the last visible type in either bank.
+    return 22 if track >= 8 else 20
+
+
 def device(ppf, work):
     sha = hashlib.sha256(Path(ppf).read_bytes()).hexdigest()
     snap = str(work / f'{Path(ppf).name}.{sha[:10]}.boot.snap')
