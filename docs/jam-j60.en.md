@@ -34,6 +34,12 @@ Select **Vary**, set the amount and return to **Type**. Start playback without a
 
 Keep the current draw by leaving the controls alone. Use [Previous](jam-j79.en.md) at the upper stop to compare it with the preceding draw. Set the amount to **0%** to hear the original line and clear the pair.
 
+## C17 panel checks
+
+On all three virtual panels, Sample and MIDI each completed two automatic changes on a four-step pattern. The draw changed at the start of loop five and loop nine. After ten loops, touching Filter or CC stopped Run before the next change. The constant pattern, a stable draw after exit and the empty Undo log were checked through the first 52 step visits. The MIDI run also compared Jack pitches and paired the releases.
+
+During playback, Save froze the preview across the next boundary. While stopped, the gesture also froze it. A separate stopped test returned to a displayed **0%** before the first automatic change, with steps, selection and Undo unchanged. The Sample check followed triggers and preview data without testing audible pitches. These checks do not cover every way of leaving [Vary](jam-c0r.en.md#boundaries). Back can leave a preview active.
+
 ## C06 checks
 
 [Source revision](https://github.com/Malakof/freeplay/commit/e7655babb1b04f1390a55e7b4a800c081bdfe830) · [Private Play+ kit identification](jam-c06-install.en.md) · [Save at zero](jam-c0r.en.md)

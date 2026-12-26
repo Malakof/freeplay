@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- [Vary Run](docs/jam-j60.en.md#c17-panel-checks) passed automatic changes, freeze and return to zero in Sample and MIDI on all three C17 profiles.
 ## [FreePlay Jam C18 · Source preview 1](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1) · 26 December 2026
 
 [Build for emulation](docs/DEVELOPING.md#c18-source-preview) · [Results and limits](docs/jam-campagne.en.md#c18) · [Gallery](docs/screenshots.md)

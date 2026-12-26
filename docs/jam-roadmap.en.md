@@ -11,8 +11,8 @@
 | Where things stand | Count | Features | What remains |
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
-| Tested on all three emulated profiles | 13 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
-| Prototypes on main | 12 | Fixed Sample, LFO TRG, note releases, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md) and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
+| Tested on all three emulated profiles | 14 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked), [J60 · Vary Run](jam-j60.en.md#c17-panel-checks) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
+| Prototypes on main | 11 | Fixed Sample, LFO TRG, note releases, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [Pulse Avoid](jam-j61.en.md) and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
 | Under study | 31 | 1 P1, 7 P2, 12 P3, 11 P4 | See every remaining feature [below](#priorities-by-lot). |
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
@@ -52,6 +52,7 @@ The table names the build used for each check. A panel test uses virtual control
 | [J65 · Slicer pins](jam-j65.en.md) | C17 checked [50 rerolls](../cfw/tests/test_j65_pins.py), slice counts, blocked swaps and one Undo entry. The [C10 panel](../cfw/tests/vdev_j65_pins.py) checked held clicks, refusal on changed sources and Undo. | Check pad contrast and audio continuity during repeated edits on the instrument. |
 | [J33 · Beat thresholds](jam-j33.en.md) | On C17, [Sample Start](../cfw/tests/test_j33_thresholds.py) passed 13 linked scenarios across the three profiles. The control wrapped from 16 to 1 without reading the sample again. Holding a press from 499 ms did not apply the cuts. A fresh press at 500 ms did, and Undo restored them. | Check the knob, display timing and transient placement on a device. Drawing and audition were outside the read count. |
 | [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked) | The C02 panel cycled through the three palettes during Pulses. C18 [restored Default](../cfw/tests/test_j24_restart.py) at the display boot hook with either alternate palette in memory. LED commands distinguished locks, selection and mute. Separate C18 boot snapshots showed Default. | Run a full restart after making a selection. Compare adjacent rows and locks in daylight and stage light on each physical panel. |
+| [J60 · Vary Run](jam-j60.en.md#c17-panel-checks) | The [C17 panel](../cfw/tests/vdev_j60a_wait.py) changed draws at visits 17 and 33. Leaving for Filter or CC stopped automatic changes through visit 52. Neither change applied a draw or added an Undo entry. Separate runs covered [freeze, Save and return to 0%](../cfw/tests/vdev_j60a_run.py) in both banks on every profile. | Check timing under load and listen on the device. Back and Save from Home are separate Vary issues. |
 
 ## Parallel work
 
@@ -72,11 +73,11 @@ The 37 items that were under study at the start of this round are grouped below.
 | Priority | Items | Under study | Prototypes | Other states |
 |---|---:|---:|---:|---|
 | P0 · Reliability | 14 | 0 | 4 | 4 implemented, 5 tested on all three emulated profiles, 1 needs board measurements |
-| P1 · Live play | 9 | 1 | 5 | 3 tested on all three emulated profiles |
+| P1 · Live play | 9 | 1 | 4 | 4 tested on all three emulated profiles |
 | P2 · Extensions | 12 | 7 | 2 | 3 tested on all three emulated profiles |
 | P3 · Specific uses | 15 | 12 | 1 | 2 tested on all three emulated profiles |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **31** | **12** | **19** |
+| **Total** | **62** | **31** | **11** | **20** |
 
 **Reading progress.** A prototype is already on `main`. Its row names the behaviour that passed and the next check or fix. An item under study may have a working part while the main use case is still missing. [Emulator results](#emulator-results) identify the exact behaviour and build tested on all three profiles. The final combined build and physical checks are separate. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -225,7 +226,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J57](slices/j57.en.md) | P1 | Prototype | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | [Auto Fill](jam-b01.en.md) allows a manual hold during an automatic pass. Recheck manual release, Repeat and restart with 15 and 16 steps together. | Manual priority, Stop and restart |
 | [J58](slices/j58.en.md) | P1 | Prototype | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | [Vary](jam-c0r.en.md) preserves Redo at zero inside the editor. Verify clear on exit and resolve the case where Save at home can still discard Redo. | Jack, Undo, Redo. Clear on exit |
 | [J59](slices/j59.en.md) | P1 | Under study | 3 | M2 | Keep a melody for this session | `jam` | MIDI | [Two-track Phrase test](jam-j59.en.md) on C13. Compare shape changes, rests and note endings on a physical MIDI receiver. | Five values over sixteen, rest and resume |
-| [J60](jam-j60.en.md) | P1 | Prototype | 2 | M2 | Evolve a phrase in either bank | `rnd+thin` | J58a,J57a | [C06 Run](jam-j60.en.md#c06-checks) changed the draw after four loops. Repeat automatic changes, freeze and return to zero in both banks on every profile. | Four passes, freeze, return, no automatic Undo |
+| [J60](jam-j60.en.md) | P1 | Tested on all three emulated profiles | 2 | M2 | Evolve a phrase in either bank | `rnd+thin` | J58a,J57a | [C17](jam-j60.en.md#c17-panel-checks) changed the preview twice, froze it and returned to zero in both banks. Check the physical gesture, timing and the sound. | Four passes, freeze, return, no automatic Undo |
 | [J61](slices/j61.en.md) | P2 | Prototype | 2 | M2 | Make space for bass | `jam` | — | C17 checked [1,584 maps per profile](../cfw/tests/test_j61_avoid.py). Switch Pulse Tools mid-preview and verify the Fill rule changes with the map. Retest reversed track order. | Same with reversed order, preserve protections |
 | [J62](slices/j62.en.md) | P2 | Prototype | 2 | M2 | Build drum density gradually | `jam` | J22 | [C03 Stack](jam-j62.en.md) passed copy and Fill exercises. Verify nonzero rotation and pinned rests when changing modes. Check that the Fill rule and preview change together. | Nested positions, rotation, protections |
 | J63 | P4 | Under study | 1 | L3 | Explore grooves by movement | `jam` | J62 | [Four corners and centre](jam-j63.en.md) tested on a computer. Check the musical result and the controls. | Corners, centre, independent densities |
