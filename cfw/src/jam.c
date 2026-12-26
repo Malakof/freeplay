@@ -188,8 +188,10 @@ int cfw_jam_pad(void *l, u32 pad, u32 action)
     if (pad < LED_COLS * PAD_ROWS && action == IN_PRESS && !(cfw_ram.view.shift & 1) && (col < 16 || col == 18)) {
         struct jam *state = cfw_jam_state();
         void *grid = PTR((u8 *)l - APP_LISTENER + APP_CTRL, CTRL_MODE);
-        if (state && state->pulse.state && cfw_is_step_grid(grid) && !U8(grid, 0x18) &&
-            state->pulse.track == pad / LED_COLS + (U8(grid, MODE_BANK) ? 8u : 0u)) {
+        if (state && state->pulse.state && cfw_is_step_grid(grid) && !U8(grid, 0x18)) {
+            u32 row = pad / LED_COLS + (U8(grid, MODE_BANK) ? 8u : 0u);
+            if (state->pulse.track != row && !(state->pulse.state == 1 && state->avoid_src == row + 1))
+                goto ordinary;
             if (state->pulse.state == 1) {
                 state->pulse.state = 0;
                 cfw_toast("Pulses off");
@@ -198,6 +200,7 @@ int cfw_jam_pad(void *l, u32 pad, u32 action)
                 state->pulse.state = 2; /* a new destination needs fresh confirmation */
         }
     }
+ordinary:
     if (pad >= LED_COLS * PAD_ROWS || col < 10 || col > 15)
         return 0;
     struct jam *j = cfw_jam_state();
@@ -759,6 +762,14 @@ static void distribute(struct jam *j, u32 id, s32 delta);
 static void option_context(struct jam *j, u32 offset)
 {
 #define MEMBER(name) __builtin_offsetof(struct jam, name)
+    if (offset == MEMBER(avoid_ref)) {
+        if (j->pulse.state == 1 && j->avoid_ref != j->avoid_src) {
+            j->pulse.state = 0;
+            cfw_colors_refresh_pads();
+        }
+        cfw_toast(!j->avoid_ref ? "Avoid Off" : !j->pulse_on ? "Enable Pulse Tools" : "Avoid preview only");
+        return;
+    }
     if (offset == MEMBER(auto_ref)) {
         j->auto_len = j->auto_warn = 0;
         cfw_toast(!j->auto_ref ? "Auto Fill Off" : cfw_seq_playing(fw_app_obj) ? "Stop to arm" : "Fill on turn 4");
@@ -872,6 +883,7 @@ void cfw_jam_menu(void *ctx, void *menu)
         ROW("Audio CPU", meter, meters),
         ROW("LED palette", palette, palettes),
         ROW("Auto Fill", auto_ref, references),
+        ROW("Pulse Avoid", avoid_ref, references),
 #undef ROW
     };
     (void)ctx;
@@ -1152,13 +1164,90 @@ static u32 pulse_length(struct jam *j, u32 t)
     return cfw_step_ok(trk) ? VFN(trk, TRACK_VT_LEN, u32)(trk) : 0;
 }
 
+/* Only the foreground reads the other row. A snapshot reserves written
+ * positions, including automation, before Chance, Fill or any live map. */
+static const char *avoid_check(struct jam *j)
+{
+    struct pulses *p = &j->pulse;
+    u32 src = j->avoid_ref - 1;
+    if (src >= NUM_TRACKS || src == p->track)
+        return "Choose other row";
+    if (pulse_length(j, src) != p->length)
+        return "Match lengths";
+    u32 pattern = U32(fw_app_obj + APP_PATMGR, PM_PLAYING);
+    u32 num = 0, den = 0;
+    for (u32 k = 0; k < 2; k++) {
+        void *track = VFN(j->buf, PV_VT_TRACK, void *, int)(j->buf, k ? p->track : src);
+        if (!cfw_step_ok(track))
+            return "Check tracks";
+        u32 a = VFN(track, TRACK_VT_SPEED_NUM, u32)(track);
+        u32 b = VFN(track, TRACK_VT_SPEED_DEN, u32)(track);
+        if (a - 1u >= 255 || b - 1u >= 255 || (k && (a != num || b != den)))
+            return "Match speeds";
+        num = a;
+        den = b;
+    }
+    u8 mask[8] = {0};
+    u32 used = 0;
+    u8 *step = (u8 *)j->buf + BUF_STEP0 + src * BUF_TRACK_STRIDE;
+    for (u32 i = 0; i < p->length; i++, step += BUF_STEP_SIZE) {
+        if (!cfw_step_ok(step))
+            return "Check source";
+        if (cfw_step_on(step)) {
+            mask[i >> 3] |= (u8)(1u << (i & 7));
+            used++;
+        }
+    }
+    if (!used || used == p->length)
+        return used ? "No room" : "Empty source";
+    if (p->state) {
+        if (j->avoid_src != src + 1 || j->avoid_pattern != pattern ||
+            j->avoid_num != num || j->avoid_den != den)
+            return "Source changed";
+        for (u32 i = 0; i < sizeof mask; i++)
+            if (mask[i] != j->avoid_mask[i])
+                return "Source changed";
+    } else {
+        j->avoid_src = (u8)(src + 1);
+        j->avoid_pattern = (u8)pattern;
+        j->avoid_num = (u8)num;
+        j->avoid_den = (u8)den;
+        cfw_copy(j->avoid_mask, mask, sizeof mask);
+    }
+    return 0;
+}
+
+static int avoid_slot(const struct jam *j, u32 i)
+{
+    return j->avoid_src && (j->avoid_mask[i >> 3] & (1u << (i & 7)));
+}
+
+static char *pulse_row(char *p, u32 t)
+{
+    *p++ = t < 8 ? 'S' : 'M';
+    *p++ = '1' + (t & 7);
+    return p;
+}
+
+static void avoid_message(const struct jam *j, const char *what)
+{
+    char msg[28];
+    char *p = pulse_row(msg, j->pulse.track);
+    if (what)
+        p = cfw_put_str(p, what);
+    else
+        p = cfw_put_str(cfw_put_uint(cfw_put_str(p, " Pulses "), j->pulse.count), " Avoid ");
+    *pulse_row(p, j->avoid_src - 1u) = 0;
+    cfw_toast(msg);
+}
+
 void cfw_pulse_validate(struct jam *j)
 {
     struct pulses *p = &j->pulse;
     if (p->state != 1)
         return;
     if (cfw_ptr_ok(j->buf) && PTR((u8 *)fw_app_obj + APP_CTRL + CTRL_SEL, SEL_PVIEW) == j->buf &&
-        p->length == pulse_length(j, p->track)) {
+        p->length == pulse_length(j, p->track) && (!j->avoid_src || !avoid_check(j))) {
         u32 i = 0;
         while (i < p->length && p->body[i][0] == pulse_kind(j, i))
             i++;
@@ -1181,6 +1270,7 @@ static void distribute(struct jam *j, u32 id, s32 delta)
         p->changed = 1;
     if (id == 12)
         p->cursor = (p->cursor + n * 64 + d) % n;
+    int old_pin = pulse_pinned(p, p->cursor);
     if (id == 13)
         pulse_pin(p, p->cursor, d > 0);
     for (u32 i = 0; i < n; i++) {
@@ -1191,10 +1281,24 @@ static void distribute(struct jam *j, u32 id, s32 delta)
             pulse_pin(p, i, 1);
         else if (kind && !seed && (!follow || !pulse_pinned(p, i)))
             seed = i + 1;
-        if (!pulse_pinned(p, i))
-            free++;
-        else if (map[i])
+        if (!pulse_pinned(p, i)) {
+            if (!avoid_slot(j, i))
+                free++;
+        } else if (map[i]) {
+            if (avoid_slot(j, i)) {
+                if (id == 13)
+                    pulse_pin(p, p->cursor, old_pin);
+                cfw_toast("Pinned conflict");
+                return;
+            }
             fixed++;
+        }
+    }
+    if (j->avoid_src && !free && !fixed) {
+        if (id == 13)
+            pulse_pin(p, p->cursor, old_pin);
+        cfw_toast("No room");
+        return;
     }
     if (!seed && !(follow && fixed)) {
         p->state = 0;
@@ -1230,6 +1334,10 @@ static void distribute(struct jam *j, u32 id, s32 delta)
             continue;
         if (follow && map[i])
             last = map[i];
+        if (avoid_slot(j, i)) {
+            map[i] = 0;
+            continue;
+        }
         u32 at = (rank++ + free - p->rotate) % free;
         int hit = stack ? (order[at >> 5] >> (at & 31)) & 1 : (at * hits) % free < hits;
         map[i] = hit ? (map[i] ? map[i] : last) : 0;
@@ -1249,6 +1357,8 @@ static void distribute(struct jam *j, u32 id, s32 delta)
         pulse_number("Rotate ", p->rotate);
     else if (seed && on_fill(j) && cfw_gate_of(pulse_step(j, seed - 1)) == 4)
         pulse_number("No Fill / hits ", p->count);
+    else if (j->avoid_src)
+        avoid_message(j, 0);
     else
         pulse_number(stack ? "Stack " : "Pulses ", p->count);
 }
@@ -1256,6 +1366,10 @@ static void distribute(struct jam *j, u32 id, s32 delta)
 static void pulse_store(struct jam *j, u8 *ctrl, u32 id, s32 delta)
 {
     struct pulses *p = &j->pulse;
+    if (p->state == 1 && j->avoid_src) {
+        avoid_message(j, " Preview only / ");
+        return;
+    }
     if (cfw_seq_playing(fw_app_obj)) {
         cfw_toast("Stop first");
         return;
@@ -1370,6 +1484,13 @@ int cfw_pulse_input(u32 slot, u32 id, u32 val)
             cfw_toast("Check length");
             return 1;
         }
+        if (p->state == 1 && j->avoid_src) {
+            cfw_pulse_validate(j);
+            if (!p->state) {
+                cfw_toast("Source changed");
+                return 1;
+            }
+        }
         if (!p->state) {
             if (id == 14) {
                 cfw_toast("Set pulses first");
@@ -1377,6 +1498,14 @@ int cfw_pulse_input(u32 slot, u32 id, u32 val)
             }
             p->length = n;
             p->track = t;
+            j->avoid_src = 0;
+            if (j->avoid_ref) {
+                const char *why = avoid_check(j);
+                if (why) {
+                    cfw_toast(why);
+                    return 1;
+                }
+            }
             p->count = p->cursor = p->rotate = p->changed = 0;
             cfw_zero(p->keep, sizeof p->keep);
             for (u32 i = 0; i < n; i++)

@@ -887,7 +887,7 @@ static void settings_set(struct cfw_mod *m, const struct mod_save *src)
      * active performance. Keep display preferences and release ownership.
      * Save As carries the live state and never goes through settings_set. */
     struct jam *j = &m->jam;
-    j->request = j->line = j->cycle_track = j->latch = j->pulse_on = 0;
+    j->request = j->line = j->cycle_track = j->latch = j->pulse_on = j->avoid_ref = 0;
     j->gate_hold = j->loop_rows = j->fill = j->pulse.state = j->last_line = j->last_target = 0;
     j->drop_latch = j->cancel = j->reset_history = 1;
     j->auto_ref = j->auto_len = j->auto_warn = 0;

@@ -61,7 +61,9 @@ struct jam {
     struct pulses pulse;
     /* Use this space first for new session controls. Keep the Line and Fill
      * offsets stable for the ARM probes and the enclosing modulation object. */
-    u8 session_room[48];
+    u32 avoid_ref; /* Off, Sample 1..8, MIDI 1..8 */
+    u8 avoid_mask[8], avoid_src, avoid_pattern, avoid_num, avoid_den;
+    u8 session_room[32];
     volatile u32 gate_epoch;
     volatile u8 gate_hold; /* factor in upper nibble and MIDI row 1..8 below, zero when inactive */
     u8 gate_down, gate_pattern, gate_attack;
@@ -126,7 +128,8 @@ _Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
                __builtin_offsetof(struct jam, pulse.keep) == 1500 &&
                __builtin_offsetof(struct jam, pulse.map) == 1508 &&
                __builtin_offsetof(struct jam, pulse.body) == 1572 &&
-               __builtin_offsetof(struct jam, session_room) == 4004 &&
+               __builtin_offsetof(struct jam, avoid_ref) == 4004 &&
+               __builtin_offsetof(struct jam, session_room) == 4020 &&
                __builtin_offsetof(struct jam, gate_epoch) == 4052 &&
                __builtin_offsetof(struct jam, gate_hold) == 4056 &&
                __builtin_offsetof(struct jam, phase_line) == 4060, "Update the Pulses, palette and Line probes");
