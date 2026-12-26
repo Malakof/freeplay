@@ -29,7 +29,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J29 | P2 | LFO to CC | Under study | [Motion](jam-j29.en.md) stays silent after a refusal, even if a route becomes available. Check continuous control on both ports. |
 | J30 | P3 | LFO to internal Play+ macros | Under study | One destination, then other engines. Test locks, patch, internal modulation and manual return |
 | J32 | P0 | Undo for cuts and APPLY | Tested on all three emulated profiles | Restore the boundaries and the associated steps together |
-| J33 | P0 | Distinct Beat sensitivities | Prototype | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
+| J33 | P0 | Distinct Beat sensitivities | Tested on all three emulated profiles | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
 | J34 | P2 | Progressive Beat beyond 256 KiB | Under study | [Beat at 170 BPM](jam-j34.en.md) · All nine windowed signals match at 16 thresholds in isolation. Playback still needs reliable access to the whole sample. |
 | J35 | P3 | Beat on Play RT and K66 | Prototype | [Beat on Play](jam-j35b.en.md) uses resident mono samples. Verify sample loading and cuts under audio load. |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |

@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- The [Beat threshold checks](docs/jam-j33.en.md#later-c17-emulator-checks) cover wraparound, cached peaks, the delay before Apply and Undo across the three emulated profiles.
 - The [emulator results](docs/jam-roadmap.en.md#emulator-results) now document the tested scope and remaining checks for J25, J31, J32, J39, J43, J55, J65.
 - The [roadmap](docs/jam-roadmap.en.md#prototype-checks) now distinguishes partial software checks from outstanding playback, project and physical panel tests.
 - The [emulator results](docs/jam-roadmap.en.md#emulator-results) identify the exact checks for Gate, Vary Links, Invert and Line, with separate follow-up work for each.
