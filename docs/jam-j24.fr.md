@@ -2,7 +2,7 @@
 
 [English](jam-j24.en.md) · [Guide](../README.fr.md) · [Pulses](jam-j20.fr.md) · [Perform](jam-j6.fr.md) · [Suivi](jam-campagne.fr.md)
 
-**En développement sur Play+, Play RT et Play K66.** Ouvre **Menu → Jam → LED palette**, juste après **Pulse Tools**. Clique, choisis une palette et clique de nouveau. Si tu confonds le rouge et le vert, essaie **Red-Green**. Si tu confonds le bleu et le jaune, essaie **Blue-Yellow**. Les noms désignent les couleurs difficiles à distinguer.
+**En développement sur Play+, Play RT et Play K66.** Ouvre **Menu → Jam → LED palette**. Sur les captures de J24, cette ligne suit **Pulse Tools**. Dans **A01 (J43a)**, elle suit **Audio CPU**. Clique, choisis une palette et clique de nouveau. Si tu confonds le rouge et le vert, essaie **Red-Green**. Si tu confonds le bleu et le jaune, essaie **Blue-Yellow**. Les noms désignent les couleurs difficiles à distinguer.
 
 [![Palette de LED · red-green](https://cdn.jsdelivr.net/gh/Malakof/freeplay@b2d616706531a9b747f5fe6269430d9f6273407b/screens/jam/palette-red-green.png)](../screens/jam/palette-red-green.png)
 
@@ -35,3 +35,5 @@ Le choix se limite aux repères Jam. Il laisse en place la sélection latérale 
 Le [test des valeurs RVB](../cfw/tests/test_j24_palette.py) compare les commandes envoyées aux LED. Il ne mesure pas leur luminosité réelle. Sur chaque machine, vérifier les paires vif/sombre en lumière de scène et de jour, puis les témoins Perform avec et sans mute, idéalement avec des musiciens concernés. La lisibilité sur LED physiques reste à valider.
 
 Inspiration des [réglages d’envyu](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/usbmenu.c).
+
+Essais de développement à distinguer de cette version · [J24](slices/j24.fr.md)

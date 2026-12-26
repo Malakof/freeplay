@@ -81,7 +81,7 @@ int cfw_art_input(u32 slot, u32 id, u32 val)
             }
             j->fill = j->fill_key = val != IN_RELEASE;
             if (val != IN_HOLD)
-                cfw_toast(j->fill ? "Fill held" : "Fill off");
+                cfw_toast(j->fill ? "Fill held" : "Fill released");
             return 1;
         }
     }
@@ -177,15 +177,12 @@ int cfw_art_defer(u32 ch, u32 note, u32 step)
     for (u32 t = 0; t < 8; t++) {
         struct jam_chord *a = &j->chord[t];
         if (a->moved == note + 1 && a->ch == ch && a->deferred < 3) {
-            /* sound identifies a running Step ARP. Its displaced pitch is
-             * absent from the current chord. Only another scheduled gate
-             * on this same row can therefore belong to an earlier step.
-             * Never dereference the (possibly stale) source pointer. */
-            if (a->sound) {
-                u32 offset = step - (u32)j->buf - BUF_STEP0 - (8 + t) * BUF_TRACK_STRIDE;
-                if (!j->buf || offset >= NUM_STEPS * BUF_STEP_SIZE || offset % BUF_STEP_SIZE)
-                    continue;
-            }
+            /* A moved pitch is absent from the tracked chord. Only defer
+             * a scheduled gate on the same row, never a live release.
+             * Check the address without dereferencing a stale step. */
+            u32 offset = step - (u32)j->buf - BUF_STEP0 - (8 + t) * BUF_TRACK_STRIDE;
+            if (!j->buf || offset >= NUM_STEPS * BUF_STEP_SIZE || offset % BUF_STEP_SIZE)
+                continue;
             a->deferred++;
             taken = 1;
             break;
@@ -296,6 +293,8 @@ int cfw_art_msg(u32 ch, u32 note, u32 vel, u32 now)
 
 static void mark_displaced(struct jam_chord *a, u32 pitch)
 {
+    if (a->n == 8) /* a full chord may also have an untracked ninth input */
+        return;
     for (u32 i = 0; i < a->n; i++)
         if (a->notes[i] == pitch)
             return;
@@ -328,7 +327,7 @@ static void advance(struct jam_chord *a, u32 now, u32 beat)
         note -= 12;
     silence(a);
     a->sound = (u8)(note + 1);
-    if (idx >= n && n < 8) /* a full chord may also have an untracked ninth input */
+    if (idx >= n)
         mark_displaced(a, note);
     cfw_jam_send(a->ch, 4, note, a->vel);
     u32 gap = beat * rate / 96;

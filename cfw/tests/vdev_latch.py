@@ -14,7 +14,7 @@ def run(ppf, work):
     d = jack_track(ppf, work)
     s, v = d.s, d.vp
     open_jam(d)
-    set_row(s, 6, 1)
+    set_row(d, 'ARP Latch', 1)
     print(d.texts()[-24:])
     s.shot(str(work / 'latch-menu.png'))
     flows.close_menu(s)

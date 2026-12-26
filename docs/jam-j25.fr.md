@@ -21,3 +21,5 @@ Le tirage se limite aux pas actifs dans la longueur de la piste. Chaque pas rete
 ## Essais
 
 Le test ARM `cfw/tests/test_j25_shuffle.py` compare les pas octet par octet, les cases de l’écran, les pads et les appels à Undo. Le test de façade avec **Undo** et **Redo**, l’écoute et les mesures sur machine restent distincts. Voir aussi [l’annulation d’une coupe](jam-j32.fr.md).
+
+Essais de développement à distinguer de cette version · [J65](slices/j65.fr.md)

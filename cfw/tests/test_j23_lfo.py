@@ -53,17 +53,22 @@ class Probe:
         for name in ('cfw_thin_tick', 'cfw_jam_main', 'cfw_jam_stop', 'cfw_lfo_blink'):
             e.stub(self.sym[name], lambda *_: 0)
         e.stub(self.sym['cfw_view_alive'], lambda *_: 1)
-        for name in ('fw_audio_irq_off', 'fw_audio_irq_on', 'fw_file_close'):
+        for name in ('fw_audio_irq_off', 'fw_audio_irq_on'):
             e.stub(b.sym(name), lambda *_: 1)
         e.stub(b.sym('fw_file_open'), self.open_file)
         e.stub(b.sym('fw_file_read'), self.read_file)
         e.stub(b.sym('fw_file_write'), self.write_file)
+        e.stub(b.sym('fw_file_close'), self.close_file)
         self.inst, self.target, self.where = e.alloc(1024), e.alloc(16), e.alloc(8)
         e.w32(self.inst, e.fake_vtable({0x18: (lambda _, inst, i, *_args: self.target if i == 1 else 0, 'filter')}))
 
     def open_file(self, e, obj, path, mode, _):
         self.path = e.cstr(path)
-        if mode == self.b.FA_WRITE_NEW:
+        if mode == 0x06:  # FA_WRITE | FA_CREATE_NEW
+            if self.path in self.files:
+                return False
+            self.files[self.path] = b''
+        elif mode == self.b.FA_WRITE_NEW:
             self.files[self.path] = b''
         self.cursor = 0
         return self.path in self.files
@@ -79,6 +84,9 @@ class Probe:
         self.files[self.path] = data[:self.cursor] + bytes(e.mu.mem_read(buf, size)) + data[self.cursor + size:]
         self.cursor += size
         return size
+
+    def close_file(self, *_):
+        return True
 
     def call(self, name, *args):
         return self.e.call(self.sym[name], *args)

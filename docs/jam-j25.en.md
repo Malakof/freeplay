@@ -21,3 +21,5 @@ Only active steps inside the playing length with the reference sample and an exa
 ## Tests
 
 The ARM test `cfw/tests/test_j25_shuffle.py` compares step bytes, screen tiles, pad states and Undo calls. Front-panel **Undo** and **Redo**, listening tests and hardware timing are separate checks. See also [undoing a cut](jam-j32.en.md).
+
+Separate design and test notes in French · [J65](slices/j65.fr.md)

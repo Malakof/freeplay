@@ -2,7 +2,7 @@
 """J14. Four phases via Jam, real Jack gates, then independent 15/16 rows."""
 from vdev_jam import main, link_symbol
 from vdev_length import jack_track, JACK
-from vdev_options import open_jam, set_row
+from vdev_options import open_jam, select_row, set_row
 from vdev_midifx import PLAY, BTN_PLAY, K66, BTN_BACK
 from unicorn.arm_const import UC_ARM_REG_R1
 import flows
@@ -16,13 +16,11 @@ def run(ppf, work):
     for k, value in [(0, 80), (1, 120), (6, 60)]:
         v.call_fn(d.vfn(st, 0x10), st, k, value)
     open_jam(d)
-    set_row(s, 7, 9)
-    for n in (5, 6, 4, 0):
-        s.turn(1, after_ms=150)
-        if n:
-            s.tap(flows.BTN_ENTER, after_ms=150)
-            s.turn(n, after_ms=150)
-            s.tap(0, after_ms=150)
+    set_row(d, 'Cycles', 9)
+    set_row(d, 'Cycle 1', 5)
+    set_row(d, 'Cycle 2', 6)
+    set_row(d, 'Cycle 3', 4)
+    select_row(d, 'Cycle 4')  # leave Base untouched
     print(d.texts()[-24:])
     s.shot(str(work / 'cycles.png'))
     # Probe the stock heap while all menu objects are live. Disposable instance.
@@ -78,9 +76,8 @@ def run(ppf, work):
     expected = [(56, 60), (104, 240), (104, 120), (80, 120)]
     for tick in range(65):
         for row, size in [(8, 15), (9, 16)]:
-            track = start + row * (0xba8 if PLAY else 0xbb4)
-            first = track + (0x138 if PLAY else 0x144)
-            v.call_fn(step, first + tick % size * 42, track + 0x98)
+            track = start + 0x10 + row * (0xba8 if PLAY else 0xbb4)
+            v.call_fn(step, track, tick % size)
             v.mu.mem_write(state + 71, bytes([row + 1]))
             result = (v.call_fn(param, 0, 80), v.call_fn(param, 1, 120))
             assert result == expected[(tick // size) % 4], (tick, row, result)

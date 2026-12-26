@@ -13,7 +13,7 @@ def run(ppf, work):
     s, v = d.s, d.vp
     rnd = d.ctrl + 0x160
     open_jam(d)
-    set_row(s, 3, 5)
+    set_row(d, 'Random Steps', 5)
     print(d.texts()[-24:])
     flows.close_menu(s)
     cells = [d.step(8, i) for i in range(16)]
@@ -41,7 +41,7 @@ def run(ppf, work):
     def read():
         return [bytes(v.mu.mem_read(st, 42)) for st in cells]
 
-    for distance, k, base in [(8, 1, 120), (7, 0, 76)]:
+    for distance, k, base in [(9, 1, 120), (8, 0, 76)]:
         choose(distance)
         before = read()
         assert preview(k, base, 0) == [base]*16
@@ -64,9 +64,9 @@ def run(ppf, work):
         assert read() == before
         print('PASS zero, five steps, ten passes, preview, Save and Undo', k)
     open_jam(d)
-    set_row(s, 5, 1)
+    set_row(d, 'Vel Pattern', 1)
     flows.close_menu(s)
-    choose(7)
+    choose(8)
     assert preview(0, 76, 1) != values
     v.w32(rnd + 0x30, 0)
     s.tap(BTN_BACK, after_ms=150)
@@ -76,7 +76,7 @@ def run(ppf, work):
     s.touch(9)
     s.run_ms(240)
     s.tap(3, after_ms=160)
-    for delta, name in [(40,b'Start Scatter'),(-6,b'Beat Accent')]:
+    for delta, name in [(40, b'Vary'), (-1, b'Start Scatter'), (-6, b'Beat Accent')]:
         s.knob(9, delta, after_ms=240)
         title = bytes(v.mu.mem_read(widget[v.profile['name']] + 33,33)).split(b'\0')[0]
         print('sample',title)

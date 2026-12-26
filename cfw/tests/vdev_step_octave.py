@@ -37,13 +37,14 @@ def direct(ppf, work):
     base = 0x1fff0000 if K66 else 0x20000000
     data = bytes(v.mu.mem_read(base, 0x40000 if K66 else 0x80000))
     ports = [(v.r32(vt), base + data.index(struct.pack('<I', vt))) for vt in (DEV_VT, USB_VT)]
-    events = []
+    events, velocities = [], []
 
     def hear(cpu, port):
         m = cpu.mu.mem_read(cpu.mu.reg_read(UC_ARM_REG_R1), 8)
         assert not cpu.irq_masked(), ('driver under PRIMASK', list(m))
         kind = OFF if m[0] == ON and not m[7] else m[0]
         events.append((kind, m[6], port, m[4]))
+        velocities.append(m[7])
         cpu.mu.reg_write(UC_ARM_REG_R0, 0)
         cpu.mu.reg_write(UC_ARM_REG_PC, cpu.mu.reg_read(UC_ARM_REG_LR))
 
@@ -93,6 +94,7 @@ def direct(ppf, work):
     def expect(*want):
         assert events == list(want), ('expected', want, 'got', events)
         events.clear()
+        velocities.clear()
 
     def gate(style=15, notes=(60, 64, 67), pitch=72):
         tick(2)
@@ -139,6 +141,39 @@ def direct(ppf, work):
         expect(*[(OFF, 72, port, 0)] * 2)
         stop()
     print('PASS scheduled and live releases on all available device slots')
+
+    for port in range(len(ports)):
+        for style in range(29, 33):
+            pitch, voiced = (72, (64, 67, 72)) if style & 1 else (55, (55, 60, 64))
+            chord([pitch], port=port)
+            expect((ON, pitch, port, 0))
+            chord([60, 64, 67], style=style, port=port)
+            tick(5)
+            expect(*[(ON, key, port, 0) for key in voiced])
+            release(pitch, port=port, zero=style >= 31)
+            expect()
+            for row, offset in ((1, 0), (0, 1), (0, 64 * 42)):
+                release(pitch, row=row, port=port, offset=offset)
+                assert velocities == [95], (row, port, offset, velocities)
+                expect((OFF, pitch, port, 0))
+            msg(CC, 123, port=port)
+            tick(1)
+            expect((CC, 123, port, 0), (OFF, pitch, port, 0), *[(OFF, key, port, 0) for key in voiced])
+    if len(ports) == 2:
+        assert v.r32(mx + 20) == 0  # no synth device on Play
+    print('PASS scheduled inversion expiry, all four styles and all physical handlers')
+
+    keys = [60, 61, 62, 63, 64, 65, 66, 67]
+    chord(keys + [72], style=29)
+    expect((ON, 72, 0, 0))
+    tick(1)
+    expect(*[(ON, key, 0, 0) for key in keys[1:] + [72]])
+    release()
+    expect(off)
+    msg(CC, 123)
+    tick(1)
+    expect((CC, 123, 0, 0), *[(OFF, key, 0, 0) for key in keys[1:] + [72]])
+    print('PASS untracked ninth input keeps its release through inversion')
 
     chord([60] * 8 + [72], style=15)
     expect((ON, 72, 0, 0))
@@ -254,6 +289,38 @@ def direct(ppf, work):
         expect(*[off] * (2 if origin == 0 else 1))
         stop()
     print('PASS post-Stop echo plus Step ARP, standalone and both scheduled rows')
+
+    # Repeat the J19 collision with each inversion. The displaced voice
+    # sounds until Stop. Only an expiry from its own row follows it there.
+    for style in range(29, 33):
+        notes, voiced = ((60, 64, 67), (64, 67, 72)) if style & 1 else ((76, 79, 84), (72, 76, 79))
+        for origin in (None, 0, 1):
+            v.w32(cfg, 0x98000a23)
+            msg(ON, 72, 95)
+            tick(1)
+            expect((ON, 72, 0, 0))
+            msg(CC, 123)
+            tick(1)
+            expect(off, (CC, 123, 0, 0))
+            v.w32(cfg, 0x98000a22)
+            msg(ON, 60, 95)
+            msg(OFF, 60)
+            expect((ON, 60, 0, 0), (OFF, 60, 0, 0))
+            chord(notes, style)
+            tick(16)
+            expect(*[(ON, key, 0, 0) for key in voiced], (ON, 72, 0, 0))
+            if origin is None:
+                msg(OFF, 72, 95)
+            else:
+                release(row=origin)
+            tick(7)
+            expect()
+            tick(1)
+            expect(*[off] * (1 if origin == 0 else 2))
+            msg(CC, 123)
+            tick(1)
+            expect((CC, 123, 0, 0), *[off] * int(origin == 0), *[(OFF, key, 0, 0) for key in voiced])
+    print('PASS post-Stop echo plus inversion, standalone and both scheduled rows')
 
 
 def panel(ppf, work):

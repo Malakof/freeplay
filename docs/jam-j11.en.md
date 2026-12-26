@@ -8,9 +8,11 @@ Open **Menu → Jam**. Click a row, turn the encoder and click again. Settings l
 
 - **Perform FX → Creative** keeps MIDI Echo, CC Motion and Loop. **Classic** returns those three pad groups to Polyend effects. Release the pads before switching. Leaving Perform cancels the active scene.
 - **Keep Selection → On** carries whole tracks between the grid and Perform. **Off** leaves selection to the original firmware.
-- **Audio CPU → On** replaces the pattern number in the header with the average fraction of the audio processing budget used. It reads engine counters over roughly one second, with 128 samples per block. At 50% the engine used about 1.45 ms out of 2.90 ms. Two dashes indicate an unavailable reading. The display defaults to off.
+- In **J19**, **Audio CPU → On** replaces the pattern number in the header with the average fraction of the audio processing budget used. It reads engine counters over roughly one second, with 128 samples per block. A reliable reading of 50% corresponds to about 1.45 ms out of 2.90 ms. Two dashes indicate an unavailable reading. The display defaults to off.
 
 This meter excludes individual peaks and display or card activity outside audio processing. Even a low average can hide a dropout. Emulator timing is artificial. The test injects a known average to check the calculation.
+
+In **A01 (J43a)**, [Audio CPU](jam-audio-cpu.en.md) sits between **Pulse Tools** and **LED palette**. Choose **Average** for mean load, **Peak** for peak load, **Overruns** for late blocks or **Echo Loss** for rejected MIDI repeats. **Off** restores the pattern number.
 
 ## Where are the LFOs?
 
@@ -25,7 +27,7 @@ The four **Menu → LFO / Matrix** sources target the eight sample tracks. For a
 
 WTFM also offers two LFOs and a matrix. For FAT and ACD see **MOD**, for DIRT see **SHAPE**. Destinations depend on the engine. PERC groups its pages by drum voice. For an external synth see [CC Motion](jam-j8.en.md).
 
-The envyu palettes increase LED distinction for red/green or blue/yellow colour vision differences. [Norns](https://github.com/envyuu/play-envyu/tree/f82b95f/fw/norns) mode turns the grid and knobs into a controller for a separate monome norns. Both remain proposals.
+The envyu palettes increase LED distinction for red/green or blue/yellow colour vision differences. [Norns](https://github.com/envyuu/play-envyu/tree/f82b95f/fw/norns) mode turns the grid and knobs into a controller for a separate monome norns. In A01, [Jam palettes](jam-j24.en.md) apply to Jam indicators. Norns mode remains a proposal.
 
 | VAP · SHAPE | LFO 1 → Cutoff | LFO 2 → Cutoff |
 |---|---|---|

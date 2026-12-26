@@ -19,6 +19,8 @@
 
 Now start Fill between the second and third attacks. Listen for **60, 62, 57, 62, 60**. The third attack moves down two scale degrees, keeping its place in the contour. Release Chance to restore the usual direction on the next attack.
 
+**A01 (J43a).** When adjusting **Advance**, you may see `Hit 3` before the third attack. Switching from **Hits** to **Hits Mirror** keeps that position. Outside Fill, both modes sound the same. The [Line message](jam-j17.en.md) shows the position at the time of the edit. The contour reverses only while Fill is active.
+
 ## What advances
 
 - A step producing at least one MIDI attack counts once, even for a chord. Rests and rejected steps do not count. Phase carries across passes. Stop resets it.

@@ -20,7 +20,9 @@
 
 ## If you see “Settings unsaved”
 
-Jam opened the project settings file but could not validate it. It may be incomplete, contain an invalid value or use an unknown format. J44a avoids overwriting this file even after an edit. **New settings are therefore not saved under that name.**
+**[Additional protection in A01](jam-a01.en.md).** The warning can also indicate that an existing file could not be opened, creation failed or the working copy differed from the saved project on restart. Empty files have the same protection as incomplete files. To keep the working copy, choose an unused name. Changing only the case is insufficient. To recover the saved settings, reopen the original project.
+
+In J44a the warning means that Jam opened the project settings file but could not validate it. It may be incomplete, contain an invalid value or use an unknown format. J44a avoids overwriting this file even after an edit. **New settings are therefore not saved under that name.**
 
 - Stop playback and keep the project open. Use **Save Project As** with a short, unused name. Check the settings you want to keep. The copy uses the values in memory. It cannot repair the rejected file.
 - Let the save finish while stopped, then reopen the copy to verify its settings. If the warning returns, keep the originals and check the card on a computer.
@@ -30,7 +32,7 @@ Jam opened the project settings file but could not validate it. It may be incomp
 
 Opening a project can create a Jam settings file alongside the project folders or upgrade a recognised older file, even without editing. Keep a copy of the original card.
 
-The name determines the file path `/Projects/cfwMod.<name>`. Two projects with the same name can share settings. Only the first 31 bytes of the name go into the path and separators become underscores. Protection applies to files that Jam opens and rejects. It does not cover every card error or an unknown extension after a recognised section.
+The name determines the file path `/Projects/cfwMod.<name>`. Two projects with the same name can share settings. Only the first 31 bytes of the name go into the path and separators become underscores. The original J44a protection applies to files that Jam opens and rejects. It does not cover every card error or an unknown extension after a recognised section.
 
 Compatibility was checked **from older formats into Jam**. J19 and earlier versions may ignore recent settings or overwrite a future format. To go back, use your pre-test backup on a separate card.
 

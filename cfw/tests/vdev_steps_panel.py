@@ -7,6 +7,7 @@ import tempfile
 
 from vdev_midifx import BTN_SHIFT, BTN_BACK
 from vdev_length import jack_track
+from vdev_steps import select_step_mode
 import viewer
 
 
@@ -31,8 +32,7 @@ def run(ppf, work):
     assert count in (16, 64) and sorted(selected) == [(t, c) for c in range(count)]
     print('PASS the rightmost select pad includes all hits and gaps on the track')
     s.tap(3, after_ms=180)
-    s.knob(9, 40, after_ms=240)
-    s.knob(9, -7, after_ms=260)
+    select_step_mode(d, 'Scatter Steps')
     s.tap(0, after_ms=180)
     s.knob(9, 100, after_ms=300)
     leds = viewer.leds(vp)[:16]

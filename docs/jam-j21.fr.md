@@ -19,6 +19,8 @@
 
 Essaie maintenant de déclencher le Fill entre la deuxième et la troisième attaque. Tu dois entendre **60, 62, 57, 62, 60**. La troisième attaque descend de deux degrés. Elle garde sa place dans le contour. Lâche Chance pour retrouver le sens normal à l’attaque suivante.
 
+**A01 (J43a).** En réglant **Advance**, tu peux lire `Hit 3` avant la troisième attaque. Passer de **Hits** à **Hits Mirror** conserve cette position. Hors Fill, les deux modes produisent le même résultat. Le [message de Line](jam-j17.fr.md) indique la position au moment du réglage. Seul un Fill actif inverse le contour.
+
 ## Ce qui avance
 
 - Un pas qui produit au moins une attaque MIDI compte une fois, même en accord. Un silence ou un pas refusé ne compte pas. La phase continue d’un tour à l’autre. Stop la remet à zéro.

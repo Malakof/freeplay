@@ -12,4 +12,10 @@ Leave **Update Firmware** closed. Click the second row to open the FreePlay anim
 
 J43 identifies work on the panel. This prototype includes the [J44a project loader](jam-j44.en.md), implemented earlier. Work item numbers do not specify release order or project format. The full system string retains the FreePlay 1.0.2 base. Check the digest on your computer to identify the image.
 
-Tests cover the virtual panel. Grouping the 18 Jam settings and showing track, phase and output during playback are still planned. This prototype is separate from the public J19 beta.
+The screenshot shows the J43 prototype tested in emulation. The J19 beta predates it.
+
+**A01 (J43a).** The second row now shows **A01** in place of **J43**. **Menu → Jam** still has 18 settings in a single list. **ARP Latch** follows **Keep Selection**. The last three rows are **Pulse Tools**, **Audio CPU** and **LED palette**.
+
+When you change a [Cycles](jam-j14.en.md) or [Line](jam-j17.en.md) setting, a brief message shows the state at that moment. In `M1 Turn 2 Jack 3`, MIDI track 1 is on its second pass. Its last observed sequencer output was the MIDI jack on channel 3. This may differ from the current setting. `--` means the output is unknown.
+
+With **All MIDI**, select a single MIDI track to see its state. The `All` prefix reminds you that the setting still applies to every MIDI track. Without a single MIDI track selected, `All MIDI / per track` reminds you that each track advances independently.

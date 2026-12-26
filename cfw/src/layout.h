@@ -121,6 +121,11 @@
 #define STEP_VT_SNAPS 0x28      /* its Note follows Scale Filter (stock's Note filter asks it first) */
 #define STEP_VT_DEFAULTS 0x38   /* (step, defaults): a new trig's values (fill.c) */
 #define STEP_VT_TRACK_TYPE 0x40 /* 0 = sample track */
+/* Sequencer play data (Play+ 1.3.0 and Play 1.6.0 RT/K66). A preceding
+ * note can leave its Repeat filter ramp selected for the next trig. */
+#define PLAY_REPEAT_EFFECT 1 /* byte in the fourth argument of STEP_VT_APPLY */
+#define REPEAT_FILTER_A 9
+#define REPEAT_FILTER_B 10
 #define STEP_VT_APPLY 0x50      /* (step, idx, track ctx, play data): the sequencer sends a parameter (bank 2: CC / macro) */
 #define PV_VT_TRACK 0x00        /* pattern view vt: (pv, t) -> track t */
 #define TRACK_VT_STEP 0x00      /* track vt: (track, k) -> step k */

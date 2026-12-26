@@ -30,3 +30,5 @@ Start with single notes. The engine records sequencer attacks, excluding live ke
 Run `cfw/tests/vdev_loop.py` with the profile’s PPF and virtual SD on Play+ 1.3.0 and Play 1.6.0 RT and K66. These checks cover emulated firmware. Controls, latency and musical results still need testing on hardware.
 
 [Test results and limits](jam-tests.en.md)
+
+Separate design and test notes in French · [J39](slices/j39.fr.md) · [J41](slices/j41.fr.md) · [J69](slices/j69.fr.md)

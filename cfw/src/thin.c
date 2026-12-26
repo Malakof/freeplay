@@ -4,6 +4,7 @@
 #include "jam.h"
 
 extern char fw_app_obj[];
+extern void fw_grid_visit(void *track, u32 index);
 extern void fw_trigger_step(void *step, void *ctx, void *event);
 
 static u8 *step_at(u8 *pv, u32 t, u32 s)
@@ -23,6 +24,68 @@ static void pick(u8 *v, u32 n, u32 take, u32 *r)
     }
 }
 
+/* One selected row. Vary owns the inactive plan instead of using a second
+ * allocation. Map 0 is the audition, map 1 the original eligible pitches,
+ * map 2 the track, length, 8-byte selection and whether a second pitch
+ * exists. A stored pitch has bit 7 set. */
+#define VARY_CHOICES (2 + NUM_STEPS / 8)
+static void vary(struct thin_plan *p, const u8 *pairs, u32 count, u32 amount, int midi)
+{
+    if (!count || pairs[0] >= NUM_TRACKS || (pairs[0] >= MOD_TRACKS) != midi)
+        return;
+    u32 t = pairs[0];
+    u8 *out = p->map[0], *src = p->map[1], *row = p->map[2];
+    for (u32 i = 0; i < count; i++) {
+        u32 s = pairs[2 * i + 1];
+        if (pairs[2 * i] != t || s >= NUM_STEPS)
+            return;
+        row[2 + s / 8] |= 1u << (s & 7);
+    }
+    void *trk = VFN(p->pv, PV_VT_TRACK, void *, int)(p->pv, (int)t);
+    u32 len = cfw_step_ok(trk) ? VFN(trk, TRACK_VT_LEN, u32)(trk) : 0;
+    if (!len || len > NUM_STEPS)
+        return;
+    row[0] = t + 1;
+    row[1] = len;
+    u8 hits[NUM_STEPS], pitches[NUM_STEPS];
+    u32 n = 0;
+    for (u32 s = 0; s < len; s++) {
+        u8 *st = step_at(p->pv, t, s);
+        s16 note, chord;
+        if (!(row[2 + s / 8] >> (s & 7) & 1) || !cfw_step_ok(st) || !cfw_step_on(st) ||
+            st[STEP_MASK + 3] & (MASK_CXTL >> 24) || !cfw_param(st, SP_NOTE, &note) ||
+            (u32)note > 127 || (t >= MOD_TRACKS && (note < 12 || !cfw_param(st, SP_CHORD, &chord) || chord)))
+            continue;
+        hits[n] = (u8)s;
+        pitches[n++] = src[s] = 128 + note;
+        if (src[s] != pitches[0])
+            row[VARY_CHOICES] = 1;
+    }
+    u32 seed = p->seed ^ ((t + 1) * 2654435761u);
+    u32 take = (n * amount + 50) / 100;
+    pick(hits, n, take, &seed);
+    /* One draw per destination, independent of how many other sites are
+     * used. Repeated pitches get one entry for each original occurrence. */
+    for (u32 i = n - take; i < n; i++) {
+        /* Domain separate pitch and site draws, including the first
+         * step of track zero. A shared draw forces that pitch to repeat. */
+        u32 s = hits[i], r = p->seed ^ ((t * NUM_STEPS + s + 257) * 2654435761u);
+        r = (r ^ (r >> 16)) * 0x7feb352du;
+        r = (r ^ (r >> 15)) * 0x846ca68bu;
+        out[s] = pitches[((r >> 16) * n) >> 16];
+    }
+}
+
+static int same_source(const struct thin_plan *a, const struct thin_plan *b)
+{
+    if (a->pv != b->pv)
+        return 0;
+    for (u32 i = 0; i < NUM_STEPS; i++)
+        if (a->map[1][i] != b->map[1][i] || a->map[2][i] != b->map[2][i])
+            return 0;
+    return 1;
+}
+
 static void prepare(struct thin_plan *p, void *rnd, u32 amount)
 {
     void *sel = PTR(rnd, RND_SEL);
@@ -37,6 +100,8 @@ static void prepare(struct thin_plan *p, void *rnd, u32 amount)
     if (!CFW_IS_RAM((u32)p->pv) || count > PAIRS_MAX || amount > 100)
         return;
 
+    if (p->mode > RND_SCAT)
+        return vary(p, pr, count, amount, U8(sel, SEL_SYNTH_BANK) != 0);
     cfw_zero(selected, sizeof selected);
     for (u32 i = 0; i < count; i++) {
         u32 t = pr[2 * i], s = pr[2 * i + 1];
@@ -113,6 +178,29 @@ static int current(const struct thin_plan *p, void *rnd)
            cfw_ptr_ok(sel) && p->pv == PTR(sel, SEL_PVIEW) && cfw_rnd_own(rnd) && cfw_ram.rnd_x == p->mode;
 }
 
+int cfw_vary_live(void *rnd, void *st, s32 *value)
+{
+    struct thin_state *x = cfw_thin_state();
+    if (!x)
+        return 0;
+    const struct thin_plan *p = &x->plan[x->index];
+    u32 t = p->map[2][0] - 1u;
+    if (t >= NUM_TRACKS || p->mode <= RND_SCAT || !current(p, rnd))
+        return 0;
+    u32 off = (u32)st - (u32)step_at(p->pv, t, 0);
+    if (off >= NUM_STEPS * BUF_STEP_SIZE || off % BUF_STEP_SIZE)
+        return 0;
+    u32 s = off / BUF_STEP_SIZE;
+    u8 note = p->map[0][s];
+    /* Live Rec can replace a pitch between foreground ticks. Use the
+     * caller's pitch rather than running another getter in the audio path. */
+    if (!note || (value && (u32)*value != p->map[1][s] - 128u))
+        return 0;
+    if (value)
+        *value = note - 128;
+    return 1;
+}
+
 void cfw_thin_tick(struct thin_state *x, void *rnd)
 {
     struct thin_plan *old = &x->plan[x->index], *next = &x->plan[x->index ^ 1];
@@ -128,6 +216,18 @@ void cfw_thin_tick(struct thin_state *x, void *rnd)
         return;
     x->ms = fw_millis;
     prepare(next, rnd, a);
+    if (next->mode > RND_SCAT) {
+        const char *why = !next->map[2][0] ? "Select one track" :
+            old->amount && old->mode == next->mode && !same_source(old, next) ? "Source changed" :
+            !next->map[2][VARY_CHOICES] ? "Need two pitches" : 0;
+        if (why) {
+            U32(rnd, RND_AMOUNT) = 0;
+            old->amount = 0;
+            cfw_colors_refresh_pads();
+            cfw_toast(why);
+            return;
+        }
+    }
     int refresh = !old->amount || old->pv != next->pv || old->mode != next->mode;
     for (u32 t = 0; t < NUM_TRACKS && !refresh; t++)
         for (u32 s = 0; s < NUM_STEPS && !refresh; s++)
@@ -146,7 +246,7 @@ void *cfw_step_source(void *step)
     if (!x || !step)
         return step;
     const struct thin_plan *p = &x->plan[x->index];
-    if (!current(p, fw_app_obj + APP_CTRL + CTRL_RND))
+    if (p->mode > RND_SCAT || !current(p, fw_app_obj + APP_CTRL + CTRL_RND))
         return step;
     u32 off = (u32)step - (u32)p->pv - BUF_STEP0;
     u32 t = off / BUF_TRACK_STRIDE, s = off % BUF_TRACK_STRIDE / BUF_STEP_SIZE;
@@ -160,13 +260,25 @@ void *cfw_step_source(void *step)
 
 int cfw_thin_muted(void *step) { return step && !cfw_step_source(step); }
 
+/* The stock sequencer resolves the physical index here, even when a held
+ * Live Rec key later suppresses the grid attack for that step. */
+void cfw_cycle_visit(void *track, u32 index)
+{
+    if (cfw_live())
+        cfw_cycle_step(track, index);
+    fw_grid_visit(track, index);
+}
+
 /* Substitute the entire object before stock tests its on bit. This also lets
  * a moved note sound on an originally empty step. No edits in the interrupt. */
-void cfw_trigger_step(void *step, void *ctx, void *event)
+static void trigger(void *step, void *ctx, void *event, int site)
 {
     void *grid_step = step;
     if (cfw_live()) {
-        cfw_cycle_step(step, ctx);
+        if (site == 2)
+            cfw_auto_grid(step, ctx);
+        else
+            cfw_cycle_step(0, 0);
         step = cfw_pulse_source(step);
         if (!step)
             return;
@@ -174,10 +286,16 @@ void cfw_trigger_step(void *step, void *ctx, void *event)
     if ((cfw_ram.rnd_x == RND_SWAP || cfw_ram.rnd_x == RND_SCAT) && cfw_live())
         step = cfw_step_source(step);
     if (cfw_live())
-        cfw_jam_trigger(step, ctx, event, grid_step);
+        cfw_jam_trigger(step, ctx, event, grid_step, site != 0);
     else
         fw_trigger_step(step, ctx, event);
 }
+
+/* The middle call also serves the keyboard and Live Rec. An event flag
+ * or a pointer into the step array alone cannot distinguish these sites. */
+void cfw_trigger_step(void *step, void *ctx, void *event) { trigger(step, ctx, event, 0); }
+void cfw_trigger_repeat(void *step, void *ctx, void *event) { trigger(step, ctx, event, 1); }
+void cfw_trigger_grid(void *step, void *ctx, void *event) { trigger(step, ctx, event, 2); }
 
 /* Check the complete permutation before writing the first byte. */
 static int valid(const u8 *map)
@@ -216,20 +334,56 @@ static void rotate(u8 *pv, u32 t, u8 *map)
     }
 }
 
-void cfw_thin_apply(void *rnd, void *pattern)
+int cfw_thin_apply(void *rnd, void *pattern)
 {
     struct thin_state *x = cfw_thin_state();
     u32 a = cfw_thin_amount(rnd);
     if (!x || !a || !cfw_ptr_ok(pattern))
-        return;
+        return 0;
     struct thin_plan *p = &x->plan[x->index ^ 1];
     prepare(p, rnd, a); /* also works on the same tick as a knob change */
+    if (p->mode > RND_SCAT) {
+        struct thin_plan *old = &x->plan[x->index];
+        u32 t = p->map[2][0] - 1u;
+        /* A nonzero knob edit can precede publication by one foreground
+         * pass. Save the same plan the audio callback still sees. */
+        if (t >= NUM_TRACKS || p->pv != pattern || !current(old, rnd) || !same_source(old, p)) {
+            /* A stale plan cannot remain audible. Retain the seed so the
+             * player can restore the source and try the same draw again. */
+            const char *why = t >= NUM_TRACKS ? "Select one track" :
+                !old->amount || old->mode != p->mode ? "No preview" : "Source changed";
+            U32(rnd, RND_AMOUNT) = 0;
+            old->amount = 0;
+            cfw_colors_refresh_pads();
+            cfw_toast(why);
+            return 0;
+        }
+        /* Check the audible plan, after validating the source. A small
+         * dose can pick no sites and even a full draw can repeat the base.
+         * Keep both knobs and the seed, without masking audio for a no-op. */
+        u32 s = 0;
+        while (s < NUM_STEPS && (!old->map[0][s] || old->map[0][s] == old->map[1][s]))
+            s++;
+        if (s == NUM_STEPS) {
+            cfw_toast("Vary no edit - No Redo");
+            return 0;
+        }
+        cfw_edit_lock();
+        for (; s < NUM_STEPS; s++)
+            if (old->map[0][s] && old->map[0][s] != old->map[1][s]) {
+                u8 *st = step_at(pattern, t, s);
+                VFN(st, STEP_VT_SET_PARAM, void, int, int)(st, SP_NOTE, old->map[0][s] - 128);
+            }
+        old->amount = 0;
+        cfw_edit_unlock();
+        return 1;
+    }
     if (p->mode != RND_THIN)
         for (u32 t = 0; t < NUM_TRACKS; t++)
             if (!valid(p->map[t]))
-                return;
+                return 0;
     if (p->pv != pattern || U32(rnd, RND_AMOUNT) != p->amount || !current(p, rnd))
-        return;
+        return 0;
     /* Bound audio exclusion to one row. Retire each published row together
      * with its edits so that it cannot be played through the map twice. */
     for (u32 t = 0; t < NUM_TRACKS; t++) {
@@ -248,4 +402,5 @@ void cfw_thin_apply(void *rnd, void *pattern)
             x->plan[x->index].amount = 0;
         cfw_edit_unlock();
     }
+    return 1;
 }

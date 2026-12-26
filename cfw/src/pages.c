@@ -510,6 +510,13 @@ void cfw_pages_tick(void *app)
     }
     stock_widgets(pscr, disp, 0); /* also when the stock code showed one again */
     read_page(g, pscr, disp);
+    /* A rejected Vary plan clears the amount outside the knob handler.
+     * Render its effective zero, even when the stock widget still says 100%. */
+    if (page == PG_ROWS && !fs && U32((char *)app + APP_CTRL, CTRL_KNOB) == 9 &&
+        !U32((char *)app + APP_CTRL + CTRL_RND, RND_AMOUNT) && cfw_str_eq(g->val[1], "Vary")) {
+        g->val[0] = "0%";
+        g->raw[0] = 0;
+    }
     mixed_rows(g);
     if (fs && U32(pscr, FILL_TYPE) != FILL_RANDOM_PLUS) /* stock's type moved off Random+: no scale fill */
         g->fx_type = 0;

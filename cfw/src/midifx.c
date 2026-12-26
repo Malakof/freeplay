@@ -85,6 +85,21 @@ static struct mfx *mx(void)
     return x && x->magic == MFX_MAGIC ? x : 0;
 }
 
+/* External slots are allocated in order of first use, not by connector. */
+extern u32 fw_midi_jack(void *out, const u32 *msg);
+extern u32 fw_midi_usb(void *out, const u32 *msg);
+const char *cfw_jam_port(u32 port)
+{
+    struct mfx *x = mx();
+    if (!x || port >= 3 || !x->send[port])
+        return 0;
+#ifdef SYNTH_MFX
+    if (port == 2)
+        return " Synth ";
+#endif
+    return x->send[port] == fw_midi_jack ? " Jack " : x->send[port] == fw_midi_usb ? " USB " : 0;
+}
+
 /* the channel's settings word in the project's file (ch 0x20 | n: synth n); 0 none */
 static u32 *slot_of(u32 ch)
 {

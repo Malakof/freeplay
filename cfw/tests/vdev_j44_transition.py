@@ -12,6 +12,7 @@ from unicorn.arm_const import UC_ARM_REG_R1, UC_ARM_REG_R3
 from vdev_jam import main, link_symbol
 from vdev_length import jack_track
 from vdev_midifx import BTN_PLAY, PLAY
+from vdev_options import row_index
 from vdev_projdir import FOLDER
 import hle
 
@@ -150,9 +151,11 @@ def run(ppf, work):
     if '--loop' in sys.argv:
         return perform()
     s.tap(6, hold_ms=40, after_ms=80)
-    for index in (8 if PLAY else 9, 6):
+    for label in ('Jam', 'ARP Latch'):
+        index = row_index(d, label)
         s.turn(-64, after_ms=50)
-        s.turn(index, after_ms=60)
+        if index:
+            s.turn(index, after_ms=60)
         s.tap(0, hold_ms=40, after_ms=90)
     s.turn(1, after_ms=60)
     s.tap(0, hold_ms=40, after_ms=100)

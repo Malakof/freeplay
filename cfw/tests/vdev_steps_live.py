@@ -8,6 +8,7 @@ import tempfile
 
 from vdev_midifx import BTN_PLAY, STOCK_HANDLER
 from vdev_length import jack_track
+from vdev_steps import select_step_mode
 from vdev_sliceview import link_symbol
 from unicorn.arm_const import UC_ARM_REG_R1
 import hle
@@ -44,8 +45,7 @@ def run(ppf, work):
     s.touch(9)
     s.run_ms(320)
     s.tap(3, after_ms=200)
-    s.knob(9, 40, after_ms=250)
-    s.knob(9, -8, after_ms=320)
+    select_step_mode(d, 'Swap Steps')
     vp.hook_addr(STOCK_HANDLER, jack)
     hle.enable_audio(vp)
     for name in ('Swap', 'Scatter'):

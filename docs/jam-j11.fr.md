@@ -8,9 +8,11 @@ Ouvre **Menu → Jam**. Clique sur la ligne à modifier, tourne l’encodeur, pu
 
 - **Perform FX → Creative** conserve les pads MIDI Echo, CC-Motion et Loop. **Classic** rend ces trois groupes aux effets Polyend. Pour basculer, relâche les pads. Une scène en cours est annulée à la sortie de Perform.
 - **Keep Selection → On** conserve les pistes entières entre la grille et Perform. **Off** laisse la sélection suivre le comportement d’origine.
-- **Audio CPU → On** remplace le numéro de motif dans le bandeau par la part moyenne du temps disponible que prend le traitement audio. La mesure utilise les compteurs du moteur sur environ une seconde, à raison de 128 échantillons par bloc. À 50 %, le moteur a utilisé environ 1,45 ms sur 2,90 ms. Deux tirets indiquent qu’une mesure fiable manque. Par défaut, l’affichage est désactivé.
+- Sur **J19**, **Audio CPU → On** remplace le numéro de motif dans le bandeau par la part moyenne du temps disponible que prend le traitement audio. La mesure utilise les compteurs du moteur sur environ une seconde, à raison de 128 échantillons par bloc. Une moyenne fiable de 50 % correspond à environ 1,45 ms sur 2,90 ms. Deux tirets indiquent qu’une mesure fiable manque. Par défaut, l’affichage est désactivé.
 
 Le compteur ne mesure ni les pointes isolées, ni le travail de l’écran et de la carte SD hors traitement audio. Même une moyenne faible peut cacher un décrochage. En émulation, les durées sont artificielles. Le test injecte une moyenne connue pour vérifier le calcul.
+
+Dans **A01 (J43a)**, [Audio CPU](jam-audio-cpu.fr.md) se trouve entre **Pulse Tools** et **LED palette**. Choisis **Average** pour la moyenne, **Peak** pour le pic, **Overruns** pour les blocs en retard ou **Echo Loss** pour les répétitions MIDI rejetées. **Off** rétablit le numéro du motif.
 
 ## Où trouver les LFO ?
 
@@ -25,7 +27,7 @@ Les quatre LFO de **Menu → LFO / Matrix** ciblent les huit pistes de samples. 
 
 WTFM propose aussi deux LFO et une matrice. Sur FAT et ACD, regarde **MOD**. Sur DIRT, regarde **SHAPE**. Les destinations dépendent du moteur. PERC organise ses pages par voix de percussion. Pour un synthé externe, voir [CC-Motion](jam-j8.fr.md).
 
-Les palettes d’envyu renforcent la distinction rouge/vert ou bleu/jaune sur les LED. Le mode [Norns](https://github.com/envyuu/play-envyu/tree/f82b95f/fw/norns) transforme les pads en grille de contrôle et les potentiomètres en commandes d’un appareil monome norns séparé. Ces deux fonctions restent à étudier.
+Les palettes d’envyu renforcent la distinction rouge/vert ou bleu/jaune sur les LED. Le mode [Norns](https://github.com/envyuu/play-envyu/tree/f82b95f/fw/norns) transforme les pads en grille de contrôle et les potentiomètres en commandes d’un appareil monome norns séparé. Dans A01, les [palettes Jam](jam-j24.fr.md) s’appliquent aux repères Jam. Le mode Norns reste à étudier.
 
 | VAP · SHAPE | LFO 1 → Cutoff | LFO 2 → Cutoff |
 |---|---|---|
