@@ -1227,10 +1227,13 @@ u32 cfw_slicer_key(void *app, u32 t)
         return 0;
 #ifdef BEAT_SLICER
     if (cfw_ram.view.pool_busy) {
-        /* The page is still visible. Keep its input releases and cut
-         * undo alive until the real page-exit tick, even on a long load. */
-        if (l->up)
-            l->up = 2;
+        /* Visible even on a busy entry. Forget the last visit's LEDs,
+         * and pair any pad releases until the real page-exit tick. */
+        if (!l->up) {
+            cfw_zero(l->lv, sizeof l->lv);
+            l->pads_key = 0;
+        }
+        l->up = 2;
         beat_cancel(l);
         return 0;
     }

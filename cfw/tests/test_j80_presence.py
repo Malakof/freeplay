@@ -8,7 +8,6 @@ The transport and real Jack evidence come from vdev_j80_absent.py.
 
 import hashlib
 from pathlib import Path
-import sys
 
 from test_j23_lfo import Probe, PLUS, RT, K66, SIZE
 
@@ -22,7 +21,7 @@ def expected(notes, count):
     return tuple(result)
 
 
-def check(root, profile, before):
+def check(root, profile, before, modes=False, old=False, seeds=16):
     folder = root / (PLUS if profile == PLUS else K66)
     image = folder / ('PlayPlus_FreePlay.ppf' if profile == PLUS else 'PolyendPlay_FreePlay.ppf')
     print(profile, image.name, hashlib.sha256(image.read_bytes()).hexdigest())
@@ -57,6 +56,67 @@ def check(root, profile, before):
     e.w32(sel+b.SEL_PVIEW, buf)
     e.w32(sel+b.SEL_PAIRS, pairs)
     e.stub(b.sym('fw_rnd_reroll'), lambda *_: 0)
+    if modes:
+        def bounds(cpu, st, key, lo, hi):
+            cpu.write(lo, bytes(2))
+            cpu.write(hi, bytes([127 if bank else 119, 0]))
+            return 0
+
+        e.w8(b.sym('cfw_ram') + 0x33, 1)
+        e.w32(stvt + b.STEP_VT_RANGE, e.fake_fn(bounds, 'bounds'))
+        e.w32(b.sym('fw_app_obj') + b.APP_PATMGR + b.PM_PROJECT, p.project)
+        major = next(i for i in range(39) if e.r16s(b.sym('fw_scale_masks') + 2*i) == 0xab5)
+        e.w32(p.project + b.PROJ_SCALE, major)
+        for bank in (0, 1):
+            t = 8*bank
+            e.w8(sel + b.SEL_SYNTH_BANK, bank)
+            e.w32(rnd + 12, 3 if bank else 9)
+            e.write(pairs, bytes(x for i in range(4) for x in (t, i)))
+            e.w32(pairs + b.PAIRS_COUNT, 4)
+            first = buf + b.BUF_STEP0 + t*b.BUF_TRACK_STRIDE
+            cells = [first+i*b.BUF_STEP_SIZE for i in range(4)]
+            current = 0
+            for name, pos in zip(('Walk', 'Octave', 'Mirror', 'Degrees', 'In Scale+', 'In Scale', 'Reply'),
+                                 (1, 2, 3, 16, 17, 18, 20) if bank else (1, 2, 3, 14, 15, 16, 17)):
+                p.call('cfw_rnd_step', rnd, pos-current)
+                current = pos
+                changed = missing = calls = 0
+                for seed in range(seeds):
+                    for mask in range(16):
+                        notes = [60, 64, 67, 62]
+                        if seed % 4 < 2:
+                            notes[seed % 4] = 0
+                        for amount in (0x3f000000, 0x3f800000):
+                            e.w32(rnd+b.RND_AMOUNT, amount)
+                            e.w32(rnd+b.RND_SEED, seed)
+                            for i, st in enumerate(cells):
+                                e.w32(st, stvt)
+                                e.w8(st+4, notes[i] if mask >> i & 1 else 255)
+                                e.w32(st+b.STEP_MASK, (1 << 31) | ((mask >> i & 1) << b.SP_NOTE))
+                            source = read(first, 4*b.BUF_STEP_SIZE)
+                            want = []
+                            for i, st in enumerate(cells):
+                                present = bool(mask >> i & 1)
+                                active = present or (old and name != 'Mirror')
+                                assert p.call('cfw_rnd_live', rnd, st, b.SP_NOTE, 0) == active, (name, i, mask)
+                                for value in ([notes[i]] if present else [0, 61]):
+                                    e.w32(out, value)
+                                    assert p.call('cfw_rnd_live', rnd, st, b.SP_NOTE, out) == active
+                                    if not present:
+                                        missing += 1
+                                        assert active or e.r32(out) == value
+                                want.append(e.r32(out) if present else 255)
+                            assert read(first, len(source)) == source
+                            p.call('cfw_rnd_apply', rnd, buf)
+                            got = [e.r8(st+4) for st in cells]
+                            assert got == want, (name, bank, seed, mask, got, want)
+                            changed += any(v != 255 and v != notes[i] for i, v in enumerate(got))
+                            calls += 1
+                assert changed, name
+                print('PASS', profile, bank, name, calls, 'saves', missing, 'missing probes', changed, 'edits')
+        assert read(p.save, SIZE) == saved
+        return
+
     cases = missing = phantoms = 0
     for bank in (0, 1):
         t = 8*bank
@@ -106,8 +166,18 @@ def check(root, profile, before):
 
 
 if __name__ == '__main__':
-    if not __debug__ or len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ['--before']):
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('root', type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--before', action='store_true', help='C05 Mirror control')
+    group.add_argument('--all-notes', action='store_true', help='all seven Note transforms')
+    group.add_argument('--c11', action='store_true', help='C11 control before the wider guard')
+    parser.add_argument('--seeds', type=int, default=16)
+    parser.add_argument('--profile', choices=(PLUS, RT, K66))
+    args = parser.parse_args()
+    if not __debug__ or not 1 <= args.seeds <= 16:
         raise SystemExit(__doc__)
     print('Suite', hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
-    for target in (PLUS, RT, K66):
-        check(Path(sys.argv[1]), target, '--before' in sys.argv)
+    for target in ([args.profile] if args.profile else (PLUS, RT, K66)):
+        check(args.root, target, args.before, args.all_notes or args.c11, args.c11, args.seeds)

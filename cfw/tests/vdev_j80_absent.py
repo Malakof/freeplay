@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""J80. Preview and replay Mirror on four tracks at the Jack driver.
+"""J80. Preview and replay Mirror or Melodic Walk on four tracks at the Jack driver.
 
 Use a fresh virtual boot, matching link map and a private VPLAY_DIR.
 --before expects the C05 extra attack on a synthetic step with no Note
-parameter. An explicit No Note value (0) is a separate control.
+parameter in Mirror. Use --walk to test Melodic Walk instead.
+An explicit No Note value (0) is a separate control.
 """
 
 import hashlib
@@ -29,6 +30,8 @@ def digest(path):
 
 def run(ppf, work):
     before = '--before' in sys.argv
+    walk = '--walk' in sys.argv
+    assert not (before and walk)
     d = device(ppf, work)
     s, v = d.s, d.vp
     b = boards.of(v)
@@ -73,11 +76,14 @@ def run(ppf, work):
             else:
                 assert active.pop((ch, p)) < block
         assert not active
-        want = [[p for p in row if p] for row in expected]
+        want = [[p for p in row if p] for row in expected] if expected else None
         if before and label == 'preview':
             want[2].append(66)
         print(label, notes(), attacks, flush=True)
-        assert attacks == want, (label, attacks, want)
+        if want is not None:
+            assert attacks == want, (label, attacks, want)
+        else:
+            assert walk and len(attacks[2]) == 3, attacks
         report[label] = dict(events=list(events), attacks=attacks, notes=notes())
 
     assert notes() == ORIGINAL and d.is_on(10, 3)
@@ -89,18 +95,20 @@ def run(ppf, work):
     s.run_ms(115)
     s.tap(BTN_BOT, after_ms=85)
     s.knob(9, -40, after_ms=120)
-    s.knob(9, 6, after_ms=155)
+    s.knob(9, 4 if walk else 6, after_ms=155)
     s.tap(0, after_ms=95)
     s.knob(9, 100, after_ms=185)
-    play('preview', STORED)
+    play('preview', None if walk else STORED)
     assert notes() == ORIGINAL and selection() == selected
     s.tap(4, hold_ms=35, after_ms=145)
-    assert notes() == STORED and d.is_on(10, 3) and not v.r32(d.ctrl+0x190)
-    play('saved', STORED)
-    assert notes() == STORED and selection() == selected
+    stored = notes() if walk else STORED
+    assert stored != ORIGINAL and stored[2][3] is None
+    assert notes() == stored and d.is_on(10, 3) and not v.r32(d.ctrl+0x190)
+    play('saved', stored)
+    assert notes() == stored and selection() == selected
     assert (report['preview']['attacks'] != report['saved']['attacks']) == before
     (work/'evidence.json').write_text(json.dumps(report, indent=1))
-    print('PASS Mirror missing and explicit Note parameters', 'before' if before else 'candidate')
+    print('PASS', 'Melodic Walk' if walk else 'Mirror', 'missing and explicit Note parameters', 'before' if before else 'candidate')
     return not v.stopped
 
 

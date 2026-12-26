@@ -12,6 +12,7 @@ import struct
 import sys
 from unittest.mock import patch
 
+from unicorn import UC_HOOK_CODE
 from emu import Emu
 from test_j32_cuts import Slicer, PLUS, RT, K66
 from test_j34_beat import impulses
@@ -250,6 +251,52 @@ def check(root, profile):
         d.back()
         assert d.image() == before and not d.irq_masked and not d.lock_violations
     print(profile, 'busy across three ticks, both playhead paths, paired release and Undo PASS', flush=True)
+    # The entire visit may occur within one pool operation. A pad left
+    # down on page exit must not disable knob edits on the next visit.
+    def leave():
+        for _ in range(2):
+            e.call(d.cfw['cfw_slicer_tick'], d.app)
+        assert not e.call(d.cfw['cfw_slicer_rgb'], 0)
+
+    def led():
+        p = e.call(d.cfw['cfw_slicer_rgb'], 0)
+        assert p
+        return bytes(e.mu.mem_read(p, 3))
+
+    for already_visible in (True, False):
+        before = load()
+        if already_visible:
+            tick()
+        e.w8(ram + 46, 1)
+        tick()
+        assert d.event(b.IN_PAD, 0, b.IN_PRESS)
+        tick()
+        leave()
+        e.w8(ram + 46, 0)
+        tick()
+        assert not e.call(d.cfw['cfw_slicer_state']) & 4
+        assert not d.event(b.IN_PAD, 0, b.IN_RELEASE)
+        assert not activated() and d.image() == before
+
+    # Re-enter the previous page with the same cuts. The old LEDs must
+    # disappear while busy and a single refresh must redraw them afterwards.
+    lit = led()
+    assert any(lit)
+    leave()
+    e.w8(ram + 46, 1)
+    tick()
+    assert d.event(b.IN_PAD, 0, b.IN_PRESS)
+    assert led() == bytes(3)
+    e.w8(ram + 46, 0)
+    refresh = []
+    addr = d.cfw['cfw_refresh_pads'] & ~1
+    hook = e.mu.hook_add(UC_HOOK_CODE, lambda *_: refresh.append(1), begin=addr, end=addr)
+    tick(2)
+    e.mu.hook_del(hook)
+    assert len(refresh) == 1 and led() == lit
+    assert d.event(b.IN_PAD, 0, b.IN_RELEASE)
+    assert d.image() == before and not activated()
+    print(profile, 'busy page entry, exit and return, LED clearing and refresh PASS', flush=True)
     if plus:
         before = load(62259, 2)
         d.tap(b.BTN_TOP)
