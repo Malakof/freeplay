@@ -15,7 +15,7 @@ This ranking reflects the experimental J2 branch, based on [FreePlay 1.0.2](http
 | 3. Develop a chord | J2 adds the 1/2 rate and Converge, Diverge and Pinky modes. | Reload an older project, hold a chord, change rate and mode during playback, then release all notes. |
 | 4. Perform with MIDI effects | Port CC-Motion, then Loop MIDI if Stop remains reliable under load. | Release the pad during a pattern change. Check that the CC returns to its starting value and the loop stops without disturbing a second port. |
 
-Keep the existing FreePlay controls wherever possible at each stage. Measure space after building, test on a virtual Play+ and have Fable high review the code and screenshots. Latency, audio dropouts and recovery after a failed boot still need hardware tests.
+Keep the existing FreePlay controls wherever possible at each stage. Measure space after building, test on a virtual Play+ and have Claude Opus 5.6 review the code and screenshots at xhigh effort. Latency, audio dropouts and recovery after a failed boot still need hardware tests.
 
 ## What to try first after hardware testing
 

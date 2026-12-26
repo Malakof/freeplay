@@ -6,6 +6,8 @@ Turn a single kick into a rotating rhythm, vary a bass line over four passes, or
 
 **[C05 · Development build](docs/jam-j61.en.md)** adds Pulse Avoid to [C04](docs/jam-j28.en.md). Try [Stack and Fill Stack](docs/jam-j62.en.md), [Cycles by degree](docs/jam-j52.en.md), [Slicer pins](docs/jam-j65.en.md) and [Vary A/B](docs/jam-j79.en.md) in the emulator. Hardware checks are pending.
 
+[Try Vary Run in the separate J60 prototype](docs/jam-j60.en.md) or [compare the two manual gestures](docs/jam-j79.en.md) on C05.
+
 **[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
 
 To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), try another line with [Vary](docs/jam-b02.en.md) and turn it down to 0% to compare. After **Back**, **Save** can still write Vary. [Find your starting pattern](docs/jam-b2l.en.md#find-your-starting-pattern-after-vary) explains the **Session saved** and **Session recalled** confirmations.
