@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- [C04](docs/jam-j28.en.md) shortens upcoming sequenced notes while you hold the lower left key on the empty Perform preset. The base note length stays editable.
 - The [Pulse Avoid trial](docs/jam-j61.en.md) previews one track in the gaps of another. The guide shows two refusals that display a green tick.
 - [C03](docs/jam-j62.en.md) adds Stack and Fill Stack. Turning through Follow with every source pinned now preserves the requested density when returning to the original mode.
 - [C02](docs/jam-c02.en.md) combines scale degrees, pins for repeated slices and the previous Vary draw on all three emulator profiles. The saved modulation format is unchanged.

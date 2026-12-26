@@ -38,4 +38,6 @@ The first combined build lost the requested count when passing through Follow wi
 - The foreground distribution function uses a 152-byte stack frame, up from 136. Trigger frames stay at 56, 64 and 64 bytes. These are individual compiler frames. Interrupt stack peaks remain unmeasured.
 - No new saved settings or session bytes are allocated. The modulation block remains 9,892 bytes, including 4,116 bytes for Jam. Old projects keep their existing settings. Pulse Tools starts off.
 
-**Outstanding.** Repeat the [panel and copy exercise](../cfw/tests/vdev_pulses.py) with `--stack --repeat` and the [manual Fill exercise](../cfw/tests/vdev_fill_live.py) with `--stack` on each C03 profile. Check automatic protection on MIDI rows, transitions at nonzero rotation and the menu boundary. The earlier C62 runs do not qualify C03. Check musical balance, audio load and recovery on hardware separately.
+The [panel and copy exercise](../cfw/tests/vdev_pulses.py) with `--stack --repeat` and the [manual Fill exercise](../cfw/tests/vdev_fill_live.py) with `--stack` passed on all three C03 emulators. The copy exercise read the source and destination separately and checked a single Undo after Back.
+
+**Outstanding.** Check automatic protection on MIDI rows, transitions at nonzero rotation and the menu boundary. Check musical balance, audio load and recovery on hardware separately.

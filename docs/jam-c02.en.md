@@ -51,6 +51,10 @@ The saved modulation block stays at 2,376 bytes. The live block grows from 9,884
 
 The first integration run exposed a test that read the TRG phase eight bytes too early. The second build checks offsets at compile time. The corrected probe observes the expected phase on all three profiles.
 
+### Factory sets and panel checks
+
+C02 opened 63 factory examples on virtual cards. Play+ passed 27, Play RT and Play K66 passed 18 each. The 24 targeted emulator scenarios per profile also passed, including Cycles, Vary, Slicer pins and their interactions. Each result matched its build and boot image. These results apply to C02 only.
+
 ## Outstanding tests
 
-C01 opened 63 factory examples in emulation across the three profiles. Complete the long MIDI, panel stress and factory campaigns again on C02. Check simultaneous routes, forced sample-pool contention, eight-row playback with Cycles and Line, and held notes across changes. Check listening, physical controls and recovery separately. A pass in one profile or on an earlier build cannot establish those results.
+Complete the long MIDI and panel stress campaigns on C02. Check simultaneous routes, forced sample-pool contention, eight-row playback with Cycles and Line, and held notes across changes. Check listening, physical controls and recovery separately. A pass in one profile or on an earlier build cannot establish those results.
