@@ -31,4 +31,4 @@ Run `cfw/tests/vdev_loop.py` with the profile’s PPF and virtual SD on Play+ 1.
 
 [Test results and limits](jam-tests.en.md)
 
-Separate design and test notes in French · [J39](slices/j39.fr.md) · [J41](slices/j41.fr.md) · [J69](slices/j69.fr.md)
+Separate design and test notes · [J39](slices/j39.en.md) · [J41](slices/j41.en.md) · [J69](slices/j69.en.md)

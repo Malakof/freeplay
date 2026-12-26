@@ -1,6 +1,6 @@
 # J31 · Audition a slice before Play
 
-[Guide](../README.md) · [Shuffle](jam-j25.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Shuffle](jam-j25.en.md) · [Progress](jam-campagne.en.md)
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** To audition a slice before the first **Play**, the sample must be fully loaded in RAM. The J19 beta and J24M kit still require playing the track once.
 
@@ -22,6 +22,6 @@ The reader accepts less than 256 KiB of 16-bit PCM at 8 to 192 kHz. The original
 
 The reader test `cfw/tests/slicer_audition.py` calls ARM firmware methods with a simulated gain table and test signals. It checks playback progress and compares the next note’s output. Listen on hardware to assess clicks, level and latency.
 
-**Virtual testing only.** Early builds could leave the reader active after sample deletion. The prototype now stops pad audition before moving its sample data. Oversized files show **Short samples only**. Wait for the audition to finish before changing the pool. See the [validation notes in French](jam-campagne.fr.md#intégration-du-slicer).
+**Virtual testing only.** Early builds could leave the reader active after sample deletion. The prototype now stops pad audition before moving its sample data. Oversized files show **Short samples only**. Wait for the audition to finish before changing the pool. See the [validation notes](jam-campagne.en.md#intégration-du-slicer).
 
-Separate design and test notes in French · [J34](slices/j34.fr.md)
+Separate design and test notes · [J34](slices/j34.en.md)

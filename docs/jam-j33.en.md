@@ -1,6 +1,6 @@
 # J33 · Compare Beat slice layouts on Play+
 
-[Guide](../README.md) · [Beat in J19](beat-slicer.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Beat in J19](beat-slicer.md) · [Progress](jam-campagne.en.md)
 
 **Prototype for Play+ 1.3.0 only.** In **BEAT PREVIEW**, turn **Sample Start** one click to jump straight to a different set of cuts. The encoder still selects any of the 16 sensitivity levels. In the J19 beta and J24M kit, both controls move through the levels one by one.
 
@@ -27,6 +27,6 @@ In the [four-peak example](jam-refinements.en.md), levels 1–6 give three slice
 
 Beat offers up to 32 slices for a sample with less than 256 KiB of PCM fully in memory. If the sample is too long, leave the preview and use manual slicing for up to 64 slices.
 
-The virtual Play+ passed **26 of 26 stereo checks** covering both directions of **Sample Start**, pad audition, cancellation, **APPLY**, **PLACE**, silence and an oversized sample. The [progress log in French](jam-campagne.fr.md) also records **18 passing mono checks** on the isolated J33 prototype. Physical controls and musical results still need testing on hardware.
+The virtual Play+ passed **26 of 26 stereo checks** covering both directions of **Sample Start**, pad audition, cancellation, **APPLY**, **PLACE**, silence and an oversized sample. The [progress log](jam-campagne.en.md) also records **18 passing mono checks** on the isolated J33 prototype. Physical controls and musical results still need testing on hardware.
 
-Separate design and test notes in French · [J34](slices/j34.fr.md)
+Separate design and test notes · [J34](slices/j34.en.md)

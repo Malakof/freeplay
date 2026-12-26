@@ -1,6 +1,6 @@
 # J43 · Identify FreePlay Jam on the panel
 
-[Guide](../README.md) · [Roadmap](jam-roadmap.en.md) · [Measurements in French](jam-campagne.fr.md#j43)
+[Guide](../README.md) · [Roadmap](jam-roadmap.en.md) · [Measurements](jam-campagne.en.md#j43)
 
 **Display prototype.** In **Menu → Settings → Firmware**, turn the encoder one step to select the second row. The name, work item and base firmware version fit on a single line. Play+ shows **FreePlay Jam J43  1.3.0**. Both original Play models show **FreePlay Jam J43  1.6.0**.
 

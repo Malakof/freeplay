@@ -1,6 +1,6 @@
 # FreePlay Jam · B01 · Auto Fill
 
-[Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md) · [Progress in French](jam-campagne.fr.md#j57a)
+[Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md) · [Progress](jam-campagne.en.md#j57a)
 
 **J57a prototype tested in emulation** for Play+ 1.3.0 and Play 1.6.0 (RT and K66). Look for **FreePlay Jam B01** in **Settings → Firmware**. Hardware and listening tests are pending. The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) and [A01](jam-a01.en.md) offer manual Fill only.
 

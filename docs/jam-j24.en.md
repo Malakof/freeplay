@@ -1,6 +1,6 @@
 # J24 · Jam LED palettes
 
-[Guide](../README.md) · [Pulses](jam-j20.en.md) · [Perform](jam-j6.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Pulses](jam-j20.en.md) · [Perform](jam-j6.en.md) · [Progress](jam-campagne.en.md)
 
 **In development for Play+, Play RT and Play K66.** Open **Menu → Jam → LED palette**. In the J24 screenshots this row follows **Pulse Tools**. In **A01 (J43a)** it follows **Audio CPU**. Click, select a palette and click again. Try **Red-Green** if you find red and green hard to tell apart, or **Blue-Yellow** if blue and yellow are difficult. The names refer to the colours you have trouble distinguishing.
 
@@ -36,4 +36,4 @@ The [RGB test](../cfw/tests/test_j24_palette.py) compares commands sent to the L
 
 Inspired by [envyu’s settings](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/usbmenu.c).
 
-Separate design and test notes in French · [J24](slices/j24.fr.md)
+Separate design and test notes · [J24](slices/j24.en.md)

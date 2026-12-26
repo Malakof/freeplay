@@ -1,6 +1,6 @@
 # Audio CPU · Reading block load and lost echoes
 
-[Guide](../README.md) · [J19 limits](jam-j19.en.md#cpu) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [J19 limits](jam-j19.en.md#cpu) · [Progress](jam-campagne.en.md)
 
 **Instrumentation in development for Play+, Play RT and Play K66.** The J19 beta only offers Off / On. Its average can be wrong on Play+ and RT. On K66 a low average can hide a late block. The views below describe the new meter.
 

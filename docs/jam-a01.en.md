@@ -1,6 +1,6 @@
 # FreePlay Jam · A01
 
-[Guide](../README.md) · [Screenshots](screenshots.md) · [Results and limits in French](jam-campagne.fr.md#a01)
+[Guide](../README.md) · [Screenshots](screenshots.md) · [Results and limits](jam-campagne.en.md#a01)
 
 A01 groups the Jam controls, corrects note releases during chord inversions and protects project settings. Look for **FreePlay Jam A01** in **Settings → Firmware**. This [wave A](jam-roadmap.en.md) development build still needs hardware and listening tests.
 

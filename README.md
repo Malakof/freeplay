@@ -1,6 +1,6 @@
 # FreePlay Jam · Play and Play+
 
-[Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Beta progress](docs/jam-roadmap.en.md#beta-progress) · [All 62 roadmap items](docs/jam-roadmap.en.md#priorities-by-lot) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md) · [Live controls and test sessions · FR](docs/jam-ergonomie-live.fr.md)
+[Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Beta progress](docs/jam-roadmap.en.md#beta-progress) · [All 62 roadmap items](docs/jam-roadmap.en.md#priorities-by-lot) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md) · [Live controls and test sessions · FR](docs/jam-ergonomie-live.en.md)
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
@@ -10,11 +10,11 @@ Turn a single kick into a rotating rhythm, vary a bass line over four passes, or
 
 To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), try another line with [Vary](docs/jam-b02.en.md) and turn it down to 0% to compare. After **Back**, **Save** can still write Vary. [Find your starting pattern](docs/jam-b2l.en.md#find-your-starting-pattern-after-vary) explains the **Session saved** and **Session recalled** confirmations.
 
-**Earlier development builds.** On [A01](docs/jam-a01.en.md), B01 and B02, a random action on a [P-Lock](docs/jam-campagne.fr.md#verrous) can retrigger a note. B2L p3 may leave the filter at the wrong value. These builds are test references.
+**Earlier development builds.** On [A01](docs/jam-a01.en.md), B01 and B02, a random action on a [P-Lock](docs/jam-campagne.en.md#verrous) can retrigger a note. B2L p3 may leave the filter at the wrong value. These builds are test references.
 
 **[Factory sets and older projects](docs/jam-j44.en.md).** Missing settings preserve the original behaviour. If **Settings unsaved** appears, stop playback and use **Save Project As** with an unused name. Keep a backup of your originals. Projects that use Jam features may require Jam.
 
-**In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log in French](docs/jam-campagne.fr.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
+**In development.** Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log](docs/jam-campagne.en.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
 
 **Slicer prototypes.** On Play and Play+, [shuffle slices across existing hits](docs/jam-j25.en.md), [audition slices before Play](docs/jam-j31.en.md) with a sample fully in RAM, or [undo a cut edit](docs/jam-j32.en.md). On Play+, [skip identical Beat results](docs/jam-j33.en.md). These features are outside the J19 beta and J24M kit.
 
@@ -65,7 +65,7 @@ To develop the pattern, try [neighbour conditions](docs/jam-j16.en.md) or [Groov
 
 ## Jam guides
 
-English is the reference for these guides. The [test log](docs/jam-campagne.fr.md), [integration notes](docs/jam-integration.fr.md) and [live control studies](docs/jam-ergonomie-live.fr.md) are available in French only.
+[Test log](docs/jam-campagne.en.md) · [Integration notes](docs/jam-integration.en.md) · [Live control studies](docs/jam-ergonomie-live.en.md)
 
 | Stage | Guide |
 |---|---|

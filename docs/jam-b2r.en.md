@@ -1,6 +1,6 @@
 # FreePlay Jam · B2R · Keeping a filter lock after a repeat
 
-[Guide](../README.md) · [Screenshots](screenshots.md) · [Results in French](jam-campagne.fr.md#b2r)
+[Guide](../README.md) · [Screenshots](screenshots.md) · [Results](jam-campagne.en.md#b2r)
 
 **B2R r1 emulator prototype.** In the second bank, a note can repeat with a changing filter. The next step can send a filter value without playing a new note. B2R keeps the preceding repeat effect out of that filter send. Hardware and listening tests are pending. Do not install.
 

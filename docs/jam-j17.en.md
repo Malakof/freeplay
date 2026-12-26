@@ -42,4 +42,4 @@ Stored steps and project settings in memory stay intact during playback. The tes
 |---|
 | [![Groove and Phrase](https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/jam/line.png)](https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/jam/line.png) |
 
-Separate design and test notes in French · [J72](slices/j72.fr.md) · [J59](slices/j59.fr.md) · [J66](slices/j66.fr.md) · [J77](slices/j77.fr.md)
+Separate design and test notes · [J72](slices/j72.en.md) · [J59](slices/j59.en.md) · [J66](slices/j66.en.md) · [J77](slices/j77.en.md)

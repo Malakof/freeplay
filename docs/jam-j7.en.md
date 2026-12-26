@@ -27,4 +27,4 @@ Run `cfw/tests/vdev_scene_echo.py` with the profile’s PPF and virtual SD on Pl
 
 [Test results and limits](jam-tests.en.md)
 
-Separate design and test notes in French · [J41](slices/j41.fr.md)
+Separate design and test notes · [J41](slices/j41.en.md)

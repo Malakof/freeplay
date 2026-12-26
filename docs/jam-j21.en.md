@@ -1,6 +1,6 @@
 # J21 · Hits Mirror
 
-[Guide](../README.md) · [Groove and Phrase](jam-j17.en.md) · [On Fill](jam-j20.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Groove and Phrase](jam-j17.en.md) · [On Fill](jam-j20.en.md) · [Progress](jam-campagne.en.md)
 
 **In development for Play+, Play RT and Play K66.** During Fill, Hits Mirror turns a rise into a fall and an accent into a softer hit. Each note keeps its own starting pitch as the reference. Rhythm and step order stay the same with Pulses off and no Fill conditions.
 

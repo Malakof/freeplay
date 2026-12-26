@@ -1,6 +1,6 @@
 # J22 · Pulses Follow and Repeat confirmation
 
-[Guide](../README.md) · [On Fill](jam-j20.en.md) · [Hits Mirror](jam-j21.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [On Fill](jam-j20.en.md) · [Hits Mirror](jam-j21.en.md) · [Progress](jam-campagne.en.md)
 
 **In development for Play+, Play RT and Play K66.** To add hits to a bass line while keeping its melodic shape, choose **Menu → Jam → Pulse Tools → Follow**.
 

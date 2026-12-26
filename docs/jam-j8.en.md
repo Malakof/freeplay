@@ -29,4 +29,4 @@ Run `cfw/tests/vdev_motion.py` with the profile’s PPF and virtual SD on Play+ 
 
 [Test results and limits](jam-tests.en.md)
 
-Separate design and test notes in French · [J29](slices/j29.fr.md)
+Separate design and test notes · [J29](slices/j29.en.md)

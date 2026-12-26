@@ -1,6 +1,6 @@
 # Play+ · B2L local development kit
 
-**Prototype p3 withheld from test kits.** With Rnd Repeat, the filter can stay at the wrong value after a locked step. [Evidence on all three profiles, in French](jam-campagne.fr.md#b2l).
+**Prototype p3 withheld from test kits.** With Rnd Repeat, the filter can stay at the wrong value after a locked step. [Evidence on all three profiles](jam-campagne.en.md#b2l).
 
 **Do not install on the device.** Board qualification is pending. Hardware and musical validation are pending. Keep the folder and ZIP on your computer. Do not copy any files to a microSD card or start an update or Reset, even if the build report describes these operations.
 

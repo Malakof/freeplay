@@ -1,6 +1,6 @@
 # J32 · Undo the last cut edit
 
-[Guide](../README.md) · [Beat on Play+](beat-slicer.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Beat on Play+](beat-slicer.md) · [Progress](jam-campagne.en.md)
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** In **CUT** or **SLICES**, release any held steps and press **Shift + Back**. **Cuts restored** confirms that the previous cuts are back. Do this before another edit, leaving the page or confirming **PLACE**. The J19 beta and J24M kit lack this gesture.
 
@@ -30,4 +30,4 @@ In **Beat** or **PLACE** preview, press **Back** to close the preview first. Onc
 
 ## Tests
 
-In emulation, J32-r3 passed 34 groups of ARM checks in `test_j32_cuts.py` (12 on Play+, 11 on RT and 11 on K66). See the [progress log in French](jam-campagne.fr.md) for virtual panel tests. [J33 Beat result navigation](jam-j33.en.md) was developed in a separate prototype. Physical controls and musical results still need testing on hardware.
+In emulation, J32-r3 passed 34 groups of ARM checks in `test_j32_cuts.py` (12 on Play+, 11 on RT and 11 on K66). See the [progress log](jam-campagne.en.md) for virtual panel tests. [J33 Beat result navigation](jam-j33.en.md) was developed in a separate prototype. Physical controls and musical results still need testing on hardware.

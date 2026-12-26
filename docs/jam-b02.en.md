@@ -1,12 +1,12 @@
 # FreePlay Jam · B02 · Vary
 
-[Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md) · [Test record in French](jam-campagne.fr.md#b02)
+[Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md) · [Test record](jam-campagne.en.md#b02)
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Check for **FreePlay Jam B02** in **Settings → Firmware**. Hardware and listening tests are pending. Work on a copy of your set.
 
-All 63 factory set loads and 141 regression scenarios passed in emulation on B02. A separate test reproduced the P-Lock fault below on all three profiles. [Test results in French](jam-campagne.fr.md#b02).
+All 63 factory set loads and 141 regression scenarios passed in emulation on B02. A separate test reproduced the P-Lock fault below on all three profiles. [Test results](jam-campagne.en.md#b02).
 
-**In B02, avoid Rnd actions on a P-Lock.** Even after **P-Lock added** appears, the step can trigger a note and send its filter value twice. Hold the step, touch **Chance**, press the lower left button to select **Action 1** and turn the Chance knob to **Play Step**. Release the step. With **Chance 1** set to **Always**, all three emulated profiles sent the filter once with no note. For a fixed value, clear random actions on the other pairs as well. [Three-profile reproduction in French](jam-campagne.fr.md#verrous).
+**In B02, avoid Rnd actions on a P-Lock.** Even after **P-Lock added** appears, the step can trigger a note and send its filter value twice. Hold the step, touch **Chance**, press the lower left button to select **Action 1** and turn the Chance knob to **Play Step**. Release the step. With **Chance 1** set to **Always**, all three emulated profiles sent the filter once with no note. For a fixed value, clear random actions on the other pairs as well. [Three-profile reproduction](jam-campagne.en.md#verrous).
 
 ## Vary a bass line and keep its rhythm
 

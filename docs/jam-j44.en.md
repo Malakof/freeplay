@@ -1,6 +1,6 @@
 # J44a · Open an older project or factory set
 
-[Guide](../README.md) · [Step ARP and Slicer](jam-j42.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Step ARP and Slicer](jam-j42.en.md) · [Progress](jam-campagne.en.md)
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** The version string ends in **J44**, but the narrow **Settings → Firmware** row clips the suffix. Verify the kit digest on your computer. This candidate includes the J42a changes. The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) is unchanged.
 
@@ -36,4 +36,4 @@ The name determines the file path `/Projects/cfwMod.<name>`. Two projects with t
 
 Compatibility was checked **from older formats into Jam**. J19 and earlier versions may ignore recent settings or overwrite a future format. To go back, use your pre-test backup on a separate card.
 
-The [in-memory ARM test](../cfw/tests/test_j44_sets.py) passed on all three profiles for 11 project settings formats and 10 workspace formats. The old two-LFO format loads from the project file only. The [factory project test](../cfw/tests/vdev_factory_projects.py) opened 27 demos on virtual Play+ and the 18 shared demos on each virtual Play. Project folders, patterns, variations and samples passed the integrity checks. The firmware updated some workspace copies of `settings`. See [results and limits in French](jam-campagne.fr.md#j44a). Sound and hardware behaviour are unverified.
+The [in-memory ARM test](../cfw/tests/test_j44_sets.py) passed on all three profiles for 11 project settings formats and 10 workspace formats. The old two-LFO format loads from the project file only. The [factory project test](../cfw/tests/vdev_factory_projects.py) opened 27 demos on virtual Play+ and the 18 shared demos on each virtual Play. Project folders, patterns, variations and samples passed the integrity checks. The firmware updated some workspace copies of `settings`. See [results and limits](jam-campagne.en.md#j44a). Sound and hardware behaviour are unverified.

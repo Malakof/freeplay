@@ -1,6 +1,6 @@
 # J27 · Restart an LFO on each hit
 
-[Guide](../README.md) · [Polarity](jam-j23.en.md) · [Audio CPU](jam-audio-cpu.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Polarity](jam-j23.en.md) · [Audio CPU](jam-audio-cpu.en.md) · [Progress](jam-campagne.en.md)
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** With **TRG**, a kick filter can restart at the same point on each hit while a bass follows the same LFO uninterrupted. Choose this separately for each LFO and sample track. The J19 beta and J24M kit lack this feature.
 

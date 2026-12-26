@@ -2,9 +2,9 @@
 
 ## FreePlay Jam · Unreleased
 
-In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log in French](docs/jam-campagne.fr.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
+In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
-- [Live controls and test sessions](docs/jam-ergonomie-live.fr.md) map the controls, conflicts and exit gestures across 21 development proposals. The individual notes in French distinguish existing features, experimental branches and hardware checks. [English roadmap](docs/jam-roadmap.en.md#priorities-by-lot)
+- [Live controls and test sessions](docs/jam-ergonomie-live.en.md) map the controls, conflicts and exit gestures across 21 development proposals. The individual notes distinguish existing features, experimental branches and hardware checks. [English roadmap](docs/jam-roadmap.en.md#priorities-by-lot)
 
 ### Cycles, Shuffle and Vary trials
 
@@ -27,7 +27,7 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - Keep the previous note’s Repeat filter ramp out of the locked filter send on bank two. The device mapping, the individual Chance decisions and live Randomize still apply. Set Filter CC to 0% in Randomize to hear the step without that override. The test compares received CC values and note ends on three emulated profiles.
 - Ordinary notes may still inherit a filter change. Hardware, timing and listening checks are outstanding.
-- [Filter walkthrough](docs/jam-b2r.en.md) · [Measures and limitations](docs/jam-campagne.fr.md#b2r)
+- [Filter walkthrough](docs/jam-b2r.en.md) · [Measures and limitations](docs/jam-campagne.en.md#b2r)
 
 ### B2L · Locked steps and Vary feedback
 
@@ -35,7 +35,7 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - Keep P-Lock steps silent during playback even with Rnd Note. Apply the cutoff action of each passing Chance pair on the second bank. Sample locks still use the stored value. Avoid Rnd Repeat for precise controller automation.
 - Identify Vary when Save writes no notes and Redo is no longer available. Flag a changed source, a missing second pitch or a multiple-track selection with a warning.
-- [Play a held note](docs/jam-b2l.en.md) · [Test record](docs/jam-campagne.fr.md#b2l)
+- [Play a held note](docs/jam-b2l.en.md) · [Test record](docs/jam-campagne.en.md#b2l)
 
 ### B02 · Vary and first-step counting (J58a and J14)
 
@@ -44,7 +44,7 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 - [Cycles](docs/jam-j14.en.md) counts each physical visit to step one, including silent steps and attacks suppressed by Live Rec. Repeat and direct keys do not count as additional visits. The manual Fill release message now reads **Fill released**, as automatic Fill may still be active.
 - No new project fields. Validation on physical boards and musical evaluation remain open.
 
-- Known limitation on B02. A P-Lock with Rnd Note in Action 1 can retrigger a note and send a controller twice. See the [reproduction and workaround](docs/jam-campagne.fr.md#verrous).
+- Known limitation on B02. A P-Lock with Rnd Note in Action 1 can retrigger a note and send a controller twice. See the [reproduction and workaround](docs/jam-campagne.en.md#verrous).
 
 ### B01 · Auto Fill prototype (J57a)
 
