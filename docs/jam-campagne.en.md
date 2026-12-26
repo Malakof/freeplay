@@ -2,7 +2,7 @@
 
 [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
-For the current combined build, see [C06 Vary Run checks](jam-j60.en.md#c06-checks), [C05 Pulse Avoid checks](jam-j61.en.md#c05-measurements), [C04 MIDI gate checks](jam-j28.en.md#c04-measurements), [C03 Stack checks](jam-j62.en.md#c03-measurements), [C02 integration checks](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
+For the current combined build, see [combined build checks](#combined-build-checks). Previous checks include [C06 Vary Run checks](jam-j60.en.md#c06-checks), [C05 Pulse Avoid checks](jam-j61.en.md#c05-measurements), [C04 MIDI gate checks](jam-j28.en.md#c04-measurements), [C03 Stack checks](jam-j62.en.md#c03-measurements), [C02 integration checks](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
 
 The development branch starts from `ed6a426`, with the galleries corrected after the publication of `f2da5de`. The J19 beta keeps the same code as `723df04`. Each lot remains experimental until the trials on the corresponding board. The musical verdict is recorded separately.
 
@@ -35,7 +35,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
 | J37 | P3 | Loop Start, Loop End and fade | Under study | Click-free joins and recall of the points per project |
 | J38 | P4 | Additional CC banks | Under study | Nothing sent on a bank change, preserve the locked numbers |
-| J39 | P2 | Selection on the Loop take | Under study | [J39 design note](slices/j39.en.md) · Trial giving priority to the selection. The current loop remains an ephemeral take. |
+| J39 | P2 | Selection on the Loop take | Prototype | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
 | J40 | P3 | Extended MIDI history | Under study | [Check 32 shared slots](jam-j40.en.md). A late release from an evicted note can shorten a newer note of the same pitch and channel. |
 | J41 | P2 | Perform combinations | Under study | [J41 design note](slices/j41.en.md) · Postponed until the load and MIDI note-end measurements. Today the last scene pad takes over. |
 | J42 | P0 | Note ends and J19 limits | Prototype | [Step ARP](#j42a) then [inversions in A01](#a01). Separate the channels if the receiver cuts identical notes. |
@@ -76,7 +76,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J77 | P2 | Melody derived from an LFO | Under study | [One reading per note](jam-j77.en.md) can vary with foreground timing. The test calculated the offsets without sending new pitches. |
 | J78 | P3 | Timbre variants on pads | Under study | Listen to variants, choose a parent and start again from it. Cancel without changing the patch, confirm a single edit |
 | J79 | P1 | Previous in Vary | Prototype | [Design](slices/j79.en.md) · [C02](jam-c02.en.md) includes [Vary A/B](jam-j79.en.md). Compare two draws at the upper stop without changing the saved steps. |
-| J80 | P3 | Phrase transformations | Under study | Mirror at 100% covers the retrograde. Test interval inversion before the operations that cause collisions |
+| J80 | P3 | Phrase transformations | Under study | [Mirror](jam-j80.en.md) reverses pitch order and handles missing Note pairs. Inversion around a pitch remains open. |
 
 ## Reviews and trials
 
@@ -622,3 +622,18 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 **Common-block comparison.** At the end of the series under the moved SysTick, the two RT playbacks are not at the same stage. The control stops with an audio request pending, while the other playback has processed block 210. The buffer differs on all 16 tracks. At the same block number, 208 and 209 on RT and K66, then 210 on K66, the hashes of the monitored areas match. The differences in full memory remain measurable. This comparison does not prove timing equivalence.
 
 **Final bench checks.** The full replay of the 30 tightened comparisons from fresh copies reproduces the same test and log hashes. The three profiles also pass the 31 Randomize checks and the 26 generative checks. The Vary comparisons on ten seeds per bank explicitly start from dose zero for each seed. The logs of the generative bench and of Vary are identical to those of the first tests.
+
+## Combined build checks
+
+Development images are for emulation. The public test release is still J19. Factory runs, board measurements and listening are separate from synthetic project tests. A new Jam project can depend on Jam features.
+
+### C07
+
+[Source](https://github.com/Malakof/freeplay/commit/d0894cc01b213500aa779f2a7f3c1403f6e8e99f) · [Guide](jam-j39.en.md) · [Private Play+ kit](jam-c07-install.en.md)
+
+The 15 targeted panel runs passed across the three profiles. Each checked priority and reverse order, original Loop playback, Mirror with a missing Note, MIDI Mirror and Sample Mirror. Sample checks cover settings and preview data. The 32-entry history still has a worst-case burst of 992 moves in the synthetic stress test. The longest single masked section measured 389 / 390 / 390 ARM instructions in that test. Measure time on the instrument before relying on this result.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 192 / 500 / 6,536.
+
+- Play+ SHA-256 `98b1ef88163e8b9742ff4500866a7e5f1c1f547eff0d1d1eafd88ad016c8b746`
+- Universal Play SHA-256 `059e81bee547800daa02b61955013e061215290e50e3ce1d23035e164b9ddf62`
