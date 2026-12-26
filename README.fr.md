@@ -2,7 +2,11 @@
 
 [English](README.md) · [Captures d’écran](docs/screenshots.fr.md) · [Gestes](#choisir-un-geste) · [Guides](#guides) · [Feuille de route 1.0](docs/jam-roadmap.fr.md) · [Essais J19](docs/jam-j19.fr.md) · [CPU](docs/jam-j19.fr.md#cpu) · [Préparer la Play+](docs/jam-j19-install.fr.md) · [Licences](NOTICE.md) · [Jouer en concert et retrouver son motif](docs/jam-ergonomie-live.fr.md)
 
-**[FreePlay Jam A01](docs/jam-a01.fr.md) en développement.** Dans le menu **Jam**, change un réglage de Cycles ou de Line pour lire la piste, la phase et la dernière sortie MIDI observée. Le relâchement d’un pad reste immédiat pendant un renversement. [Reconnaître sa version](docs/jam-j43.fr.md) · [Step ARP et Slicer](docs/jam-j42.fr.md)
+**[B2R · Essai en émulation](docs/jam-b2r.fr.md)** protège le filtre d’un pas verrouillé après une répétition. Une note ordinaire peut encore hériter du changement de filtre. Garde les effets Repeat désactivés sur les pistes qui exigent des valeurs précises à chaque note. Ne pas installer.
+
+Pour préparer un morceau, choisis une piste de référence dans [Auto Fill](docs/jam-b01.fr.md), écoute une autre ligne avec [Vary](docs/jam-b02.fr.md) et reviens à 0 % pour comparer. Après **Back**, **Save** peut encore inscrire Vary. [Retrouver son motif](docs/jam-b2l.fr.md#retrouver-son-motif-après-vary) explique les confirmations **Session saved** et **Session recalled**.
+
+**Anciennes versions de travail.** Sur [A01](docs/jam-a01.fr.md), B01 et B02, une action aléatoire sur un [P-Lock](docs/jam-campagne.fr.md#verrous) peut relancer une note. B2L p3 peut laisser une valeur de filtre erronée. Ces versions restent des références d’essai.
 
 **[Sets d’usine et anciens projets](docs/jam-j44.fr.md).** Un réglage absent garde le comportement d’origine. Si **Settings unsaved** apparaît, arrête la lecture et choisis **Save Project As** avec un nom inédit. Garde une copie des originaux. Les créations qui utilisent les fonctions de Jam peuvent nécessiter ce firmware.
 
@@ -13,6 +17,12 @@
 **[J19 bêta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) est disponible en code source uniquement.** Pour compiler la bêta publique, pars de la balise `jam-j19-beta.1` et suis [les instructions de cette version](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/jam-j19.fr.md#reproduire-les-essais) avec le firmware officiel de ta machine. Le clone Git conserve les correctifs FreePlay 1.0.2 dans `patches/` pour l’ancien installateur. Les archives de sources de la bêta les excluent. Aucune image de firmware n’est distribuée.
 
 Une seule frappe de grosse caisse suffit pour essayer **Pulses**. Sur une piste de 16 pas, saisis la frappe au premier pas. Active **Menu → Jam → Pulse Tools**, reviens à la grille et sélectionne la piste avec le pad tout à droite. Maintiens **Shift** et tourne **Track Length** de trois crans à droite. Les frappes tombent sur 1, 5, 9 et 13. Un cran de **Filter** à droite les déplace sur 2, 6, 10 et 14. Tourne **Move** à gauche pour annuler.
+
+<p>
+<a href="screens/jam/nei.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/nei.png" width="33%" align="top" alt="Décision sur la piste précédente" title="Sur le pas 1 de MIDI 2, NEI attend que la dernière décision de jeu sur MIDI 1 soit positive. Décale la réponse pour entendre le dialogue entre les pistes."></a><a
+ href="screens/jam/line.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/line.png" width="33%" align="top" alt="Velocity and pitch cycles" title="Sur MIDI 1, Push 3 fait varier les accents et Rise 5 la hauteur. Avec Advance sur Grid, les silences comptent aussi dans ces deux cycles."></a><a
+ href="screens/jam/pulses.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/pulses.png" width="33%" align="top" alt="Four hits in preview" title="Pulses 4 annonce quatre frappes sur MIDI 1, routée vers le canal 1 du Jack. Sur la piste entière, règle leur nombre avec Shift + Track Length."></a>
+</p>
 
 ## Avant un essai
 
@@ -38,6 +48,11 @@ Consulte le [protocole Play+](docs/jam-j19-install.fr.md) et les [résultats des
 
 | Lot | English | Français |
 |---|---|---|
+| B2R | [Repeat and filter locks](docs/jam-b2r.en.md) | [Répétitions et filtre](docs/jam-b2r.fr.md) |
+| B2L | [P-Lock and Chance](docs/jam-b2l.en.md) | [P-Lock et Chance](docs/jam-b2l.fr.md) |
+| B02 | [Vary one track](docs/jam-b02.en.md) | [Varier une piste](docs/jam-b02.fr.md) |
+| B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) | [Une relance tous les quatre tours](docs/jam-b01.fr.md) |
+| A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) | [Commandes Jam, fins de notes et récupération des projets](docs/jam-a01.fr.md) |
 | J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) | [Anciens projets et message Settings unsaved](docs/jam-j44.fr.md) |
 | J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) | [Chevauchement de Step ARP et messages du Slicer](docs/jam-j42.fr.md) |
 | J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) | [Comparer les découpes de Beat sur Play+](docs/jam-j33.fr.md) |

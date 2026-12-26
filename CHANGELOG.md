@@ -6,6 +6,35 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - [Live controls and test sessions](docs/jam-ergonomie-live.fr.md) map the controls, conflicts and exit gestures across 21 development proposals. The individual notes in French distinguish existing features, experimental branches and hardware checks. [English roadmap](docs/jam-roadmap.en.md#priorities-by-lot)
 
+### B2R · Filter locks after Repeat
+
+- Keep the previous note’s Repeat filter ramp out of the locked filter send on bank two. The device mapping, the individual Chance decisions and live Randomize still apply. Set Filter CC to 0% in Randomize to hear the step without that override. The test compares received CC values and note ends on three emulated profiles.
+- Ordinary notes may still inherit a filter change. Hardware, timing and listening checks are outstanding.
+- [Filter walkthrough](docs/jam-b2r.en.md) · [Essai en français](docs/jam-b2r.fr.md) · [Measures and limitations](docs/jam-campagne.fr.md#b2r)
+
+### B2L · Locked steps and Vary feedback
+
+- Keep p3 in emulation. A failed Rnd Repeat action left the final cutoff CC at an unintended value on 6 of 15 locked visits in the comparison with B02.
+
+- Keep P-Lock steps silent during playback even with Rnd Note. Apply the cutoff action of each passing Chance pair on the second bank. Sample locks still use the stored value. Avoid Rnd Repeat for precise controller automation.
+- Identify Vary when Save writes no notes and Redo is no longer available. Flag a changed source, a missing second pitch or a multiple-track selection with a warning.
+- [Play a held note](docs/jam-b2l.en.md) · [Automatiser le filtre](docs/jam-b2l.fr.md) · [Test record](docs/jam-campagne.fr.md#b2l)
+
+### B02 · Vary and first-step counting (J58a and J14)
+
+- [Vary](docs/jam-b02.en.md) draws from the eligible pitches on one selected row. The amount is reversible. Save uses the last published preview. A stale selection clears the amount without changing the draw or writing to the grid.
+- A zero amount or an identical result leaves the draw available. A **No change** message refers to the notes. As with stock Randomize, even an empty Save can remove a previous Redo. Use Redo before pressing Save.
+- [Cycles](docs/jam-j14.en.md) counts each physical visit to step one, including silent steps and attacks suppressed by Live Rec. Repeat and direct keys do not count as additional visits. The manual Fill release message now reads **Fill released**, as automatic Fill may still be active.
+- No new project fields. Validation on physical boards and musical evaluation remain open.
+
+- Known limitation on B02. A P-Lock with Rnd Note in Action 1 can retrigger a note and send a controller twice. See the [reproduction and workaround](docs/jam-campagne.fr.md#verrous).
+
+### B01 · Auto Fill prototype (J57a)
+
+- [Auto Fill](docs/jam-b01.en.md) uses a sample or MIDI track as the reference for a Fill every fourth pass. The setting defaults to **Off** and resets when a project opens. The project format is unchanged. [Guide français](docs/jam-b01.fr.md)
+- **Fill held**, **No Fill** and **Hits Mirror** follow the schedule. Manual Fill can add a turnaround without resetting the count. During an **On Fill** or **Fill Follow** preview, the previewed track responds to manual Fill alone.
+- The prototype requires all 16 tracks to play forwards at 1/1 on their first variation. After a timing or pattern change, restore those settings and restart from a full stop. All 141 regression runs, nine additional step tests and 63 factory project openings passed in emulation. Hardware and listening tests are pending.
+
 ### A01 · Development build for wave A
 
 - [Jam controls](docs/jam-a01.en.md) group performance, pattern, variation and diagnostic settings. Editing Cycles or Line briefly shows the target, phase and last observed MIDI output. [Guide français](docs/jam-a01.fr.md)

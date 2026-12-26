@@ -621,7 +621,9 @@ static void draw_toast(void *w)
             ui_rect(UI_BLUE, 58, 126, 58 + (int)(val * 204u / 1000u), 132, 2);
         return;
     }
-    int err = ui_has_any(m, "rror\0ailed\0not \0Not \0No \0full\0an't\0"), undo = ui_has_any(m, "Undo\0Redo\0");
+    int err = ui_has_any(m, "rror\0ailed\0not \0Not \0No \0full\0an't\0"
+                           "Source changed\0Need two pitches\0Select one track\0");
+    int undo = ui_has_any(m, "Undo\0Redo\0");
     u32 c = err ? UI_RED : undo ? UI_LIGHT : UI_GREEN;
     /* low on the screen, just above the soft keys (user, 2026-11-21: not in the middle; no border around it) */
     int tw = ui_text_w(UI_S, m), wd = tw + 44, h = 28, y0 = UI_KEYS_Y - 6 - h;

@@ -26,6 +26,26 @@ Each slice owner runs Claude Fable at high effort twice through `crystal-global:
 - [ ] Capture the actual notes on both ports, then the Play+ synth. Include Step ARP, inversions, overlapping unisons, Echo alone, four occupied groups followed by a fifth, saturation and rapid Stop/Play. Record how each receiver handles identical notes.
 - [ ] Measure interrupt duration and entry latency independently, stack high-water marks, MIDI throughput and LED legibility under load. Keep listening notes separate from timing data.
 
+## B01 Auto Fill prototype
+
+Use the [B01 example](jam-b01.en.md) in a future hardware session on Play+ 1.3.0 and each Play 1.6.0 board. Record each result separately from A01. Compare against **Auto Fill → Off** on the same build.
+
+- [ ] Start on step 1 with all 16 tracks playing forwards at 1/1 on their first variation. Check the two snare hits for eight passes. Swap the reference between a 15-step sample track and a 16-step MIDI track. Include a silent first step, Repeat, opposite microtiming offsets and a 64-step reference.
+- [ ] Hold **Shift**, touch **Chance** without turning it and release Chance during the fourth pass. Check that the scheduled Fill finishes and the next one stays on time. Compare **Hits Mirror** with long notes on Jack and USB. Check releases after Stop.
+- [ ] Preview **On Fill**, then **Fill Follow**. Check that the previewed track follows only manual Fill while another track follows the schedule. Compare with continuous **Follow**.
+- [ ] Change the reference while playing. Check **Stop to arm**. Try a length or speed change on another track, Reverse, Rearrange, Live Rec, a queued variation, a pattern change and CC123 separately. Check manual fallback and a fresh count after restoring the settings and stopping. Compare rapid Stop/Play with a full stop.
+- [ ] Open a copy of a factory project after using Auto Fill. Verify **Off** and unchanged steps. Compare audio timing, stack and MIDI throughput with Auto Fill off and on under load. Record listening results separately.
+
+## B2R emulator checks
+
+Use a fresh boot for each run. Keep B2R on the computer. These are [emulator scenarios](jam-b2r.en.md) for all three profiles. A correct count alone can hide a wrong controller value.
+
+- [ ] Run [the Jack test](../cfw/tests/vdev_plock_repeat.py) with `--plain`, without flags and with `--fixed`. Check 24 locks per run with exact filter values, no new attacks, matching releases and unchanged steps. At lock entry require both filter ramps on their intended tracks with `--fixed`, at least one ramp on MIDI 6 with the default draw and none with `--plain`. Inspect ordinary notes separately.
+- [ ] Run [the port test](../cfw/tests/vdev_plock_ports.py) without flags and with `--six`. On Play+ repeat both with `--synth`. Expect one value of 53 on each silent step, on USB CC 74 or Synth 1 CC 105.
+- [ ] Try a winning and a losing Rnd Cutoff pair. Compare the output before and after the global Filter CC preview at 0% and 100%. Capture the selected track and destination, the modulation result and the actual controller value.
+- [ ] Run [the Vary return test](../cfw/tests/vdev_j58_return.py) alone, then separately with `--note`, `--home-active` and `--save-first`. Check the recalled steps as well as the message. A closed page can still own Save. Check Redo before pressing Save again. With `--history` expect a zero-dose Save to discard Redo on both Vary and the original type (`--stock`). Add `--control` to skip Save and require Redo to restore the previous edit.
+- [ ] Before hardware qualification, verify the Repeat field and shared Chance state under preemption, nested stack use, timing and physical port output. Compare the same pattern with and without ordinary notes under Repeat. Record any difference in the receiver’s sound.
+
 ## Basics
 
 - [ ] It updates, restarts and works as normal.

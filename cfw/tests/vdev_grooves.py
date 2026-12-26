@@ -36,7 +36,7 @@ def run(ppf, work):
     for c in range(1, 6):
         s.pad(0, c, hold_ms=40, after_ms=90)
     s.pad(0, 19, hold_ms=40, after_ms=240)
-    for distance, name, param in [(6, 'Beat Accent', 0), (5, 'Loose Timing', 20), (4, 'Scale Walk', 6)]:
+    for distance, name, param in [(7, 'Beat Accent', 0), (6, 'Loose Timing', 20), (5, 'Scale Walk', 6)]:
         s.touch(9)
         s.run_ms(320)
         s.tap(3, after_ms=200)
@@ -67,7 +67,7 @@ def run(ppf, work):
     choose = link_symbol(ppf, 'cfw_rnd_step')
     apply = link_symbol(ppf, 'cfw_rnd_apply')
     pv = vp.r32(d.sel + 0x5c)
-    for distance, name, param in [(6, 'Beat Accent', 0), (5, 'Loose Timing', 20), (4, 'Scale Walk', 6)]:
+    for distance, name, param in [(7, 'Beat Accent', 0), (6, 'Loose Timing', 20), (5, 'Scale Walk', 6)]:
         vp.call_fn(choose, rnd, 40)
         vp.call_fn(choose, rnd, -distance)
         original = read()
