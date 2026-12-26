@@ -1,15 +1,15 @@
 # Beat Slicer for Play and Play+
 
-[C23 results](jam-campagne.en.md#c23) · [Beat on Play RT and K66](jam-j35b.en.md) · [Play+ BeatRAM imports](jam-j34.en.md#two-seconds-of-stereo-on-play)
+[C24 results](jam-campagne.en.md#c24) · [Beat on Play RT and K66](jam-j35b.en.md) · [Play+ BeatRAM imports](jam-j34.en.md#two-seconds-of-stereo-on-play)
 
-**C23.** Use a short resident mono sample on original Play in emulation. Play+ can also analyse stereo. A fresh qualifying BeatRAM import can extend its range. The screenshots and historical B1 checks below describe the original Play+ prototype.
+**C24.** Use a short resident mono sample on original Play in emulation. Play+ can also analyse stereo. A fresh qualifying BeatRAM import can extend its range. The screenshots and historical B1 checks below describe the original Play+ prototype.
 
 ## Try it on the virtual Play+
 
 1. Load a short sample and give a sample track at least one trig. Beat analyses the sample of the first active trig. Play the track once so the voice is ready for pad audition.
 2. Open **Sample Start / End**. Hold Shift, press the upper left key for **ENGINE**, turn the encoder to **Slice**, release Shift and press Back to unlatch ENGINE.
 3. With **SLICES** selected, tap that key again. **BEAT PREVIEW** shows a temporary list. Turn the encoder or Sample Start knob for sensitivity 1–16. Higher levels retain quieter attacks. Shift and encoder zoom the waveform. The lit pads select and audition the proposed slices.
-4. **CANCEL** or **Back** discards the proposal. **APPLY** replaces the track's cut list, including any manual cuts, without an undo entry. It becomes available when the detector has a usable result and at least 500 ms have passed since opening. This protects against a quick double tap.
+4. **CANCEL** or **Back** discards the proposal. **APPLY** replaces the track's cut list, including any manual cuts. In Jam, use [Shift + Back in CUT](jam-j32.en.md) to restore the previous cuts before leaving or editing again. It becomes available when the detector has a usable result and at least 500 ms have passed since opening. This protects against a quick double tap.
 5. After APPLY the editor selects **CUT**. The next encoder movement fine-tunes one cut. Press **SLICES** to return to the count control, where turning the encoder creates equal divisions. As in FreePlay, manually moving a cut also updates existing trigs matching its old boundaries.
 6. APPLY leaves the sequencer untouched. Use **Shift + lower left key** for **PLACE**, choose the placement method and click the encoder to write steps. Back cancels the placement plan.
 

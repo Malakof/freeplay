@@ -13,7 +13,7 @@ To vary a bass line without copying steps, open **Menu → Jam → Cycles** and 
 
 Each track advances when it reaches its first step, even a rest. Tracks of 15 and 16 steps drift apart naturally. Stop, pattern and target changes reset the phase. With random playback, every visit to the first step counts. **Off** at startup. Settings last for the session and leave steps intact. CC modulation is outside this version.
 
-**[B02 trial](jam-b02.en.md).** Each visit to step one counts once, even if Live Rec suppresses the programmed hit. Repeat keeps the group’s style. A live key does not advance the count. A mode that revisits step one can change styles several times before the end of the track. This test covers gates and velocities. The degree styles proposed in J52 are still under study.
+**[B02 trial](jam-b02.en.md).** Each visit to step one counts once, even if Live Rec suppresses the programmed hit. Repeat keeps the group’s style. A live key does not advance the count. A mode that revisits step one can change styles several times before the end of the track. This test covers gates and velocities. For the degree styles added in C02, see [Cycles by degree](jam-j52.en.md).
 
 **J14 limitation in A01 and B01.** Repeat on the first step advances Cycles on every repeat. Gate or velocity can change within the group. To keep one style per pass, put Repeat on a different step. B01 counts automatic Fill separately. [Measurements](jam-campagne.en.md#sortie-de-la-vague-a).
 

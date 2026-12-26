@@ -141,7 +141,7 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-
   .hero .copy, .group, .features > h2 { max-width: 600px; margin-left: auto; margin-right: auto; }
   h1 { font-size: 52px; }
   .hero h1 + p, .install .intro p { font-size: 16.5px; }
-  .features { padding: 2vh var(--pad) 40vh; }
+  .features { padding: calc(38svh + 74px) var(--pad) 40vh; }
   .group + .group { margin-top: 9vh; }
   .facts h3 { font-size: 17px; }
   .facts p { font-size: 15px; }
@@ -168,7 +168,7 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-
 .phrase output { display: block; font: 12px/1.5 var(--mono); margin-top: 10px; }
 .hero .btns { margin-top: 22px; }
 .hero .meta { margin-top: 18px; }
-#controls { position: relative; background: var(--bg); padding: 92px var(--pad) 80px; border-top: 1px solid var(--line); }
+#controls { position: relative; z-index: 3; background: var(--bg); padding: 92px var(--pad) 80px; border-top: 1px solid var(--line); }
 .selector { display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1px solid var(--line); margin: 24px 0 38px; }
 .selector a { font-size: 16px; text-decoration: none; padding: 13px 0; color: var(--dim); border-bottom: 3px solid transparent; }
 .selector a[aria-current], .selector a:hover { color: var(--track); border-color: currentColor; }
@@ -202,3 +202,19 @@ footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-
   .pads i { font-size: 10px; }
   .choices button { font-size: 12px; }
 }
+.catalog-intro { max-width: 62ch; color: #bcbbb6; margin: 18px 0 24px; }
+.catalog-intro a { color: var(--ink); text-underline-offset: 4px; }
+.lookup:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.lookup input { background: var(--hi); border: 1px solid #676763; border-radius: 6px; font: inherit;
+  color: var(--ink); padding: 11px 14px; width: min(100%, 380px); min-width: 0; }
+.lookup input::placeholder { color: #bcbbb6; }
+.lookup output { color: #bcbbb6; font: 14px var(--mono); }
+@media (min-width: 861px) {
+  .monitor { position: sticky; top: 100px; }
+  .features { scroll-margin-top: 64px; }
+}
+.monitor p, .tour-intro { color: #bcbbb6; max-width: var(--col); margin-bottom: 20px; }
+@media (max-width: 860px) {
+  .tour-intro { max-width: 600px; margin-inline: auto; }
+}
+.bank dt small { display: inline-block; font: 12px var(--mono); color: var(--track); margin-left: .5em; }

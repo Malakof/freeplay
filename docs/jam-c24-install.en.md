@@ -28,7 +28,7 @@ With the unit off, insert the test card. Power the Play+ from its adapter and op
 
 If progress appears stuck, keep power connected and leave the card in place. Photograph the display, note the elapsed time and contact Polyend support before interrupting the update. No safe timeout has been verified for this trial.
 
-After boot, photograph **Settings → Firmware**. Expect **FreePlay Jam C24** and **1.3.0**. The full version is `1.3.0-FreePlay1.0.2-C24`. The build number alone does not identify this revision. If the label differs or the unit is unstable, stop testing.
+After boot, open **Settings → Firmware**. Highlight the second row without pressing it and photograph the screen. Expect **FreePlay Jam C24** and **1.3.0**. The full version is `1.3.0-FreePlay1.0.2-C24`. The build number alone does not identify this revision. If the label differs or the unit is unstable, stop testing.
 
 ## First five minutes
 

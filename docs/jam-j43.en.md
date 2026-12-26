@@ -2,7 +2,9 @@
 
 [Guide](../README.md) · [Roadmap](jam-roadmap.en.md) · [Measurements](jam-campagne.en.md#j43)
 
-**Display prototype.** In **Menu → Settings → Firmware**, turn the encoder one step to select the second row. The name, work item and base firmware version fit on a single line. Play+ shows **FreePlay Jam J43  1.3.0**. Both original Play models show **FreePlay Jam J43  1.6.0**.
+**C24.** Check [the current firmware label](TESTING.md#first-session-on-play) before testing. The images below record earlier builds.
+
+**J43 display prototype.** In **Menu → Settings → Firmware**, turn the encoder one step to select the second row. The name, work item and base firmware version fit on a single line. Play+ shows **FreePlay Jam J43  1.3.0**. Both original Play models show **FreePlay Jam J43  1.6.0**.
 
 [![Virtual Play+ · FreePlay Jam and the base version](https://cdn.jsdelivr.net/gh/Malakof/freeplay@e58274f9c8f5ecbcabb539ad7502f9b96c56ba00/screens/jam/j43-firmware.png)](../screens/jam/j43-firmware.png)
 

@@ -6,8 +6,8 @@
 <title>FreePlay Jam · Live sequencing for Polyend Play and Play+</title>
 <meta name="description" content="Explore FreePlay Jam for Polyend Play and Play+. Try a 16-step Fill, discover live variations, MIDI effects and sample tools, and prepare the first Play+ test.">
 <meta name="theme-color" content="#1d1d1c">
-<meta property="og:title" content="FreePlay Jam · C23">
-<meta property="og:description" content="One kick, five hits and a whole pattern to explore. Try the controls and see 238 emulator screenshots.">
+<meta property="og:title" content="FreePlay Jam · C24">
+<meta property="og:description" content="One kick, five hits and a whole pattern to explore. Try the controls and see 240 emulator screenshots.">
 <meta property="og:image" content="https://malakof.github.io/freeplay/site/img/poster.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="site/img/icon.svg" type="image/svg+xml">
@@ -18,9 +18,9 @@
 <body>
 <nav class="nav">
   <a class="logo" href="#top"><i><b style="background:var(--t1)"></b><b style="background:var(--t2)"></b><b style="background:var(--t4)"></b><b style="background:var(--t8)"></b></i>FreePlay Jam</a>
-  <a class="hide-sm" href="#controls">Jam controls</a>
+  <a class="hide-sm" href="#controls">Jam features</a>
   <a class="hide-sm" href="#features">Instrument tour</a>
-  <a class="hide-sm" href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/screenshots.md">Screenshots</a>
+  <a class="hide-sm" href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/screenshots.md">Screenshots</a>
   <a class="hide-sm" href="https://github.com/Malakof/freeplay">GitHub</a>
   <a class="btn" href="#install">Play+ Test 1</a>
 </nav>
@@ -34,7 +34,7 @@
   </div>
   <header class="hero" data-act="hero">
     <div class="copy">
-      <div class="kick">FreePlay Jam &nbsp; / &nbsp; C23 &nbsp; / &nbsp; Play &amp; Play+</div>
+      <div class="kick">FreePlay Jam &nbsp; / &nbsp; C24 &nbsp; / &nbsp; Play &amp; Play+</div>
       <h1>One kick.<br>Five <em>hits.</em></h1>
       <p>Try a temporary Fill on a 16-step pattern. Choose Written to bring back the original kick.</p>
       <div class="phrase" hidden>
@@ -46,19 +46,192 @@
         </div>
         <output aria-live="polite">Step 1 · Written kick</output>
       </div>
-      <div class="btns"><a class="btn" href="#controls">Explore the controls ↓</a><a class="btn ghost" href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/screenshots.md">238 screens</a></div>
+      <div class="btns"><a class="btn" href="#controls">What’s new in Jam ↓</a><a class="btn ghost" href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/screenshots.md">240 screens</a></div>
       <p class="meta">Unofficial firmware · Tested in emulation<br>First Play+ hardware trial · Recovery unverified</p>
     </div>
   </header>
 
+  <section id="controls" aria-labelledby="control-title">
+    <div class="kick">FreePlay → Jam &nbsp; / &nbsp; C24</div>
+    <h2 id="control-title">What’s new in Jam?</h2>
+    <p class="catalog-intro">Start with a beat, vary a phrase or give a held step a new slice. Explore the changes since FreePlay 1.0.2 or <a href="#features">tour the instrument</a>.</p>
+    <div class="lookup" hidden>
+      <input type="search" aria-label="Search all Jam features" placeholder="Search all groups, e.g. Fill" autocomplete="off">
+      <output aria-live="polite"></output>
+    </div>
+    <nav class="selector" aria-label="Choose a group of controls">
+      <a href="#bank-0" style="--track:var(--t1)">Rhythm</a>
+      <a href="#bank-1" style="--track:var(--t2)">Variations</a>
+      <a href="#bank-2" style="--track:var(--t3)">Melody</a>
+      <a href="#bank-3" style="--track:var(--t4)">Samples</a>
+      <a href="#bank-4" style="--track:var(--t5)">Sound</a>
+      <a href="#bank-5" style="--track:var(--t6)">MIDI</a>
+      <a href="#bank-6" style="--track:var(--t7)">Setup</a>
+      <a href="#bank-7" style="--track:var(--t8)">Randomize</a>
+      <a id="all" href="#all" style="--track:var(--ink)" hidden>All</a>
+    </nav>
+    <article class="bank" id="bank-0" style="--track:var(--t1)">
+      <div class="monitor"><h3>Build a break</h3>
+        <a href="screens/jam/j75-held.png"><img loading="lazy" src="screens/jam/j75-held.png" width="640" height="480" alt="Temporary Fill on a Sample track"></a>
+      </div>
+      <dl>
+        <dt data-lots="J63 J75"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j63.en.md">Mutate &amp; Groove XY</a></dt><dd>Move one hit with a seed or blend four grooves at nine positions. Fill Mutate and Fill XY keep the change temporary.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j16.en.md">Manual Fill &amp; conditions</a></dt><dd>Release every pad, hold Shift and touch Chance without turning. Lift your finger to return. Gate a step on Fill or its neighbour.</dd>
+        <dt data-lots="J57"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-b01.en.md">Auto Fill</a></dt><dd>Choose a reference row to bring the fill back every fourth pass.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j18.en.md">Pulses &amp; Rotate</a></dt><dd>Enable Pulse Tools and select one whole row. Turn Shift + Track Length to spread hits evenly, then Shift + Filter to rotate them through the free positions.</dd>
+        <dt data-lots="J20"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j20.en.md">On Fill</a></dt><dd>Keep the pulse draft for a fill. Use the physical Fill key for the editor. Shift + Fill deletes steps.</dd>
+        <dt data-lots="J22"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j22.en.md">Follow &amp; Repeat</a></dt><dd>Follow draws each new hit from the latest playable, unpinned source up to that position, falling back to the first such note. Use Fill Follow to hear it only during a fill.</dd>
+        <dt data-lots="J61 J62"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j61.en.md">Avoid</a> &amp; <a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j62.en.md">Stack</a></dt><dd>Give the kick space in a bass line. Stack hits by priority and protect rests with pins.</dd>
+        <dt data-lots="J67"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j67.en.md">Energy</a></dt><dd>Let rows enter one by one in both banks. Keep mute and solo choices intact.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j16.en.md">Neighbour conditions</a></dt><dd>Put a kick at 50% Chance on row one and a snare one step later on row two. Hold the snare step and turn Shift + Chance to NEI to follow the kick’s last decision or Not NEI to answer a miss.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j18.en.md">Pulse pins</a></dt><dd>With Pulse Tools on, select a whole row and turn Shift + Sample Attack to move the white cursor. Turn Shift + Repeat right to pin the original hit or rest, left to free it.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j18.en.md">Copy a pulse draft</a></dt><dd>Stop and turn Shift + Move right to prepare the copy, then choose an empty variation of equal length on the same row and close the view. Turn Shift + Move right again to arm it and Shift + Repeat right to confirm.</dd>
+      </dl>
+    </article>
+    <article class="bank" id="bank-1" style="--track:var(--t2)">
+      <div class="monitor"><h3>Keep the take you like</h3>
+        <a href="screens/jam/j60-run.png"><img loading="lazy" src="screens/jam/j60-run.png" width="640" height="480" alt="Vary Run in the emulator"></a>
+      </div>
+      <dl>
+        <dt data-lots="J79"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j79.en.md">Previous &amp; A/B</a></dt><dd>At 100% Vary, turn Type one extra click clockwise to hear Vary B. Hold the upper left key and turn the main encoder clockwise at full amount to return to Vary A.</dd>
+        <dt data-lots="J60"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j60.en.md">Vary Run</a></dt><dd>At full amount, hold the lower then upper left key and turn the encoder one click right to reroll every four loops. Save freezes a draw and a second press applies it.</dd>
+        <dt data-lots="J64"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j64-links.en.md">Vary Links</a></dt><dd>At zero amount, enable Menu → Jam → Vary Links to rearrange a single-note line while preserving the original first and last pitches and every pair of successive pitches.</dd>
+        <dt data-lots="J56"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j56.en.md">Chain</a></dt><dd>With playback stopped and Auto Fill off, visit two populated variations on one row and leave the row open. Choose V1 V2 ×4 to spend four passes on each variation.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j56-cancel.en.md">Cancel a queued variation</a></dt><dd>While the old loop still plays, release the other pads and tap the current variation for less than 280 ms. Release before the row wraps to stay on that variation.</dd>
+        <dt data-lots="J70"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j70.en.md">Weighted Chain</a></dt><dd>Give one variation three chances in four on each draw. Repeats are possible.</dd>
+        <dt data-lots="J71"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j71.en.md">Randomize one field</a> <small>Existing control</small></dt><dd>Change the selected parameter while keeping the other steps in place.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j14.en.md">Cycles</a></dt><dd>In Menu → Jam → Cycles, target one MIDI row or all eight. Try Base, Short, Base, Long Loud to double the gate and add an accent on every fourth pass.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j80.en.md">Walk, Mirror &amp; silent steps</a> <small>FreePlay 1.0.3–4 → C24</small></dt><dd>Melodic Walk and Mirror now skip empty notes and controller-only steps. Octave Jump keeps exact octaves. A rounded 0% leaves the preview untouched.</dd>
+      </dl>
+    </article>
+    <article class="bank" id="bank-2" style="--track:var(--t3)">
+      <div class="monitor"><h3>Make two lines interact</h3>
+        <a href="screens/jam/j66-contra.png"><img loading="lazy" src="screens/jam/j66-contra.png" width="640" height="480" alt="Contra Above on MIDI 2"></a>
+      </div>
+      <dl>
+        <dt data-lots="J72"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j17.en.md">Line, Groove &amp; Phrase</a></dt><dd>In Menu → Jam, target MIDI 1 with Line and set Advance to Hits. Combine Push 3 with Rise 5 to make the three accents and five pitches meet again every fifteen attacks.</dd>
+        <dt data-lots="J59 J74"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j59.en.md">Déjà Vu &amp; XY 4×4</a></dt><dd>Cycle five or seven hits over a sixteen-step loop, or move through sixteen pitch offsets.</dd>
+        <dt data-lots="J66"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j66.en.md">Same Above &amp; Contra Above</a></dt><dd>Use a monophonic external MIDI lead and a separate channel for the answer. Follow its motion or move against it.</dd>
+        <dt data-lots="J77"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j77.en.md">LFO4 Shape</a></dt><dd>Use eight or sixteen positions from the fourth modulation LFO to shape a phrase.</dd>
+        <dt data-lots="J52"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j52.en.md">Cycles by degree</a></dt><dd>Vary scale degrees over repeated passes.</dd>
+        <dt data-lots="J21"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j21.en.md">Hits Mirror</a></dt><dd>Choose Hits Mirror and hold a fill to make rising pitches fall and accented hits soften. Each change uses the written pitch as its reference.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j15.en.md">Chords &amp; Strum</a></dt><dd>Hold a MIDI chord step and turn Shift + Chord to lift the lowest note an octave or drop the highest one. Choose Inv Up Strum or Inv Down Strum to stagger the new voicing.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j2.en.md">Converge, Diverge &amp; Pinky</a></dt><dd>Touch Repeat on a MIDI row and press Shift with the upper left key to open ARP. Converge works inward, Diverge spreads outward and Pinky returns to the highest note every other step.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j2.en.md">Half-note ARP</a></dt><dd>Set the MIDI channel’s ARP rate to 1/2 and hold a chord for a slow pattern with one note every two beats.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j9.en.md">Step ARP</a></dt><dd>Hold one MIDI chord step and turn Shift + Chord to give it its own arpeggio. Try Up 1/16 on one step and a triplet or two-octave pattern on the next.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j13.en.md">ARP Latch</a></dt><dd>Enable ARP and Menu → Jam → ARP Latch, then return to the plain grid and tap View twice for the isometric keyboard. Hold up to eight notes and lift your hands to keep them playing until the next chord.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j17.en.md">Grid &amp; Hits</a></dt><dd>Set Advance to Grid to align the phrase with written steps, including rests. Choose Hits to advance only on attacks and carry the phrase across loop boundaries.</dd>
+      </dl>
+    </article>
+    <article class="bank" id="bank-3" style="--track:var(--t4)">
+      <div class="monitor"><h3>Cut, audition and rearrange</h3>
+        <a href="screens/jam/c24-held.png"><img loading="lazy" src="screens/jam/c24-held.png" width="640" height="480" alt="Changing one held step in the Play+ slice editor"></a>
+      </div>
+      <dl>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-roadmap.en.md#upstream-changes">Held-step slicing</a> <small>FreePlay 1.0.3–4 → C24</small></dt><dd>In Start / End on a Slice track, hold a step and turn the encoder or tap a slice pad. Release, return Home and undo to compare.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j34.en.md">Long sample paths</a> <small>FreePlay 1.0.3–4 → C24</small></dt><dd>Stream samples from deeper folders. Play+ reserves extra space for path names. Keep a copy of the project before moving files.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-roadmap.en.md#upstream-changes">Stereo waveform &amp; meter · Play+</a> <small>FreePlay 1.0.3–4 → C24</small></dt><dd>Open a sample with audio only on the right. Both the waveform and the level meter now include that channel.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-roadmap.en.md#upstream-changes">Sample Pack preview</a> <small>FreePlay 1.0.3–4 → C24</small></dt><dd>Load Sample Pack skips loose WAVs at the top level, so you can keep individual samples next to your pack folders.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/beat-slicer.md">Beat preview · Play+</a></dt><dd>In Slice mode, tap SLICES again to detect up to 32 attacks in a short resident mono or stereo sample. Adjust sensitivity and audition the cuts before you apply them.</dd>
+        <dt data-lots="J35"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j35b.en.md">Beat on Play</a></dt><dd>Detect attacks in a short resident mono sample on RT and K66.</dd>
+        <dt data-lots="J34"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j34.en.md">BeatRAM · Play+</a></dt><dd>Stop and import a stereo WAV with the BeatRAM_ prefix. The latest eligible import can use fewer than 131,072 frames.</dd>
+        <dt data-lots="J33"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j33.en.md">Beat thresholds</a></dt><dd>In Beat Preview, turn Sample Start to jump to the next distinct cut layout. Use the encoder to inspect all sixteen thresholds.</dd>
+        <dt data-lots="J31"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j31.en.md">Pad audition</a></dt><dd>Check slices from a fully resident sample before pressing Play.</dd>
+        <dt data-lots="J32"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j32.en.md">Cut recovery</a></dt><dd>In CUT or SLICES, release the pads and press Shift + Back to restore the previous linked boundary edit before moving to PLACE.</dd>
+        <dt data-lots="J25"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j25.en.md">Slice Shuffle</a></dt><dd>Move slices between existing hits without rewriting their timing.</dd>
+        <dt data-lots="J65"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j65.en.md">Slicer pins</a></dt><dd>In PLACE Shuffle, hold the lower left key for Original and tap a hit. Every occurrence of its slice stays in place while you shuffle the others.</dd>
+        <dt data-lots="J26"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j26.en.md">Fixed Sample</a></dt><dd>Select a Sample row, touch Sample and press Shift with the upper left FIXED key. Turn the encoder to replace the most common sample while keeping the exceptions.</dd>
+        <dt data-lots="J37"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j36.en.md#j37--resident-sample-boundaries">Short loops</a></dt><dd>Repeat a short forward region on a One Shot row.</dd>
+      </dl>
+    </article>
+    <article class="bank" id="bank-4" style="--track:var(--t5)">
+      <div class="monitor"><h3>Move a sound by hand</h3>
+        <a href="screens/jam/j68-wander.png"><img loading="lazy" src="screens/jam/j68-wander.png" width="640" height="480" alt="Wander applied to Attack and Decay"></a>
+      </div>
+      <dl>
+        <dt data-lots="J55"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j55.en.md">Matrix HAND</a></dt><dd>Map a spare LFO at zero depth to a Sample parameter such as Attack. In Matrix, hold Shift and press the upper left key, release both and turn the encoder to preview the change.</dd>
+        <dt data-lots="J68"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j45.en.md#j68--wander-and-home">Wander Home</a></dt><dd>Move Attack and Decay, then return to the base over one to eight bars.</dd>
+        <dt data-lots="J23"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j23.en.md">Unipolar LFO</a></dt><dd>Set POL to Uni for one-sided modulation. Hold MAP and turn Filter to a negative amount to close the filter as the wave rises.</dd>
+        <dt data-lots="J27"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j27.en.md">TRG</a></dt><dd>Select a Sample track, open RETRG in the LFO editor and Shift-click the encoder. Each hit restarts the wave for that track while other rows keep running.</dd>
+        <dt data-lots="J54"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j45.en.md#j54--half-depth-on-one-step">TRG Half</a></dt><dd>Use half the normal depth on a selected Sample step.</dd>
+        <dt data-lots="J78"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j78.en.md">Compare A-B · Play+</a></dt><dd>Draw a Subtle, Medium or Wild patch in Synths → Randomize. Stop playback, release the keys and choose Compare A-B to switch between the original patch and the latest draw.</dd>
+        <dt data-lots="J30"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j78.en.md#j30--a-single-destination">LFO1 Filter Locks · Play+</a></dt><dd>Move VAP Synth 1 cutoff locks on CC105 for one run. Stop restores the base.</dd>
+      </dl>
+    </article>
+    <article class="bank" id="bank-5" style="--track:var(--t6)">
+      <div class="monitor"><h3>Play a reply</h3>
+        <a href="screens/jam/j38-queued.png"><img loading="lazy" src="screens/jam/j38-queued.png" width="640" height="480" alt="A CC message queued on Jack channel 1"></a>
+      </div>
+      <dl>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j10.en.md">Loop &amp; Reverse</a></dt><dd>In Creative Perform, hold the top pad in column 15 for the last beat or column 16 for reverse. Move down the eight rows for shorter fragments and release the latest pad to resume.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j8.en.md">Motion</a></dt><dd>Let an external MIDI row play a note, then hold the second pad down in Perform column 13 for a CC74 sweep at 1/8. Release to restore the last outgoing value or its fallback.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j29-stop.en.md">Restore a filter sweep</a></dt><dd>Send a known CC74 value before the sweep. Stop with Play, then release the pad to return to the last known setting on each output.</dd>
+        <dt data-lots="J28"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j28.en.md">Gate</a></dt><dd>Select one MIDI row in Creative Perform and hold the lower left key to halve upcoming sequencer note lengths. Turn the encoder left for longer gates or right for shorter ones, then release.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-gestures.en.md">Note Length selection</a></dt><dd>Touch Volume and press the lower left key once. Check the target before turning. A quick second press with Shift can reset notes to 60 ticks. A wrong Length gesture can also clear the row.</dd>
+        <dt data-lots="J42"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j42.en.md">Release after Stop</a></dt><dd>Stop a long MIDI step and play a lower note through an octave echo or arpeggio. Jam defers a stale release that would cut the new upper note short on the same route.</dd>
+        <dt data-lots="J38"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j38.en.md">Send CC</a></dt><dd>In CC Mapping, select a channel and choose Send CC to queue one controller from CC80–83 or CC102–105 for a known Jack or USB destination.</dd>
+        <dt data-lots="J73"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j73.en.md">Key Reply</a></dt><dd>With transport stopped, leave a quarter-second gap after the last isometric key to hear it again.</dd>
+        <dt data-lots="J76"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j76.en.md">Accent Reply</a></dt><dd>Reserve channel 16 on the same Jack or USB port and enable Accent Reply in Jam. Hold the top pad in Creative Perform column 12 for a softer octave answer to sequencer notes at velocity 96 or above.</dd>
+        <dt data-lots="J49"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j49.en.md">USB Grid</a></dt><dd>Reserve USB channel 16, disable both Reply modes and play one USB note on another channel before stopping. Arm USB Grid in Jam and tap Perform to send 128 pads and 15 knobs to a dedicated receiver, then tap again to exit.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j3.en.md">Oct PingPong &amp; Swell</a></dt><dd>Touch Repeat on a MIDI row and press Shift with the lower left key to open Echo. Click to load Oct PingPong for alternating octaves or Swell for repeats that grow louder.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j7.en.md">Momentary MIDI echo</a></dt><dd>Select a MIDI row and enter Creative Perform during playback. Hold a Delay pad in column 11 or 12 for timed or transposed repeats and release it to leave the effect.</dd>
+        <dt data-lots="J39"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j39.en.md">Loop priority</a></dt><dd>Select the MIDI rows before a busy beat to give their attacks priority when the shared history reaches 32 notes. Hold a Loop pad to replay them.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j38.en.md">Preview CC</a></dt><dd>Open MIDI → CC Mapping, select a channel and choose Preview CC. Compare the current mapping with a preset while keeping all eight assignments intact.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j38-save.en.md">Save a CC preset</a></dt><dd>Save the eight assignments for a Jack or USB channel in User 1–8. These slots are shared across projects. An occupied slot is replaced immediately.</dd>
+      </dl>
+    </article>
+    <article class="bank" id="bank-6" style="--track:var(--t7)">
+      <div class="monitor"><h3>Make the panel yours</h3>
+        <a href="screens/jam/c24-version.png"><img loading="lazy" src="screens/jam/c24-version.png" width="640" height="480" alt="Version label on the virtual Play+"></a>
+      </div>
+      <dl>
+        <dt data-lots="J43"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j43.en.md">Jam menu</a></dt><dd>Change Line or Cycles and read the row, phase and last known output together. M1 Turn 2 Jack 3 means MIDI track one on its second pass, last seen on Jack channel three.</dd>
+        <dt data-lots="J24"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j24.en.md">LED palettes</a></dt><dd>Choose a pad palette that makes the active steps easier to see.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-audio-cpu.en.md">Audio CPU</a></dt><dd>Watch for peaks, overruns and missed repeats. Hardware measurements are still pending.</dd>
+        <dt data-lots="J44"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j44.en.md">Older projects</a></dt><dd>Open a factory copy with neutral defaults for missing settings. Keep both project and workspace backups. New saves can need Jam.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j6.en.md">Keep Selection</a></dt><dd>Use the rightmost pads to select whole tracks in the visible bank, then press Perform. Add another row and press Perform again to bring the group back to the grid.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j6.en.md">Track activity lights</a></dt><dd>Watch the first column beside the sixteen steps for green Sample and pink MIDI flashes. They show active steps even on muted tracks or when Chance skips a hit.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j11.en.md">Creative &amp; Classic</a></dt><dd>Release the pads and set Menu → Jam → Perform FX to Creative for MIDI Echo, Motion and Loop. Choose Classic to restore the original effects on those pad groups.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j43.en.md">Firmware identity</a></dt><dd>Open Menu → Settings → Firmware and highlight the second row to read the Jam revision and base version without starting an update.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-roadmap.en.md#upstream-changes">Display &amp; keys under load</a> <small>FreePlay 1.0.3–4 → C24</small></dt><dd>C24 gives a waiting frame priority after 50 ms and checks the controls again during slow passes. Physical response still needs testing.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j44.en.md#what-happens-at-restart">Project recovery</a></dt><dd>If you see Project chosen, keep both copies. Compare the project with its workspace before you save again.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-roadmap.en.md#remaining-work">Open studies</a></dt><dd>See the twelve open studies, including granular audio, expanded LFOs and USB routing.</dd>
+      </dl>
+    </article>
+    <article class="bank" id="bank-7" style="--track:var(--t8)">
+      <div class="monitor"><h3>14 more ways to randomize</h3>
+        <p>Loop Gate, Loop Velocity and Note Length need a MIDI row. Start Scatter in the original set needs a Sample row.</p>
+        <a href="screens/jam/scatter-steps-preview.png"><img loading="lazy" src="screens/jam/scatter-steps-preview.png" width="640" height="480" alt="Scatter Steps preview on a row of hits"></a>
+      </div>
+      <dl>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j3.en.md">Thin Out</a></dt><dd>Turn up Thin Out in Randomize to drop hits from a Sample or MIDI row. Stay below 75% to protect the first step of each group of four.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j4.en.md">Swap Steps</a></dt><dd>Select a whole row and choose Swap Steps in Randomize to exchange occupied steps. Keep the rhythm intact while pitches and step settings trade places.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j4.en.md">Scatter Steps</a></dt><dd>Reselect the whole row so the rests join the draw. Try Scatter Steps at 100% on eight odd steps in a sixteen-step loop to move the hits to the even steps.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j12.en.md">Loop Gate</a></dt><dd>Set Menu → Jam → Random Steps to five and choose Loop Gate in Randomize. Five duration offsets repeat across the MIDI grid, counting rests and restarting at step one.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j12.en.md">Loop Velocity</a></dt><dd>Choose Loop Velocity in Randomize to repeat accents of up to ±48 velocity units. Set Vel Pattern to any letter from A to P to recall a contour independently of Gate Pattern.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j5.en.md">Beat Accent</a></dt><dd>Select a Sample or MIDI row and raise Beat Accent in Randomize. Hits on steps 1, 5, 9 and 13 stand out, with occasional extra accents between beats.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j5.en.md">Loose Timing</a></dt><dd>Try 50% in Randomize to shift about half the notes early or late by one to four Micromove units. Velocities stay put.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j5.en.md">Scale Walk</a></dt><dd>Choose Scale Walk in Randomize to keep the first note as an anchor. Later notes hold or move by one or two scale degrees within seven semitones of the starting pitch.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j4.en.md">In Scale+</a></dt><dd>Turn off Scale Filter and raise In Scale+ above 50% in Randomize to let chromatic notes slip into the line. Return to zero to hear the original.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j2.en.md">In Scale</a></dt><dd>Select a Sample or MIDI row and turn up In Scale in Randomize. Each affected pitch moves within an octave of its starting note using that track’s root and scale.</dd>
+        <dt data-lots="J80"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j80.en.md">Invert</a></dt><dd>Turn intervals upside down while keeping a reference pitch.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j2.en.md">Note Length</a></dt><dd>Choose Note Length in Randomize on a MIDI row to vary gate time while keeping drum pitches in place. At 100% the adjustment ranges from one step shorter to eight steps longer.</dd>
+        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-j1.en.md">Call &amp; Response</a></dt><dd>Reselect a Sample or MIDI row with eight notes and set Call &amp; Response to 100% in Randomize. The last four notes echo the first four pitches with a one- or two-degree twist on the final note.</dd>
+        <dt data-lots="J58"><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-c0r.en.md">Vary</a></dt><dd>Preview a draw on a track. Save writes it and Back cancels it. From Home, Save stores a session.</dd>
+      </dl>
+    </article>
+    <div class="btns"><a class="btn ghost" href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/screenshots.md">All 240 screens ↗</a><a class="btn ghost" href="https://github.com/Malakof/freeplay#jam-guides">Full manual ↗</a></div>
+  </section>
+
   <section class="features" id="features">
-    <h2>Tour the instrument</h2>
+    <h2>Inside FreePlay</h2>
+    <p class="tour-intro">Explore the FreePlay controls that Jam builds on. The catalogue above marks fixes from FreePlay 1.0.3 and 1.0.4.</p>
     <article class="group" data-act="slicer" style="--c:var(--t1)">
       <div class="kick">Slicing</div>
       <ul class="facts">
-      <li><h3>Sample slicer</h3><p>Set 2 to 64 even slices or move cuts by hand. Beat finds up to 32 slices. Use short resident mono samples on Play, or try a stereo BeatRAM import on Play+. Audition resident slices before starting playback.</p></li>
+      <li><h3>Sample slicer</h3><p>Set 2 to 64 even slices or move cuts by hand. Jam adds Beat, which finds up to 32 slices. Use short resident mono samples on Play, or try a stereo BeatRAM import on Play+. Audition resident slices before starting playback.</p></li>
       <li><h3>Place slices on the pattern</h3><p>Pick one of three ways to lay them out:</p><p class="tags"><i>On my trigs</i><i>Like the sample</i><i>One per step</i></p></li>
-      <li><h3>Two engines: One Shot and Slice</h3><p>Switch between them with Shift + top key on the Start/End page. Try a short forward loop on a One Shot track.</p></li>
+      <li><h3>Two engines: One Shot and Slice</h3><p>Switch between them with Shift + top key on the Start/End page. Jam also lets you set a short forward loop on a One Shot track.</p></li>
       </ul>
     </article>
     <article class="group" data-act="mod" style="--c:var(--t3)">
@@ -79,8 +252,8 @@
       <ul class="facts">
       <li><h3>Three chance pairs per trig</h3><p>Each chance and action pair works on its own, so things can get really wild.</p></li>
       <li><h3>New melodic Fill types</h3><p class="tags"><i>Scale Run</i><i>Harmonize</i><i>Bassline</i><i>Melodic Walk</i></p></li>
-      <li><h3>Some Randomize choices</h3><p class="tags"><i>Melodic Walk</i><i>Octave Jump</i><i>Mirror</i><i>Humanize</i><i>Accent</i><i>Ratchet</i><i>Chance Dice</i><i>Action Dice</i><i>Start Scatter</i></p></li>
-      <li><h3>Isometric keyboard</h3><p>Deluge-style, and just a short press of View away.</p></li>
+      <li><h3>Nine FreePlay Randomize modes</h3><p class="tags" data-original-modes><i>Melodic Walk</i><i>Octave Jump</i><i>Mirror</i><i>Humanize</i><i>Accent</i><i>Ratchet</i><i>Chance Dice</i><i>Action Dice</i><i>Start Scatter</i></p><p><a href="#bank-7">Explore 14 more in Jam ↑</a></p></li>
+      <li><h3>Isometric keyboard</h3><p>From the plain grid, tap View twice. The first tap opens the small keyboard.</p></li>
       </ul>
     </article>
     <article class="group" data-act="knobs" style="--c:var(--t4)">
@@ -133,144 +306,27 @@
   </section>
 </div>
 
-  <section id="controls" aria-labelledby="control-title">
-    <div class="kick">Jam controls &nbsp; / &nbsp; C23</div>
-    <h2 id="control-title">What do you want to play?</h2>
-    <nav class="selector" aria-label="Choose a group of controls">
-      <a href="#bank-0" style="--track:var(--t1)">Rhythm</a>
-      <a href="#bank-1" style="--track:var(--t2)">Variations</a>
-      <a href="#bank-2" style="--track:var(--t3)">Melody</a>
-      <a href="#bank-3" style="--track:var(--t4)">Samples</a>
-      <a href="#bank-4" style="--track:var(--t5)">Sound</a>
-      <a href="#bank-5" style="--track:var(--t6)">MIDI</a>
-      <a href="#bank-6" style="--track:var(--t7)">Setup</a>
-    </nav>
-    <article class="bank" id="bank-0" style="--track:var(--t1)">
-      <div class="monitor"><h3>Build a break</h3>
-        <a href="screens/jam/j75-held.png"><img loading="lazy" src="screens/jam/j75-held.png" width="640" height="480" alt="Temporary Fill on a Sample track"></a>
-      </div>
-      <dl>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j63.en.md">Mutate &amp; Groove XY</a></dt><dd>Move one hit with a seed or blend four grooves at nine positions. Fill Mutate and Fill XY keep the change temporary.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j16.en.md">Manual Fill &amp; conditions</a></dt><dd>Release every pad, hold Shift and touch Chance without turning. Lift your finger to return. Gate a step on Fill or its neighbour.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-b01.en.md">Auto Fill</a></dt><dd>Choose a reference row to bring the fill back every fourth pass.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j18.en.md">Pulses &amp; Rotate</a></dt><dd>Spread hits across a row and rotate them against the beat.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j20.en.md">On Fill</a></dt><dd>Keep the pulse draft for a fill. Use the physical Fill key for the editor. Shift + Fill deletes steps.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j22.en.md">Follow &amp; Repeat</a></dt><dd>Follow the next available source and copy a draft to a free variation.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j61.en.md">Avoid</a> &amp; <a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j62.en.md">Stack</a></dt><dd>Give the kick space in a bass line. Stack hits by priority and protect rests with pins.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j67.en.md">Energy</a></dt><dd>Let rows enter one by one in both banks. Keep mute and solo choices intact.</dd>
-      </dl>
-    </article>
-    <article class="bank" id="bank-1" style="--track:var(--t2)">
-      <div class="monitor"><h3>Keep the take you like</h3>
-        <a href="screens/jam/j60-run.png"><img loading="lazy" src="screens/jam/j60-run.png" width="640" height="480" alt="Vary Run in the emulator"></a>
-      </div>
-      <dl>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-c0r.en.md">Vary</a></dt><dd>Preview a draw on a track. Save writes it and Back cancels it. From Home, Save stores a session.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j79.en.md">Previous &amp; A/B</a></dt><dd>Compare draws without losing the one you want.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j60.en.md">Vary Run</a></dt><dd>Reroll over successive loops, then freeze an idea.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j64-links.en.md">Vary Links</a></dt><dd>Keep the pitch changes related between draws.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j56.en.md">Chain</a></dt><dd>Visit two filled variations on one open row. Alternate every pass or every four passes.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j70.en.md">Weighted Chain</a></dt><dd>Give one variation three chances in four on each draw. Repeats are possible.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j71.en.md">Randomize one field</a></dt><dd>Change the selected parameter while keeping the other steps in place.</dd>
-      </dl>
-    </article>
-    <article class="bank" id="bank-2" style="--track:var(--t3)">
-      <div class="monitor"><h3>Make two lines interact</h3>
-        <a href="screens/jam/j66-contra.png"><img loading="lazy" src="screens/jam/j66-contra.png" width="640" height="480" alt="Contra Above on MIDI 2"></a>
-      </div>
-      <dl>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j17.en.md">Line, Groove &amp; Phrase</a></dt><dd>Clock each track from grid positions or attacks. Let a sparse line drift against a busy one.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j59.en.md">Déjà Vu &amp; XY 4×4</a></dt><dd>Cycle five or seven hits over a sixteen-step loop, or move through sixteen pitch offsets.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j66.en.md">Same Above &amp; Contra Above</a></dt><dd>Use a monophonic external MIDI lead and a separate channel for the answer. Follow its motion or move against it.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j77.en.md">LFO4 Shape</a></dt><dd>Use eight or sixteen positions from the fourth modulation LFO to shape a phrase.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j52.en.md">Cycles by degree</a></dt><dd>Vary scale degrees over repeated passes.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j21.en.md">Hits Mirror</a></dt><dd>Reverse the pitch movement during a fill.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j80.en.md">Invert</a></dt><dd>Turn intervals upside down while keeping a reference pitch.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j15.en.md">Chords &amp; Strum</a></dt><dd>Choose a chord inversion and stagger the notes.</dd>
-      </dl>
-    </article>
-    <article class="bank" id="bank-3" style="--track:var(--t4)">
-      <div class="monitor"><h3>Cut, audition and rearrange</h3>
-        <a href="screens/jam/j37-loop.png"><img loading="lazy" src="screens/jam/j37-loop.png" width="640" height="480" alt="Short forward loop in the Start and End editor"></a>
-      </div>
-      <dl>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j35b.en.md">Beat on Play</a></dt><dd>Detect attacks in a short resident mono sample on RT and K66.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j34.en.md">BeatRAM · Play+</a></dt><dd>Stop and import a stereo WAV with the BeatRAM_ prefix. The latest eligible import can use fewer than 131,072 frames.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j33.en.md">Beat thresholds</a></dt><dd>Compare cut layouts and skip repeated results.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j31.en.md">Pad audition</a></dt><dd>Check slices from a fully resident sample before pressing Play.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j32.en.md">Cut recovery</a></dt><dd>Undo an edit to a boundary.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j25.en.md">Slice Shuffle</a></dt><dd>Move slices between existing hits without rewriting their timing.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j65.en.md">Slicer pins</a></dt><dd>Protect a favourite slice while placing others.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j26.en.md">Fixed Sample</a></dt><dd>Swap the most common sample on a track while keeping the other sounds in place.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j36.en.md#j37--resident-sample-boundaries">Short loops</a></dt><dd>Repeat a short forward region on a One Shot row.</dd>
-      </dl>
-    </article>
-    <article class="bank" id="bank-4" style="--track:var(--t5)">
-      <div class="monitor"><h3>Move a sound by hand</h3>
-        <a href="screens/jam/j68-wander.png"><img loading="lazy" src="screens/jam/j68-wander.png" width="640" height="480" alt="Wander applied to Attack and Decay"></a>
-      </div>
-      <dl>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j55.en.md">Matrix HAND</a></dt><dd>Turn the encoder to control the amount in a Sample modulation route.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j45.en.md#j68--wander-and-home">Wander Home</a></dt><dd>Move Attack and Decay, then return to the base over one to eight bars.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j23.en.md">Unipolar LFO</a></dt><dd>Choose bipolar or one-sided movement and set signed amounts.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j27.en.md">TRG</a></dt><dd>Restart a local modulation wave on each attack of the chosen track.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j45.en.md#j54--half-depth-on-one-step">TRG Half</a></dt><dd>Use half the normal depth on a selected Sample step.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j78.en.md">Compare A-B · Play+</a></dt><dd>Stop and switch between the original synth patch and a Subtle, Medium or Wild variation.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j78.en.md#j30--a-single-destination">LFO1 Filter Locks · Play+</a></dt><dd>Move VAP Synth 1 cutoff locks on CC105 for one run. Stop restores the base.</dd>
-      </dl>
-    </article>
-    <article class="bank" id="bank-5" style="--track:var(--t6)">
-      <div class="monitor"><h3>Play a reply</h3>
-        <a href="screens/jam/j38-queued.png"><img loading="lazy" src="screens/jam/j38-queued.png" width="640" height="480" alt="A CC message queued on Jack channel 1"></a>
-      </div>
-      <dl>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j7.en.md">Echo &amp; ARP</a></dt><dd>Repeat a note or break a held chord into a pattern.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j39.en.md">Loop &amp; Reverse</a></dt><dd>Choose the rows to capture and replay part of the last beat.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j8.en.md">Motion</a></dt><dd>Hold a pad to sweep a known external controller. Release to restore it.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j28.en.md">Gate</a></dt><dd>Shorten MIDI notes while holding the control.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j42.en.md">Release after Stop</a></dt><dd>Check the end of a delayed note before restarting a phrase.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j38.en.md">Send CC</a></dt><dd>Queue one of eight extra controllers for a known Jack or USB destination.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j73.en.md">Key Reply</a></dt><dd>With transport stopped, leave a quarter-second gap after the last isometric key to hear it again.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j76.en.md">Accent Reply</a></dt><dd>Reserve channel 16 for a quieter octave reply to a strong sequencer note.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j49.en.md">USB Grid</a></dt><dd>Use 128 pads and 15 knobs with a dedicated receiver. The guide includes the Lua adapter.</dd>
-      </dl>
-    </article>
-    <article class="bank" id="bank-6" style="--track:var(--t7)">
-      <div class="monitor"><h3>Make the panel yours</h3>
-        <a href="screens/jam/c23-version.png"><img loading="lazy" src="screens/jam/c23-version.png" width="640" height="480" alt="Version label on the virtual Play+"></a>
-      </div>
-      <dl>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j43.en.md">Jam menu</a></dt><dd>Check the target row, phrase position and output as you play.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j24.en.md">LED palettes</a></dt><dd>Choose a pad palette that makes the active steps easier to see.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-audio-cpu.en.md">Audio CPU</a></dt><dd>Watch for peaks, overruns and missed repeats. Hardware measurements are still pending.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-j44.en.md">Older projects</a></dt><dd>Open a factory copy with neutral defaults for missing settings. Keep both project and workspace backups. New saves can need Jam.</dd>
-        <dt><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-roadmap.en.md#remaining-work">What remains</a></dt><dd>See the twelve open studies, including granular audio, expanded LFOs and USB routing.</dd>
-      </dl>
-    </article>
-    <div class="btns"><a class="btn ghost" href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/screenshots.md">All 238 screens ↗</a><a class="btn ghost" href="https://github.com/Malakof/freeplay#jam-guides">Full manual ↗</a></div>
-  </section>
-
   <section class="install" id="install">
     <div class="intro">
-      <div class="kick">C23 &nbsp; / &nbsp; Play+ Test 1</div>
+      <div class="kick">C24 &nbsp; / &nbsp; Play+ Test 1</div>
       <h2>Before the first boot</h2>
       <p>Use your own Play+ 1.3.0 file to build the experimental image locally. The public release contains source and screenshots. Keep the original Play RT and K66 in emulation.</p>
     </div>
     <ol class="steps">
-      <li class="step"><h3><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/DEVELOPING.md#play-first-hardware-test">Build the private kit</a></h3><p>Confirm a Play+ running official 1.3.0. Check the SHA-256 values of the test image and official recovery file. The legacy 1.0.2 installer cannot build Jam.</p></li>
-      <li class="step"><h3><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-c23-install.en.md">Prepare recovery first</a></h3><p>Back up the entire card. Keep the official file alone on a separate recovery card. Never extract the kit onto a card.</p></li>
-      <li class="step"><h3><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/TESTING.md#first-session-on-play">Check one track</a></h3><p>Start at low volume. Check the version, Play and Stop, then try a temporary Fill. Send a photo of the firmware screen with any report.</p></li>
+      <li class="step"><h3><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/DEVELOPING.md#play-first-hardware-test">Build the private kit</a></h3><p>Confirm a Play+ running official 1.3.0. Check the SHA-256 values of the test image and official recovery file. The legacy 1.0.2 installer cannot build Jam.</p></li>
+      <li class="step"><h3><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-c24-install.en.md">Prepare recovery first</a></h3><p>Back up the entire card. Keep the official file alone on a separate recovery card. Never extract the kit onto a card.</p></li>
+      <li class="step"><h3><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/TESTING.md#first-session-on-play">Check one track</a></h3><p>Start at low volume. Check the version, Play and Stop, then try a temporary Fill. Send a photo of the firmware screen with any report.</p></li>
     </ol>
     <div class="note"><b>Experimental.</b> Physical installation, recovery and audio timing remain unverified. A failed update can leave the unit unusable or cause data loss. Never use Reset with the experimental file on the card.</div>
-    <div class="btns"><a class="btn" href="https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1">Get Test 1 source ↗</a><a class="btn ghost" href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-campagne.en.md#c23">Emulator results</a></div>
+    <div class="btns"><a class="btn" href="https://github.com/Malakof/freeplay/releases/tag/jam-c24-test.1">Get Test 1 source ↗</a><a class="btn ghost" href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-campagne.en.md#c24">Emulator results</a></div>
   </section>
 </main>
 
 <footer>
   <div><h3>FreePlay Jam</h3><ul>
     <li><a href="https://github.com/Malakof/freeplay">Source code and manual</a></li>
-    <li><a href="https://github.com/Malakof/freeplay/releases/download/jam-c23-test.1/FreePlay-jam-c23-test.1-screenshots.zip">238 screenshots · ZIP</a></li>
-    <li><a href="https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/jam-roadmap.en.md#beta-progress">Roadmap and open studies</a></li>
+    <li><a href="https://github.com/Malakof/freeplay/releases/download/jam-c24-test.1/FreePlay-jam-c24-test.1-screenshots.zip">240 screenshots · ZIP</a></li>
+    <li><a href="https://github.com/Malakof/freeplay/blob/jam-c24-test.1/docs/jam-roadmap.en.md#beta-progress">Roadmap and open studies</a></li>
     <li><a href="https://github.com/Malakof/freeplay/issues">Report a bug or request a feature</a></li>
     <li><a href="https://github.com/Malakof/freeplay/blob/main/NOTICE.md">Credits and licences</a></li>
   </ul></div>

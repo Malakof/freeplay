@@ -16,6 +16,12 @@ How to build it, test it and add to it. You'll need to be comfortable with C and
 | `patcher/` | The Python patcher and the browser patcher. |
 | `index.html` | Project overview. The legacy installer lives in `install.html`. |
 
+## Keep the presentation in sync
+
+For each shipped roadmap item, add its identifier to the relevant topic in `index.html`, for example `<dt data-lots="J63 J75">`. The catalogue search accepts these identifiers as well as words. Keep the original Randomize list separate from the Jam modes in the Randomize group.
+
+Run `python3 site/tools/check_catalog.py` from the repository root. It compares identifiers with the campaign table and the combined mode names with `cfw/src/rnd.c`. Read the descriptions and check their links separately. Verify search, All, direct group links and the instrument tour at phone and desktop widths before publishing.
+
 ## Setting up
 
 You need Python 3.8 or newer and `clang`. On a Mac, `clang` comes with the Xcode command line tools.
@@ -36,18 +42,40 @@ stock_firmware/PolyendPlay_v1.6.0.ppf
 
 ## Play+ first hardware test
 
-Use the `jam-c23-test.1` source archive in a clean directory. Follow [Setting up](#setting-up) and supply only your own official Play+ 1.3.0 input. This path prepares a private kit without accessing any card. The site and browser patcher cannot build Jam.
+Use the `jam-c24-test.1` source archive in a clean directory. Follow [Setting up](#setting-up) and supply only your own official Play+ 1.3.0 input. This path prepares a private kit without accessing any card. The site and browser patcher cannot build Jam.
 
 ```sh
 . .venv/bin/activate
 export CC=clang CFW_RELEASE=1
 export PYTHONPATH="$PWD/cfw/vdev:$PWD/cfw/tests:$PWD/cfw/tools"
-python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/test1/playplus-1.3.0
-python3 cfw/tools/jam_kit.py cfw/build/test1/playplus-1.3.0 --version C23 --name PlayPlus-C23-Test1
-(cd cfw/build/PlayPlus-C23-Test1 && shasum -a 256 -c SHA256SUMS)
+python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/c24/playplus-1.3.0
+python3 cfw/tools/jam_kit.py cfw/build/c24/playplus-1.3.0 --version C24 --name PlayPlus-C24-Test1
+(cd cfw/build/PlayPlus-C24-Test1 && shasum -a 256 -c SHA256SUMS)
 ```
 
-The kit generator requires exact reference hashes and a passing build report. It refuses to overwrite an existing folder or ZIP. A different compiler may produce different bytes. Stop if the build or verification fails. Read [the complete procedure](jam-c23-install.en.md) before preparing recovery. Keep the ZIP, reports and both images private. The earlier preview and Test 1 share the same C23 firmware. Only Play+ is in scope for the first hardware test.
+The kit generator requires exact reference hashes and a passing build report. It refuses to overwrite an existing folder or ZIP. A different compiler may produce different bytes. Stop if the build or verification fails. Read [the complete procedure](jam-c24-install.en.md) before preparing recovery. Keep the ZIP, reports and both images private. Keep any C23 kits in their own folders. Only Play+ is in scope for the first hardware test.
+
+### Reproduce the C24 checks
+
+With the Play+ build above and your own official Play 1.6.0 input in the location listed by the original Play target, run these commands from the same shell. The second image contains both original Play profiles for emulation.
+
+```sh
+python3 cfw/tools/build.py cfw/targets/play-1.6.0-k66/target.json --out cfw/build/c24/play-1.6.0-k66
+python3 cfw/tests/test_jam_slicer_held.py cfw/build/c24
+python3 cfw/tests/test_j34_beat.py cfw/build/c24
+python3 cfw/tests/test_j35_preview.py cfw/build/c24
+python3 cfw/tests/test_j36_stream.py cfw/build/c24
+python3 cfw/tests/test_j36_pump.py cfw/build/c24
+python3 cfw/tests/test_j42_voices.py cfw/build/c24
+python3 cfw/tests/test_j60_reset.py cfw/build/c24
+python3 cfw/tests/test_j80_presence.py cfw/build/c24 --all-notes
+```
+
+For panel tests, give each image, profile and scenario its own fresh `VPLAY_DIR`. The [busy display test](../cfw/tests/vdev_busy.py) changes the instruction budget and injects input events. It cannot measure physical key response. Run [tool tests](../cfw/tests/test_tools.py) with Clang and ld.lld available for the independent linker check. The ELF comparison no longer needs llvm-objcopy.
+
+### Earlier C23 Test 1
+
+Use the [tagged C23 instructions](https://github.com/Malakof/freeplay/blob/jam-c23-test.1/docs/DEVELOPING.md#play-first-hardware-test) and [C23 digests](jam-c23-install.en.md) to reproduce that kit.
 
 ## C23 source preview
 
