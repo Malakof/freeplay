@@ -101,7 +101,7 @@ Test on a resident loop first. The presence of a Beat result on Play+ establishe
 
 <a id="j34"></a>
 
-- **[J34 · Beat on a long loop](slices/j34.en.md)** · P2 · Extension deferred. Beat on a resident sample remains available on Play+.
+- **[J34 · Beat on a long loop](slices/j34.en.md)** · P2 · [Check the sample size at 170 BPM](jam-j34.en.md). Play+ requires the entire sample in memory. Both Play boards keep manual slicing.
 <a id="j65"></a>
 
 - **[J65 · Shuffle · pins](slices/j65.en.md)** · P1 · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board.

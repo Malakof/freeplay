@@ -30,7 +30,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J30 | P3 | LFO to internal Play+ macros | Under study | One destination, then other engines. Test locks, patch, internal modulation and manual return |
 | J32 | P0 | Undo for cuts and APPLY | Prototype | Restore the boundaries and the associated steps together |
 | J33 | P0 | Distinct Beat sensitivities | Prototype | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
-| J34 | P2 | Progressive Beat beyond 256 KiB | Under study | [J34 design note](slices/j34.en.md) · Extension postponed. Beat on a resident sample remains available on Play+. |
+| J34 | P2 | Progressive Beat beyond 256 KiB | Under study | [Beat at 170 BPM](jam-j34.en.md) · All nine windowed signals match at 16 thresholds in isolation. Playback still needs reliable access to the whole sample. |
 | J35 | P3 | Beat on Play RT and K66 | Under study | Compare the cuts with the same Play+ signal and measure the budget per board |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
 | J37 | P3 | Loop Start, Loop End and fade | Under study | Click-free joins and recall of the points per project |
