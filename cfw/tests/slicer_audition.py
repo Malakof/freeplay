@@ -45,7 +45,7 @@ class Audition(World):
         e.w32(self.pitch + 12, self.rd)
         self.slot, self.points = e.alloc(4), e.alloc(512)
         e.w32(self.slot, e.alloc(4096))
-        e.w32(e.r32(self.slot), 0x534c4335)  # SLC5, page already open
+        e.w32(e.r32(self.slot), 0x534c4336)  # SLC6, page already open
         e.write(self.save + 1344, struct.pack('<4H', 4, 8192, 16384, 24575))
         self.pool, entries, self.channels = e.alloc(32), e.alloc(0x38 * 256), e.alloc(8)
         self.left, self.right = e.alloc(0xa000), e.alloc(0xa000)  # 16384 frames, then 8 KiB monitored during render

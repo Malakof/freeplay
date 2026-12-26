@@ -13,7 +13,7 @@
  *                     Slice until a key or Back lets go (cfw_slicer_engine; the control rules, 2026-12-07)
  *   Shift + bottom    PLACE: a layer, the pads show where the
  *                     slices land (ghost); encoder / knob 7 = On my trigs / Like the sample / One per step; click writes them
- *                     (one undo step); Back cancels
+ *                     (one undo step); Back cancels. Shuffle: top rerolls; bottom + pad pins the original slice.
  *   Shift + encoder   zoom
  *   trigs held        (held before the page came up) the encoder gives them the next / previous slice
  * Cut edits: the trigs playing an edited slice (Start / End = its old edges) follow, one undo step per gesture; a new
@@ -28,7 +28,7 @@
 
 extern u32 fw_step_toggle(void *sel, int track, int step);
 
-#define SL_MAGIC 0x534c4335u /* "SLC5" */
+#define SL_MAGIC 0x534c4336u /* "SLC6" */
 #define ENGINE_SLICE 2       /* mod_save lpon[t] (the parked loop byte; 0 / 1 there mean One Shot) */
 #define SNAP 2048            /* frames a cut looks for a zero crossing, each way */
 enum { PL_TRIGS, PL_TIME, PL_STEPS, PL_SHUFFLE, PLACES };
@@ -68,7 +68,7 @@ enum { CUT_SINGLE, CUT_COUNT = MOD_SLICES };
 struct slicer {
     u32 magic;
     u8 track, sel, cut, eng; /* the track shown; the selected slice; CUT picked (else SLICES); ENGINE picked */
-    u8 place, up, spare, play; /* PLACE open (its way + 1); the pads are ours (ticks left); reserved;
+    u8 place, up, pin_armed, play; /* PLACE open (its way + 1); pads ours (ticks left); bottom pressed in Shuffle;
                               * the slice playing + 1 (sounding()) */
     u32 edit_ms;             /* the last trig edit (undo grouping) */
     u32 pads_key;            /* what the pads show */
@@ -83,7 +83,16 @@ struct slicer {
     u8 shuffle[NUM_STEPS];
     u32 seed, source_sig;
     s16 source_sample;
+    u8 pin_count, blocked;
+    u32 pins[2]; /* zero-based original slice identities, never mixed into one-based step assignments */
 };
+#ifdef BEAT_SLICER
+_Static_assert(sizeof(struct slicer) == 912, "Update the Play+ PLACE allocation probe");
+#else
+_Static_assert(sizeof(struct slicer) == 664, "Update the Play PLACE allocation probe");
+#endif
+_Static_assert(MOD_SLICES <= 64, "Shuffle pin mask");
+_Static_assert(sizeof(struct sample) == 24, "shuffle_sig hashes all six populated words");
 
 static struct slicer *state(int alloc)
 {
@@ -452,26 +461,44 @@ static void count(struct slicer *l, void *app, u32 t, u16 *c, s32 d)
     cut_finish(l, app, t, c);
 }
 
+static int pads_down(const struct slicer *l) { return l->down[0] | l->down[1] | l->down[2] | l->down[3]; }
+
+/* The key tail consumes the release, including if PLACE opens while bottom is still held. */
+static int originals(const struct slicer *l)
+{
+    return l->pin_armed && (cfw_ram.view.slicer_keys & (1u << BTN_BOT));
+}
+
+static int pinned(const struct slicer *l, u32 k) { return (l->pins[k >> 5] >> (k & 31)) & 1; }
+
+/* Also invalidate if a pool slot changes while the assignments still refer to the same index. */
+static u32 shuffle_sig(void *app, u32 t, const u16 *c, const struct sample *sm)
+{
+    u32 sig = cut_sig(app, t, c);
+    return sig ? ui_fnv(ui_fnv(sig, sm, sizeof *sm), sm->name, POOL_ENTRY_SIZE - ENT_NAME) : 0;
+}
+
 /* Shuffle reads the slice assignments once per draw of lots, never on a display tick.
  * No global RNG state, PCM or sequencer state is consumed. */
 static void shuffle(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
 {
-    u8 slots[NUM_STEPS], before[NUM_STEPS];
+    u8 slots[NUM_STEPS], before[NUM_STEPS], next[NUM_STEPS];
     u32 n = 0, len = track_len(app, t);
-    l->source_sig = cut_sig(app, t, c);
-    l->source_sample = sample;
+    cfw_zero(next, sizeof next);
     for (u32 i = 0; i < len; i++) {
         void *st = step(app, t, i);
         s16 id = -1;
         s32 k = slice_of(c, st);
         if (k >= 0 && cfw_param(st, SP_SAMPLE, &id) && id == sample) {
-            slots[n] = (u8)i;
-            before[n++] = (u8)(k + 1);
+            if (pinned(l, (u32)k))
+                next[i] = (u8)(k + 1);
+            else {
+                slots[n] = (u8)i;
+                before[n++] = (u8)(k + 1);
+            }
         }
     }
     u32 seed = l->seed ? l->seed : fw_millis | 1u;
-    u8 next[NUM_STEPS];
-    cfw_zero(next, sizeof next);
     for (u32 i = 0; i < n; i++) {
         seed ^= seed << 13;
         seed ^= seed >> 17;
@@ -514,29 +541,28 @@ static void shuffle(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample
             changed = 1;
         }
     }
-    if (!changed)
+    /* With pins, an impossible draw still shows the originals so a pad can unpin.
+     * With no pins retain J25's empty plan and "Need two slices". */
+    l->blocked = !changed;
+    if (!changed && !l->pin_count)
         cfw_zero(next, sizeof next);
     cfw_copy(l->shuffle, next, sizeof next);
 }
 
-static int current_plan(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
+static int current_plan(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample, const struct sample *sm)
 {
-    if (l->source_sig && l->source_sample == sample && l->source_sig == cut_sig(app, t, c))
+    if (sm && l->source_sig && l->source_sample == sample && l->source_sig == shuffle_sig(app, t, c, sm))
         return 1;
     l->place = 0;
     cfw_toast("Source changed");
     return 0;
 }
 
-static void apply_shuffle(struct slicer *l, void *app, u32 t, const u16 *c, s16 sample)
+static void apply_shuffle(struct slicer *l, void *app, u32 t, const u16 *c)
 {
-    if (!current_plan(l, app, t, c, sample))
-        return;
     u32 len = track_len(app, t), edited = 0;
-    if (steps_held(app))
-        return;
     for (u32 i = 0; i < len; i++) {
-        if (!l->shuffle[i])
+        if (!l->shuffle[i] || l->shuffle[i] > c[0])
             continue;
         u32 k = l->shuffle[i] - 1u;
         void *st = step(app, t, i);
@@ -823,7 +849,7 @@ u32 cfw_slicer_state(void)
 {
     struct slicer *l = state(0);
     return l ? (u32)(l->place || BEATING(l)) | (u32)l->eng << 1 |
-                   (u32)(l->up && (l->down[0] | l->down[1] | l->down[2] | l->down[3])) << 2 : 0;
+                   (u32)(l->up && pads_down(l)) << 2 : 0;
 }
 
 /* A click can close PLACE or APPLY on press. Its release must never go to
@@ -855,15 +881,41 @@ int cfw_slicer_input(void *app, u32 t, u32 kind, u32 id, u32 val)
 /* the Slicer view's input (pages.c: a Slice track's Start / End page). 1 = taken */
 static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
 {
-    if (kind == IN_PAD && cfw_ram.view.pool_busy)
-        return 1; /* the channel vector may itself be moving */
-    struct slicer *l = state(1);
+    /* A pool progress callback can land on either edge. Pair main-pad
+     * events even while the channel vector is moving, without reading it. */
+    int busy = cfw_ram.view.pool_busy;
+    struct slicer *l = state(!busy);
+    u32 pad = id / LED_COLS * PAD_COLS + id % LED_COLS;
+    int held = 0;
+    if (kind == IN_PAD) {
+        if (id >= PAD_ROWS * LED_COLS || id % LED_COLS >= PAD_COLS)
+            return 0;
+        if (!l)
+            return busy;
+        u32 bit = 1u << (pad & 31), *word = &l->down[pad >> 5];
+        if (val != IN_PRESS) {
+            u32 ours = *word & bit;
+            if (val == IN_RELEASE)
+                *word &= ~bit;
+            return ours != 0;
+        }
+        held = pads_down(l);
+        *word |= bit;
+    }
+    int place_key = kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT);
+    if (busy) {
+        /* No audition or apply through a moving sample entry. The key
+         * tail still owns the release when the pool becomes available. */
+        if (l && kind == IN_KEY && id == BTN_BOT)
+            l->pin_armed = 0;
+        return kind == IN_PAD || place_key || kind == IN_ENC || (kind == IN_KNOB && id == SE_KNOB) ||
+               (kind == IN_KEY && id == BTN_BACK && l && l->place);
+    }
     struct cfw_pts *pt = cfw_pts();
     u16 *c = list(app, t);
     u32 shift = cfw_ram.view.shift & 1;
     if (!l || !pt || !c)
-        return 0;
-    int place_key = kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT);
+        return kind == IN_PAD; /* a pad press already owns its release */
 #ifndef BEAT_SLICER
     follow(l, pt, t, c);
 #endif
@@ -881,19 +933,27 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
 #endif
     s32 d = (s32)val;
     if (kind == IN_PAD) { /* a main pad: a slice (PLACE: none) */
-        u32 row = id / LED_COLS, col = id % LED_COLS, k = row * PAD_COLS + col, bit = 1u << (k & 31);
-        if (row >= PAD_ROWS || col >= PAD_COLS)
-            return 0;
-        if (val != IN_PRESS) { /* a release / hold: ours if its press was */
-            u32 ours = l->down[k >> 5] & bit;
-            if (val == IN_RELEASE)
-                l->down[k >> 5] &= ~bit;
-            return ours != 0;
-        }
-        l->down[k >> 5] |= bit;
-        if (l->place == PL_SHUFFLE + 1 && have && k < NUM_STEPS && l->shuffle[k]) {
-            if (current_plan(l, app, t, c, sample))
-                audition(t, c, l->shuffle[k] - 1u, &smp);
+        u32 k = pad;
+        /* Once bottom is released, keep the last pin gesture guarded
+         * until all its pads are up. The next bare pad is J25 again. */
+        if (!held)
+            l->pin_armed = (u8)originals(l);
+        if (l->place == PL_SHUFFLE + 1 && k < NUM_STEPS && l->shuffle[k]) {
+            if (!current_plan(l, app, t, c, sample, have ? &smp : 0))
+                return 1;
+            u32 index = l->shuffle[k] - 1u;
+            if (originals(l)) {
+                if (held || shift || steps_held(app))
+                    return 1;
+                index = (u32)slice_of(c, step(app, t, k));
+                if (index >= c[0])
+                    return 1;
+                l->pin_count += pinned(l, index) ? -1 : 1;
+                l->pins[index >> 5] ^= 1u << (index & 31);
+                shuffle(l, app, t, c, sample);
+            }
+            if (index < c[0])
+                audition(t, c, index, &smp);
         } else if (!l->place && k < c[0]) {
             l->sel = (u8)k;
             if (have)
@@ -970,21 +1030,40 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
             return kind == IN_ENC || knob || place_key;
         }
         if (kind == IN_ENC || knob) {
+            if (l->place == PL_SHUFFLE + 1 && originals(l))
+                return 1;
             u32 old = l->place;
             s32 w = (s32)l->place - 1 + step;
             l->place = (u8)((w < 0 ? 0 : w >= PLACES ? PLACES - 1 : w) + 1);
-            if (old != l->place && l->place == PL_SHUFFLE + 1)
+            if (old != l->place && l->place == PL_SHUFFLE + 1) {
+                l->pin_armed = l->pin_count = 0;
+                l->pins[0] = l->pins[1] = 0;
+                l->source_sig = shuffle_sig(app, t, c, &smp);
+                l->source_sample = sample;
                 shuffle(l, app, t, c, sample);
+            }
             return 1;
         }
         if (!place_key)
             return 0;
         if (val == IN_PRESS) {
             if (l->place == PL_SHUFFLE + 1) {
-                if (id == BTN_TOP && current_plan(l, app, t, c, sample))
-                    shuffle(l, app, t, c, sample);
-                else if (id == BTN_CLICK)
-                    apply_shuffle(l, app, t, c, sample);
+                if (!current_plan(l, app, t, c, sample, &smp))
+                    return 1;
+                if (id == BTN_BOT)
+                    l->pin_armed = !shift;
+                else if ((cfw_ram.view.slicer_keys & (1u << BTN_BOT)) ||
+                         ((l->pin_count || l->pin_armed) && pads_down(l)))
+                    cfw_toast("Release pads");
+                /* A pinned, saturated plan already says "Need two free". A toast
+                 * here would still cover the next valid draw after unpinning. */
+                else if (!(l->blocked && l->pin_count) &&
+                         ((id == BTN_TOP && !l->pin_count) || !steps_held(app))) {
+                    if (id == BTN_TOP)
+                        shuffle(l, app, t, c, sample);
+                    else
+                        apply_shuffle(l, app, t, c);
+                }
             } else if (id == BTN_CLICK)
                 place(l, app, t, c, sample);
         }
@@ -1064,6 +1143,7 @@ static u32 view(struct slicer *l, void *app, u32 t, const u16 *c, u8 *at)
     u8 steps[NUM_STEPS];
     u32 len = track_len(app, t), placed = 0;
     int mixing = l->place == PL_SHUFFLE + 1;
+    int original = mixing && originals(l);
     u32 m = l->place && !mixing ? plan(app, t, c, l->place - 1u, steps) : 0;
     cfw_zero(l->lv, sizeof l->lv);
     cfw_zero(at, NUM_STEPS);
@@ -1071,9 +1151,9 @@ static u32 view(struct slicer *l, void *app, u32 t, const u16 *c, u8 *at)
         s32 k = slice_of(c, step(app, t, s));
         at[s] = (u8)(k >= 0 && !l->place ? k + 1 : k == -2 ? 0 : 0xff);
         if (mixing) {
-            if (l->shuffle[s]) {
-                at[s] = l->shuffle[s];
-                l->lv[s] = 2;
+            if (l->shuffle[s] && l->shuffle[s] <= c[0]) {
+                at[s] = original ? (u8)(k + 1) : l->shuffle[s];
+                l->lv[s] = 2 - pinned(l, l->shuffle[s] - 1u);
                 m++;
             } else if (at[s])
                 l->lv[s] = 3; /* excluded, preserved */
@@ -1139,6 +1219,8 @@ u32 cfw_slicer_key(void *app, u32 t)
         k ^= 0x80000000u | (u32)l->beat.level << 12 | (u32)l->beat.done << 20 |
              (u32)beat_ready(&l->beat) << 24 | l->beat.cuts[0];
 #endif
+    if (l->place == PL_SHUFFLE + 1)
+        k ^= (u32)originals(l) << 28;
     s32 hk = held_slice(app, t, c);
     k = ui_fnv(k ^ (u32)l->cut << 8 ^ (u32)l->place << 12 ^ (u32)cfw_ram.view.shift << 16 ^ (u32)l->eng << 20 ^
                    (u32)(u16)sample << 24 ^ (u32)hk * 0x9e3779b1u ^ m * 0x85ebca77u, at, NUM_STEPS);
@@ -1334,7 +1416,13 @@ void cfw_slicer_draw(void *app, u32 t)
         const char *pl[2] = {"PLACE", "LANDING"}, *pv[2] = {way_name[l->place - 1u], b[2]};
         if (l->place == PL_SHUFFLE + 1) {
             pl[1] = "TRIGS";
-            ui_put_u(b[2], m);
+            if (originals(l))
+                pv[0] = "Original";
+            else if (l->pin_count && l->blocked)
+                pv[0] = "Need two free";
+            char *end = ui_put_u(b[2], m);
+            if (l->pin_count)
+                ui_put_u(ui_put_s(end, "  Pins "), l->pin_count);
             if (!m)
                 pv[1] = "Need two slices";
         }

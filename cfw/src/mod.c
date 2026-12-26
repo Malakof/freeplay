@@ -134,6 +134,15 @@ struct cfw_mod {
     } local[MOD_LFOS];
 };
 
+/* These ARM tests inspect transient data by address, including the phase
+ * counter at wrap. Keep a layout change from silently shortening a probe. */
+_Static_assert(__builtin_offsetof(struct cfw_mod, thin) == 3088 && sizeof(struct thin_state) == 2096 &&
+               __builtin_offsetof(struct cfw_mod, jam) == 5184 && sizeof(struct jam) == 4116 &&
+               __builtin_offsetof(struct cfw_mod, crush_st) == 9300 &&
+               __builtin_offsetof(struct cfw_mod, local) == 9556 &&
+               sizeof(((struct cfw_mod *)0)->local[0]) == 84 && sizeof(struct cfw_mod) == 9892,
+               "Update the TRG, preview allocation and Slicer overlap probes");
+
 static inline struct cfw_mod *peek(void)
 {
     void **slot = cfw_pages_mod(0);

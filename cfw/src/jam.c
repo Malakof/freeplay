@@ -458,6 +458,7 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int se
         j->last_line = (u8)key;
     }
     j->line_step = step;
+    j->grid_pitch = (u8)sequenced;
     j->attacked = 0;
     j->key_line = t >= 8 && (j->line == 9 || j->line + 7 == t);
     /* Latch the direction for every voice of this attack. */
@@ -727,7 +728,8 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
     static const char *const rows[] = {"Off","MIDI 1","MIDI 2","MIDI 3","MIDI 4","MIDI 5","MIDI 6","MIDI 7","MIDI 8","All MIDI"};
-    static const char *const styles[] = {"Base","Short","Long","Soft","Loud","Short Soft","Long Loud","Short Loud","Long Soft"};
+    static const char *const styles[] = {"Base","Short","Long","Soft","Loud","Short Soft","Long Loud","Short Loud","Long Soft",
+                                         "Up 1","Down 1","Up 2","Down 2"};
     static const char *const clocks[] = {"Grid","Hits","Hits Mirror"};
     static const char *const grooves[] = {"Off","Push 3","Skip 5","Sway 7"};
     static const char *const references[] = {
@@ -858,6 +860,15 @@ void cfw_cycle_step(void *track, u32 index)
         j->turn[t - 8] = (j->turn[t - 8] & 3) + 1;
 }
 
+/* Both callers validate the MIDI source before indexing its per-row counter. */
+static u32 cycle_style(const struct jam *j)
+{
+    u32 row = j->source - 9, turn = j->turn[row];
+    if (!turn || turn > 4 || (j->cycle_track != 9 && j->cycle_track != row + 1))
+        return 0;
+    return j->cycle_style[turn - 1];
+}
+
 /* Only inside a playing MIDI trig, after Chance and Randomize. */
 s32 cfw_cycle_param(u32 id, s32 value)
 {
@@ -865,10 +876,7 @@ s32 cfw_cycle_param(u32 id, s32 value)
     struct jam *j = cfw_jam_state();
     if (!j || !j->cycle_track || value <= 0 || j->source < 9 || j->source > 16)
         return value;
-    u32 row = j->source - 9, turn = j->turn[row];
-    if (!turn || turn > 4 || (j->cycle_track != 9 && j->cycle_track != row + 1))
-        return value;
-    u32 style = j->cycle_style[turn - 1];
+    u32 style = cycle_style(j);
     if (id == SP_VOLUME && value <= 127) {
         if (style == 3 || style == 5 || style == 8)
             return value > 24 ? value - 24 : 1;
@@ -905,21 +913,10 @@ const u8 *cfw_line_led(u32 row, u32 pos)
 }
 
 extern const u16 fw_scale_masks[];
-s32 cfw_line_param(void *step, u32 id, s32 value)
+/* Start strictly beyond the input pitch. A partial move at either edge
+ * is discarded, including on scales with only one note per octave. */
+static s32 walk_degrees(const struct jam *j, s32 value, s32 delta)
 {
-    struct jam *j = cfw_jam_state();
-    if (!j || step != j->line_step || !j->key_line || j->source < 9 || j->source > 16)
-        return value;
-    s32 direction = j->key_line == 2 ? -1 : 1;
-    if (id == SP_VOLUME && value > 0 && value <= 127) {
-        value += direction * line_value(accents, j->groove, j->index_line);
-        return value > 127 ? 127 : value < 1 ? 1 : value;
-    }
-    if (id != SP_NOTE || value < 12 || value > 127)
-        return value;
-    s32 delta = direction * line_value(contours, j->phrase, j->index_line);
-    if (!delta)
-        return value;
     u32 sc[2];
     cfw_scale_of(j->source - 1, sc);
     u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
@@ -935,6 +932,33 @@ s32 cfw_line_param(void *step, u32 id, s32 value)
         }
     }
     return value;
+}
+
+s32 cfw_line_param(void *step, u32 id, s32 value)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j || step != j->line_step || j->source < 9 || j->source > 16)
+        return value;
+    s32 direction = j->key_line == 2 ? -1 : 1;
+    if (id == SP_VOLUME && j->key_line && value > 0 && value <= 127) {
+        value += direction * line_value(accents, j->groove, j->index_line);
+        return value > 127 ? 127 : value < 1 ? 1 : value;
+    }
+    if (id != SP_NOTE || value < 12 || value > 127)
+        return value;
+    /* The contour starts at the Cycle result. Combining the deltas would
+     * lose the fallback at either end of the range or on a chromatic note. */
+    /* Keep direct input, automation and inherited pitch out of Cycles. */
+    if (j->grid_pitch && j->cycle_track) {
+        u32 style = cycle_style(j);
+        if (style >= 9 && style <= 12 && !(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) &&
+            (U8(step, STEP_MASK) & (1u << SP_NOTE))) {
+            s32 n = style > 10 ? 2 : 1;
+            value = walk_degrees(j, value, style & 1 ? n : -n);
+        }
+    }
+    s32 delta = j->key_line ? direction * line_value(contours, j->phrase, j->index_line) : 0;
+    return delta ? walk_degrees(j, value, delta) : value;
 }
 
 /* Live Euclidean distribution. The foreground publishes one bounded lookup

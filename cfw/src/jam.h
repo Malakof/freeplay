@@ -50,7 +50,7 @@ struct jam {
     u32 span, gates, accents, latch;
     volatile u8 drop_latch;
     u32 cycle_track, cycle_style[4];
-    u8 turn[8], last_target;
+    u8 turn[8], last_target, grid_pitch; /* grid and its Repeat, never a keyboard input */
     u16 known, passed;
     u8 decision, fill_key;
     volatile u8 fill, auto_len;
@@ -123,4 +123,7 @@ _Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
                __builtin_offsetof(struct jam, pulse.body) == 1572 &&
                __builtin_offsetof(struct jam, session_room) == 4004 &&
                __builtin_offsetof(struct jam, phase_line) == 4060, "Update the Pulses, palette and Line probes");
+/* The grid flag occupies the original padding before the 16-bit masks. */
+_Static_assert(__builtin_offsetof(struct jam, grid_pitch) == 1457 &&
+               __builtin_offsetof(struct jam, known) == 1458, "Cycle trigger flags");
 _Static_assert(sizeof(struct jam) <= 4120, "Perform state budget");

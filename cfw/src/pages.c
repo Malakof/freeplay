@@ -513,9 +513,13 @@ void cfw_pages_tick(void *app)
     /* A rejected Vary plan clears the amount outside the knob handler.
      * Render its effective zero, even when the stock widget still says 100%. */
     if (page == PG_ROWS && !fs && U32((char *)app + APP_CTRL, CTRL_KNOB) == 9 &&
-        !U32((char *)app + APP_CTRL + CTRL_RND, RND_AMOUNT) && cfw_str_eq(g->val[1], "Vary")) {
-        g->val[0] = "0%";
-        g->raw[0] = 0;
+        cfw_str_eq(g->val[1], "Vary")) {
+        struct thin_state *x = cfw_thin_state();
+        if (!U32((char *)app + APP_CTRL + CTRL_RND, RND_AMOUNT)) {
+            g->val[0] = "0%";
+            g->raw[0] = 0;
+        } else if (x && x->side)
+            g->val[1] = x->side == 1 ? "Vary A" : "Vary B";
     }
     mixed_rows(g);
     if (fs && U32(pscr, FILL_TYPE) != FILL_RANDOM_PLUS) /* stock's type moved off Random+: no scale fill */
@@ -1846,6 +1850,47 @@ static int fill_turn(struct pg *g, s32 d)
 
 static void redraw(struct cfw_view *v) { VFN(v->disp, DISP_REFRESH, void, u32)(v->disp, (u32)v->slot); }
 
+int cfw_vary_page(void)
+{
+    struct pg *g = pg_valid();
+    struct cfw_view *v = &cfw_ram.view;
+    return g && g->app && g->in_view && g->page == PG_ROWS && v->wmode == WMODE_PAGE &&
+           U32((char *)g->app + APP_CTRL, CTRL_KNOB) == 9 && cfw_view_alive(v);
+}
+
+/* Observe a fresh top-key press on the already selected Amount row and
+ * the first clockwise encoder detent at the hard stop. Both go to stock,
+ * including all releases. Touching Randomize can change the active row. */
+static void previous_input(struct pg *g, u32 kind, u32 id, u32 val)
+{
+    struct thin_state *x = cfw_thin_state();
+    if (!x)
+        return;
+    u16 armed = x->armed_ms;
+    x->armed_ms = 0;
+    int top = kind == IN_KEY && id == BTN_TOP;
+    if (top && val == IN_RELEASE)
+        return;
+    x->compare = 0;
+    if (!((top && val == IN_PRESS) || (armed && kind == IN_ENC && val == 1)) ||
+        cfw_ram.view.shift || !cfw_vary_page() || g->active)
+        return;
+    void *ui = PTR((char *)g->app + APP_LISTENER, LISTENER_UI), *one;
+    void *scr = cfw_param_screen(ui);
+    void *rnd = (char *)g->app + APP_CTRL + CTRL_RND;
+    struct thin_plan *p = &x->plan[x->index];
+    if (!scr || U8(scr, PSCR_ACTIVE) || cfw_fill_screen(ui) || cfw_held_steps(g->app, &one, 0, 1) ||
+        p->mode != cfw_ram.rnd_x || p->amount != 0x3f800000u || U32(rnd, RND_AMOUNT) != p->amount ||
+        U32(rnd, RND_SEED) != p->seed)
+        return;
+    if (top)
+        x->armed_ms = (u16)fw_millis | 1;
+    else if (x->side)
+        x->compare = 1;
+    else
+        cfw_toast("No previous");
+}
+
 int cfw_pages_input(u32 kind, u32 id, u32 val)
 {
     struct cfw_view *v = &cfw_ram.view;
@@ -1861,6 +1906,8 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
         return 1; /* a slice pad held: no other knob edits the track behind it */
     if (!g || !g->app)
         return 0;
+    if (cfw_ram.rnd_x > RND_SCAT)
+        previous_input(g, kind, id, val);
     if (g->eat_back && kind == IN_KEY && id == BTN_BACK && val != IN_PRESS) /* the hold / release of a Back press
                                                                            * FreePlay took (stock's: Live Rec) */
         return g->eat_back = val != IN_RELEASE, 1;

@@ -22,12 +22,14 @@ def run(ppf, work):
     state = vp.call_fn(link_symbol(ppf, 'cfw_thin_state'))
     pool = vp.call_fn(link_symbol(ppf, 'cfw_app_pool'), vp.profile['app'])
     assert pool and state
+    end = vp.call_fn(link_symbol(ppf, 'cfw_jam_state'))
+    assert end == state + 2096, 'preview and Jam layout changed'
     print('Preview storage', hex(state), 'pool', hex(pool))
     if K66:
         # The K66 uses the stock allocator. Request one more 4 KiB scratch block
         # on this throwaway instance. This is a lower bound, not a free-heap meter.
         probe = vp.call_fn(0x30c1, 4096)
-        assert not vp.stopped and probe and (state + 2088 <= probe or probe + 4096 <= state)
+        assert not vp.stopped and probe and (end <= probe or probe + 4096 <= state)
         print('PASS stock allocator returns an additional 4096 bytes', hex(probe))
     else:
         start = vp.r32(pool + 12)
@@ -36,7 +38,7 @@ def run(ppf, work):
             arena += vp.r32(arena)
         assert vp.r32(arena + 4) == 0x41524e41 and vp.r32(arena + 8) == start
         used = vp.r32(arena)
-        assert arena <= state and state + 2088 <= arena + used and used <= 65536
+        assert arena <= state and end <= arena + used and used <= 65536
         print('PASS maps allocated in the 64 KiB sample pool arena, bytes remaining', 65536 - used)
     rnd = d.ctrl + 0x160
     choose = link_symbol(ppf, 'cfw_rnd_step')

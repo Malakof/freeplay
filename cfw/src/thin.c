@@ -86,14 +86,14 @@ static int same_source(const struct thin_plan *a, const struct thin_plan *b)
     return 1;
 }
 
-static void prepare(struct thin_plan *p, void *rnd, u32 amount)
+static void prepare(struct thin_plan *p, void *rnd, u32 amount, u32 seed)
 {
     void *sel = PTR(rnd, RND_SEL);
     const u8 *pr = PTR(sel, SEL_PAIRS);
     u32 count = cfw_ptr_ok(pr) ? U32(pr, PAIRS_COUNT) : 0;
     u32 selected[NUM_TRACKS][2];
     p->pv = PTR(sel, SEL_PVIEW);
-    p->seed = U32(rnd, RND_SEED);
+    p->seed = seed;
     p->amount = U32(rnd, RND_AMOUNT);
     p->mode = cfw_ram.rnd_x;
     cfw_zero(p->map, sizeof p->map);
@@ -205,6 +205,14 @@ void cfw_thin_tick(struct thin_state *x, void *rnd)
 {
     struct thin_plan *old = &x->plan[x->index], *next = &x->plan[x->index ^ 1];
     u32 a = cfw_thin_amount(rnd);
+    int page = a && cfw_ram.rnd_x > RND_SCAT && cfw_vary_page();
+    int swap = page && x->compare && x->side && current(old, rnd) &&
+               old->amount == 0x3f800000u && U32(rnd, RND_AMOUNT) == old->amount;
+    x->compare = 0;
+    if (!page || !old->amount || old->mode != cfw_ram.rnd_x)
+        x->side = 0;
+    if (!page || (u16)((fw_millis | 1) - x->armed_ms) > 750)
+        x->armed_ms = 0;
     if (!a) {
         if (old->amount) {
             old->amount = 0;
@@ -212,15 +220,16 @@ void cfw_thin_tick(struct thin_state *x, void *rnd)
         }
         return;
     }
-    if (fw_millis - x->ms < 32 && U32(rnd, RND_AMOUNT) == old->amount && current(old, rnd))
+    if (!swap && fw_millis - x->ms < 32 && U32(rnd, RND_AMOUNT) == old->amount && current(old, rnd))
         return;
     x->ms = fw_millis;
-    prepare(next, rnd, a);
+    prepare(next, rnd, a, swap ? x->previous : U32(rnd, RND_SEED));
     if (next->mode > RND_SCAT) {
         const char *why = !next->map[2][0] ? "Select one track" :
             old->amount && old->mode == next->mode && !same_source(old, next) ? "Source changed" :
             !next->map[2][VARY_CHOICES] ? "Need two pitches" : 0;
         if (why) {
+            x->side = x->armed_ms = 0;
             U32(rnd, RND_AMOUNT) = 0;
             old->amount = 0;
             cfw_colors_refresh_pads();
@@ -232,7 +241,16 @@ void cfw_thin_tick(struct thin_state *x, void *rnd)
     for (u32 t = 0; t < NUM_TRACKS && !refresh; t++)
         for (u32 s = 0; s < NUM_STEPS && !refresh; s++)
             refresh = old->map[t][s] != next->map[t][s];
+    /* Both buffers are scratch on the next pass. Save only the seed of
+     * the last published draw, once the new source has been validated. */
+    int pair = page && old->amount && old->mode == next->mode && old->seed != next->seed;
+    if (pair)
+        x->previous = old->seed;
     cfw_edit_lock();
+    if (swap)
+        U32(rnd, RND_SEED) = next->seed;
+    if (pair)
+        x->side = swap ? 3 - x->side : 2;
     x->index ^= 1;
     cfw_edit_unlock();
     if (refresh)
@@ -341,9 +359,10 @@ int cfw_thin_apply(void *rnd, void *pattern)
     if (!x || !a || !cfw_ptr_ok(pattern))
         return 0;
     struct thin_plan *p = &x->plan[x->index ^ 1];
-    prepare(p, rnd, a); /* also works on the same tick as a knob change */
+    prepare(p, rnd, a, U32(rnd, RND_SEED)); /* also works on the same tick as a knob change */
     if (p->mode > RND_SCAT) {
         struct thin_plan *old = &x->plan[x->index];
+        x->side = x->compare = x->armed_ms = 0;
         u32 t = p->map[2][0] - 1u;
         /* A nonzero knob edit can precede publication by one foreground
          * pass. Save the same plan the audio callback still sees. */

@@ -181,7 +181,7 @@ struct cfw_meter {
  * (hooks.c) zero the whole block before first use after any reboot, and after a CFW update that
  * changed the layout. Bump CFW_RAM_VERSION whenever fields move. Heap pointers kept here (delproj,
  * randomize undo, slice points) are only valid within one boot. */
-#define CFW_RAM_VERSION 18u
+#define CFW_RAM_VERSION 19u
 #define CFW_RAM_LAYOUT (0xCF000000u | (CFW_RAM_VERSION << 16) | (u32)sizeof(struct cfw_state))
 struct cfw_state {
     u32 layout;              /* CFW_RAM_LAYOUT once checked in this boot */
@@ -469,7 +469,11 @@ struct thin_plan {
 struct thin_state {
     u32 ms, index;
     struct thin_plan plan[2];
+    u32 previous; /* Vary only, in RAM for the current page and source */
+    u16 armed_ms;
+    u8 side, compare; /* 0 unpaired, 1 A, 2 B. One pending request. */
 };
+int cfw_vary_page(void);
 struct thin_state *cfw_thin_state(void);
 int cfw_vary_live(void *rnd, void *st, s32 *value);
 u32 cfw_thin_amount(void *rnd);
