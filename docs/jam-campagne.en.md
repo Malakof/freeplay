@@ -62,7 +62,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J63 | P4 | XY rhythm map | Under study | [Compare the four corners and centre](jam-j63.en.md) and check the independent densities of kick, snare and hi-hat. With zero chaos, the reverse path returns to the pattern |
 | J64 | P3 | Markov · note transitions | Under study | [The computer experiment](jam-j64.en.md) preserves observed transitions. Compare by ear and verify the four-step case on the panel. |
 | J65 | P1 | Shuffle per slice role | Prototype | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
-| J66 | P2 | Melodic response between tracks | Under study | [J66 design note](slices/j66.en.md) · Trial postponed. Distinguish a note that is heard from an occupied position in the grid. |
+| J66 | P2 | Melodic response between tracks | Under study | [Two independent tracks](jam-j66.en.md) kept their order at 224 simultaneous attacks. No pitch response is active yet. |
 | J67 | P2 | Energy · gradual entry of tracks | Under study | [J67 design note](slices/j67.en.md) · Postponed. First use Mute and Solo to bring tracks in and take them out. |
 | J68 | P3 | Wander · scene movement | Under study | Move bounded parameters then return with Home immediately or over 1, 2, 4 or 8 bars. Take back control mid-journey |
 | J69 | P2 | Retrospective MIDI capture | Under study | [J69 design note](slices/j69.en.md) · Study postponed. Save the parameters of a complete pass to an empty variation. |
@@ -73,7 +73,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J74 | P4 | 4 × 4 Cartesian path | Under study | [Clock constraints](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) · The existing 210-hit counter cannot drive all sixteen positions continuously. Check both axes and Stop. |
 | J75 | P4 | Rhythmic cellular automaton | Under study | [Compare a single mutation](jam-j63.en.md) over 15 and 16 steps, with protections. Check the return to the seed and that nothing changes outside the length |
 | J76 | P3 | Ripple · response to an accent | Under study | A strong onset can produce a delayed response. Forbid any retrigger by this response, test a full queue and Stop |
-| J77 | P2 | Melody derived from an LFO | Under study | [J77 design note](slices/j77.en.md) · Study limited to one reading per onset. The rate in MIDI-only use remains to be qualified. |
+| J77 | P2 | Melody derived from an LFO | Under study | [One reading per note](jam-j77.en.md) can vary with foreground timing. The test calculated the offsets without sending new pitches. |
 | J78 | P3 | Timbre variants on pads | Under study | Listen to variants, choose a parent and start again from it. Cancel without changing the patch, confirm a single edit |
 | J79 | P1 | Previous in Vary | Prototype | [Design](slices/j79.en.md) · [C02](jam-c02.en.md) includes [Vary A/B](jam-j79.en.md). Compare two draws at the upper stop without changing the saved steps. |
 | J80 | P3 | Phrase transformations | Under study | Mirror at 100% covers the retrograde. Test interval inversion before the operations that cause collisions |
