@@ -1,6 +1,6 @@
 # FreePlay Jam · Jouer dix minutes sans rouvrir les réglages
 
-[Feuille de route](jam-roadmap.fr.md) · [Intégration](jam-integration.fr.md) · [Essais](jam-campagne.fr.md#a01) · [Captures](screenshots.fr.md) · [Fiches des 21 fonctions](#tranches) · [Huit concerts](#concerts)
+[Feuille de route](jam-roadmap.en.md) · [Intégration](jam-integration.fr.md) · [Essais](jam-campagne.fr.md#a01) · [Captures](screenshots.md) · [Fiches des 21 fonctions](#tranches) · [Huit concerts](#concerts)
 
 **Le test décisif est encore ouvert.** Préparer le morceau, faire évoluer deux pistes, revenir au motif initial et garder une idée sans arrêter la lecture. Aujourd’hui on peut préparer une variation de travail et rappeler celle de départ. Conserver en continu le résultat cumulé de plusieurs traitements reste un problème distinct.
 
@@ -53,7 +53,7 @@ Dans le test de tenue sur les trois profils, Shift relâché seul, ou avec une t
 
 ### Fill et Pulses
 
-Sur la grille, distinguer la règle de jeu [On Fill](jam-j20.fr.md), l’[aperçu Pulses](jam-j18.fr.md) et la [copie confirmée](jam-j22.fr.md). Préparer la règle avant le concert. Sans pas tenu, Shift + Track Length distribue, Shift + Filter tourne, Shift + Sample Attack déplace le curseur et Shift + Repeat protège. Shift + Move à gauche abandonne aussi les protections. Les colonnes latérales gardent leur rôle.
+Sur la grille, distinguer la règle de jeu [On Fill](jam-j20.en.md), l’[aperçu Pulses](jam-j18.en.md) et la [copie confirmée](jam-j22.en.md). Préparer la règle avant le concert. Sans pas tenu, Shift + Track Length distribue, Shift + Filter tourne, Shift + Sample Attack déplace le curseur et Shift + Repeat protège. Shift + Move à gauche abandonne aussi les protections. Les colonnes latérales gardent leur rôle.
 
 Dans le [prototype B01](https://github.com/Malakof/freeplay/pull/11), le doigt sur Chance peut prolonger le quatrième tour. Son retrait termine la tenue. Certaines pistes peuvent encore jouer le Fill. L’aperçu rythmique préparé en On Fill ou Fill Follow est l’exception manuelle, même lorsque d’autres pistes sont automatiques. Ne pas généraliser cette exception sans nouvel essai.
 
@@ -71,7 +71,7 @@ Dans le [prototype B01](https://github.com/Malakof/freeplay/pull/11), le doigt s
 
 ### Line et Cycles
 
-Préparer [Cycles](jam-j14.fr.md) et [Line](jam-j17.fr.md) dans Jam. Un tour de Cycles, un pas de Grid et une attaque de Hits sont trois événements différents. Le message de cible s’affiche brièvement au changement. Jusqu’à B01 inclus, un rappel Repeat au premier pas peut fausser les tours. Dans B1C p1, compter exclusivement les appels de grille supprime ce doublon, mais Live Rec peut lui-même supprimer ces appels. B1C p2, repris dans [B02](jam-b02.fr.md), compte la visite du premier pas avant que Live Rec ne masque la frappe. Vérifier séparément la progression et le son. Une tête de lecture synchrone ne garantit donc pas deux compteurs synchrones.
+Préparer [Cycles](jam-j14.en.md) et [Line](jam-j17.en.md) dans Jam. Un tour de Cycles, un pas de Grid et une attaque de Hits sont trois événements différents. Le message de cible s’affiche brièvement au changement. Jusqu’à B01 inclus, un rappel Repeat au premier pas peut fausser les tours. Dans B1C p1, compter exclusivement les appels de grille supprime ce doublon, mais Live Rec peut lui-même supprimer ces appels. B1C p2, repris dans [B02](jam-b02.en.md), compte la visite du premier pas avant que Live Rec ne masque la frappe. Vérifier séparément la progression et le son. Une tête de lecture synchrone ne garantit donc pas deux compteurs synchrones.
 
 Line propose un seul choix de Groove, de Phrase et d’avance. All MIDI donne une phase à chaque piste sans dupliquer les choix. Deux longueurs existent déjà. **Skip 5 et Arch 7** sont le premier test de phase. Le lien rythmique J61 observe les places programmées avant Chance. Le lien mélodique J66 devra prouver quelle hauteur est réellement entendue et à quel instant. Ces deux liens ne partagent pas nécessairement leur source.
 
@@ -95,9 +95,9 @@ Line propose un seul choix de Groove, de Phrase et d’avance. All MIDI donne un
 
 ### Slicer
 
-Régler les [coupes](jam-j31.fr.md) puis ouvrir [PLACE](jam-j25.fr.md). Une tranche peut apparaître plusieurs fois. Protéger son identité sert un autre usage que préserver un pas ou son silence dans Pulses. L’essai des épingles doit donc faire entendre l’original pendant le choix. L’[annulation de coupe](jam-j32.fr.md) reste locale. Celle du placement concerne l’édition de pas.
+Régler les [coupes](jam-j31.en.md) puis ouvrir [PLACE](jam-j25.en.md). Une tranche peut apparaître plusieurs fois. Protéger son identité sert un autre usage que préserver un pas ou son silence dans Pulses. L’essai des épingles doit donc faire entendre l’original pendant le choix. L’[annulation de coupe](jam-j32.en.md) reste locale. Celle du placement concerne l’édition de pas.
 
-Tester d’abord sur une boucle résidente. La présence d’un résultat Beat sur Play+ n’établit ni la lecture d’une boucle plus longue ni son audition sans interruption. Comparer les seuils avec [J33](jam-j33.fr.md).
+Tester d’abord sur une boucle résidente. La présence d’un résultat Beat sur Play+ n’établit ni la lecture d’une boucle plus longue ni son audition sans interruption. Comparer les seuils avec [J33](jam-j33.en.md).
 
 <a id="j34"></a>
 
@@ -110,7 +110,7 @@ Tester d’abord sur une boucle résidente. La présence d’un résultat Beat s
 
 ### Modulation et tenues
 
-Une tenue doit rendre la dernière base éditée, même après un changement de page. Comparer la [modulation unipolaire](jam-j23.fr.md), la durée d’une note MIDI et [Motion](jam-j8.fr.md) sur un synthé externe. La Play peut restituer le dernier CC qu’elle a envoyé. Une modification directement sur le synthé peut lui rester inconnue.
+Une tenue doit rendre la dernière base éditée, même après un changement de page. Comparer la [modulation unipolaire](jam-j23.en.md), la durée d’une note MIDI et [Motion](jam-j8.en.md) sur un synthé externe. La Play peut restituer le dernier CC qu’elle a envoyé. Une modification directement sur le synthé peut lui rester inconnue.
 
 Le premier essai de scène A/B dose une correction de Matrix sur Sample. Un preset complet, la reprise des potentiomètres de façade et le pilotage d’un CC externe sont trois extensions distinctes. Ne jamais présenter le dosage d’une scène comme une écriture du projet.
 
@@ -141,11 +141,11 @@ La grille reste le point de départ. Sur les deux banques, utiliser les pads Mut
 
 ### Perform et repères
 
-En mode Creative sur la banque MIDI, choisir les pistes avant Perform. Les colonnes 11–12 donnent [Echo](jam-j7.fr.md), 13–14 [Motion](jam-j8.fr.md), 15–16 [Loop](jam-j10.fr.md). Une seule demande est active. Tenir deux pads puis relâcher le dernier ne rend pas le premier. En l’absence de sélection, la fonction du fork peut laisser le firmware d’origine agir. **Si la commande est restée à Perform d’origine**, notamment sans sélection MIDI valide, une frappe brève peut verrouiller un effet. Guetter l’invite de sélection d’origine et vérifier les pads. Retaper celui qui est resté actif et contrôler le son avant de sortir, puis à la réouverture. Loop peut agir sans sélection. Le retrait du doigt ne suffit que pour une tenue momentanée.
+En mode Creative sur la banque MIDI, choisir les pistes avant Perform. Les colonnes 11–12 donnent [Echo](jam-j7.en.md), 13–14 [Motion](jam-j8.en.md), 15–16 [Loop](jam-j10.en.md). Une seule demande est active. Tenir deux pads puis relâcher le dernier ne rend pas le premier. En l’absence de sélection, la fonction du fork peut laisser le firmware d’origine agir. **Si la commande est restée à Perform d’origine**, notamment sans sélection MIDI valide, une frappe brève peut verrouiller un effet. Guetter l’invite de sélection d’origine et vérifier les pads. Retaper celui qui est resté actif et contrôler le son avant de sortir, puis à la réouverture. Loop peut agir sans sélection. Le retrait du doigt ne suffit que pour une tenue momentanée.
 
 Le manuel Play comporte une réserve sur Perform en MIDI, puis décrit une page MIDI et un regroupement des pistes qui partagent un canal ou un synthé (p. 150–153). La section Play+ décrit le verrouillage et la tenue (p. 180–182). Vérifier sur le firmware utilisé la sélection effective des deux banques. Le mode Creative de Jam a ses propres conditions.
 
-Ne pas demander au musicien de lire en permanence une ligne de texte qui disparaît ou masque le réglage. Afficher la cible avant l’opération, puis sa conséquence. Doubler une couleur par une position, une forme ou un libellé. Vérifier les trois [palettes](jam-j24.fr.md) sous plusieurs éclairages réels.
+Ne pas demander au musicien de lire en permanence une ligne de texte qui disparaît ou masque le réglage. Afficher la cible avant l’opération, puis sa conséquence. Doubler une couleur par une position, une forme ou un libellé. Vérifier les trois [palettes](jam-j24.en.md) sous plusieurs éclairages réels.
 
 <a id="j39"></a>
 
@@ -165,7 +165,7 @@ Ne pas demander au musicien de lire en permanence une ligne de texte qui dispara
 |---|---|---|
 | Accueil, grille et Variations | 17 Mute, 18 Solo, 19 Variations, 20 Select. Shift + Chance sans tourner pour Fill. | Relâcher le geste. Retrouver la variation de départ sur chaque rangée. |
 | Menu → Jam | Encodeur pour la cible, la règle et le style. Préparer avant Play. | Back quitte le menu. Off enlève la règle. Quitter ne coupe pas Cycles ou Line. |
-| Randomize | HG pour la dose et BG pour le type. [Vary sur B02](jam-b02.fr.md) et les prototypes suivants. | Dose nulle pour comparer. Save inscrit les valeurs proposées, même à l’accueil après Back. Pour quitter ce contexte, toucher Note sans tourner puis Back. Previous et Freeze restent à éprouver. |
+| Randomize | HG pour la dose et BG pour le type. [Vary sur B02](jam-b02.en.md) et les prototypes suivants. | Dose nulle pour comparer. Save inscrit les valeurs proposées, même à l’accueil après Back. Pour quitter ce contexte, toucher Note sans tourner puis Back. Previous et Freeze restent à éprouver. |
 | Chance et P-Lock | Tenir le pas et cliquer l’encodeur. Vérifier P-Lock added. Dans Chance, BG sélectionne l’action. | Pour enlever le verrou, tenir le pas, cliquer et vérifier P-Lock off. Un appui sur le pad seul peut changer le pas. |
 | Pulses | Grille sur une piste entière. Shift et les potentiomètres de la rangée inférieure. | Shift + Move à gauche efface le brouillon. À l’arrêt seulement, variation libre, armement puis confirmation distincte. |
 | SLICES → PLACE | Shift + BG pour entrer, encodeur pour le mode, pads pour écouter, HG pour relancer Shuffle. | Back abandonne, clic inscrit le placement. Rétablir les pas depuis l’accueil. |
@@ -197,7 +197,7 @@ Les nombres de gestes sont des hypothèses à chronométrer. Aucun poids binaire
 |---|---|---|
 | Line, Groove et Phrase | Admise en J17 | Une hauteur et un accent, une phase par piste en Hits. Mesurer aussi 7 × 5. |
 | Fill manuel et Auto Fill | Admise sur B01 | Le doigt prolonge le tour. Le relâchement ne désactive pas l’automatisme. |
-| [P-Lock et Repeat](jam-b2r.fr.md) | Admise sur B2R pour le filtre verrouillé | Après une répétition, un seul envoi de filtre sans attaque. Les notes ordinaires restent exposées sur la même piste. |
+| [P-Lock et Repeat](jam-b2r.en.md) | Admise sur B2R pour le filtre verrouillé | Après une répétition, un seul envoi de filtre sans attaque. Les notes ordinaires restent exposées sur la même piste. |
 | Rnd Cutoff et Filter CC | Sous condition | Le dosage global peut remplacer le tirage local. Revenir à 0 % pour le vérifier. Tester sur une piste isolée. |
 | Vary et Previous | Sous condition | A → B → A à dose et source inchangées. Invalider au changement de contexte. |
 | Vary et Evolve | Sous condition | Même carte, deux modes. Geler à la frontière sans produire une édition. |

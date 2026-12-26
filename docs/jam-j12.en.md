@@ -1,6 +1,6 @@
 # J12 · Looping random gate and velocity
 
-[Français](jam-j12.fr.md) · [Jam menu](jam-j11.en.md) · [Torso T‑1 reference](https://docs.torsoelectronics.com/t1/parameter-reference/setup/random-rate/)
+[Jam menu](jam-j11.en.md) · [Torso T‑1 reference](https://docs.torsoelectronics.com/t1/parameter-reference/setup/random-rate/)
 
 On a 16-step MIDI bassline, set **Menu → Jam → Random Steps** to 5. Select the track and choose **Randomize → Type → Loop Gate**, just after Scatter Steps. Increase the amount. Five duration offsets repeat across the grid. A rest occupies its position and the contour starts over on step one. The final group is therefore incomplete on a 16-step track.
 

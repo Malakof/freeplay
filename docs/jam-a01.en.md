@@ -1,6 +1,6 @@
 # FreePlay Jam · A01
 
-[Français](jam-a01.fr.md) · [Guide](../README.md) · [Screenshots](screenshots.md) · [Results and limits in French](jam-campagne.fr.md#a01)
+[Guide](../README.md) · [Screenshots](screenshots.md) · [Results and limits in French](jam-campagne.fr.md#a01)
 
 A01 groups the Jam controls, corrects note releases during chord inversions and protects project settings. Look for **FreePlay Jam A01** in **Settings → Firmware**. This [wave A](jam-roadmap.en.md) development build still needs hardware and listening tests.
 
@@ -25,7 +25,7 @@ In **Line**, **Grid** follows the physical steps. In **Hits** or **Hits Mirror**
 
 ## Release a pad during an inversion
 
-An inversion can move a C up an octave while an earlier high C on that track still has a release pending. All four inversion styles defer that release only if the sequencer identifies the same row, output, channel and pitch. A live pad keeps its immediate release and release velocity. A different track also keeps its own release. **Stop** drains deferred releases.
+An inversion can move a C up an octave while an earlier high C on that track still has a release pending. That release could cut the new note short. All four inversion styles defer that release only if the sequencer identifies the same row, output, channel and pitch. A live pad keeps its immediate release and release velocity. A different track also keeps its own release. **Stop** drains deferred releases.
 
 The limit is three extra releases per moved voice. A full eight-input chord or an uncertain origin lets the release through. This includes chords with exactly eight notes. With Pulses, protection depends on the source step reported by the sequencer. An address outside the playing row also lets the release through and can cut a note short. On receivers that end every identical note on the first release, another track or a pad can still cut a note short. With Echo alone, the original note keeps its own release. For two overlapping identical echoes after Stop, the earlier ending carries the extra release. Use separate channels for independent lengths. [Step ARP limits](jam-j42.en.md)
 

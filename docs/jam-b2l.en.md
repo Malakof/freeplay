@@ -1,6 +1,6 @@
 # FreePlay Jam · B2L · Change a sound without retriggering the note
 
-[Français](jam-b2l.fr.md) · [Guide](../README.md) · [Screenshots](screenshots.md) · [Vary](jam-b02.en.md) · [Measurements in French](jam-campagne.fr.md#b2l)
+[Guide](../README.md) · [Screenshots](screenshots.md) · [Vary](jam-b02.en.md) · [Measurements in French](jam-campagne.fr.md#b2l)
 
 **Prototype p3 withheld from test kits.** With Rnd Repeat, the filter can stay at the wrong value after a locked step. [Evidence on all three profiles, in French](jam-campagne.fr.md#b2l).
 

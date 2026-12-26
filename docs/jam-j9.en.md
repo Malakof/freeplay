@@ -1,6 +1,6 @@
 # J9 · Strum and per-step arpeggios
 
-[Français](jam-j9.fr.md) · [envyu · arp.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/arp.c)
+[envyu · arp.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/arp.c)
 
 In the MIDI grid, enter three chords. Set their length to a quarter note or more. Leave the first alone. Hold the second step, press **Shift** and turn **Chord**. Touch the knob without turning it to read the current mode. A short message shows the name. Pick **Strum**, then try **Up 1/16** on the third. Release Shift, then the step. Use the same gesture and turn fully left for **ARP Off**.
 

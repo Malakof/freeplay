@@ -1,6 +1,6 @@
 # J7 · Momentary MIDI echo
 
-[Français](jam-j7.fr.md) · [envyu · fx.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/fx.c)
+[envyu · fx.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/fx.c)
 
 In the MIDI bank, select a track with its rightmost pad. Press **Perform**, start playback and hold a **Delay** pad. The pair occupies columns 11 and 12 counting from the left. A short message names the effect.
 

@@ -1,6 +1,6 @@
 # J42a · Step ARP overlap and Slicer messages
 
-[Français](jam-j42.fr.md) · [Guide](../README.md) · [Roadmap to 1.0](jam-roadmap.en.md) · [Detailed results in French](jam-campagne.fr.md#j42a)
+[Guide](../README.md) · [Roadmap to 1.0](jam-roadmap.en.md) · [Detailed results in French](jam-campagne.fr.md#j42a)
 
 **Local candidate tested in emulation on Play+ 1.3.0 and Play 1.6.0 (RT and K66).** The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) is unchanged. No hardware tests yet.
 

@@ -1,6 +1,6 @@
 # J15 · Per-step inversions
 
-[Français](jam-j15.fr.md) · [Step arpeggios](jam-j9.en.md)
+[Step arpeggios](jam-j9.en.md)
 
 Choose a chord on a MIDI step. Hold that pad alone, hold **Shift** and turn **Chord**. Four new choices follow **Random 1/2**. Touch the knob without turning to read the setting. Select **ARP Off** to play the original chord.
 

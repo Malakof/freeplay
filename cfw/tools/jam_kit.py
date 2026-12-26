@@ -60,8 +60,7 @@ def assemble(build, output, version=DEFAULT):
     files['SHA256SUMS'] = ''.join(manifest).encode()
     files['REVISION'] = (revision + '\n').encode()
     files[report.name] = text.encode()
-    for lang, name in [('fr', 'LIRE-AVANT.md'), ('en', 'READ-FIRST.md')]:
-        files[name] = (ROOT / f'docs/jam-{version.lower()}-install.{lang}.md').read_bytes()
+    files['READ-FIRST.md'] = (ROOT / f'docs/jam-{version.lower()}-install.en.md').read_bytes()
     for path in [ROOT / 'LICENSE', ROOT / 'NOTICE.md', *sorted((CFW / 'licenses').glob('*.txt'))]:
         files['Licences/' + path.name] = path.read_bytes()
     files['Licences/Inter-LICENSE.txt'] = (CFW / 'fonts/LICENSE.txt').read_bytes()

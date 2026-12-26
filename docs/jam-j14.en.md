@@ -1,6 +1,6 @@
 # J14 · Cycles
 
-[Français](jam-j14.fr.md) · [Jam menu](jam-j11.en.md)
+[Jam menu](jam-j11.en.md)
 
 To vary a bass line without copying steps, open **Menu → Jam → Cycles** and select **MIDI 1** to **MIDI 8** or **All MIDI**. Set **Cycle 1** through **Cycle 4**. Try **Base → Short → Base → Long Loud**. The fourth pass accents and extends each note. The fifth returns to the starting phrase.
 

@@ -1,6 +1,6 @@
 # J19 · MIDI Stop, CPU and firmware space
 
-[Français](jam-j19.fr.md) · [Guide](../README.md) · [Play+ preparation](jam-j19-install.en.md) · [J18 measurements](jam-qualification.en.md)
+[Guide](../README.md) · [Play+ preparation](jam-j19-install.en.md) · [J18 measurements](jam-qualification.en.md)
 
 **[Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) · Source only.** J19 keeps the same controls, 17 Jam menu rows and project format as J18. These checks cover three virtual devices. The physical updater, recovery, SD access, audio deadlines and audible result still need hardware testing.
 

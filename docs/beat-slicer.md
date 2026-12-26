@@ -1,6 +1,6 @@
 # Beat Slicer for Play+
 
-[Français](beat-slicer.fr.md) · [J19 build and results](jam-j19.en.md)
+[J19 build and results](jam-j19.en.md)
 
 **Play+ only.** Beat is included in J19. The screenshots and historical B1 checks below come from the original prototype. Build J19 from source with the official Play+ 1.3.0 file. The legacy installer only builds FreePlay 1.0.2.
 
@@ -67,5 +67,7 @@ done
 ```
 
 The tests use generated PCM transients, real firmware button inputs and a virtual SD card. The detector tests check sensitivity ordering, onset spacing, boundary conditions, stereo and capacity. The device tests check display labels, pads, voice-reader boundaries, cancellation, placement and saved cut data. The safe-start test omits the extension from the virtual image. It cannot validate physical flashing or recovery.
+
+Before any J19 trial, read the [J19 test limits](jam-j19.en.md) and the [Play+ test and recovery precautions](jam-j19-install.en.md).
 
 Before considering hardware, review the [Play+ emergency procedure, section 11.4](https://polyend-website.fra1.digitaloceanspaces.com/wp-content/uploads/2023/11/14185311/Polyend-Play-Manual-1v3.0.pdf#page=237) and the [FreePlay recovery notes](../README.md#going-back-to-the-official-firmware). Keep a full SD backup and a separate recovery card containing only known-good official Play+ firmware in its Firmware folder. No test here establishes real-time headroom under full load, reliable physical controls, electrical stability or a guaranteed recovery.

@@ -1,6 +1,6 @@
 # J23 · Unipolar LFO
 
-[Français](jam-j23.fr.md) · [Guide](../README.md) · [Matrix](../README.md#lfos-and-matrix) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Matrix](../README.md#lfos-and-matrix) · [Progress in French](jam-campagne.fr.md)
 
 **In development for Play+, Play RT and Play K66.** Choose **Uni** to open a low-pass filter from its current setting and return to it. With **Bi**, modulation moves on both sides of the starting value. This choice applies to every route from the selected LFO.
 

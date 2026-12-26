@@ -1,6 +1,6 @@
 # J24 · Jam LED palettes
 
-[Français](jam-j24.fr.md) · [Guide](../README.md) · [Pulses](jam-j20.en.md) · [Perform](jam-j6.en.md) · [Progress in French](jam-campagne.fr.md)
+[Guide](../README.md) · [Pulses](jam-j20.en.md) · [Perform](jam-j6.en.md) · [Progress in French](jam-campagne.fr.md)
 
 **In development for Play+, Play RT and Play K66.** Open **Menu → Jam → LED palette**. In the J24 screenshots this row follows **Pulse Tools**. In **A01 (J43a)** it follows **Audio CPU**. Click, select a palette and click again. Try **Red-Green** if you find red and green hard to tell apart, or **Blue-Yellow** if blue and yellow are difficult. The names refer to the colours you have trouble distinguishing.
 

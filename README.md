@@ -1,6 +1,6 @@
 # FreePlay Jam · Play and Play+
 
-**[Français](README.fr.md)** · [Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Roadmap to 1.0](docs/jam-roadmap.en.md) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md) · [Live controls and test sessions · FR](docs/jam-ergonomie-live.fr.md)
+[Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Roadmap to 1.0](docs/jam-roadmap.en.md) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md) · [Live controls and test sessions · FR](docs/jam-ergonomie-live.fr.md)
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
@@ -18,7 +18,7 @@ To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), t
 
 **[J19 beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) ships as source only.** For the public beta, use the `jam-j19-beta.1` tag and [its build instructions](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) with the official firmware for your model. The Git clone keeps the original FreePlay 1.0.2 packages in `patches/` for the legacy installer. The beta source archives exclude those packages. No firmware image is distributed.
 
-**J19 was tested in emulation only.** Back up the entire card and your projects. Hardware installation, recovery and audio deadlines remain unverified. J19 protects octave echoes and transposed arpeggio notes after Stop. See [when the protection applies](docs/jam-j19.en.md#midi).
+**J19 was tested in emulation only.** Back up the entire card and your projects. Keep a [separate recovery card](#going-back-to-the-official-firmware). A failed update can cause data loss or leave the device unusable. Hardware installation, recovery and audio deadlines remain unverified. J19 protects octave echoes and transposed arpeggio notes after Stop. See [when the protection applies](docs/jam-j19.en.md#midi).
 
 | Instrument | Official input | J19 output built locally |
 |---|---|---|
@@ -27,23 +27,23 @@ To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), t
 
 ## Start a jam
 
-**After J19** · [Early prototypes](docs/jam-refinements.en.md) · [Next ten steps](docs/jam-roadmap.en.md#next-ten-slices) · [Feuille de route 1.0 en français](docs/jam-roadmap.fr.md)
+**After J19** · [Early prototypes](docs/jam-refinements.en.md) · [Next ten steps](docs/jam-roadmap.en.md#next-ten-slices)
 
-[Tests and limits](docs/jam-tests.en.md) · [Essais et limites](docs/jam-tests.fr.md)
+[Tests and limits](docs/jam-tests.en.md)
 
-**Try a live transition.** Start with one kick on step 1. Enable **Jam → Pulse Tools**, select the track and hold **Shift**. Turn **Track Length** three clicks right, then **Filter** one click right. Turn **Move** left to return to the original pattern.
+**Try a live transition.** Place one kick on step 1 of a 16-step track. Enable **Menu → Jam → Pulse Tools**, return to the grid and select the track with its rightmost pad. Hold **Shift** and turn **Track Length** three clicks right. You should see hits on steps 1, 5, 9 and 13. Turn **Filter** one click right to move them to 2, 6, 10 and 14. Turn **Move** left to return to the original pattern.
 
 <p>
 <a href="screens/jam/nei.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/nei.png" width="33%" align="top" alt="Last decision on the previous row" title="NEI lets step 1 on MIDI 2 play if the last step evaluated on MIDI 1 passed its condition. Offset the reply to hear the exchange clearly."></a><a
- href="screens/jam/line.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/line.png" width="33%" align="top" alt="Velocity and pitch cycles" title="On MIDI 1, Push 3 varies the accents and Rise 5 shapes the pitch. With Advance set to Grid, rests count towards both cycles."></a><a
+ href="screens/jam/line.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/jam/line.png" width="33%" align="top" alt="Velocity and pitch cycles" title="On MIDI 1, Push 3 varies the accents and Rise 5 shapes the pitch. With Advance set to Grid, rests count towards both cycles."></a><a
  href="screens/jam/pulses.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/pulses.png" width="33%" align="top" alt="Four hits in preview" title="Pulses 4 previews four hits on MIDI 1, routed to Jack channel 1. Select the whole track and use Shift + Track Length to adjust the hit count."></a>
 </p>
 
-**Try a four-pass bass line.** Open **Menu → Jam**, select a MIDI row in **Cycles** and set the four passes to Base, Short, Base and Long Loud. To keep an arpeggio going while you turn knobs, enable **ARP Latch** and use the isometric keyboard. On Play+, the [patch LFO guide](docs/jam-j11.en.md) shows how to modulate a synth filter.
+**Try a four-pass bass line.** Open **Menu → Jam**, select a MIDI row in **Cycles** and set the four passes to Short Soft, Long Loud, Loud and Base. For a subtler variation, try Base, Short, Base and Long Loud. To keep an arpeggio going while you turn knobs, enable **ARP Latch** and use the isometric keyboard. On Play+, the [patch LFO guide](docs/jam-j11.en.md) shows how to modulate a synth filter.
 
 <p>
-<a href="screens/jam/latch-menu.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/latch-menu.png" width="33%" align="top" alt="ARP Latch enabled" title="With ARP Latch on and the arpeggiator running, an isometric keyboard chord keeps playing after you lift your hands. Press View to release it."></a><a
- href="screens/jam/cycles.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/cycles.png" width="33%" align="top" alt="Four cycles on the virtual Play+" title="All MIDI gives each track four styles. After Short Soft, Long Loud and Loud, the fourth pass returns to the base values."></a><a
+<a href="screens/jam/latch-menu.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/jam/latch-menu.png" width="33%" align="top" alt="ARP Latch enabled" title="With ARP Latch on and the arpeggiator running, an isometric keyboard chord keeps playing after you lift your hands. Press View to release it."></a><a
+ href="screens/jam/cycles.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/jam/cycles.png" width="33%" align="top" alt="Four cycles on the virtual Play+" title="Cycle 1 is Short Soft, Cycle 2 is Long Loud and Cycle 3 is Loud. Cycle 4 returns to Base. Choose All MIDI to apply this sequence to every MIDI track."></a><a
  href="screens/jam/voicing.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/voicing.png" width="33%" align="top" alt="Inv Up Strum on MIDI step 1" title="On the first step of MIDI 1, Inv Up Strum raises the lowest note by an octave, then plays the resulting chord from low to high."></a>
 </p>
 
@@ -55,63 +55,67 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
  href="screens/jam/perform-reverse.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/perform-reverse.png" width="33%" align="top" alt="Reverse loop on MIDI track 1" title="Reverse 1/4 plays the last beat of MIDI 1 backwards. Move between the two Loop pads on the top row to compare both directions."></a>
 </p>
 
-**Try three more gestures.** For [Scale Walk](docs/jam-j5.en.md), turn **Randomize → Type** past **Scatter Steps**. For [Strum](docs/jam-j9.en.md), hold a MIDI step, press **Shift** and turn **Chord**. To [reverse the last beat](docs/jam-j10.en.md), hold the top right **Loop** pad in Perform.
+**Try three more gestures.** For [Scale Walk](docs/jam-j5.en.md), turn **Randomize → Type** past **Scatter Steps**. Then use [Thin Out](docs/jam-j3.en.md) to leave more space in the line. For [Strum](docs/jam-j9.en.md), hold a MIDI step, press **Shift** and turn **Chord**. To [reverse the last beat](docs/jam-j10.en.md), hold the top right **Loop** pad in Perform.
+
+To develop the pattern, try [neighbour conditions](docs/jam-j16.en.md) or [Groove and Phrase](docs/jam-j17.en.md).
 
 **J19 test coverage.** Play+ 1.3.0 and both Play 1.6.0 profiles have been tested. A saved Strum step reopens on a virtual SD card. All 33 Play+ factory packs loaded in the emulator after moving one loose WAV into its Kick folder. See the [pack check](docs/jam-tests.en.md#play-factory-packs) before trying your library. Installation, SD reload and sustained MIDI traffic still need testing on hardware.
 
 ## Jam guides
 
-| Stage | English | Français |
-|---|---|---|
-| B2R | [Repeat and filter locks](docs/jam-b2r.en.md) | [Répétitions et filtre](docs/jam-b2r.fr.md) |
-| B2L | [P-Lock and Chance](docs/jam-b2l.en.md) | [P-Lock et Chance](docs/jam-b2l.fr.md) |
-| B02 | [Vary one track](docs/jam-b02.en.md) | [Varier une piste](docs/jam-b02.fr.md) |
-| B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) | [Une relance tous les quatre tours](docs/jam-b01.fr.md) |
-| A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) | [Commandes Jam, fins de notes et récupération des projets](docs/jam-a01.fr.md) |
-| J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) | [Anciens projets et message Settings unsaved](docs/jam-j44.fr.md) |
-| J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) | [Chevauchement de Step ARP et messages du Slicer](docs/jam-j42.fr.md) |
-| J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) | [Comparer les découpes de Beat sur Play+](docs/jam-j33.fr.md) |
-| J32 | [Undo the last cut edit](docs/jam-j32.en.md) | [Annuler la dernière modification des coupes](docs/jam-j32.fr.md) |
-| J31 | [Audition a slice before Play](docs/jam-j31.en.md) | [Écouter une tranche avant Play](docs/jam-j31.fr.md) |
-| J25 | [Shuffle assigned slices](docs/jam-j25.en.md) | [Mélanger les tranches avec Shuffle](docs/jam-j25.fr.md) |
-| J26 | [Fixed Sample](docs/jam-j26.en.md) | [Changer le sample commun](docs/jam-j26.fr.md) |
-| J27 | [LFO retrigger per track](docs/jam-j27.en.md) | [Relancer le LFO à chaque frappe](docs/jam-j27.fr.md) |
-| J24 | [Jam LED palettes](docs/jam-j24.en.md) | [Palettes des LED Jam](docs/jam-j24.fr.md) |
-| J23 | [Unipolar LFO and signed routes](docs/jam-j23.en.md) | [LFO unipolaire et profondeurs signées](docs/jam-j23.fr.md) |
-| Audio CPU | [Peak, overruns and lost echoes](docs/jam-audio-cpu.en.md) | [Pic, dépassements et pertes d’écho](docs/jam-audio-cpu.fr.md) |
-| J22 | [Pulses Follow and Repeat confirmation](docs/jam-j22.en.md) | [Pulses Follow et confirmation avec Repeat](docs/jam-j22.fr.md) |
-| J21 | [Hits Mirror during Fill](docs/jam-j21.en.md) | [Hits Mirror pendant le Fill](docs/jam-j21.fr.md) |
-| J20 | [Pulses On Fill](docs/jam-j20.en.md) | [Pulses On Fill](docs/jam-j20.fr.md) |
-| J19 | [Stop, CPU, space and stress tests](docs/jam-j19.en.md) | [Stop, CPU, place et tests de charge](docs/jam-j19.fr.md) |
-| J18 | [Long MIDI tests and limits](docs/jam-qualification.en.md) | [Endurance MIDI et limites](docs/jam-qualification.fr.md) |
-| Flash | [Space by board](docs/jam-size.en.md) | [Place par carte](docs/jam-size.fr.md) |
-| CPU | [Performance and options](docs/jam-performance.en.md) | [Mesures et optimisations](docs/jam-performance.fr.md) |
-| Beat | [Automatic slicing on Play+](docs/beat-slicer.md) | [Découpe automatique sur Play+](docs/beat-slicer.fr.md) |
-| Play+ | [Remaining envyu features and their value](docs/jam-j18-envyu.en.md) | [Intérêt des fonctions manquantes d’envyu](docs/jam-j18-envyu.fr.md) |
-| Play+ | [Test image and recovery](docs/jam-j19-install.en.md) | [Essai et retour au firmware officiel](docs/jam-j19-install.fr.md) |
-| J18 | [Live Pulses and Rotate](docs/jam-j18.en.md) | [Pulses et Rotate en direct](docs/jam-j18.fr.md) |
-| J17 | [Groove and Phrase](docs/jam-j17.en.md) | [Groove et Phrase](docs/jam-j17.fr.md) |
-| J16 | [Neighbour conditions and Fill](docs/jam-j16.en.md) | [Piste voisine et Fill](docs/jam-j16.fr.md) |
-| J15 | [Chord inversions and Strum](docs/jam-j15.en.md) | [Renversements et Strum](docs/jam-j15.fr.md) |
-| J14 | [Four cycles per track](docs/jam-j14.en.md) | [Quatre cycles par piste](docs/jam-j14.fr.md) |
-| J13 | [ARP Latch](docs/jam-j13.en.md) | [Maintien d’arpège](docs/jam-j13.fr.md) |
-| J12 | [Loop Gate and Loop Velocity](docs/jam-j12.en.md) | [Durée et vélocité en boucle](docs/jam-j12.fr.md) |
-| J11 | [Jam options, audio load and synth LFOs](docs/jam-j11.en.md) | [Menu Jam, charge audio et LFO des synthés](docs/jam-j11.fr.md) |
-| J10 | [MIDI Loop and reverse](docs/jam-j10.en.md) | [Boucle MIDI et lecture inversée](docs/jam-j10.fr.md) |
-| J9 | [Strum and per-step arpeggios](docs/jam-j9.en.md) | [Strum et arpèges par pas](docs/jam-j9.fr.md) |
-| J8 | [CC Motion on Reverb pads](docs/jam-j8.en.md) | [CC-Motion sur les pads Reverb](docs/jam-j8.fr.md) |
-| J7 | [Momentary MIDI echo](docs/jam-j7.en.md) | [Écho MIDI momentané](docs/jam-j7.fr.md) |
-| J6 | [Perform track selection and mute lights](docs/jam-j6.en.md) | [Sélection des pistes et témoins de Perform](docs/jam-j6.fr.md) |
-| J5 | [Beat Accent, Loose Timing and Scale Walk](docs/jam-j5.en.md) | [Beat Accent, Loose Timing et Scale Walk](docs/jam-j5.fr.md) |
-| J4 | [Swap Steps, Scatter Steps and In Scale+](docs/jam-j4.en.md) | [Swap Steps, Scatter Steps et In Scale+](docs/jam-j4.fr.md) |
-| J3 | [Echo and Thin Out](docs/jam-j3.en.md) | [Echo et Thin Out](docs/jam-j3.fr.md) |
-| J2 | [Scale, note length and arpeggios](docs/jam-j2.en.md) | [Gamme, durée et arpèges](docs/jam-j2.fr.md) |
-| J1 | [Call & Response and MIDI fixes](docs/jam-j1.en.md) | [Call & Response et correctifs MIDI](docs/jam-j1.fr.md) |
-| MIDI | [Original ranking and trade-offs](docs/jam-playplus.en.md) | [Classement initial pour le jam](docs/jam-playplus.fr.md) |
+English is the reference for these guides. The [test log](docs/jam-campagne.fr.md), [integration notes](docs/jam-integration.fr.md) and [live control studies](docs/jam-ergonomie-live.fr.md) are available in French only.
+
+| Stage | Guide |
+|---|---|
+| B2R | [Repeat and filter locks](docs/jam-b2r.en.md) |
+| B2L | [P-Lock and Chance](docs/jam-b2l.en.md) |
+| B02 | [Vary one track](docs/jam-b02.en.md) |
+| B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) |
+| A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) |
+| J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) |
+| J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) |
+| J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) |
+| J32 | [Undo the last cut edit](docs/jam-j32.en.md) |
+| J31 | [Audition a slice before Play](docs/jam-j31.en.md) |
+| J25 | [Shuffle assigned slices](docs/jam-j25.en.md) |
+| J26 | [Fixed Sample](docs/jam-j26.en.md) |
+| J27 | [LFO retrigger per track](docs/jam-j27.en.md) |
+| J24 | [Jam LED palettes](docs/jam-j24.en.md) |
+| J23 | [Unipolar LFO and signed routes](docs/jam-j23.en.md) |
+| Audio CPU | [Peak, overruns and lost echoes](docs/jam-audio-cpu.en.md) |
+| J22 | [Pulses Follow and Repeat confirmation](docs/jam-j22.en.md) |
+| J21 | [Hits Mirror during Fill](docs/jam-j21.en.md) |
+| J20 | [Pulses On Fill](docs/jam-j20.en.md) |
+| J19 | [Stop, CPU, space and stress tests](docs/jam-j19.en.md) |
+| J18 | [Long MIDI tests and limits](docs/jam-qualification.en.md) |
+| Flash | [Space by board](docs/jam-size.en.md) |
+| CPU | [Performance and options](docs/jam-performance.en.md) |
+| Beat | [Automatic slicing on Play+](docs/beat-slicer.md) |
+| Play+ | [Remaining envyu features and their value](docs/jam-j18-envyu.en.md) |
+| Play+ | [Test image and recovery](docs/jam-j19-install.en.md) |
+| J18 | [Live Pulses and Rotate](docs/jam-j18.en.md) |
+| J17 | [Groove and Phrase](docs/jam-j17.en.md) |
+| J16 | [Neighbour conditions and Fill](docs/jam-j16.en.md) |
+| J15 | [Chord inversions and Strum](docs/jam-j15.en.md) |
+| J14 | [Four cycles per track](docs/jam-j14.en.md) |
+| J13 | [ARP Latch](docs/jam-j13.en.md) |
+| J12 | [Loop Gate and Loop Velocity](docs/jam-j12.en.md) |
+| J11 | [Jam options, audio load and synth LFOs](docs/jam-j11.en.md) |
+| J10 | [MIDI Loop and reverse](docs/jam-j10.en.md) |
+| J9 | [Strum and per-step arpeggios](docs/jam-j9.en.md) |
+| J8 | [CC Motion on Reverb pads](docs/jam-j8.en.md) |
+| J7 | [Momentary MIDI echo](docs/jam-j7.en.md) |
+| J6 | [Perform track selection and mute lights](docs/jam-j6.en.md) |
+| J5 | [Beat Accent, Loose Timing and Scale Walk](docs/jam-j5.en.md) |
+| J4 | [Swap Steps, Scatter Steps and In Scale+](docs/jam-j4.en.md) |
+| J3 | [Echo and Thin Out](docs/jam-j3.en.md) |
+| J2 | [Scale, note length and arpeggios](docs/jam-j2.en.md) |
+| J1 | [Call & Response and MIDI fixes](docs/jam-j1.en.md) |
+| MIDI | [Original ranking and trade-offs](docs/jam-playplus.en.md) |
 
 ## Play and Play+ · J4 generative variations
 
-[English guide and tests](docs/jam-j4.en.md) · [Guide en français et tests](docs/jam-j4.fr.md)
+[Guide and tests](docs/jam-j4.en.md)
 
 On a 16-step track, enter a note on every odd step. Tap the rightmost pad to reselect the track, including its rests. In **Randomize**, choose **Type** and turn past **Thin Out**. Return to the top row and raise the amount while the pattern plays.
 
@@ -127,7 +131,7 @@ Turn back to **0%** to discard the preview. Press the physical **Save** key to a
 
 ## Play and Play+ · J3 Echo and Thin Out
 
-[English guide and tests](docs/jam-j3.en.md) · [Guide en français et tests](docs/jam-j3.fr.md)
+[Guide and tests](docs/jam-j3.en.md)
 
 On a MIDI track, open **Repeat**, hold **Shift** and press the lower left screen key. Turn **Echo** on. From ON, turn the encoder five steps to the preset name. Click, turn to browse, then click to load or press **Back** to cancel. **Oct PingPong** alternates between the octave above and the original note. **Swell** makes each repeat louder.
 
@@ -141,7 +145,7 @@ For a sparser groove, reselect the track and choose **Thin Out** in **Randomize*
 
 ## Play and Play+ · J2 generative jam
 
-[English guide and tests](docs/jam-j2.en.md) · [Guide en français et tests](docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](docs/jam-j1.en.md) · [Original feature shortlist](docs/jam-playplus.en.md)
+[Guide and tests](docs/jam-j2.en.md) · [Call & Response and MIDI fixes](docs/jam-j1.en.md) · [Original feature shortlist](docs/jam-playplus.en.md)
 
 Reselect the track after entering your notes. In **Randomize**, use **In Scale** to vary the melody within each track’s scale, **Note Length** to change how long MIDI notes play, or **Call & Response** to give the phrase a new ending. Listen as you turn the knob, then press **Save** to keep the result. To undo, leave the page with **Back** and press **Shift + Back**.
 
@@ -165,7 +169,7 @@ Save a separate project copy before switching versions. [Read the compatibility 
 
 ## Play+ · Beat Slicer
 
-[Controls and virtual tests](docs/beat-slicer.md) · [Priorités du jam MIDI en français](docs/jam-playplus.fr.md)
+[Controls and virtual tests](docs/beat-slicer.md) · [MIDI feature priorities](docs/jam-playplus.en.md)
 
 On Play+, Beat detects up to 32 slices in a sample with less than 256 KiB of resident PCM. Play the track once before auditioning slices. Open the Slice engine and tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **CANCEL** discards the preview. In J19, **APPLY** replaces the cuts without Undo and opens **CUT**. **PLACE** writes the steps separately.
 
@@ -242,7 +246,7 @@ FreePlay follows the same controls throughout
 
 ## How to install
 
-For J19, [build the `jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) from the exact official image for your instrument. Compare your build report and [test results](docs/jam-j19.en.md), then read the [Play+ test procedure](docs/jam-j19-install.en.md). The Play+ procedure and firmware do not apply to an original Play. Refer to the manual for your model. Firmware updates can make the device unusable. Save all projects and back up your entire SD card first.
+For J19, [build the `jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) from the exact official image for your instrument. Compare your build report and [test results](docs/jam-j19.en.md), then read the [Play+ test procedure](docs/jam-j19-install.en.md). The Play+ procedure and firmware do not apply to an original Play. Refer to the manual for your model. Firmware updates can cause data loss or make the device unusable. Save all projects and back up your entire SD card first.
 
 ## Going back to the official firmware
 
@@ -253,7 +257,7 @@ Prepare a separate recovery card with the official file as the only image in `/F
 Every sample track runs one of two engines: One Shot (the stock way) or Slice. On the Start/End page, Shift + top key picks one (more to come). On a Slice track, that page is the Slicer.
 
 <p>
-<a href="screens/slicer_main.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/slicer_main.png" alt="The slicer" title="The Slicer divides break120 into 16 slices and shows a cut at 124 ms. Adjust Cut near an attack and read the slice numbers on the orange steps."></a>
+<a href="screens/slicer_main.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/slicer_main.png" alt="The slicer" title="The Slicer divides break120 into 16 slices. The first cut is at 125 ms. The orange steps play slices 1 to 8. On Play+, tap SLICES to preview Beat."></a>
 </p>
 
 - **SLICES** (top key): the encoder sets 2 to 64 even slices.
@@ -300,7 +304,7 @@ Open it from Menu → LFO, or from the LFO key on the home screen.
 ### Setting up an LFO: Menu → LFO
 
 <p>
-<a href="screens/lfo.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/lfo.png" alt="The LFO screen" title="LFO 1 follows a sine wave at 1.60 Hz with Sync set to Free. Choose Tempo to set its period in musical divisions of the project tempo."></a>
+<a href="screens/lfo.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/lfo.png" alt="The LFO screen" title="LFO 1 runs at 1.60 Hz with SYNC set to Free. Choose BPM for musical divisions. The sixth box shows bipolar modulation (POL Bi)."></a>
 </p>
 
 There are four LFOs. The top key steps through them (Shift + top key goes back), each in its own colour.
@@ -309,11 +313,11 @@ Turn the encoder to move between the settings, click to take one, turn to change
 
 | Setting | What it does |
 |---|---|
-| **Rate** | How fast it moves, from 0.05 to about 47 Hz. With Sync on Tempo, this becomes musical lengths from 8 bars to 1/32. |
+| **Rate** | How fast it moves, from 0.05 to about 47 Hz. With **SYNC** set to **BPM**, choose a length from 8 bars to 1/32. |
 | **Shape** | Sine, Triangle, Ramp Up, Ramp Down, Square, Random or Drift (a smoother random). |
-| **Depth** | A master amount for this LFO. At 100 %, an amount of 100 swings the whole range each way from the knob's value. Turning it down shrinks everything it's mapped to. |
-| **Sync** | Free runs at its own speed. Tempo follows your project. |
-| **Retrig** | Off lets it run on. Play restarts it each time you press Play. |
+| **Depth** | Scales every route from this LFO. Each route keeps its own amount and direction. |
+| **Sync** | **Free** runs at its own speed. **BPM** follows the project tempo. |
+| **RETRG** | **Off** lets the cycle run. **Play** restarts it when playback starts. Select RETRG and hold Shift while clicking the encoder to toggle [retriggering on each hit](docs/jam-j27.en.md) for the selected tracks. |
 | **POL** · [J23](docs/jam-j23.en.md) | Bi moves on both sides of the base. Uni moves in the direction set by each route’s sign. |
 
 ### Mapping it: pick a track, then turn knobs
@@ -321,7 +325,7 @@ Turn the encoder to move between the settings, click to take one, turn to change
 Hold MAP and touch a knob, then turn it to set the amount. Tap MAP to open the Matrix.
 
 <p>
-<a href="screens/lfo_map.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/lfo_map.png" alt="Mapping the Filter knob" title="The message confirms that LFO 1 is mapped to the filter on track 1. Hold Map and turn Filter to adjust the amount, shown here at 70."></a>
+<a href="screens/lfo_map.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/lfo_map.png" alt="Mapping the Filter knob" title="The message at the bottom of the screen confirms that LFO 1 is mapped to the filter on track 1. Hold Map and turn Filter to adjust the amount, shown here at 70."></a>
 </p>
 
 That's it. Press Play and listen. Hold Shift as well to reach the knob's second parameter, like Resonance on the Filter knob. To remove a mapping, hold Map, touch the knob and let go.
@@ -506,7 +510,7 @@ Go to *Menu → MIDI → CC Mapping*, pick a channel, and scroll to the bottom o
 - **Save Preset** stores the channel's numbers in one of 8 slots, which every project can use.
 
 <p>
-<a href="screens/cc_presets.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/cc_presets.png" alt="CC presets" title="Korg minilogue xd is highlighted in Load Preset. Choose the model you have connected to assign its eight controller numbers to channel 1."></a>
+<a href="screens/cc_presets.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@245478c5b5e882c7546e40a43f0747e0cf9a6b3a/screens/cc_presets.png" alt="CC presets" title="Korg minilogue xd is highlighted in Load Preset. Choose the model you have connected to assign its eight controller numbers to channel 1."></a>
 </p>
 
 Korg, Novation, Arturia, Moog, Sequential, Oberheim, Roland, Behringer, Elektron, Waldorf, ASM, Modal, Dreadbox, Access, UDO and Yamaha are included. The full list, with what every slot does on each synth, is in [`cfw/presets/cc_presets.csv`](cfw/presets/cc_presets.csv).

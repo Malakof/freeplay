@@ -1,6 +1,6 @@
 # J2 · Melodic and rhythmic variations
 
-[Français](jam-j2.fr.md) · [J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
+[J4 · Swap Steps, Scatter Steps, In Scale+](jam-j4.en.md)
 
 [Revision J2](https://github.com/Malakof/freeplay/tree/2be8c758aca6957e501f587a70bf29f9824b8ec2) brings six features from [envyu](https://github.com/envyuu/play-envyu/tree/f82b95f) to **Play+ 1.3.0 and Play 1.6.0** (RT1062 and K66). It includes [Call & Response and the J1 MIDI fixes](jam-j1.en.md). Beat Slicer remains exclusive to the Play+. Testing used emulated firmware. There is no J2 installer release.
 
