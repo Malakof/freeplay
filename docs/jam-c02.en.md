@@ -4,6 +4,12 @@
 
 **Development build for the emulator.** The current public test release is [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1). Hardware, uninterrupted playback under load, recovery and listening checks remain open. Keep your original sets and work on a duplicate.
 
+## Identify your build
+
+<p><a href="../screens/jam/c02-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@16eddc48b5ad76de1980e6dc2f62507a2ec0b139/screens/jam/c02-version.png" width="50%" align="top" alt="Settings · Firmware · FreePlay Jam C02 on Play+" title="Photograph the second and third rows. This virtual Play+ shows FreePlay Jam C02 on 1.3.0 and Build 2097. The build number alone does not identify a Jam revision. Leave Update Firmware alone."></a></p>
+
+The second line gives the Jam revision and base version. Include both and the build number in [a test report](TESTING.md#send-a-test-report). A photo is enough if the controls stop responding.
+
 ## Try three ideas
 
 | Goal | Exercise | Watch for |
