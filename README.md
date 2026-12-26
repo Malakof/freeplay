@@ -69,6 +69,7 @@ English is the reference for these guides. The [test log](docs/jam-campagne.fr.m
 
 | Stage | Guide |
 |---|---|
+| Trials | [Cycles by degree](docs/jam-j52.en.md) · [Pin a slice](docs/jam-j65.en.md) · [Compare Vary A and B](docs/jam-j79.en.md) |
 | B2R | [Length and Vary control checks](docs/jam-gestures.en.md) |
 | B2R | [Repeat and filter locks](docs/jam-b2r.en.md) |
 | B2L | [P-Lock and Chance](docs/jam-b2l.en.md) |

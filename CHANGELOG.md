@@ -6,6 +6,12 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 
 - [Live controls and test sessions](docs/jam-ergonomie-live.fr.md) map the controls, conflicts and exit gestures across 21 development proposals. The individual notes in French distinguish existing features, experimental branches and hardware checks. [English roadmap](docs/jam-roadmap.en.md#priorities-by-lot)
 
+### Cycles, Shuffle and Vary trials
+
+- [Four Cycle pitch settings](docs/jam-j52.en.md) shift notes by one or two degrees on selected passes.
+- [Pin a slice](docs/jam-j65.en.md) to protect all its hits in Shuffle.
+- [Compare the last two Vary draws](docs/jam-j79.en.md) at 100% on one track.
+
 ### C01 · Pulses memory
 
 - [What to send after a test](docs/TESTING.md#send-a-test-report) shows the build label, diagnostic files and the Undo side effect of Shift + Back.

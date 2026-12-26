@@ -13,7 +13,7 @@
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
 | Tested on all three emulated profiles | 1 | [J72 · Line](jam-j17.en.md) | Listen through all 35 attacks on hardware. |
 | Prototypes on main | 12 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill and Vary | Complete the acceptance tests below on a common build. |
-| Separate prototypes | 3 | J52 · Cycles by degree, J65 · Slicer pins, J79 · previous Vary draw | Finish reviews and integrate. Replay Save, Undo and playback together. |
+| Separate prototypes | 3 | [J52 · Cycles by degree](jam-j52.en.md), [J65 · Slicer pins](jam-j65.en.md), [J79 · previous Vary draw](jam-j79.en.md) | All three link together in the C02 test build. Replay Save, Undo and playback together before qualification. |
 | Under study | 40 | J28 · temporary gate, J59 · Phrase presets, J60 · evolution, 11 P2, 15 P3 and 11 P4 items | Find a safe gesture for J28, verify J59 on a board and test J60 during playback. See every remaining feature [below](#priorities-by-lot). |
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
