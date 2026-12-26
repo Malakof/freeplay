@@ -71,7 +71,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J72 | P1 | Cycles of independent lengths | Tested on all three profiles | [J72 design note](slices/j72.en.md) · [Arch 7 and Skip 5 in Line](#j72a) realign every 35 onsets. The creation of free lengths remains to be studied. |
 | J73 | P4 | Response to an incoming MIDI phrase | Under study | Wait for silence after the note ends, interrupt the response when human playing returns and exclude any MIDI feedback |
 | J74 | P4 | 4 × 4 Cartesian path | Under study | [Clock constraints](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) · The existing 210-hit counter cannot drive all sixteen positions continuously. Check both axes and Stop. |
-| J75 | P4 | Rhythmic cellular automaton | Under study | [Five moves with Stack](jam-j63.en.md#other-one-hit-moves) preserve the written steps and recover the original preview. Verify the panel and listening. Automatic mutation remains under study. |
+| J75 | P4 | Rhythmic cellular automaton | Under study | [Five moves with Stack](jam-j63.en.md#other-one-hit-moves) preserve written steps. Two also passed on the C14 panel with playback stopped. Automatic mutation remains under study. |
 | J76 | P3 | Ripple · response to an accent | Under study | A strong onset can produce a delayed response. Forbid any retrigger by this response, test a full queue and Stop |
 | J77 | P2 | Melody derived from an LFO | Under study | [One reading per note](jam-j77.en.md) can vary with foreground timing. The test calculated the offsets without sending new pitches. |
 | J78 | P3 | Timbre variants on pads | Under study | Listen to variants, choose a parent and start again from it. Cancel without changing the patch, confirm a single edit |
@@ -651,6 +651,8 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 [Source](https://github.com/Malakof/freeplay/commit/bf9f87d39ad1b392b4af7843c37f46864cff684d) · [Guide](jam-j64-links.en.md) · [Private Play+ kit](jam-c08-install.en.md)
 
 The nine targeted panel runs passed across the three profiles. Six used Links in both banks and three checked Save during ordinary Vary Run. The option starts off, uses four bytes of session memory and does not change the 2,376-byte settings file. Each MIDI panel test compared the output with the preview. Check listening and dense timing on the instrument.
+
+All 63 factory project openings passed on C08 using isolated virtual cards. This covers 27 projects on Play+, 18 on Play RT and 18 on Play K66. Playback on the instruments remains unchecked.
 
 The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 80 / 484 / 6,488.
 

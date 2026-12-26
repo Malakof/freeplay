@@ -12,7 +12,7 @@ Use **Stack** and temporary pins to move one hit and put it back. These five J75
 4. Move the cursor to **10**. Turn **Repeat** one click right. Pinning the written rest here moves the preview hit to **11**. Turn Repeat left to bring it back to **10**. Try this again without moving the cursor.
 5. To return to the starting preview, free step **10** first, then step **3**. Return the cursor to step 1. To discard the entire preview, turn **Move** left under Shift. Release Shift before playing the original row.
 
-Pins protect the written step underneath the preview. Changing the number of free positions makes Stack redistribute the hits. These recipes depend on the exact starting row, rotation and release order. **Keep rotation at 1.** With 16 free positions, rotation 15 wraps to 0 at the first pin, and rotation 14 wraps to 0 at the second pin. With 16 hits, pinning a rest reduces the count to 15. Removing the pins keeps these changes.
+Pins protect the written step underneath the preview. Changing the number of free positions makes Stack redistribute the hits. These recipes depend on the exact starting row, rotation and release order. **Keep rotation at 1.** With 16 free positions, rotation 15 wraps to 0 at the first pin, and rotation 14 wraps to 0 at the second pin. With 16 hits, pinning a written rest reduces the count to 15. Removing the pins keeps these changes.
 
 ## Other one-hit moves
 
@@ -28,7 +28,9 @@ Start each trial with the same single written hit, five preview hits and rotatio
 
 In the last column, pin the starting step. Free it before releasing any preparation pin. Each row is a separate trial. Avoid keeps the draft preview-only.
 
-The [ARM test](../cfw/tests/test_j75_pins.py) ran on C13, C14 and C17 on all three emulated profiles. It calls the linked knob handler with Shift active and checks the playback source for all 64 positions on synthetic Sample rows. Each example ran twice. The original preview map, hit count, rotation, cursor and pins returned exactly. The source rows and project settings stayed unchanged. The test also checks discard and the rotation limit. Panel gestures, timing and listening still need separate checks.
+The [ARM test](../cfw/tests/test_j75_pins.py) ran on C13, C14 and C17 on all three emulated profiles. It calls the linked knob handler with Shift active and checks the playback source for all 64 positions on synthetic Sample rows. Each example ran twice. The original preview map, hit count, rotation, cursor and pins returned exactly. The source rows and project settings stayed unchanged. The test also checks discard and the rotation limit.
+
+The [stopped panel test](../cfw/tests/vdev_j75_pins.py) uses the C14 menu, whole-row selection and Shift controls on the three emulated profiles. It checks both unprotected moves, the exact return, the selected row, the source of each preview hit and discard. The fixture supplies the written hit and track lengths. Protected moves and the rotation limit were checked separately with the ARM test. Check the physical gestures, timing and sound on an instrument.
 
 ## Try three versions by hand
 

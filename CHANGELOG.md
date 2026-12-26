@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- Two [Stack moves](docs/jam-j63.en.md#move-the-hit-on-step-10-to-step-11) now have panel checks for 15 and 16 steps. C08 opened all 63 factory examples in emulation.
 - C14 aligns [Randomize](docs/jam-j71.en.md) with Save on steps missing volume, velocity or duration.
 - The [Stack guide](docs/jam-j63.en.md#move-the-hit-on-step-10-to-step-11) shows five ways to move a hit and put it back on 15 or 16 steps. It explains when a new pin can change the hit count or reset rotation.
 - C13 lets you [cancel a pending variation change](docs/jam-j56-cancel.en.md) by tapping and releasing the playing slot before the track wraps.

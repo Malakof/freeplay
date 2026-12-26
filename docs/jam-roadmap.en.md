@@ -19,7 +19,7 @@
 
 **Latest change.** [C14](jam-j71.en.md) keeps missing volume, velocity and duration fields unchanged during preview and Save. The field guide lists the two paired edits.
 
-**Compatibility.** C14 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C07](jam-campagne.en.md#c07) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C14 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C08](jam-campagne.en.md#c08) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -210,7 +210,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J72](slices/j72.en.md) | P1 | Tested on all three emulated profiles | 2 | M2 | Offset pitch and accents | `jam` | MIDI | B01, three emulated profiles. [Arch 7 with Skip 5](jam-j17.en.md) in All MIDI over 211 hits. | Minimum period of 35, return on 211 |
 | J73 | P4 | Under study | 1 | L3 | Answer a human phrase | `midifx+jam` | J53 | [108 host cases](jam-j73.en.md) cover silence after the last release. Test a live input after J53. | Human input interrupts reply without feedback |
 | J74 | P4 | Under study | 1 | M2 | Explore a two-axis contour | `jam` | J59 | Check a separate 4 × 4 clock. [Wrapping at 210 hits](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) would skip two positions. | Both axes simultaneous, single read |
-| J75 | P4 | Under study | 1 | M2 | Mutate a rhythm | `jam` | J62 | [Move one hit with Stack](jam-j63.en.md#move-the-hit-on-step-10-to-step-11). Five manual changes and exact returns passed on 15 and 16 steps. Check the panel. The automatic generator remains open. | 15 and 16 steps, reset to seed |
+| J75 | P4 | Under study | 1 | M2 | Mutate a rhythm | `jam` | J62 | [Move one hit with Stack](jam-j63.en.md#move-the-hit-on-step-10-to-step-11). Two reversible moves passed on the emulated panel. Check playback and automatic mutation. | 15 and 16 steps, reset to seed |
 | J76 | P3 | Under study | 1 | M3 | Answer an accent | `jam` | J51,J42b | [One forced reply](jam-j76.en.md) tested. Bound the voice lifetime and prevent recursion. | One generation, silent at Stop |
 | [J77](slices/j77.en.md) | P2 | Under study | 2 | M2 | Use an LFO for pitch | `jam+mod` | MIDI | [LFO timing experiment](jam-j77.en.md) found shifts of up to six scale degrees. Check the clock with and without Sample voices. | Hold pitch and release correctly through modulation |
 | J78 | P3 | Under study | 1 | M2 | Compare timbre variants | `synthrand+synthed` | + | [Repeat a draw](jam-j78.en.md#j78--repeat-a-variation) in the emulator. Preserve later edits on Cancel. | Cancel, change patch, recover parent |
