@@ -1,12 +1,15 @@
-// The two starting fills are captured examples. Edits stay in the browser.
-(() => {
+// The topic guide remains usable even if the demo fails to load.
+import('./pulses.js?v=c25-generate').then(({ pulseMap, xyPath }) => {
   const phrase = document.querySelector('.phrase');
   const get = selector => phrase.querySelector(selector);
   const choices = [...phrase.querySelectorAll('.choices button')];
   const play = get('.listen'), fill = get('.fill'), tempo = get('.tempo input');
   const base = get('.original'), variation = get('.variation');
   const error = get('.audio-error');
-  let original, patterns, selected;
+  const density = get('.density input'), seed = get('.seed input');
+  const grid = get('.xy'), generate = get('.generate'), hint = get('.generator-help');
+  const patterns = new Map();
+  let original, selected, position;
   let context, kick, player, held;
 
   function makePads(row) {
@@ -23,6 +26,8 @@
           const notes = row === base ? original : patterns.get(selected);
           if (notes.has(step)) notes.delete(step);
           else notes.add(step);
+          // All sources sound alike. Keep edits while moving the last kick.
+          if (!original.size) stop();
           draw();
         });
         group.append(pad);
@@ -52,15 +57,98 @@
       pad.textContent = hit ? i + 1 : '';
     });
   }
+  function proposal(button) {
+    const xy = button.dataset.mode === 'xy' ? position : null;
+    const map = pulseMap(original, density.valueAsNumber, seed.valueAsNumber, xy);
+    return new Set(map.flatMap((source, i) => source ? [i + 1] : []));
+  }
+  function same(a, b) {
+    return a.size === b.size && [...a].every(step => b.has(step));
+  }
+  function rebuild() {
+    for (const button of choices) patterns.set(button, proposal(button));
+  }
+  function updateSelected() {
+    patterns.set(selected, proposal(selected));
+    draw();
+  }
+  density.addEventListener('input', () => {
+    rebuild();
+    draw();
+  });
+  seed.addEventListener('input', updateSelected);
+  // Display the pad in coordinate order, but advance in firmware knob order.
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      const cell = document.createElement('button');
+      const index = xyPath.findIndex(([a, b]) => a === x && b === y);
+      cell.type = 'button';
+      cell.setAttribute('role', 'radio');
+      cell.textContent = x + ',' + y;
+      cell.setAttribute('aria-label', 'X ' + x + ', Y ' + y);
+      cell.dataset.index = index;
+      cell.addEventListener('click', () => {
+        position = index;
+        updateSelected();
+      });
+      cell.addEventListener('keydown', e => {
+        const direction = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: -3, ArrowDown: 3 }[e.key];
+        if (!direction) return;
+        e.preventDefault();
+        const next = grid.children[(3 * y + x + direction + 9) % 9];
+        next.click();
+        next.focus();
+      });
+      grid.append(cell);
+    }
+  }
+  generate.addEventListener('click', () => {
+    if (generate.getAttribute('aria-disabled') === 'true') return;
+    // Generate is a website shortcut. Skip settings that sound identical
+    // on a single kick, e.g. neighbouring XY positions at low density.
+    const xy = selected.dataset.mode === 'xy';
+    const current = patterns.get(selected);
+    const count = xy ? xyPath.length : Number(seed.max);
+    for (let i = 0; i < count; i++) {
+      if (xy) position = (position + 1) % count;
+      else seed.value = seed.valueAsNumber % count + 1;
+      if (!same(current, proposal(selected))) break;
+    }
+    updateSelected();
+  });
   function draw() {
     const notes = patterns.get(selected);
-    const edited = [...notes].sort((a, b) => a - b).join(',') !== selected.dataset.hits;
-    const label = selected.textContent + ' · ' + (edited ? 'Edited' : selected.dataset.setting);
-    if (get('output').value !== label) get('output').value = label;
+    const xy = selected.dataset.mode === 'xy';
+    const empty = !original.size;
+    const full = density.valueAsNumber === 16;
+    const changed = button => !same(patterns.get(button), proposal(button));
+    const edited = !empty && changed(selected);
+    const setting = xy ? '(' + xyPath[position].join(', ') + ')' : 'Seed ' + seed.value;
+    const label = selected.textContent + ' · ' + (edited ? 'Edited' : setting);
+    get('.rhythm-label output').value = label;
+    get('.density span').textContent = density.value + '/16';
+    get('.seed span').textContent = seed.value;
+    seed.setAttribute('aria-valuetext', seed.value === '0' ? '0, Stack' : seed.value);
+    grid.hidden = !xy;
+    get('.seed').hidden = xy;
+    get('.generator').classList.toggle('with-xy', xy);
+    for (const cell of grid.children) {
+      const active = Number(cell.dataset.index) === position;
+      cell.setAttribute('aria-checked', active);
+      cell.tabIndex = active ? 0 : -1;
+    }
+    for (const control of [play, fill, density, seed, ...grid.children, ...fillPads]) control.disabled = empty;
+    generate.setAttribute('aria-disabled', empty || (full && !edited));
+    const tip = empty ? 'Add a hit to your loop to generate a fill.'
+      : choices.some(changed) ? 'Seed, XY and Generate replace edits in this fill. Density resets both fills.'
+      : full ? 'Every step is full. Lower Density to get a different rhythm.'
+      : xy ? 'Pick a point on the grid or Generate the next groove.'
+      : 'Seed 0 is the base rhythm. Each new seed moves one hit from it.';
+    if (hint.textContent !== tip) hint.textContent = tip;
     choices.forEach(button => button.setAttribute('aria-pressed', button === selected));
     phrase.style.setProperty('--lit', selected.dataset.color);
     paint(base, loopPads, original);
-    paint(variation, fillPads, notes);
+    paint(variation, fillPads, empty ? new Set() : notes);
   }
 
   // A single short drum sound, generated locally once after a user gesture.
@@ -200,7 +288,7 @@
   }
   play.addEventListener('click', () => player ? stop() : start(true));
   fill.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || !e.isPrimary) return;
+    if (fill.disabled || e.button !== 0 || !e.isPrimary) return;
     fill.setPointerCapture(e.pointerId);
     beginFill(e.pointerId, e.timeStamp);
   });
@@ -235,7 +323,10 @@
   function reset() {
     stop();
     original = new Set([1]);
-    patterns = new Map(choices.map(button => [button, new Set(button.dataset.hits.split(',').map(Number))]));
+    density.value = density.defaultValue;
+    seed.value = seed.defaultValue;
+    position = xyPath.length - 1;
+    rebuild();
     selected = choices[0];
     tempo.value = tempo.defaultValue;
     get('.tempo span').textContent = tempo.value + ' BPM';
@@ -250,7 +341,9 @@
   reset();
   phrase.hidden = false;
   new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop(); }).observe(phrase);
-})();
+}).catch(() => {
+  document.querySelector('.phrase').replaceWith('The kick demo could not load. Reload to try again.');
+});
 
 (() => {
   // All topics remain readable as ordinary sections without JavaScript.
