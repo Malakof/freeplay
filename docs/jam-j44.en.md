@@ -37,6 +37,8 @@ Jam can compare format generations but cannot determine the save dates. J19 and 
 
 An older workspace can point to the root of the card. Jam looks for its working settings only in the first 30 seconds. When that copy is missing, unreadable or outside the startup window, Jam still opens the saved settings if it can verify the named project folder. If it cannot verify the folder, the first Save can only create a new settings file. An existing file stays intact. The unsaved default **Project** at the root remains separate from a saved project of that name until you explicitly open or save it.
 
+At startup, **Settings unsaved** can hide **Cache skipped**. If the working copy may contain edits you need, back up the card before any change, including **Save Project As**. Saving a new copy replaces the working copy with the active settings.
+
 Stop playback. Keep the project open, use **Save Project As** with a short, unused name before Open or New, and reopen the new copy to check the settings. Changing only the case is insufficient. The copy contains the live settings. If the warning returns, keep the originals and check the card on a computer.
 
 ## Compatibility limits

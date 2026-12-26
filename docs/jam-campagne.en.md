@@ -625,7 +625,22 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 ## Combined build checks
 
-Development images are for emulation. [C18 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1) follows the J19 beta. Factory runs, board measurements and listening are separate from synthetic project tests. A new Jam project can depend on Jam features.
+The [C22 build](#c22) is being tested in emulation. The previous [source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1) is still available.
+
+### C22
+
+[Source](https://github.com/Malakof/freeplay/commit/a30180a61fea797b0167316d789a0fb1748b1dcc) · [Build](DEVELOPING.md#c22-source-preview) · [Play+ kit instructions](jam-c22-install.en.md) · [Emulator results](jam-roadmap.en.md#emulator-results) · [Screenshots](screenshots.md)
+
+Nine features completed their emulator checks. [Fixed Sample](jam-j26.en.md) and [project recovery](jam-j44.en.md) cover older sets. [Beat](jam-j35b.en.md) discards stale cuts. [Echo and ARP](jam-j42.en.md) handle releases after Stop. [Auto Fill](jam-b01.en.md) restarts the count on Play. [Vary](jam-c0r.en.md) and [Previous](jam-j79.en.md) keep session history available. [Pulse Avoid](jam-j61.en.md) and [Stack](jam-j62.en.md) publish the rhythm and the Fill policy together.
+
+**Scope.** The three virtual profiles used separate boot states and virtual cards. No physical device or listening test was involved. Keep a backup of both project and workspace. Format versions cannot date edits. Read the [recovery warnings](jam-j44.en.md#what-happens-at-restart) before testing a downgrade.
+
+**Build.** The two release images passed 7, 7 and 9 emulated checks on Play+, Play RT and K66 respectively. All modified bytes fell inside declared regions. With the new controls off, all 7,800 C05 reference outputs per profile matched. The comparison with J19 covered 1,792 LFO combinations and 1,536 USB audio blocks per profile.
+
+The appended regions have 400 / 9,688 / 4,428 bytes free in that order. The common memory header uses 236 bytes, Jam uses 4,116 bytes, and the modulation allocation is 9,900 bytes including Jam. Settings remain 2,376 bytes. Static stack records matched 1,042 / 989 / 984 linked sections. The 69 unmatched K66 entries belong to the guard objects, 68 in `k66_g_k66_guard_stubs.o` and one in `k66_w_guard.o`. This does not measure interrupt stack peaks.
+
+- Play+ SHA-256 `c4c0cae6c72cf1a9e508a79dcfe8a748c477222cde0047f9c7725b4424c048dd`
+- Universal Play SHA-256 `68c89aa265ecfab3fa1bde89ecd1b75258af0c4903710bc49efd43b34f026a40`
 
 ### C06 follow-up
 

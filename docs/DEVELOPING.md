@@ -34,6 +34,23 @@ PlayPlus_v1.3.0.ppf
 stock_firmware/PolyendPlay_v1.6.0.ppf
 ```
 
+## C22 source preview
+
+Use a fresh checkout of [the C22 source](https://github.com/Malakof/freeplay/tree/a30180a61fea797b0167316d789a0fb1748b1dcc). Follow [Setting up](#setting-up) with your own official files. Keep both inputs and outputs private. Use only the emulator. These commands start in the repository root.
+
+```sh
+. .venv/bin/activate
+export CC=clang CFW_RELEASE=1
+export PYTHONPATH="$PWD/cfw/vdev:$PWD/cfw/tests:$PWD/cfw/tools"
+python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/c22/playplus-1.3.0
+python3 cfw/tools/build.py cfw/targets/play-1.6.0-k66/target.json --out cfw/build/c22/play-1.6.0-k66
+python3 cfw/tests/test_j35_preview.py cfw/build/c22
+python3 cfw/tests/test_j44_recovery.py cfw/build/c22
+python3 cfw/tests/test_j42_voices.py cfw/build/c22
+```
+
+The second image contains both original Play profiles. Keep the link maps with the images and compare the build reports with the [C22 results](jam-campagne.en.md#c22). The direct tests above cover the Beat detector, settings recovery and MIDI note releases. For virtual panel checks, follow [Testing](#testing). Each image and profile needs its own fresh boot. Use a separate virtual card for each test. Keep copies of both the project and its workspace before testing another version.
+
 ## C18 source preview
 
 Use a fresh checkout of `jam-c18-preview.1` or the matching source archive and follow [Setting up](#setting-up). Supply your own official inputs locally. Keep all generated files private and use only the emulator. No hardware installation is supported for this preview. Run the following commands from the repository root. See [Testing](#testing) for a virtual panel example.

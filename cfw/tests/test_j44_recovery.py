@@ -339,6 +339,30 @@ def check(root, profile):
                 assert p.files[WORKSPACE] == b'Project'.ljust(32, b'\0') + defaults
     print('PASS', profile, 'late empty placeholder, unsaved, root and saved restart, single notice, Open, New')
 
+    # A second warning can hide the first. At rest neither the uncertain
+    # folder nor the rejected project file permits replacing the cache.
+    for folder in (b'/\0', b'/Projects\0'):
+        files = {path: b'stock', PROJECT: new, WORKSPACE: NAME + bytes(cache)}
+        if folder == b'/\0':
+            p.fault = ('open', path, p.b.FA_READ)
+        else:
+            files[PROJECT] = b'unknown'
+        p.e.write(p.project + p.b.PROJ_DIR, folder)
+        p.opens.clear()
+        p.first_ms = 30000
+        p.start(files, True, LOAD_WORKSPACE)
+        p.tick()
+        p.tick(3000)
+        assert p.fault is None and p.shown == ['Cache skipped', 'Settings unsaved']
+        assert p.live() == defaults and p.files == files
+        assert all(f != WORKSPACE and mode == p.b.FA_READ for f, mode in p.opens)
+        p.e.write(p.project + p.b.PROJ_DIR, b'/Projects\0')
+        p.switch('Copy', SAVE_AS)
+        assert p.files[PROJECT] == files[PROJECT] and p.files[COPY] == defaults
+        assert p.files[WORKSPACE] == b'Copy'.ljust(32, b'\0') + defaults
+    p.e.write(p.project + p.b.PROJ_DIR, b'/\0')
+    print('PASS', profile, 'late unreadable folder or rejected project, both warnings, idle protection, Save As')
+
     # A root-path New called Project never takes over its saved namesake.
     named = '/Projects/cfwMod.Project'
     p.opens.clear()

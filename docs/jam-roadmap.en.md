@@ -1,10 +1,10 @@
 # FreePlay Jam · Roadmap to the 1.0 beta
 
-[Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
+[Fork guide](../README.md) · [Hardware checklist](TESTING.md) · [Early prototypes](jam-refinements.en.md) · [envyu comparison](jam-j18-envyu.en.md)
 
 ## Beta progress
 
-**26 December 2026 · [C18 on main](https://github.com/Malakof/freeplay/commit/fe83a5f954dd0943e49a5627bd7c65f3bc9d281c) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. [C18 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1) is for emulation only. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C22 on main](https://github.com/Malakof/freeplay/commit/a30180a61fea797b0167316d789a0fb1748b1dcc) · 1.0 beta in development.** The combined C22 build is being tested in emulation. [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test beta. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -17,7 +17,7 @@
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C18](jam-j48.en.md#following-a-quiet-return) refreshes the USB meters when a quiet signal becomes visible or disappears. The Reverb and Delay labels also follow their order on Play+ and Play RT.
+**Latest change.** C22 completes the emulator checks for nine features. See [project recovery](jam-j44.en.md#what-happens-at-restart) before switching from an older build.
 
 **Compatibility.** C18 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C14](jam-campagne.en.md#c14) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
@@ -29,7 +29,7 @@ The last nine prototypes passed their [listed emulator checks](#emulator-results
 
 ## Emulator results
 
-The table names the build used for each check. A panel test uses virtual controls. A linked test calls firmware routines directly. Passing the listed behaviour on Play+, Play RT and Play K66 leaves physical testing and the final combined build open.
+A panel test uses virtual controls. A linked test calls firmware routines directly. These results cover the behaviours listed for Play+, Play RT and Play K66. Hardware testing and the complete 1.0 build remain open.
 
 | Feature | What passed | What to check next |
 |---|---|---|
@@ -94,7 +94,7 @@ Rank **1a** qualifies emulation. Rank **1b** measures boot and recovery, project
 
 ## Next ten slices
 
-Work starts after J42a. Numbers track use cases and letters identify testable increments. Each wave should leave the instrument playable, with an option to switch off every new feature. Hardware measurements gate release and increased load. Independent emulator work can proceed while preparing those tests.
+This was the first sequence after J42a. The [live table](#priorities-by-lot) records current progress and the remaining work for each item. The next hardware checks are listed under [Emulator results](#emulator-results).
 
 | Order | Slice | Acceptance exercise |
 |---|---|---|
@@ -115,12 +115,12 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 
 | Measured structure | Available | Requests to resolve before development |
 |---|---|---|
-| `jam` · C08 4,116 of 4,120 | **8 reserved inside, 4 left outside** | Vary Links uses four bytes. Loop priority uses 20 bytes from the reserve. J57 adds 40 bytes. [Track offsets](jam-campagne.en.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
-| Same `jam`, other requests | **The same 32-byte reserve** | J28a uses 8 and J61a uses 16 of the original 56 bytes. J39 1, J41 at least 2, J66 2, J62 zero in C03, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 includes its 8-byte mask and source tracking. Assign each field once and check structure padding after each change. |
+| `jam` · C22 4,116 of 4,120 | **8 reserved inside, 4 left outside** | Vary Links uses four bytes. Loop priority uses 20 bytes from the reserve. J57 adds 40 bytes. [Track offsets](jam-campagne.en.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
+| Same `jam`, other requests | **8 bytes still reserved** | J28a uses 8 and J61a uses 16 of the original 56 bytes. J39 1, J41 at least 2, J66 2, J62 zero in C03, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 includes its 8-byte mask and source tracking. Assign each field once and check structure padding after each change. |
 | `thin_state` · 2,096 inside modulation | No extra room proven | B02 r1 gives J58a exclusive use of both plans. J79a uses eight bytes for a seed and comparison state in C02. C06 shares the two plans between Run and A/B, which cannot run together. Save ownership uses one padding byte in the page state. |
-| `cfw_mod` · 9,892 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
-| `cfw_state` · 232 of 256 | 24 raw bytes | The K66 boot guard leaves 20 usable bytes. No allocation. Check alignment before moving anything. |
-| Slicer | C02, +8 bytes | [J65a](slices/j65.en.md) uses 912 / 664 / 664 bytes on Play+ / RT / K66. RT has 508 bytes left in the appended block. |
+| `cfw_mod` · 9,900 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
+| `cfw_state` · 236 of 256 | 20 raw bytes | The K66 boot guard leaves 16 usable bytes. Layout 27 invalidates older pointers on restart. The 512-byte MIDI effects area is full on K66. |
+| Slicer | C02, +8 bytes | [J65a](slices/j65.en.md) uses 912 / 664 / 664 bytes on Play+ / RT / K66. RT has 9,688 bytes left in the appended block on C22. |
 | Stack and scratch space | No transfer between budgets | A01 uses a 28-byte local menu buffer. Check concurrent high-water marks including interrupts. The 2,432-byte Pulses payload is busy while copying. |
 
 ## Playable milestones
