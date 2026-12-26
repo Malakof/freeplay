@@ -52,7 +52,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J53 | P4 | Incoming MIDI transformation | Under study | Pulses without a feedback loop, stop on clock loss |
 | J54 | P3 | Per-step LFO | Under study | Temporary triggering and depth without moving the other phases |
 | J55 | P2 | A/B scenes | Under study | [J55 design note](slices/j55.en.md) · Study reduced to one manual Matrix source on a Sample track. |
-| J56 | P3 | Follow Actions | Under study | Weight after four passes, ignore anything empty, priority to manual changes |
+| J56 | P3 | Follow Actions | Under study | [Tapping the current slot](jam-j56.en.md) did not cancel a queued variation on any of the three emulated profiles. |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Prototype | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
 | J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C06 preserves Redo](jam-c0r.en.md) at 0% on both rows of the open Vary editor. Save at home remains a risk. |
 | J59 | P1 | Déjà Vu in Line with J72 | Under study | [Two-track test](jam-j59.en.md) · The linked functions kept separate positions over 211 and 106 attacks. Listen on hardware before choosing new presets. |
@@ -66,7 +66,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J67 | P2 | Energy · gradual entry of tracks | Under study | [J67 design note](slices/j67.en.md) · Postponed. First use Mute and Solo to bring tracks in and take them out. |
 | J68 | P3 | Wander · scene movement | Under study | Move bounded parameters then return with Home immediately or over 1, 2, 4 or 8 bars. Take back control mid-journey |
 | J69 | P2 | Retrospective MIDI capture | Under study | [J69 design note](slices/j69.en.md) · Study postponed. Save the parameters of a complete pass to an empty variation. |
-| J70 | P4 | Form and tension · Follow Actions | Under study | Respect minimum repetitions and section memory. A manual choice at the boundary wins. Ignore any empty destination |
+| J70 | P4 | Form and tension · Follow Actions | Under study | [Four-pass weights](jam-j70.en.md) excluded empty slots in 1,536 combinations on a computer. Manual priority still needs testing on the device. |
 | J71 | P4 | Acid per parameter | Absorbed | Check the existing Randomize types field by field. No dedicated menu |
 | J72 | P1 | Cycles of independent lengths | Tested on all three profiles | [J72 design note](slices/j72.en.md) · [Arch 7 and Skip 5 in Line](#j72a) realign every 35 onsets. The creation of free lengths remains to be studied. |
 | J73 | P4 | Response to an incoming MIDI phrase | Under study | Wait for silence after the note ends, interrupt the response when human playing returns and exclude any MIDI feedback |

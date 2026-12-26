@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- [Variation changes](docs/jam-j56.en.md) can remain queued even after tapping the current slot. The [Follow Actions experiment](docs/jam-j70.en.md) tests weights and empty slots offline.
 - [Call & Response](docs/jam-j73.en.md) explains the existing grid command and tests a separate model for detecting the end of a performed phrase.
 - [USB return](docs/jam-j48.en.md) explains why effects can still sound at Through 0. [Routing incoming notes](docs/jam-j53.en.md) covers release tracking and port order in a simulation.
 - [Play+ synth tests](docs/jam-j78.en.md) show which later edits Undo can discard. The [external control study](docs/jam-j49.en.md) checks which pads reach the local scene handler.
