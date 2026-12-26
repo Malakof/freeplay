@@ -2,20 +2,32 @@
 (() => {
   const phrase = document.querySelector('.phrase');
   const buttons = [...phrase.querySelectorAll('button')];
-  const pads = Array.from({ length: 16 }, (_, i) => {
-    const pad = document.createElement('i');
-    pad.textContent = i + 1;
-    phrase.querySelector('.pads').append(pad);
-    return pad;
-  });
+  function drawSteps(row, hits) {
+    row.replaceChildren();
+    for (let beat = 0; beat < 4; beat++) {
+      const group = document.createElement('span');
+      for (let i = 1; i <= 4; i++) {
+        const step = beat * 4 + i;
+        const pad = document.createElement('i');
+        if (hits.includes(step)) {
+          pad.dataset.hit = '';
+          pad.textContent = step;
+        }
+        group.append(pad);
+      }
+      row.append(group);
+    }
+  }
+  drawSteps(phrase.querySelector('.original'), [1]);
+  const variation = phrase.querySelector('.variation');
   function showRhythm(choice) {
     const hits = choice.dataset.hits.split(',').map(Number);
     buttons.forEach(button => button.setAttribute('aria-pressed', button === choice));
-    pads.forEach((pad, i) => pad.toggleAttribute('data-hit', hits.includes(i + 1)));
+    const label = choice.textContent + ' · ' + choice.dataset.setting;
+    drawSteps(variation, hits);
+    variation.setAttribute('aria-label', label + ', kicks on steps ' + hits.join(', '));
     phrase.style.setProperty('--lit', choice.dataset.color);
-    phrase.querySelector('output').value = hits.length === 1
-      ? 'Step 1 · Written kick'
-      : 'Steps ' + hits.join(', ') + ' · ' + choice.dataset.setting;
+    phrase.querySelector('output').value = label;
   }
   buttons.forEach(button => button.addEventListener('click', () => showRhythm(button)));
   showRhythm(buttons[0]);
