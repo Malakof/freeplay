@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C13 on main](https://github.com/Malakof/freeplay/commit/c25027252131b0f969526fbb302b6a99d58b5122) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C14 on main](https://github.com/Malakof/freeplay/commit/494b88339f7063d86c0cf0ec0a0b2859945166ba) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -14,12 +14,12 @@
 | Tested on all three emulated profiles | 1 | [J72 · Line](jam-j17.en.md) | Listen through all 35 attacks on hardware. |
 | Prototypes on main | 23 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [temporary MIDI gate](jam-j28.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md), [Loop priority](jam-j39.en.md), [Vary Links](jam-j64-links.en.md), [Matrix HAND](jam-j55.en.md) and [Beat on the original Play](jam-j35b.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
 | Under study | 32 | J59 · Phrase presets, 7 P2, 13 P3 and 11 P4 items | Verify J59 on a board. See every remaining feature [below](#priorities-by-lot). |
-| Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
+| Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C13](jam-j56-cancel.en.md) lets you withdraw a pending variation change. Tap the playing slot on its own and release it before the end of the loop. Automatic section changes remain open.
+**Latest change.** [C14](jam-j71.en.md) keeps missing volume, velocity and duration fields unchanged during preview and Save. The field guide lists the two paired edits.
 
-**Compatibility.** C13 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C07](jam-campagne.en.md#c07) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C14 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C07](jam-campagne.en.md#c07) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -206,7 +206,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J68 | P3 | Under study | 1 | M2 | Bring motion home | `mod` | J55a | [Clipped values](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base) can hide an edit. Resolve before restoring the base. | Immediate then 1, 2 or 4 bars |
 | [J69](slices/j69.en.md) | P2 | Under study | 2 | L3 | Keep the last complete pass | `jam_loop+jam` | J42b,J24M | [15- and 16-step tests](jam-j69.en.md) show that Loop holds only part of the pass. Capture after Line and Cycles and before effects. Refuse conflicts with Pulses and occupied variations. | Reject loss, occupied variation or held note |
 | J70 | P4 | Under study | 1 | L3 | Shape tension across a piece | `jam` | J56 | [Tested 3,831 choices offline](jam-j70.en.md). Verify the player can cancel a queued change and skip empty variations. | Minimum repeats, manual priority |
-| J71 | P4 | Covered by existing controls | 1 | S1 | Regenerate one parameter | `rnd` | — | Use existing types, defer slides | Only selected field changes |
+| J71 | P4 | Covered by existing controls | 1 | S1 | Regenerate one parameter | `rnd` | — | [Randomize by field](jam-j71.en.md) covers single fields and two paired edits. Slides are separate. | Only selected fields change |
 | [J72](slices/j72.en.md) | P1 | Tested on all three emulated profiles | 2 | M2 | Offset pitch and accents | `jam` | MIDI | B01, three emulated profiles. [Arch 7 with Skip 5](jam-j17.en.md) in All MIDI over 211 hits. | Minimum period of 35, return on 211 |
 | J73 | P4 | Under study | 1 | L3 | Answer a human phrase | `midifx+jam` | J53 | [108 host cases](jam-j73.en.md) cover silence after the last release. Test a live input after J53. | Human input interrupts reply without feedback |
 | J74 | P4 | Under study | 1 | M2 | Explore a two-axis contour | `jam` | J59 | Check a separate 4 × 4 clock. [Wrapping at 210 hits](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) would skip two positions. | Both axes simultaneous, single read |

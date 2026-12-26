@@ -67,7 +67,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J68 | P3 | Wander · scene movement | Under study | Move bounded parameters then return with Home immediately or over 1, 2, 4 or 8 bars. Take back control mid-journey |
 | J69 | P2 | Retrospective MIDI capture | Under study | [J69 design note](slices/j69.en.md) · Study postponed. Save the parameters of a complete pass to an empty variation. |
 | J70 | P4 | Form and tension · Follow Actions | Under study | [Four-pass weights](jam-j70.en.md) excluded empty slots in 1,536 combinations on a computer. Manual priority still needs testing on the device. |
-| J71 | P4 | Acid per parameter | Absorbed | Check the existing Randomize types field by field. No dedicated menu |
+| J71 | P4 | Acid per parameter | Absorbed | [Randomize by field](jam-j71.en.md) lists single and paired edits. Verify playback and controls on a board. |
 | J72 | P1 | Cycles of independent lengths | Tested on all three profiles | [J72 design note](slices/j72.en.md) · [Arch 7 and Skip 5 in Line](#j72a) realign every 35 onsets. The creation of free lengths remains to be studied. |
 | J73 | P4 | Response to an incoming MIDI phrase | Under study | Wait for silence after the note ends, interrupt the response when human playing returns and exclude any MIDI feedback |
 | J74 | P4 | 4 × 4 Cartesian path | Under study | [Clock constraints](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) · The existing 210-hit counter cannot drive all sixteen positions continuously. Check both axes and Stop. |
@@ -711,3 +711,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `687ae45fff6a89a23958f9febee55fd89209e58507802a63d03efc0afd17e59f`
 - Universal Play SHA-256 `27015234f5dda0fab74df70868dc23d0dae3f7708c0bebbc49cd23a343592c11`
+
+### C14
+
+[Source](https://github.com/Malakof/freeplay/commit/494b88339f7063d86c0cf0ec0a0b2859945166ba) · [Guide](jam-j71.en.md) · [Private Play+ kit](jam-c14-install.en.md)
+
+The linked field tests reproduced 429 changes to supplied fallback values in C13. The C14 callback declined all 432 probes for missing volume and duration. The original tap tempo code moved within resident flash on Play+. The file format and controls did not change.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,448 / 10,216 / 5,944.
+
+- Play+ SHA-256 `b54015b87586f152766035765c983eb8a7fcc70f51adcede9b536cdbb3cf0dde`
+- Universal Play SHA-256 `b889cac059c078bd130e50a3bcfa114a9dfe3ee6a3cbd51b101115460565df1f`
