@@ -21,7 +21,7 @@ EXTRA = slice(580, 588)
 
 def jam_layout(profile):
     """Ask the target compiler for field offsets, without adding test APIs to the firmware."""
-    fields = ('melody latch cycle_track line pulse_on auto_ref auto_len auto_warn pulse.state fill palette request cancel drop_latch '
+    fields = ('chain energy live_cc reply usb_grid usb_route usb_abort key_reply key_phase key_abort key_ch key_note trg_half wander melody latch cycle_track line pulse_on auto_ref auto_len auto_warn pulse.state fill palette request cancel drop_latch '
               'reset_history loop_rows frozen dest hist[0].on hist[0].note hist[0].ch chord[0].held '
               'chord[0].n chord[0].sound chord[0].ch span gates accents').split()
     src = Path(__file__).resolve().parents[1]
@@ -106,7 +106,8 @@ def exercise(p, reference):
 
     p.e.stub(p.sym['cfw_jam_send'], sent)
     p.call('cfw_jam_audio', 900, 24000)  # consume reset from the preceding Open
-    targets = ['request', 'latch', 'cycle_track', 'line', 'pulse_on', 'auto_ref']
+    targets = ['request', 'latch', 'cycle_track', 'line', 'pulse_on', 'auto_ref', 'trg_half', 'wander',
+               'key_reply', 'usb_grid', 'chain', 'energy', 'live_cc', 'reply']
     for key in targets:
         p.e.w32(at[key], 1)
     for key in ('pulse.state', 'fill', 'auto_len', 'auto_warn', 'loop_rows', 'frozen', 'hist[0].on', 'chord[0].held', 'chord[0].n'):

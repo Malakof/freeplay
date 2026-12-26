@@ -538,6 +538,8 @@ void cfw_psw_note(void *st)
     }
     if (!cfw_ptr_ok(inst) || !want || !cb || PTR(inst, INST_PATCH) == want)
         return;
+    if (!slot)
+        cfw_macro_cancel(); /* no return to a per-step patch */
     void *sp[2] = {want, cb};
     cb[1]++; /* (setPatch takes this reference over) */
     VFN(inst, 0, void, void **)(inst, sp);

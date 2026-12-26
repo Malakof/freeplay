@@ -811,6 +811,16 @@ static void follow(struct slicer *l, struct cfw_pts *pt, u32 t, const u16 *c)
         l->sel = (u8)(c[0] - 1);
 }
 
+static void loop_mask(struct mod_save *ms, u32 mask)
+{
+    cfw_edit_lock();
+    ms->kbd = CFW_LOOP_TAG;
+    ms->kpad[0] = 0x37;
+    ms->kpad[1] = (u8)mask;
+    ms->kpad[2] = (u8)~mask;
+    cfw_edit_unlock();
+}
+
 /* the Start / End page's Shift + top key, any track: ENGINE latched (the control rules, user 2026-12-07): the encoder
  * / knob 7 pick One Shot / Slice, Shift held or not, until a key is tapped or Back, which only let go (a One Shot
  * page's keys would set Start / End at the cursor). 1 = taken */
@@ -824,6 +834,15 @@ int cfw_slicer_engine(void *app, u32 t, u32 kind, u32 id, u32 val)
     if (kind == IN_KEY && id == BTN_TOP && shift) {
         if (val == IN_PRESS)
             l->eng = 1;
+        return 1;
+    }
+    if (l->eng && shift && kind == IN_KEY && id == BTN_BOT && ms->lpon[t] != ENGINE_SLICE) {
+        if (val == IN_PRESS) {
+            u32 mask = cfw_loop_mask(ms) ^ (1u << t);
+            loop_mask(ms, mask);
+            cfw_mod_touch();
+            cfw_toast(mask & (1u << t) ? "Loop: short forward" : "Loop Off");
+        }
         return 1;
     }
     if (l->eng && !shift && kind == IN_KEY && (id == BTN_TOP || id == BTN_BOT || id == BTN_BACK)) {
@@ -841,6 +860,9 @@ int cfw_slicer_engine(void *app, u32 t, u32 kind, u32 id, u32 val)
     if (on) { /* Slice: nothing in the sequence changes (the list first: an older file's slices are read as One Shot) */
         ms->lpon[t] = 0;
         list(app, t);
+        u32 mask = cfw_loop_mask(ms);
+        if (mask & (1u << t))
+            loop_mask(ms, mask & ~(1u << t));
         ms->lpon[t] = ENGINE_SLICE;
     } else { /* One Shot: every trig the whole sample again; the list stays */
         u32 len = track_len(app, t), any = 0;

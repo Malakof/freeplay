@@ -92,6 +92,10 @@ int cfw_patch_input(u32 kind, u32 id, u32 val);
 void cfw_patch_screen_update(void *scr); /* sliceview.c */
 void cfw_patch_screen_hide(void *scr);
 void cfw_rand_reset(void);
+void cfw_macro_filter(int entering);
+u32 cfw_macro_word(void *dev, u32 word);
+void cfw_macro_end(int restore);
+void cfw_macro_cancel(void);
 void cfw_rand_do(void *ctx); /* synthrand.c, for Edit patch */
 #define ST_MIN (256u * 1024)  /* 16-bit data bytes from which a sample streams (Tracker CE's threshold) */
 #if defined(BEAT_SLICER) && ST_MAXCH == 1
@@ -186,7 +190,7 @@ struct cfw_meter {
  * (hooks.c) zero the whole block before first use after any reboot, and after a CFW update that
  * changed the layout. Bump CFW_RAM_VERSION whenever fields move. Heap pointers kept here (delproj,
  * randomize undo, slice points) are only valid within one boot. */
-#define CFW_RAM_VERSION 28u
+#define CFW_RAM_VERSION 29u
 #define CFW_RAM_LAYOUT (0xCF000000u | (CFW_RAM_VERSION << 16) | (u32)sizeof(struct cfw_state))
 struct cfw_state {
     u32 layout;              /* CFW_RAM_LAYOUT once checked in this boot */
@@ -434,7 +438,7 @@ struct mod_save { /* the file, one per project */
     u8 tsc[16], trt[16]; /* scale per track (scale.c, 2026-12-01): scale type + 1 / root + 1, 0 = the project's */
     u32 cx[128];   /* (unused since 2026-12-05: a trig's pairs 2 / 3 live in its step, layout.h STEP_CX2; kept for */
     u32 cx_n;      /*  the save layout) */
-    u8 kbd, kpad[3]; /* (unused since 2026-12-05: the isometric keyboard is always In Key; kept for the save layout) */
+    u8 kbd, kpad[3]; /* retired keyboard bytes, now a tagged loop mask */
     u32 smfx[DEV_SYNTH_N]; /* MIDI FX per synth (the Play+'s Synth 1..3, midifx.c, 2026-12-05): as mfx[] */
     u16 cut[MOD_TRACKS][MOD_SLICES]; /* the Slicer's cut list per track (slicer.c, 2026-12-05): [0] the slices n (0 = none
                                       * yet), [1 .. n - 1] the cuts, rising (0 .. SP_POS_MAX) */
@@ -456,6 +460,15 @@ void cfw_cx_put(void *step, const u8 *c);
 u32 cfw_chance_more(void *step, void *data, u32 r);
 u32 cfw_chance_tl(void *step);
 int cfw_cx_lock_pad(u32 track, u32 col); /* chance.c: that step pad is a lock-only trig */
+/* The old keyboard setting was a boolean. Validate the marker and
+ * the complement before using this track mask. Never touch cx_n. */
+#define CFW_LOOP_TAG 0xd7
+static inline u32 cfw_loop_mask(const struct mod_save *s)
+{
+    return s && s->kbd == CFW_LOOP_TAG && s->kpad[0] == 0x37 &&
+           (s->kpad[1] ^ s->kpad[2]) == 255 ? s->kpad[1] : 0;
+}
+void cfw_mod_wrap(void *rd);
 void cfw_mod_lock(u32 t, void *step, void *data, char *buf); /* mod.c: a lock-only trig's values to track t's sounding
                                                               * voice (buf: the sequencer's play buffer) */
 /* a WAV file's canonical 44-byte header: its fourccs, the fields as stock's WAV reader fills its u32 info[11] */
@@ -553,22 +566,32 @@ struct mod_ui {
     volatile u16 hand;                 /* optional Matrix override in the alignment gap before blink_ms */
     u32 blink_ms;
     u16 seen, pend, touched;            /* during this hold: parameters acted on, to free on release; knobs whose touch is ours */
+    u16 wander_span; /* 8 ms ticks per cycle or Home return */
     void *scr; /* the menu screen showing the panel */
     u32 drawn_hash; /* what the panel last drew (lfoui.c cfw_lfo_due): redraw only when it changes */
     s8 mx_held;     /* pad Matrix: the LFO block held (-1 none) */
     u8 mx_patched;  /* a destination was pressed during that hold (the release doesn't select the LFO then) */
     u8 mx_lit;      /* the pads show the Matrix (to be given back to stock when it goes) */
+    u8 wander_peak;
     u32 mx_key;     /* what the pads show: refreshed when it changes */
     u32 mx_ms;      /* the pulsing corners: last refresh */
     u8 mx_lv[4];    /* each LFO's level last shown */
     u8 rgb[3];      /* a Matrix corner's colour now (lfoui.c mx_lvl) */
     u8 mx_sel, mx_sel_l; /* the route the fader edits: target + 1 (0 none), its LFO */
     u8 mx_from;     /* the Matrix was opened from the LFO view (Back goes back there) */
+    u16 wander_at;
     u32 cx_ms;      /* the Chance page's last edit (chance.c: one undo step per gesture) */
 };
 /* Foreground publishes one aligned halfword. Low byte = 0..100, high byte = LFO + Sample track. */
 #define HAND_TAG(l, t) (0x8000u | (u32)(l) << 11 | (u32)(t) << 8)
 _Static_assert(__builtin_offsetof(struct mod_ui, hand) == 14 && sizeof(struct mod_ui) == 64, "Matrix layout");
+#define HAND_WANDER 0x2000u
+#define HAND_HOME 0x4000u
+#define HAND_MOVE (HAND_WANDER | HAND_HOME)
+_Static_assert(__builtin_offsetof(struct mod_ui, wander_span) == 26 &&
+               __builtin_offsetof(struct mod_ui, wander_peak) == 39 &&
+               __builtin_offsetof(struct mod_ui, wander_at) == 58, "Keep panel offsets stable");
+void cfw_wander_tick(struct mod_ui *u, const struct mod_save *s, float bpm, int playing);
 int cfw_hand_waiting(void);
 void cfw_hand_end(void);
 struct mod_save *cfw_mod_save_data(void);

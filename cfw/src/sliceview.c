@@ -630,6 +630,8 @@ extern void fw_patch_update(void *scr);
 extern void fw_patch_hide(void *scr);
 void cfw_patch_screen_update(void *scr)
 {
+    if (cfw_live() && !U32(scr, PE_SLOT))
+        cfw_macro_end(1);
     fw_patch_update(scr);
     screen_view(scr, WMODE_PATCH, cfw_ext_ok(), PE_TITLE, 1);
     if (cfw_view_state()->wmode == WMODE_PATCH)

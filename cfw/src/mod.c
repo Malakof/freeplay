@@ -131,6 +131,7 @@ struct cfw_mod {
         u32 cycle[MOD_TRACKS];
         s16 out[MOD_TRACKS];
         u8 active, pending;
+        u8 half; /* One bit per Sample track, valid from Start to the next Start. */
     } local[MOD_LFOS];
     /* A voice may disappear from the playing buffer and return later. Remember
      * only its identity and the two values. Never dereference a detached voice. */
@@ -141,11 +142,11 @@ struct cfw_mod {
 /* These ARM tests inspect transient data by address, including the phase
  * counter at wrap. Keep a layout change from silently shortening a probe. */
 _Static_assert(__builtin_offsetof(struct cfw_mod, thin) == 3088 && sizeof(struct thin_state) == 2096 &&
-               __builtin_offsetof(struct cfw_mod, jam) == 5184 && sizeof(struct jam) == 4136 &&
-               __builtin_offsetof(struct cfw_mod, crush_st) == 9320 &&
-               __builtin_offsetof(struct cfw_mod, local) == 9576 &&
+               __builtin_offsetof(struct cfw_mod, jam) == 5184 && sizeof(struct jam) == 4196 &&
+               __builtin_offsetof(struct cfw_mod, crush_st) == 9380 &&
+               __builtin_offsetof(struct cfw_mod, local) == 9636 &&
                sizeof(((struct cfw_mod *)0)->local[0]) == 84 &&
-               __builtin_offsetof(struct cfw_mod, hand_voice) == 9912 && sizeof(struct cfw_mod) == 9920,
+               __builtin_offsetof(struct cfw_mod, hand_voice) == 9972 && sizeof(struct cfw_mod) == 9980,
                "Update the TRG, preview allocation and Slicer overlap probes");
 
 static inline struct cfw_mod *peek(void)
@@ -281,10 +282,22 @@ void cfw_lfo_trigger(u32 l, u32 tracks)
     *mask = (u8)((*mask & tracks) == tracks ? *mask & ~tracks : *mask | tracks);
     m->local[l].active &= (u8)~tracks;
     m->local[l].pending &= (u8)~tracks;
+    m->local[l].half &= (u8)~tracks;
     for (u32 bits = tracks; bits; bits &= bits - 1)
         m->local[l].cycle[__builtin_ctz(bits)] = 0;
     cfw_edit_unlock();
     cfw_mod_touch();
+}
+
+void cfw_half_reset(void)
+{
+    struct cfw_mod *m = peek();
+    if (!m)
+        return;
+    cfw_edit_lock();
+    for (u32 l = 0; l < MOD_LFOS; l++)
+        m->local[l].half = 0;
+    cfw_edit_unlock();
 }
 
 static void trigger_block(struct cfw_mod *m, u32 dt)
@@ -292,6 +305,7 @@ static void trigger_block(struct cfw_mod *m, u32 dt)
     for (u32 l = 0; l < MOD_LFOS; l++) {
         u32 mask = cfw_trg_mask(&m->s, l);
         m->local[l].active &= (u8)mask;
+        m->local[l].half &= m->jam.trg_half ? (u8)mask : 0;
         u32 bits = (m->local[l].pending & mask) | m->local[l].active;
         for (; bits; bits &= bits - 1) {
             u32 t = (u32)__builtin_ctz(bits), bit = 1u << t;
@@ -315,6 +329,8 @@ static void trigger_block(struct cfw_mod *m, u32 dt)
              * the next block starts at that same seed even after 65535 cycles. */
             m->local[l].out[t] = (s16)cfw_lfo_sample(&m->s.l[l], phase,
                 (l << 24) + ((t + 1u) << 20) + m->local[l].cycle[t]);
+            if (m->local[l].half & bit)
+                m->local[l].out[t] /= 2;
         }
         m->local[l].pending = 0;
     }
@@ -489,7 +505,15 @@ void cfw_mod_lock(u32 t, void *st, void *data, char *buf)
             int ramp = effect == REPEAT_FILTER_A || effect == REPEAT_FILTER_B;
             if (ramp)
                 U8(data, PLAY_REPEAT_EFFECT) = 0;
+#ifdef SYNTH_MFX
+            if (pp[i] == SP_FILTER)
+                cfw_macro_filter(1);
+#endif
             VFN(st, STEP_VT_APPLY, u32, u32, void *, void *)(st, pp[i], buf + BUF_CTX + t * BUF_TRACK_STRIDE, data);
+#ifdef SYNTH_MFX
+            if (pp[i] == SP_FILTER)
+                cfw_macro_filter(0);
+#endif
             if (ramp && !U8(data, PLAY_REPEAT_EFFECT))
                 U8(data, PLAY_REPEAT_EFFECT) = effect;
         }
@@ -592,6 +616,59 @@ float cfw_env_gain(float t, float a, float d, float s, float r)
     return g < 0.0f ? 0.0f : g;
 }
 
+/* A fully resident forward voice only. The reader can move by at most
+ * ceil(128 * step) frames. Reserve three blocks at the end so the
+ * level reaches zero a full block before wrap even with fractional pitch. */
+static u32 loop_span(struct cfw_mod *m, u32 t, void *rd)
+{
+    if (!m->playing || !cfw_ram.stream || !(cfw_loop_mask(&m->s) & (1u << t)) || m->s.lpon[t] == 2 ||
+        cfw_ram.view.pool_busy || (cfw_ram.view.audition & (1u << t)) ||
+        U8(rd, RD_REVERSE) || !U8(rd, RD_ACTIVE))
+        return 0;
+    u32 irq;
+    __asm__ volatile("mrs %0, ipsr" : "=r"(irq));
+    u32 n = U32(rd, RD_START - 4), ch = U32(rd, RD_START - 8);
+    float step = AT(rd, RD_STEP, float);
+    if (!irq || !ch || ch > ST_MAXCH || n >= ST_MIN / (2 * ch) || !(step >= 0.5f && step <= 2.0f))
+        return 0;
+    u32 pos = U32(rd, RD_POS), a = U32(rd, RD_START), b = U32(rd, RD_END);
+    u32 span = (u32)(step * AUDIO_BLOCK) + 1;
+    return a <= pos && pos < b && b <= n && b - a >= 10 * span ? span : 0;
+}
+
+/* Called just before the stock render. If the level hasn't reached
+ * silence, finish this note normally instead of splicing a loud seam. */
+void cfw_mod_wrap(void *rd)
+{
+    struct cfw_mod *m = peek();
+    if (!m || !cfw_loop_mask(&m->s))
+        return;
+    for (u32 t = 0; t < MOD_TRACKS; t++)
+        if (m->inst[t] && (char *)m->inst[t] + INST_READER == rd) {
+            u32 span = loop_span(m, t, rd);
+            if (span && U32(rd, RD_END) - U32(rd, RD_POS) <= span && !AT(rd, RD_LEVEL, s16)) {
+                U32(rd, RD_POS) = U32(rd, RD_START);
+                U32(rd, RD_POS - 4) = 0;
+            }
+            return;
+        }
+}
+
+static void loop_fade(struct cfw_mod *m, u32 t, void *rd)
+{
+    u32 span = loop_span(m, t, rd);
+    if (!span)
+        return;
+    u32 pos = U32(rd, RD_POS), in = pos - U32(rd, RD_START), out = U32(rd, RD_END) - pos;
+    out = out > 3 * span ? out - 3 * span : 0;
+    u32 d = in < out ? in : out;
+    if (d < 3 * span) {
+        u32 limit = (d << 16) / (3 * span);
+        if (U32(rd, RD_GAIN) > limit)
+            U32(rd, RD_GAIN) = limit;
+    }
+}
+
 /* per voice, per block, in the audio interrupt; after fw_reader_gain */
 void cfw_mod_block(void *rd)
 {
@@ -627,8 +704,13 @@ void cfw_mod_block(void *rd)
     u32 t = 0;
     while (t < MOD_TRACKS && (char *)m->inst[t] + INST_READER != (char *)rd)
         t++;
-    if (t == MOD_TRACKS || (!m->s.sus[t] && !m->s.rel[t]))
+    if (t == MOD_TRACKS)
         return;
+    if (!m->s.sus[t] && !m->s.rel[t]) {
+        if (m->s.kbd == CFW_LOOP_TAG)
+            loop_fade(m, t, rd);
+        return;
+    }
     s32 lo = (s32)U32(rd, RD_BLOCK0), hi = (s32)U32(rd, RD_BLOCK1); /* the played region, in blocks, first to last */
     s32 first = rev ? hi : lo, last = rev ? lo : hi, total = last - first, p = (s32)(pos >> 7) + 1 - first;
     if (total < 0)
@@ -655,6 +737,8 @@ void cfw_mod_block(void *rd)
             g *= (1.0f - tt) / r;
     }
     U32(rd, RD_GAIN) = (u32)(g * 65536.0f);
+    if (m->s.kbd == CFW_LOOP_TAG)
+        loop_fade(m, t, rd);
 }
 
 /* a note reads Start / End / Attack / Decay (audio interrupt): the LFO's value for this note */
@@ -676,9 +760,16 @@ s32 cfw_mod_note(void *target, s32 value)
                 routes |= m->s.spare_er[TRG_BASE + l];
             if (routes & (1u << t)) {
                 start = target_of(m, MT_START, t);
-                if (start && start == target)
-                    for (u32 l = 0; l < MOD_LFOS; l++)
-                        m->local[l].pending |= (u8)(m->s.spare_er[TRG_BASE + l] & (1u << t));
+                if (start && start == target) {
+                    const struct jam *j = &m->jam;
+                    u8 bit = (u8)(1u << t);
+                    int half = j->source == t + 1 && j->grid_pitch == 3 && j->trg_half;
+                    for (u32 l = 0; l < MOD_LFOS; l++) {
+                        u8 eligible = m->s.spare_er[TRG_BASE + l] & bit;
+                        m->local[l].pending |= eligible;
+                        m->local[l].half = (u8)((m->local[l].half & ~bit) | (half ? eligible : 0));
+                    }
+                }
             }
         }
         for (u32 i = MT_START; i < MOD_TARGETS; i++) {
@@ -939,6 +1030,13 @@ static void settings_set(struct cfw_mod *m, const struct mod_save *src)
     cfw_links_reset(&m->thin);
     j->request = j->line = j->cycle_track = j->latch = j->pulse_on = j->avoid_ref = j->vary_links = j->variation_tap = 0;
     j->variation_keys = 0;
+    j->trg_half = j->wander = 0;
+    j->live_cc = j->reply = 0;
+    j->reply_busy[0] = j->reply_busy[1] = 0;
+    j->usb_grid = 0;
+    j->usb_abort = 1;
+    j->key_reply = 0;
+    j->key_abort = 1;
     j->chain = j->energy = j->chain_row = 0;
     j->chain_seen = j->chain_count = j->chain_due = j->chain_seed = 0;
     j->gate_hold = j->loop_rows = j->fill = j->pulse.state = j->last_line = j->last_target = 0;
@@ -1090,6 +1188,21 @@ float cfw_lfo_hz(u32 rate)
 }
 
 /* main loop */
+/* Keep the temporary pitch restore separate from the timing loop. */
+static __attribute__((noinline)) void restore_hand_pitch(struct cfw_mod *m)
+{
+    for (u32 t = 0; t < MOD_TRACKS; t++) {
+        if ((u32)m->inst[t] != m->hand_voice)
+            continue;
+        void *g = target_of(m, MT_NOTE, t);
+        if (g && AT(g, TG_CUR, s16) == m->hand_last)
+            fw_tgt_set(g, 1, m->hand_base);
+        m->active[MT_NOTE] &= (u8)~(1u << t);
+        m->hand_voice = 0;
+        break;
+    }
+}
+
 void cfw_mod_tick(void *app)
 {
     void **slot = cfw_pages_mod(1);
@@ -1154,9 +1267,16 @@ void cfw_mod_tick(void *app)
                     m->cyc[l] = 0;
                     cfw_edit_unlock();
                 }
+#ifdef SYNTH_MFX
+        if (valid_project && !same && !carry)
+            cfw_macro_end(0);
+        else if (!pl && m->playing)
+            cfw_macro_end(1);
+#endif
         if (!pl && m->playing) {
             if (m->ui.hand)
                 cfw_hand_end();
+            /* A ringing sample keeps its depth until its next attack. */
             cfw_jam_stop();
         }
         m->playing = pl;
@@ -1177,6 +1297,8 @@ void cfw_mod_tick(void *app)
     float bpm = valid_project ? AT(proj, PROJ_TEMPO, float) : 120.0f;
     if (!(bpm > 10.0f && bpm < 1000.0f))
         bpm = 120.0f;
+    if (m->ui.hand & HAND_MOVE)
+        cfw_wander_tick(&m->ui, &m->s, bpm, m->playing);
     for (u32 l = 0; l < MOD_LFOS; l++) {
         const struct mod_lfo *f = &m->s.l[l];
         float hz = f->sync ? bpm * 0.4f / (float)div_beats[f->div] : cfw_lfo_hz(f->rate);
@@ -1190,18 +1312,8 @@ void cfw_mod_tick(void *app)
     /* nothing sounding: the interrupt doesn't run this; keep the LFOs moving for the screen (the time read under the
      * lock: the interrupt moves m->ms too) */
     cfw_edit_lock();
-    if (m->hand_voice) {
-        for (u32 t = 0; t < MOD_TRACKS; t++) {
-            if ((u32)m->inst[t] != m->hand_voice)
-                continue;
-            void *g = target_of(m, MT_NOTE, t);
-            if (g && AT(g, TG_CUR, s16) == m->hand_last)
-                fw_tgt_set(g, 1, m->hand_base);
-            m->active[MT_NOTE] &= (u8)~(1u << t);
-            m->hand_voice = 0;
-            break;
-        }
-    }
+    if (m->hand_voice)
+        restore_hand_pitch(m);
     u32 now = fw_millis, dt = now - m->ms;
     if (dt > 20) {
         m->ms = now;

@@ -90,6 +90,12 @@ static struct mfx *mx(void)
 /* External slots are allocated in order of first use, not by connector. */
 extern u32 fw_midi_jack(void *out, const u32 *msg);
 extern u32 fw_midi_usb(void *out, const u32 *msg);
+int cfw_grid_usb(u32 port)
+{
+    struct mfx *x = mx();
+    return x && port < 2 && x->dev[port] && x->send[port] == fw_midi_usb;
+}
+
 const char *cfw_jam_port(u32 port)
 {
     struct mfx *x = mx();
@@ -100,6 +106,24 @@ const char *cfw_jam_port(u32 port)
         return " Synth ";
 #endif
     return x->send[port] == fw_midi_jack ? " Jack " : x->send[port] == fw_midi_usb ? " USB " : 0;
+}
+
+/* Menu channels are Jack 1..16 then USB 1..16. MIDI FX slots follow
+ * first use. Never infer the connector from a slot or the last note. */
+int cfw_live_cc(u32 channel, u32 number, u32 value)
+{
+    struct mfx *x = mx();
+    struct jam *j = cfw_jam_state();
+    if (!x || !j || j->live_cc || channel >= 32 || number > 127 || value > 127)
+        return 0;
+    u32 (*send)(void *, const u32 *) = channel < 16 ? fw_midi_jack : fw_midi_usb;
+    for (u32 p = 0; p < 2; p++)
+        if (x->send[p] == send && x->dev[p]) {
+            /* Publish all three bytes together for the next audio tick. */
+            j->live_cc = (p << 4 | (channel & 15)) | number << 8 | value << 16;
+            return 1;
+        }
+    return 0;
 }
 
 /* the channel's settings word in the project's file (ch 0x20 | n: synth n); 0 none */
@@ -219,6 +243,10 @@ void cfw_jam_send(u32 ch, u32 type, u32 note, u32 vel)
     u32 p = ch >> 4;
     if (x && p < 3 && x->dev[p] && x->send[p]) {
         u32 m[2] = {type, (ch & 15) | note << 16 | vel << 24};
+#ifdef SYNTH_MFX
+        if (ch == 32 && type == MSG_CC && note == 105)
+            cfw_macro_word(x->dev[p], m[1]); /* supersedes a pending return */
+#endif
         x->send[p](x->dev[p], m);
     }
 }
@@ -440,12 +468,22 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), u32 f
     x->dev[p] = dev, x->send[p] = send;
     if (type == MSG_ON && !vel)
         type = MSG_OFF;
-    if (type == MSG_OFF)
-        cfw_loop_off(cfw_jam_state(), ch, note, x->now);
+    if (type == MSG_OFF) {
+        struct jam *keys = cfw_jam_state();
+        if (!synth && keys && keys->key_phase == 1 && keys->key_ch == ch && !(c & (F_ARP | F_ECHO)) &&
+            keys->key_note == note && !keys->source && !keys->key_abort && (u32)(fw_millis - keys->key_time) < 24)
+            keys->key_phase = 2;
+        cfw_loop_off(keys, ch, note, x->now);
+    }
     if (type == MSG_ON) {
         if (x->interrupted)
             interrupted_key(x, ch, note, RETRIGGER);
         struct jam *j = cfw_jam_state();
+        if (j && !synth && (ch & 15) == 15)
+            cfw_reply_conflict(j, p);
+        /* Only the first physical key can establish the reply route. */
+        if (j && j->key_ch == 254 && j->source >= 9 && j->source <= NUM_TRACKS && !j->grid_pitch && j->key_reply && j->key_note == note)
+            j->key_ch = !synth && !(c & (F_ARP | F_ECHO)) && (u32)(fw_millis - j->key_time) < 24 ? (u8)ch : 255;
         if (j && j->source >= 9 && j->source <= NUM_TRACKS) {
             if (j->grid_pitch)
                 x->stopped_on[p] &= ~(1u << (ch & 15));

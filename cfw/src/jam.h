@@ -5,7 +5,7 @@
 #define JAM_VOICES 12
 struct jam_voice {
     u32 due, off;
-    u8 ch, note, vel, left, on;
+    u8 ch, note, vel, left, on, reply; /* voice zero latches the pad mode */
 };
 struct jam_chord {
     u32 started, due, off;
@@ -72,7 +72,10 @@ struct jam {
         volatile u32 variation_sides;
     };
     volatile u16 variation_keys;
-    u8 session_room[2];
+    union {
+        u8 session_room[2];
+        volatile u8 reply_busy[2]; /* non-reply channel 16 note since project load */
+    };
     u16 loop_gap_at[8];    /* latest missing block per MIDI row */
     volatile u16 loop_cue; /* request tag and capture result for the foreground */
     volatile u8 loop_priority;
@@ -93,8 +96,22 @@ struct jam {
     volatile u8 chain_row, chain_due, chain_count;
     u16 chain_seed;
     u32 energy;
+    volatile u32 live_cc;
+    u32 reply;
+    u32 trg_half, wander;
+    u32 key_reply, key_time;
+    volatile u8 key_phase, key_ch, key_note, key_abort;
+    u32 usb_grid, usb_held[4], usb_time;
+    u16 usb_touches;
+    u8 usb_pattern, usb_reserved;
+    u8 usb_route, usb_button;
+    volatile u8 usb_abort;
 };
+int cfw_iso_on(void);
+int cfw_grid_usb(u32 port);
+void cfw_key_cancel(struct jam *j);
 struct jam *cfw_jam_state(void);
+void cfw_half_reset(void);
 
 void cfw_links_reset(struct thin_state *x);
 
@@ -136,6 +153,7 @@ int cfw_jam_pad(void *l, u32 pad, u32 action);
 int cfw_gate_page(void);
 int cfw_gate_input(u32 kind, u32 id, u32 val);
 void cfw_jam_stop(void);
+void cfw_reply_conflict(struct jam *j, u32 port);
 void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat);
 void cfw_jam_audio(u32 now, u32 beat);
 void cfw_jam_send(u32 ch, u32 type, u32 note, u32 vel);
@@ -182,4 +200,5 @@ _Static_assert(__builtin_offsetof(struct jam, grid_pitch) == 1457 &&
                __builtin_offsetof(struct jam, known) == 1458, "Cycle trigger flags");
 _Static_assert(__builtin_offsetof(struct jam, melody) == 4116 &&
                __builtin_offsetof(struct jam, chain) == 4120 &&
-               __builtin_offsetof(struct jam, energy) == 4132 && sizeof(struct jam) == 4136, "Perform state budget");
+               __builtin_offsetof(struct jam, energy) == 4132 && __builtin_offsetof(struct jam, key_abort) == 4163 &&
+               __builtin_offsetof(struct jam, usb_abort) == 4194 && sizeof(struct jam) == 4196, "Perform state budget");

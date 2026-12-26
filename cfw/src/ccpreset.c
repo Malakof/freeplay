@@ -1,4 +1,4 @@
-/* MIDI > CC Mapping > (channel) > Load Preset / Save Preset / Preview CC.
+/* MIDI > CC Mapping > (channel) > Load Preset / Save Preset / Preview CC / Send CC.
  *
  * The stock CC Mapping keeps 8 CC numbers per channel in the project (project + 0x201 + channel * 8, channels
  * Jack 1..16 then USB 1..16). A preset is those 8 numbers. Save Preset writes the channel's numbers to one of
@@ -29,7 +29,12 @@ struct cc_ui {
     void *ctx;
     u32 channel;
     struct cc_store s;
-    char names[CC_SLOTS][ROW_NAME_LEN];
+    /* These sibling menus cannot be open together. Load, Save and
+     * Preview rebuild the user labels each time they open. */
+    union {
+        char names[CC_SLOTS][ROW_NAME_LEN];
+        u32 live;
+    };
 };
 
 /* factory preset k in the packed table: its 8 CC numbers, its name right after them */
@@ -209,15 +214,72 @@ static void build_save(void *ctx, void *menu)
     }
 }
 
+/* A second set of controllers on the same channel, outside the eight
+ * lock slots. Opening the list or turning the selector never transmits. */
+static void live_choice(void *const *fnp)
+{
+    (void)fnp;
+}
+
+extern int cfw_live_cc(u32 channel, u32 number, u32 value);
+static void live_send(void *const *fnp)
+{
+    struct cc_ui *u = ui();
+    u32 value = (u32)*fnp;
+    if (!u || !u->ctx || u->channel >= DEV_SYNTH0 || u->live >= 8 || value > 127)
+        return;
+    u32 cc = (u->live < 4 ? 80 : 98) + u->live;
+    const u8 *dst = table(u);
+    for (u32 i = 0; i < 8; i++)
+        if (dst[i] == cc) {
+            cfw_menu_toast(u->ctx, "In CC Mapping");
+            return;
+        }
+    if (!cfw_live_cc(u->channel, cc, value)) {
+        cfw_menu_toast(u->ctx, "Busy or port unseen");
+        return;
+    }
+    char msg[32];
+    char *p = cfw_put_uint(cfw_put_str(msg, u->channel < 16 ? "Queue Jack " : "Queue USB "), 1 + (u->channel & 15));
+    p = cfw_put_uint(cfw_put_str(p, " CC"), cc);
+    *cfw_put_uint(cfw_put_str(p, " = "), value) = 0;
+    cfw_menu_toast(u->ctx, msg);
+}
+
+extern void *fw_menu_option_init(void *, void *, const char *, u32 *, u32, const char *const *, const std_function *);
+extern int fw_fn_manager_word(void *, const void *, int);
+
+static void build_live(void *ctx, void *menu)
+{
+    (void)ctx;
+    struct cc_ui *u = ui();
+    if (!u)
+        return;
+    static const char *const names[] = {"CC80","CC81","CC82","CC83","CC102","CC103","CC104","CC105"};
+    static const char *const levels[] = {"Send 0","Send 16","Send 32","Send 48","Send 64",
+                                          "Send 80","Send 96","Send 112","Send 127"};
+    /* Stock rebuilds the submenu after a selector edit. Keep a valid
+     * choice, but never treat an old user label as a controller index. */
+    if (u->live >= 8)
+        u->live = 0;
+    std_function fn = {0, 0, fw_fn_manager_word, live_choice};
+    fw_menu_option_init(fw_operator_new(OPTION_SIZE), menu, "Control", &u->live, 7, names, &fn);
+    for (u32 i = 0; i < 9; i++)
+        add_row(menu, levels[i], i == 8 ? 127 : i * 16, live_send);
+}
+
 /* after the stock rows of a channel's list (cfw_menu_build_cc, slice.c) */
 void cfw_cc_append(void *ctx, void *menu, u32 channel)
 {
     struct cc_ui *u = ui();
     if (!u || channel >= DEV_SYNTH0) /* (the 32 MIDI channels: Jack, USB) */
         return;
+    if (u->channel != channel)
+        u->live = 0;
     u->ctx = ctx;
     u->channel = channel;
     cfw_add_submenu(menu, "Load Preset", (void *)build_load);
     cfw_add_submenu(menu, "Save Preset", (void *)build_save);
     cfw_add_submenu(menu, "Preview CC", (void *)build_preview);
+    cfw_add_submenu(menu, "Send CC", (void *)build_live);
 }

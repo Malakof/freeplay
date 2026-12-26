@@ -111,10 +111,36 @@ static int latch_route(struct jam *j)
            cfw_latch_route() : -1;
 }
 
+/* Foreground only. Output bypasses the keyboard observer and permanent
+ * effects. Phase 1 waits up to 24 ms for the queued physical Off. */
+void cfw_key_cancel(struct jam *j)
+{
+    if (j->key_phase == 3)
+        cfw_jam_send(j->key_ch, 5, j->key_note, 0);
+    j->key_phase = 0;
+}
+
+static int key_context(struct jam *j, struct iso *s, void *sm)
+{
+    return j && j->key_reply && !j->key_abort && !j->drop_latch && !j->latch &&
+           s && s->on && !s->down && !s->count && sm && U8(sm, MODE_BANK) &&
+           !U8(sm, MODE_LIVE_REC) && s->track == cfw_pages_track() && s->track >= 8 &&
+           s->track < NUM_TRACKS && !(cfw_ram.view.shift & 1) && !cfw_seq_playing(fw_app_obj);
+}
+
 void cfw_iso_watch(struct jam *j)
 {
     struct iso *s = iso(0);
     int reset = j->drop_latch;
+    if (j->key_phase) {
+        u32 elapsed = fw_millis - j->key_time;
+        if (reset || !key_context(j, s, step_mode()) || elapsed >= 375 || (j->key_phase == 1 && elapsed >= 24))
+            cfw_key_cancel(j);
+        else if (j->key_phase == 2 && elapsed >= 250) {
+            j->key_phase = 3;
+            cfw_jam_send(j->key_ch, 4, j->key_note, 76);
+        }
+    }
     if (reset)
         j->drop_latch = 0;
     if (s && (s->count || (s->down && !s->inhibit)) && (reset || !s->on || s->track != cfw_pages_track() || latch_route(j) != s->route)) {
@@ -162,13 +188,11 @@ const u8 *cfw_iso_rgb(u32 idx)
     return s->rgb;
 }
 
-#ifdef CFW_SELFTEST
 int cfw_iso_on(void) /* (the self test's clean-up) */
 {
     struct iso *s = iso(0);
     return s && s->on;
 }
-#endif
 
 int cfw_iso_input(u32 kind, u32 id, u32 val)
 {
@@ -229,7 +253,19 @@ int cfw_iso_input(u32 kind, u32 id, u32 val)
             if (n >= 0 && n < 128) {
                 if (!s->down) {
                     release_chord(s);
-                    int ch = latch_route(cfw_jam_state());
+                    struct jam *j = cfw_jam_state();
+                    if (j) {
+                        j->key_ch = 255;
+                        j->key_abort = 0;
+                        if (j->key_reply) {
+                            j->key_note = (u8)n;
+                            j->key_time = fw_millis;
+                            s->track = (u8)cfw_pages_track();
+                            if (key_context(j, s, nm))
+                                j->key_ch = 254;
+                        }
+                    }
+                    int ch = latch_route(j);
                     s->inhibit = ch < 0;
                     s->grouped = ch >= 0;
                     s->track = (u8)cfw_pages_track();
@@ -257,8 +293,15 @@ int cfw_iso_input(u32 kind, u32 id, u32 val)
             } else if (!s->inhibit && ch == s->route && cfw_pages_track() == s->track &&
                 i == s->count && i < sizeof s->pending) {
                 s->pending[s->count++] = s->held[k] - 1;
-            } else
+            } else {
+                struct jam *j = cfw_jam_state();
+                if (key_context(j, s, nm) && j->key_ch < 32) {
+                    j->key_note = s->held[k] - 1;
+                    j->key_time = fw_millis;
+                    j->key_phase = 1;
+                }
                 fw_kb_note((char *)nm + SM_KB, s->held[k] - 1, 0, 0);
+            }
             s->held[k] = 0;
         } else { /* a pad pressed before the isometric keyboard came up: its release is stock's (and the lock-trig
                   * hold's, pages.c), or both stay held */

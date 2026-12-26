@@ -243,7 +243,8 @@ ordinary:
     else
         j->loop_down |= (u16)bit;
     j->request = refused ? 0 : (++j->serial << 16) | (rows << 8) | (k + 1);
-    cfw_toast(k >= 32 ? cfw_loop_name(k - 32) : k < 16 ? echo[k].label :
+    cfw_toast(k >= 32 ? cfw_loop_name(k - 32) :
+              k == 8 && j->reply ? "Reply ch16, vel 96+" : k < 16 ? echo[k].label :
               refused ? "No MIDI route" : motion[k - 16].label);
     return 1;
 }
@@ -454,11 +455,128 @@ void cfw_variation_after(u32 pad, u32 action)
         j->variation_tap = 0;
 }
 
+/* J49. One stopped session with the dedicated USB receiver. Only the
+ * foreground emits events. Stop can interrupt it, so it only revokes. */
+static int grid_ready(const struct jam *j)
+{
+    void *ctrl = fw_app_obj + APP_CTRL, *grid = PTR(ctrl, CTRL_MODE);
+    void *ui = PTR(fw_app_obj + APP_LISTENER, LISTENER_UI);
+    return !j->usb_abort && !cfw_iso_on() && j->buf && !j->key_reply && !j->reply && !j->request && !j->active &&
+           !cfw_seq_playing(fw_app_obj) && cfw_is_step_grid(grid) && grid == PTR(ctrl, CTRL_STEP_MODE) &&
+           !U8(grid, MODE_LIVE_REC) && !U8(grid, VAR_GRID_KEYS) && !keyboard(ctrl) &&
+           cfw_ptr_ok(ui) && cfw_param_screen(ui) && !cfw_fill_screen(ui) &&
+           PTR((u8 *)ctrl + CTRL_SEL, SEL_PVIEW) == j->buf;
+}
+
+static void grid_end(struct jam *j)
+{
+    u32 ch = j->usb_route;
+    j->usb_route = j->usb_grid = 0;
+    if (!ch || !cfw_grid_usb(ch >> 4))
+        return;
+    /* Keep ownership until each real release, including through Stop. */
+    for (u32 n = 0; n < 128; n++)
+        if (j->usb_held[n / 32] & (1u << (n % 32)))
+            cfw_jam_send(ch, 5, n, 0);
+    cfw_jam_send(ch, 6, 118, 0);
+    cfw_toast("USB Grid off");
+}
+
+static void grid_watch(struct jam *j)
+{
+    if (!grid_ready(j) || j->usb_pattern != U32(fw_app_obj + APP_PATMGR, PM_PLAYING) ||
+        !cfw_grid_usb(j->usb_route >> 4) || (u32)(fw_millis - j->usb_time) >= 500) {
+        grid_end(j);
+    } else if ((u32)(fw_millis - j->usb_time) >= 200) {
+        j->usb_time = fw_millis;
+        cfw_jam_send(j->usb_route, 6, 119, 1);
+    }
+}
+
+static int grid_input(struct jam *j, u32 kind, u32 id, u32 val)
+{
+    if (kind == IN_KEY && id == BTN_PERFORM && j->usb_button) {
+        if (val == IN_RELEASE)
+            j->usb_button = 0;
+        return 1;
+    }
+    int active = j->usb_route;
+    if (active)
+        grid_watch(j);
+    int pad = kind == IN_PAD && id < PAD_ROWS * LED_COLS && id % LED_COLS < PAD_COLS;
+    if (pad) {
+        u32 n = id / LED_COLS * PAD_COLS + id % LED_COLS, bit = 1u << (n & 31);
+        u32 *held = &j->usb_held[n >> 5];
+        if (*held & bit) {
+            if (val == IN_RELEASE) {
+                *held &= ~bit;
+                if (j->usb_route)
+                    cfw_jam_send(j->usb_route, 5, n, 0);
+            }
+            return 1;
+        }
+        if (active && val == IN_PRESS) {
+            *held |= bit;
+            if (j->usb_route)
+                cfw_jam_send(j->usb_route, 4, n, 100);
+            return 1;
+        }
+    }
+    if (kind == IN_TOUCH && id < 15) {
+        u16 bit = (u16)(1u << id);
+        int owned = !!(j->usb_touches & bit);
+        if (val == IN_PRESS && j->usb_route) {
+            j->usb_touches |= bit;
+            return 1;
+        }
+        if (val == IN_RELEASE)
+            j->usb_touches &= (u16)~bit;
+        return owned;
+    }
+    if (j->usb_route) {
+        if (kind == IN_KNOB && id < 15) {
+            s32 d = (s32)val;
+            cfw_jam_send(j->usb_route, 6, id + 1, d < -63 ? 1 : d > 63 ? 127 : 64 + d);
+            return 1;
+        }
+        if (kind == IN_ENC || (kind == IN_PAD && !pad && val == IN_PRESS) ||
+            (kind == IN_KEY && val == IN_PRESS)) {
+            grid_end(j);
+            if (kind == IN_KEY && id == BTN_PERFORM)
+                return j->usb_button = 1;
+        }
+        return 0;
+    }
+    if (!j->usb_grid || kind != IN_KEY || id != BTN_PERFORM || val != IN_PRESS)
+        return 0;
+    j->usb_grid = j->usb_abort = 0; /* a Stop before this confirmation is allowed */
+    j->usb_button = 1;
+    u32 port = cfw_grid_usb(0) ? 0 : 1;
+    u32 *h = j->usb_held;
+    if (!grid_ready(j) || j->usb_touches || !cfw_grid_usb(port) || j->reply_busy[port] || j->variation_keys ||
+        (cfw_ram.view.shift & 1) || (h[0] | h[1] | h[2] | h[3]) ||
+        !chain_idle(PTR(fw_app_obj + APP_CTRL, CTRL_MODE))) {
+        cfw_toast("Check USB and grid");
+        return 1;
+    }
+    j->usb_pattern = (u8)U32(fw_app_obj + APP_PATMGR, PM_PLAYING);
+    j->usb_route = (u8)(port << 4 | 15);
+    j->usb_time = fw_millis;
+    cfw_jam_send(j->usb_route, 6, 118, 127);
+    cfw_toast("USB Grid on");
+    return 1;
+}
+
 int cfw_gate_input(u32 kind, u32 id, u32 val)
 {
     struct jam *j = cfw_jam_state();
     if (!j)
         return 0;
+    if (j->key_phase)
+        cfw_key_cancel(j);
+    if ((j->usb_grid || j->usb_button || j->usb_route || j->usb_touches || (kind == IN_PAD &&
+        (j->usb_held[0] | j->usb_held[1] | j->usb_held[2] | j->usb_held[3]))) && grid_input(j, kind, id, val))
+        return 1;
     /* Manual choices always win. While stopped, allow just the two
      * learning taps. Any other input invalidates our occupancy proof. */
     if (j->chain_seen && !(kind == IN_KEY && id == BTN_PLAY) &&
@@ -545,6 +663,7 @@ void cfw_jam_stop(void)
         if (!(j->variation_keys & VAR_SIDE_DOWN))
             j->variation_tap = 0;
         j->gate_epoch++;
+        j->usb_abort = j->key_abort = 1;
         j->chain_count = j->chain_due = 0;
         j->gate_hold = 0;
         j->request = 0;
@@ -557,6 +676,16 @@ static void release(struct jam_voice *v)
     if (v->on)
         cfw_jam_send(v->ch, 5, v->note, 0);
     v->on = v->left = 0;
+}
+
+/* The reserved channel is unavailable after any observed non-reply
+ * attack, even if an arp or articulation later takes that note. */
+void cfw_reply_conflict(struct jam *j, u32 port)
+{
+    j->reply_busy[port] = 1;
+    struct jam_voice *v = j->voice;
+    if (j->source && j->grid_pitch && v->reply && v->ch == (port << 4 | 15))
+        release(v); /* sequencer: release before the dry attack */
 }
 
 /* Auto Fill is disabled during Live Rec. Only grid attacks advance it. */
@@ -646,6 +775,11 @@ void cfw_jam_audio(u32 now, u32 beat)
     struct jam *j = cfw_jam_state();
     if (!j)
         return;
+    u32 control = j->live_cc;
+    if (control) {
+        j->live_cc = 0;
+        cfw_jam_send(control & 31, 6, control >> 8 & 127, control >> 16 & 127);
+    }
     if (j->cancel) {
         j->last_target = 0;
         j->known = j->passed = 0;
@@ -666,6 +800,7 @@ void cfw_jam_audio(u32 now, u32 beat)
     if (req != j->active) {
         restore_cc(j, 0);
         j->start = j->next = now;
+        j->voice[0].reply = (req & 255) == 9 && j->reply == 1;
         j->active = req;
     }
     if (!req)
@@ -681,6 +816,10 @@ void cfw_jam_audio(u32 now, u32 beat)
     u32 gap = beat * e->ticks / 96;
     for (u32 i = 0; i < JAM_VOICES; i++) {
         struct jam_voice *v = j->voice + i;
+        if (v->reply && (v->left || v->on) && j->reply_busy[v->ch >> 4]) {
+            release(v);
+            continue;
+        }
         if (v->on && (s32)(now - v->off) >= 0) {
             cfw_jam_send(v->ch, 5, v->note, 0);
             v->on = 0;
@@ -797,6 +936,15 @@ void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
     u32 req = j->active;
     if (!vel || (req & 255u) - 1u >= 16u || req != j->request || !(req & (1u << (j->source - 1))))
         return;
+    u32 reply = j->voice[0].reply;
+    if (reply) {
+        /* Reserve just voice zero. Keep the attack's actual connector,
+         * never infer the route from the row or send to an internal synth. */
+        if (!j->grid_pitch || vel < 96 || note > 115 || ch >= 32 || (ch & 15) == 15 ||
+            j->reply_busy[ch >> 4] || j->voice[0].on || j->voice[0].left)
+            return;
+        ch |= 15;
+    }
     const struct echo_pad *e = &echo[(req & 255) - 1];
     for (u32 i = 0; i < JAM_VOICES; i++) {
         struct jam_voice *v = j->voice + i;
@@ -804,7 +952,7 @@ void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
             v->ch = (u8)ch;
             v->note = (u8)note;
             v->vel = (u8)vel;
-            v->left = e->repeats;
+            v->left = reply ? 1 : e->repeats;
             v->due = now + beat * e->ticks / 96;
             break;
         }
@@ -872,9 +1020,18 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int se
     /* Sample rows participate in neighbour conditions, never in the
      * MIDI melody, chord or held-gate paths. Avoid their per-hit cost. */
     if (t < 8) {
+        j->grid_pitch = 0;
+        /* Use the visited column, even when Pulse or Swap supplied another
+         * object. Only the matching Start read can change local modulation. */
+        if (j->trg_half && sequenced) {
+            u32 slot = (u32)grid_step - (u32)j->buf - BUF_STEP0 - off;
+            if (slot < NUM_STEPS * BUF_STEP_SIZE && !(slot % BUF_STEP_SIZE) &&
+                (slot / BUF_STEP_SIZE & 15u) + 1 == j->trg_half)
+                j->grid_pitch = 3;
+        }
         j->source = (u8)(t + 1);
         fw_trigger_step(step, ctx, event);
-        j->source = 0;
+        j->source = j->grid_pitch = 0;
         goto result;
     }
     u32 advance = j->advance;
@@ -1014,6 +1171,8 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
     auto_arm(j, app, grid);
     if (j->auto_ref && j->auto_warn && cfw_toast("Manual Fill only"))
         j->auto_warn = 0;
+    if (j->usb_route)
+        grid_watch(j);
     cfw_iso_watch(j);
     if (!performing(ctrl) || keyboard(ctrl)) {
         j->lit = 0;
@@ -1139,6 +1298,15 @@ static void distribute(struct jam *j, u32 id, s32 delta);
 static void option_context(struct jam *j, u32 offset)
 {
 #define MEMBER(name) __builtin_offsetof(struct jam, name)
+    if (offset == MEMBER(wander)) {
+        cfw_toast(j->wander ? "HAND: Attack/Decay" : "Wander Off");
+        return;
+    }
+    if (offset == MEMBER(trg_half)) {
+        cfw_half_reset();
+        cfw_toast(j->trg_half ? "Sample TRG only" : "Full TRG depth");
+        return;
+    }
     if (offset == MEMBER(avoid_ref)) {
         if (j->pulse.state == 1 && j->avoid_ref != j->avoid_src) {
             j->pulse.state = 0;
@@ -1147,8 +1315,18 @@ static void option_context(struct jam *j, u32 offset)
         cfw_toast(!j->avoid_ref ? "Avoid Off" : !j->pulse_on ? "Enable Pulse Tools" : "Avoid preview only");
         return;
     }
+    if (offset == MEMBER(reply)) {
+        j->request = 0;
+        cfw_toast(j->reply ? "Reserve ch16, vel 96+" : "Normal Echo Oct Up");
+        return;
+    }
     if (offset == MEMBER(energy)) {
         cfw_toast(j->energy ? "Both banks, mutes kept" : "Energy Off");
+        return;
+    }
+    if (offset == MEMBER(usb_grid)) {
+        j->usb_abort = 0;
+        cfw_toast(j->usb_grid ? "Stop, press Perform" : "USB Grid off");
         return;
     }
     if (offset == MEMBER(chain)) {
@@ -1252,11 +1430,13 @@ static void option_changed(void *const *f)
 
 void cfw_jam_menu(void *ctx, void *menu)
 {
+    static const char *const reply[] = {"Off", "Ch 16"};
     static const char *const energy[] = {
         "Off", "Row 1", "Rows 1-2", "Rows 1-3", "Rows 1-4", "Rows 1-5", "Rows 1-6", "Rows 1-7", "All rows"};
     static const char *const chains[] = {"Off", "V1 V2", "V1 V2 x4", "V1:V2 3:1", "V1:V2 1:3"};
     static const char *const fx[] = {"Creative", "Classic"};
     static const char *const keep[] = {"On", "Off"};
+    static const char *const usb_choices[] = {"Off", "Arm USB 16"};
     static const char *const toggle[] = {"Off", "On"};
     static const char *const palettes[] = {"Default", "Red-Green", "Blue-Yellow"};
     static const char *const pulse_modes[] = {"Off", "On", "On Fill", "Follow", "Fill Follow", "Stack", "Fill Stack",
@@ -1272,6 +1452,9 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const references[] = {
         "Off", "Sample 1", "Sample 2", "Sample 3", "Sample 4", "Sample 5", "Sample 6", "Sample 7", "Sample 8",
         "MIDI 1", "MIDI 2", "MIDI 3", "MIDI 4", "MIDI 5", "MIDI 6", "MIDI 7", "MIDI 8"};
+    static const char *const home_times[] = {"Off","Now","1 bar","2 bars","4 bars","8 bars"};
+    static const char *const half_steps[] = {
+        "Off","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"};
     static const char *const phrases[] = {
         "Off","Rise 5","Fall 3","Arch 7",
         "Deja 5 A","Deja 5 B","Deja 5 C","Deja 5 D",
@@ -1313,6 +1496,11 @@ void cfw_jam_menu(void *ctx, void *menu)
         ROW("Vary Links", vary_links, toggle),
         ROW("Chain", chain, chains),
         ROW("Energy", energy, energy),
+        ROW("Accent Reply", reply, reply),
+        ROW("TRG Half", trg_half, half_steps),
+        ROW("Wander Home", wander, home_times),
+        ROW("Key Reply", key_reply, toggle),
+        ROW("USB Grid", usb_grid, usb_choices),
 #undef ROW
     };
     (void)ctx;

@@ -19,17 +19,17 @@ Use one source with Depth 0, at least one route and no rate connections to or fr
 
 Note offsets the sounding pitch without editing the step. Attack and Decay are sampled at the next note. Withdrawal leaves the envelope of an already sounding note alone. Existing parameter limits still apply. The selected LFO continues advancing in the background.
 
-Press the upper left key or Back to stop the preview. The next foreground update restores the pitch on a matching active voice. Back a second time returns from MAP to the LFO page when entered as above. Leaving the page, stopping playback or losing the target also cancels HAND. Re-enter explicitly for another sweep. A Matrix knob, touch or pad ends HAND before its ordinary action. A route edit remains an ordinary project edit. A click on the central encoder during HAND has no effect.
+Press the upper left key or Back to stop the preview. The next foreground update restores the pitch on a matching active voice. Back a second time returns from MAP to the LFO page when entered as above. Leaving the page, stopping playback or losing the target also cancels HAND. Re-enter explicitly for another sweep. A Matrix knob, touch or pad ends HAND before its ordinary action. A route edit remains an ordinary project edit. A click on the central encoder during HAND has no effect while **Wander Home** is Off.
 
 If a voice disappears with a pitch change still in effect, HAND waits until that Sample voice returns. A new attempt displays **Waiting for prior voice**. When the voice returns, HAND restores its previous pitch offset only if it still matches HAND's last output. A new, different value wins. If the voice never returns, open another project, choose New or restart to clear the wait. Save As keeps the current session. A pending pitch is never applied to a newly opened project. A reused address or a write equal to the last output can be ambiguous. Withdraw before changing patterns, instruments or projects.
 
-The test gesture is limited to the Sample Matrix. The study does not implement filter takeover, absolute scene snapshots, synth macros, MIDI output or a timed return.
+For a bounded envelope movement and timed return, see [Wander and Home](jam-j45.en.md#j68--wander-and-home). This control applies to Attack and Decay in the Sample Matrix. Leave Note off for automatic movement.
 
 ## Verification
 
 Run `cfw/tests/test_j55_hand.py BUILD` in the emulator environment. For panel checks use `cfw/tests/vdev_j55_hand.py IMAGE` in a fresh virtual boot copy with the matching profile. Run [the two message checks](../cfw/tests/vdev_j55_messages.py) in a separate emulator session. The waiting case uses a synthetic pending voice. No physical card is needed.
 
-The prototype uses two alignment bytes in the panel and adds eight bytes at the end of the temporary modulation state. It requires RAM layout 25 with a 9,900-byte modulation allocation. Thin and Jam retain their offsets. The saved settings remain 2,376 bytes. Physical control feel, pitch and envelope listening, CPU deadlines, real storage and voice replacement during playback still need hardware checks.
+The original C09 prototype used two alignment bytes in the panel and added eight bytes to the temporary modulation state. C09 used RAM layout 25 and a 9,900-byte modulation allocation. The saved settings remain 2,376 bytes. Physical control feel, pitch and envelope listening, CPU deadlines, real storage and voice replacement during playback still need hardware checks.
 
 ### C09 results
 

@@ -21,7 +21,9 @@
  * Shift then top arms HAND for a zero-depth Note, Attack or Decay source. Top or Back withdraws it. Otherwise Back goes back to the LFO view when the Matrix was opened from it, else leaves.
  *
  * Play, Perform and the other pads stay stock, so it can be heard while it is set. */
-#include "slice.h"
+#include "jam.h"
+extern char fw_app_obj[];
+
 #include "dlw.h"
 #include "ui.h"
 
@@ -248,7 +250,7 @@ static void matrix_knob(struct mod_ui *u, struct mod_save *s, u32 knob, s32 d)
 
 /* One neutral source, one row. Other destinations can overwrite a step value
  * equal to the last output, or move a sample boundary past its opposite end. */
-static int hand_arm(struct mod_ui *u, const struct mod_save *s)
+static int hand_ready(struct mod_ui *u, const struct mod_save *s)
 {
     u32 l = u->lfo;
     if (!u->focus || (u->focus & (u->focus - 1)) || u->pads || u->grab || u->bank || u->held ||
@@ -270,9 +272,61 @@ static int hand_arm(struct mod_ui *u, const struct mod_save *s)
                 return 0;
         routes++;
     }
-    if (routes)
-        u->hand = (u16)HAND_TAG(l, t);
     return routes != 0;
+}
+
+/* The amount belongs exclusively to HAND. With envelope-only routes the
+ * engine never writes a target and never restores a clipped old value. */
+static void wander_click(struct mod_ui *u, const struct mod_save *s, u32 h)
+{
+    const struct jam *j = cfw_jam_state();
+    if (!j || !j->wander)
+        return;
+    if (s->amt[u->lfo][first_track(u)][MT_NOTE]) {
+        say(u, "Attack / Decay only", "");
+        return;
+    }
+    if ((h & HAND_HOME) || ((h & HAND_WANDER) && (j->wander == 1 || !(u8)h))) {
+        cfw_hand_end();
+        return;
+    }
+    if (!(u8)h || !cfw_seq_playing(fw_app_obj)) {
+        say(u, "Play and raise HAND", "");
+        return;
+    }
+    u->wander_peak = (u8)h;
+    u->wander_span = 0;
+    u->wander_at = (u16)(fw_millis >> 3);
+    u->hand = (u16)((h & ~HAND_MOVE) | (h & HAND_WANDER ? HAND_HOME : HAND_WANDER));
+}
+
+void cfw_wander_tick(struct mod_ui *u, const struct mod_save *s, float bpm, int playing)
+{
+    u32 h = u->hand, mode = cfw_jam_state()->wander;
+    if (!playing || mode - 1u >= 5 || !hand_ready(u, s) ||
+        u->focus != (1u << ((h >> 8) & 7)) || u->lfo != ((h >> 11) & 3) ||
+        s->amt[u->lfo][first_track(u)][MT_NOTE]) {
+        cfw_hand_end();
+        return;
+    }
+    /* Snapshot the tempo at each gesture. Rebase at every period so the
+     * modulo clock stays continuous across both tick and millis wrap. */
+    u32 elapsed = (u16)((fw_millis >> 3) - u->wander_at);
+    if (!u->wander_span)
+        u->wander_span = (u16)((float)(30000u << (mode > 2 ? mode - 2 : 0)) / bpm + 0.5f);
+    u32 span = u->wander_span, left;
+    if (h & HAND_HOME) {
+        if (elapsed >= span) {
+            cfw_hand_end();
+            return;
+        }
+        left = span - elapsed;
+    } else {
+        u32 pos = elapsed % span;
+        u->wander_at = (u16)(u->wander_at + elapsed - pos);
+        left = pos * 2 > span ? pos * 2 - span : span - pos * 2;
+    }
+    u->hand = (u16)((h & 0xff00u) | (u->wander_peak * left + span / 2) / span);
 }
 
 int cfw_lfo_input(u32 kind, u32 id, u32 val)
@@ -286,12 +340,14 @@ int cfw_lfo_input(u32 kind, u32 id, u32 val)
     if (h) {
         if (kind == IN_ENC) {
             if (!v->shift)
-                u->hand = (u16)((h & 0xff00u) | (u32)clamp((s32)(u8)h + (s32)val, 0, 100));
+                u->hand = (u16)((h & (0xff00u & ~HAND_MOVE)) | (u32)clamp((s32)(u8)h + (s32)val, 0, 100));
             return 1;
         }
         if (kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BACK)) {
             if (id != BTN_CLICK && val == IN_PRESS)
                 cfw_hand_end();
+            else if (id == BTN_CLICK && val == IN_PRESS && !v->shift)
+                wander_click(u, s, h);
             return 1;
         }
         if (kind == IN_KNOB || kind == IN_PAD || kind == IN_TOUCH)
@@ -373,8 +429,10 @@ int cfw_lfo_input(u32 kind, u32 id, u32 val)
         if (id == BTN_TOP && val == IN_PRESS && v->shift == 1) {
             if (cfw_hand_waiting())
                 say(u, "Waiting for prior voice", "");
-            else if (!hand_arm(u, s))
+            else if (!hand_ready(u, s))
                 say(u, "HAND: check Depth and routes", "");
+            else
+                u->hand = (u16)HAND_TAG(u->lfo, first_track(u));
         }
         return 1;
     }

@@ -72,9 +72,9 @@ def run(root, profile):
         captions.clear()
         rows.clear()
         p.call('cfw_cc_append', ctx, menu, channel)
-        assert [c for c, _ in captions] == ['Load Preset', 'Save Preset', 'Preview CC']
+        assert [c for c, _ in captions] == ['Load Preset', 'Save Preset', 'Preview CC', 'Send CC']
         count = p.lookups
-        e.call(captions[-1][1], ctx, menu)
+        e.call(captions[2][1], ctx, menu)
         assert p.lookups == count + 1
 
     def preview(index, current):
@@ -98,7 +98,7 @@ def run(root, profile):
         assert calls_stock == [1] and not captions
         e.w8(b.sym('cfw_ram') + 51, 1)
         p.call('cfw_menu_build_cc', ctx, menu, 0)
-        assert calls_stock == [1, 1] and len(captions) == 3
+        assert calls_stock == [1, 1] and len(captions) == 4
         captions.clear()
         print(profile, 'PASS rejected-extension marker keeps the original channel menu')
     p.call('cfw_cc_append', ctx, menu, 32)

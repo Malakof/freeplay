@@ -45,8 +45,8 @@ def run(root, profile):
     fixture[580:588] = bytes([254, 147, 229, 0, 0, 2, 0, 0])
     assert p.load(bytes(fixture)) == fixture
     assert e.r32(p.mod + 2512 + 4) == STEP
-    local = p.call('cfw_jam_state') + 4136 + 8 * 2 * 4 * 4
-    assert local == p.mod + 9576 and LOCAL.size == 84
+    local = p.call('cfw_jam_state') + 4196 + 8 * 2 * 4 * 4
+    assert local == p.mod + 9636 and LOCAL.size == 84
     row = local + LOCAL.size
 
     inst = e.alloc(1024)

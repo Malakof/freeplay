@@ -17,6 +17,7 @@
 #include "slice.h"
 #include "ui.h"
 
+extern char fw_app_obj[];
 extern void fw_menu_build_synth(void *ctx, void *menu, u32 slot);
 extern void fw_toast_show(void *toast, const char *msg);
 extern const u32 fw_topt_none; /* tiny_optional<float> "no value" bit pattern */
@@ -26,7 +27,15 @@ extern const u32 fw_topt_none; /* tiny_optional<float> "no value" bit pattern */
 
 /* Shares the one-level Undo record. A is the parent, B the last draw.
  * The optional B snapshot never falls back to the small stock heap. */
+struct macro_route {
+    void *patch, *owner, *inst;
+    u32 name, base;
+    void *volatile dev;
+    volatile u8 armed, filter;
+};
+
 struct rand_pair {
+    struct macro_route route;
     void *meta, *owner, *instrument;
     u32 active; /* 0 disabled, 1 playing A, 2 playing B */
     u32 v[RAND_MAX_PARAMS];
@@ -60,8 +69,11 @@ static struct cfw_rand *rand_state(void)
 void cfw_rand_reset(void)
 {
     struct rand_undo *u = rand_state()->undo;
-    if (u)
+    if (u) {
         u->magic = 0;
+        if (u->pair)
+            u->pair->route.armed = 0;
+    }
 }
 
 static u32 next_rand(struct cfw_rand *r)
@@ -118,6 +130,8 @@ u32 cfw_patch_get(void *patch, u32 id, u32 vt)
  * editor does, so the interrupt never waits for more than one parameter */
 void cfw_patch_set(void *patch, u32 id, u32 vt, u32 bits)
 {
+    if (patch == PTR((char *)fw_app_obj + APP_SYNTHMGR, SLOT_PATCH))
+        cfw_macro_end(1);
     cfw_edit_lock();
     VFN(patch, vt, void, u32, const u32 *, u32)(patch, id, &bits, PATCH_SRC_KNOB);
     cfw_edit_unlock();
@@ -209,18 +223,32 @@ static void restore_pass(void *patch, const u32 *values, u32 count, int switches
             set_raw(patch, i, values[i]);
 }
 
-/* the values before an edit, for Undo (one level) */
-static struct rand_undo *snap(struct cfw_rand *r, void *patch)
+static struct rand_undo *reserve(struct cfw_rand *r, int fallback)
 {
     struct rand_undo *u = r->undo;
     if (!u) {
         u = cfw_try_state_new(sizeof *u + sizeof(struct rand_pair));
-        if (u)
+        if (u) {
             u->pair = (struct rand_pair *)(u + 1);
-        else if ((u = cfw_state_new(sizeof *u)))
+            u->pair->route.armed = 0;
+            u->pair->active = 0;
+        } else if (fallback && (u = cfw_state_new(sizeof *u)))
             u->pair = 0;
-        r->undo = u;
+        if (u) {
+            u->magic = 0;
+            __asm__ volatile("dmb" ::: "memory");
+            r->undo = u;
+        }
     }
+    return u;
+}
+
+/* the values before an edit, for Undo (one level) */
+static struct rand_undo *snap(struct cfw_rand *r, void *patch)
+{
+    if (patch == PTR((char *)fw_app_obj + APP_SYNTHMGR, SLOT_PATCH))
+        cfw_macro_end(1);
+    struct rand_undo *u = reserve(r, 1);
     if (u) {
         u->magic = 0;
         if (u->pair)
@@ -237,6 +265,127 @@ static u32 name_of(void *sb)
     const char *s = PTR(sb, SLOT_PATCH_NAME);
     u32 n = U32(sb, SLOT_PATCH_NAME + 4);
     return cfw_ptr_ok((void *)s) && n < 64 ? ui_fnv(n, s, n) : 0;
+}
+
+/* One performance route, for one transport run. Only the sequencer's
+ * synchronous filter apply for a lock-only step scopes a possible write.
+ * Never call a patch setter from the interrupt. */
+extern u32 fw_synth_in(void *dev, const u32 *msg);
+
+static struct macro_route *route(void)
+{
+    struct rand_undo *u = cfw_ram.rand.magic == RAND_MAGIC ? cfw_ram.rand.undo : 0;
+    return u && u->pair ? &u->pair->route : 0;
+}
+
+static int bound(struct macro_route *m)
+{
+    char *sb = fw_app_obj + APP_SYNTHMGR;
+    return U32(sb, 0) == 4 && PTR(sb, SLOT_INST) == m->inst && PTR(sb, SLOT_PATCH) == m->patch &&
+           PTR(sb, SLOT_PATCH_CB) == m->owner && PTR(m->inst, INST_PATCH) == m->patch &&
+           name_of(sb) == m->name;
+}
+
+void cfw_macro_filter(int entering)
+{
+    struct macro_route *m = route();
+    if (m && m->armed)
+        m->filter = entering;
+}
+
+/* Return the message word to deliver. Non-lock traffic always wins,
+ * including another writer setting a value equal to the last output. */
+u32 cfw_macro_word(void *dev, u32 word)
+{
+    struct macro_route *m = route();
+    if (!m || !m->armed)
+        return word;
+    if (!m->filter || (word >> 24) > 127) {
+        m->dev = 0;
+        return word;
+    }
+    m->filter = 0;
+    struct mod_save *s = cfw_mod_save_data();
+    if (!s || !bound(m)) {
+        m->armed = 0;
+        return word;
+    }
+    s32 d = cfw_lfo_out(0) * s->l[0].depth * 24;
+    s32 x = (s32)(word >> 24) + (d + (d < 0 ? -1638400 : 1638400)) / 3276800;
+    u32 out = (word & 0x00ffffff) | ((u32)(x < 0 ? 0 : x > 127 ? 127 : x) << 24);
+    m->base = word;
+    m->dev = out != word ? dev : 0;
+    return out;
+}
+
+static void release_macro(struct macro_route *m, int restore)
+{
+    m->armed = 0;
+    if (restore && m->dev && bound(m)) {
+        u32 msg[2] = {6, m->base};
+        fw_synth_in(m->dev, msg);
+    }
+}
+
+/* The sequencer still owns the old instrument here. Restore its
+ * last written lock before switching to the per-step patch. */
+void cfw_macro_cancel(void)
+{
+    struct macro_route *m = route();
+    if (m && m->armed)
+        release_macro(m, 1);
+}
+
+/* Main loop only. No pending write may outlive its device or patch. */
+void cfw_macro_end(int restore)
+{
+    struct macro_route *m = route();
+    if (!m || !m->armed)
+        return;
+    cfw_edit_lock();
+    if (m->armed)
+        release_macro(m, restore);
+    cfw_edit_unlock();
+}
+
+static void inv_macro(void *const *f)
+{
+    void *ctx = f[0];
+    if (U32(ctx, MENU_CTX_SYNTH_SLOT))
+        return;
+    if (U32(slot_base(ctx, 0), 0) != 4) {
+        toast(ctx, "Use VAP on Synth 1");
+        return;
+    }
+    struct rand_undo *u = reserve(rand_state(), 0);
+    if (!u || !u->pair) {
+        toast(ctx, "No room for LFO");
+        return;
+    }
+    struct macro_route *m = &u->pair->route;
+    if (m->armed) {
+        cfw_macro_end(1);
+        toast(ctx, "Filter locks Off");
+        return;
+    }
+    if (cfw_seq_playing(PTR(ctx, MENU_CTX_APP))) {
+        toast(ctx, "Stop to arm");
+        return;
+    }
+    void *sb = slot_base(ctx, 0);
+    m->inst = PTR(sb, SLOT_INST);
+    m->patch = PTR(sb, SLOT_PATCH);
+    m->owner = PTR(sb, SLOT_PATCH_CB);
+    m->name = name_of(sb);
+    if (!m->name || !cfw_ptr_ok(m->inst) || !m->patch || !m->owner || !bound(m)) {
+        toast(ctx, "Check Synth 1");
+        return;
+    }
+    m->dev = 0;
+    m->filter = 0;
+    __asm__ volatile("dmb" ::: "memory");
+    m->armed = 1;
+    toast(ctx, "LFO1 until Stop");
 }
 
 static void keep(struct rand_undo *u, void *sb, u32 slot)
@@ -409,4 +558,6 @@ void cfw_menu_build_synth(void *ctx, void *menu, u32 slot)
     fw_menu_build_synth(ctx, menu, slot);
     if (cfw_ext_ok()) /* (its hashes are ui.c's, in the appended block: safe start shows stock's menu) */
         cfw_add_submenu(menu, "Randomize", (void *)cfw_menu_build_rand);
+    if (!slot && cfw_ext_ok())
+        cfw_add_action(ctx, menu, "LFO1 Filter Locks", inv_macro);
 }

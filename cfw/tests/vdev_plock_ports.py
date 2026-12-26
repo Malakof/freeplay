@@ -1,4 +1,4 @@
-"""One fixed ramp followed by a silent bank 2 filter lock. Record all driver packets."""
+"""One fixed ramp followed by a silent bank 2 filter lock. Use --synth --lfo for J30."""
 
 import sys
 
@@ -14,6 +14,8 @@ def run(ppf, work):
     v, s = d.vp, d.s
     b = boards.of(v)
     synth = "--synth" in sys.argv
+    lfo = "--lfo" in sys.argv
+    assert not lfo or synth and b.profile == "playplus-1.3.0"
     typ = 6 if "--six" in sys.argv else 7
     port = "fw_synth_in" if synth else "fw_midi_usb"
     print("port", port, typ)
@@ -61,6 +63,53 @@ def run(ppf, work):
         r = cpu.mu.reg_read(R2)
         locks.append((cpu.audio_blocks, cpu.mu.mem_read(r + 1, 1)[0]))
 
+    if synth and not lfo and "--menu" in sys.argv:
+        import flows
+        from vdev_options import row_index, _submenu, SUB_CURSOR
+        flows.open_menu(s)
+        for i in (4, 0):
+            flows.enter_item(s, i)
+        label = "LFO1 Filter Locks"
+        delta = row_index(d, label) - v.r32(_submenu(d) + SUB_CURSOR)
+        s.turn(delta, after_ms=265)
+        assert label in d.texts()[-24:], d.texts()[-24:]
+        s.shot(str(work / "j30-menu.png"))
+        assert flows.close_menu(s)
+
+    if lfo:
+        from vdev_synthrand import Synth, SYNTHMGR, STR, STOCK_ITEMS
+        import struct
+        syn = Synth(d, 0)
+        get = link_symbol(ppf, "cfw_patch_get")
+        n = len(syn.params())
+
+        def patch():
+            return [v.call_fn(get, syn.patch(), i, 0) for i in range(n)], syn.modified()
+
+        initial = patch()
+        if "--menu" in sys.argv:
+            import flows
+            flows.open_menu(s)
+            for i in (4, 0, STOCK_ITEMS+1):
+                flows.enter_item(s, i)
+            assert "LFO1 until Stop" in d.texts(), d.texts()[-10:]
+            s.shot(str(work / "j30-armed.png"))
+            assert flows.close_menu(s)
+        else:
+            ctx = SYNTHMGR - b.APP_SYNTHMGR + 0x4460
+            v.mu.mem_write(STR, struct.pack("<I", ctx))
+            v.call_fn(link_symbol(ppf, "inv_macro"), STR)
+        state = v.call_fn(link_symbol(ppf, "cfw_mod_save_data"))
+        # Square at full depth. Sample the live phase in the callback below.
+        v.mu.mem_write(state + 20, bytes([4, 1, 40, 4, 100, 1, 0, 0]))
+        out = v.call_fn(link_symbol(ppf, "cfw_mod_ui")) - 20
+        waves = {}
+
+        def sample(cpu):
+            waves[cpu.audio_blocks] = struct.unpack("<i", cpu.mu.mem_read(out, 4))[0]
+
+        v.hook_addr(link_symbol(ppf, "cfw_macro_word") & ~1, sample)
+
     v.hook_addr(b.code(port), record)
     v.hook_addr(link_symbol(ppf, "cfw_mod_lock") & ~1, lock)
     v.mu.ctl_flush_tb()
@@ -73,9 +122,16 @@ def run(ppf, work):
     print("Locks", locks, "Events", events)
     assert not v.stopped and pre == saved() and len(locks) == 4
     assert all(r in (9, 10) for n, r in locks)
+    if lfo:
+        print("LFO1", waves)
+        assert patch() == initial, "VAP values or modified flag changed"
+        assert all(abs(waves[k]) >= 32765 for k, _ in locks)
+        returns = [x for block, typ, ch, cc, x in events
+                   if block > locks[-1][0] and (typ, ch, cc) == (6, 0, 105)]
+        assert returns == [53], returns
     assert all(
         [(k, p, x) for block, k, channel, p, x in events if block == n and k in (4, 6)]
-        == [(6, 105 if synth else 74, 53)]
+        == [(6, 105 if synth else 74, 53 if not lfo else 77 if waves[n] > 0 else 29)]
         for n, _ in locks
     ), events
     ons = [p for _, k, c, p, x in events if k == 4 and x]

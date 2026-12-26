@@ -50,7 +50,7 @@ def run(root, profile):
     seen = [[None] * 12 for _ in LABELS]
 
     def allocate(cpu, size, *_):
-        if size in (856, 9920):
+        if size in (856, 9980):
             allocations.append(size)
             return PAGE if size == 856 else d.mod
         return cpu.alloc(size)
@@ -93,14 +93,16 @@ def run(root, profile):
         if old is not None:
             assert e.r32(d.mod + 5184 + PALETTE) == old
         # The allocator returns the exact same uncleared blocks, including the old valid index.
-        e.write(d.mod + 5184 + 4116, bytes([0xa5]) * 20)
+        e.write(d.mod + 5184 + 4116, bytes([0xa5]) * 80)
         allocations.clear()
         e.w8(ram + 51, 1)  # cached successful extension check
         e.write(d.project + b.PROJ_NAME, NAME)
         tick(e.r32(clock) + 1)
         j = d.call('cfw_jam_state')
-        assert allocations == [856, 9920] and j == d.mod + 5184, (allocations, hex(j))
-        assert data(j + 4116, 20) == bytes(20), "stale session controls"
+        assert allocations == [856, 9980] and j == d.mod + 5184, (allocations, hex(j))
+        expected = bytearray(80)
+        expected[47] = expected[78] = 1  # key_abort and usb_abort revoke old gestures
+        assert data(j + 4116, 80) == expected, "stale session controls"
         assert not e.r32(j + PALETTE) and data(d.call('cfw_mod_save_data'), SIZE) == saved
         writes.clear()
         tick(e.r32(clock) + 1601)  # service the normal post-load workspace write first

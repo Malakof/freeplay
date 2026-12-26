@@ -802,6 +802,8 @@ void cfw_st_update(void *rd)
      * deleted or replaced as it played: stock's delete leaves the voice on, FUN_600ccd14) plays a silent block */
     int own = e && e->data0 == d0 && e->full && hi > e->res;
     if (!own && (!v || in_pool(d0, pos))) {
+        if (!e && v && pos < U32(rd, RD_END) && U32(rd, RD_END) - pos <= 257 && d0 && in_isr())
+            cfw_mod_wrap(rd);
         fw_reader_update(rd);
         if (v)
             v->pos = U32(rd, RD_POS), v->rev = (u8)rev;

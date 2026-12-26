@@ -239,6 +239,13 @@ u32 cfw_midi_usb(void *out, const u32 *msg) { return cfw_live() && cfw_mfx_msg(o
 extern u32 fw_synth_in(void *dev, const u32 *msg);
 u32 cfw_synth_in(void *dev, const u32 *msg)
 {
+    u32 cc[2];
+    if (cfw_live() && msg[0] == 6 && (msg[1] & 0x00ff000f) == 105u << 16) {
+        cc[0] = 6;
+        cc[1] = cfw_macro_word(dev, msg[1]);
+        if (cc[1] != msg[1])
+            msg = cc;
+    }
     return cfw_live() && cfw_mfx_msg(dev, msg, fw_synth_in, MFX_SYNTH | EXPIRY_FLAG) ? 0 : fw_synth_in(dev, msg);
 }
 /* Slot 0 tail-calls the primary entry, preserving LR. vdev_step_octave

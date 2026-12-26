@@ -23,11 +23,24 @@ Previewing sends no MIDI and writes nothing to the project or card. If an expect
 
 ## Can I reach a second set of controls?
 
+**Send CC** adds a live bank on the same Jack or USB channel. A click sends one value without changing the project's eight controller assignments. Start with the receiver's volume down and check its MIDI chart. CC80–83 and CC102–105 can mean different things on different instruments.
+
+1. Play a note on the intended port first so FreePlay can identify its driver. Stop if you want to hear the result in isolation.
+2. Open **Menu → MIDI → CC Mapping → channel → Send CC**. Click **Control**, turn to a number, then click to leave the selector. No controller message goes out while browsing.
+3. Click one of **Send 0**, **Send 16**, **Send 32**, **Send 48**, **Send 64**, **Send 80**, **Send 96**, **Send 112** or **Send 127**. The message names the port, channel, controller and queued value. Check the receiver for the actual result.
+4. To restore an earlier value, send it again if available or adjust the receiver. **Back** leaves the page. Check the controller each time. A different channel starts at CC80.
+
+**In CC Mapping** means the chosen number already belongs to one of this channel's eight slots. Pick another number. **Busy or port unseen** means no new message was accepted. Wait for the next audio block or play a note on that port before retrying. Opening a project clears a pending message. Send CC creates no step locks, sends no audition note and does not change saved presets. It does not record, read back or restore the receiver's previous value.
+
+The [linked test](../cfw/tests/test_j38_live.py) exercises the menu callbacks and records calls at stubbed Jack and USB drivers in both discovery orders. Check actual controller reception on the instrument.
+
+### Using the mapped knobs
+
 Each MIDI channel on each port has eight slots. **Load Preset** replaces assignments on that channel. Swapping two different numbers redirects both locked values. Leaving a slot blank in a preset keeps its current assignment. Assigning two slots to the same number can send two different values to the same controller. Use **Preview CC** to compare without applying the change.
 
 If your receiver can route two channels to the same sound, prepare one track per channel and set up each mapping before adding locks. On the stopped MIDI grid, tap the rightmost pad of the selected track to deselect it. Then tap the rightmost pad of the other track. Check that only the intended track is selected before turning a knob. Tapping the new track first can leave both selected and edit both sets of locks.
 
-**A knob edit can send a note while stopped.** In a virtual test, selecting a track was silent. Adding a lock on a held pad triggered an audition. Turning Filter on one selected track with a lock-only step sent every locked CC twice, followed by Note On and Note Off. With no track selected and the keyboard at its default, the same turn sent CC74 at 0 and a note on Play RT and K66. That value can close the receiver’s filter. We saw no Jack or USB message for that turn on Play+. Other device settings can change this result. For silent editing, stop playback and let notes end before disconnecting the receiver. Internal synths can still sound. A second bank on a single channel remains under study.
+**A knob edit can send a note while stopped.** In a virtual test, selecting a track was silent. Adding a lock on a held pad triggered an audition. Turning Filter on one selected track with a lock-only step sent every locked CC twice, followed by Note On and Note Off. With no track selected and the keyboard at its default, the same turn sent CC74 at 0 and a note on Play RT and K66. That value can close the receiver’s filter. We saw no Jack or USB message for that turn on Play+. Other device settings can change this result. For silent editing, stop playback and let notes end before disconnecting the receiver. Internal synths can still sound.
 
 The [bank test](../cfw/tests/vdev_j38_banks.py) compares messages at the Jack and USB drivers with the stored lock values. It sets up the mappings and first-step locks in virtual memory and flips the trigger bit there to reactivate a step. The [audition test](../cfw/tests/vdev_j38_audition.py) starts on an empty step and checks stopped edits separately from playback. Both use the firmware’s input handlers and audio blocks directly. Physical controls, timing and synth response still need checking.
 

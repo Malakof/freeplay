@@ -2448,8 +2448,9 @@ static void se_v3(const struct pg *g)
     u32 acc = ui_track_color(S ? S->track : 0), dim = ui_shade(acc, 150), eng = cfw_slicer_state() & 2;
     char b0[24], b1[24], b2[24], b3[24];
     ui_rect(UI_BG, V3_X0, SE_IY0, V3_X1, SE_IY1, 6); /* the Slicer's frame (ui.h): a switch changes only the slices */
+    u32 loop = S && S->track < MOD_TRACKS && (cfw_loop_mask(cfw_mod_save_data()) & (1u << S->track));
     if (cfw_ram.view.shift || eng) /* Shift: the top key latches ENGINE (the encoder: One Shot / Slice, slicer.c) */
-        ui_leftkeys("ENGINE", "END", eng ? 0 : 2, acc);
+        ui_leftkeys("ENGINE", eng && cfw_ram.view.shift ? (loop ? "ON" : "LOOP") : "END", eng ? 0 : 2, acc);
     else
         ui_leftkeys("START", "END", S ? S->which & 1 : 0, acc);
     if (!S || !t || !S->have) {
@@ -2500,8 +2501,8 @@ static void se_v3(const struct pg *g)
                                                                 * tops under the name, not through it (N6; the cap
                                                                 * reaches SE_WX0 - 3) */
     ui_text(SE_WX0, SE_IY0 + 1, UI_S, UI_TEXT, 0, b3); /* the sample, top left as the Slicer's */
-    if (rev) /* played backwards (End before Start): a chip after the name */
-        ui_chip(SE_WX0 + ui_text_w(UI_S, b3) + 6, SE_IY0 + 1, UI_S, UI_BG, acc, "REV");
+    if (rev || loop) /* playback direction or optional repeat */
+        ui_chip(SE_WX0 + ui_text_w(UI_S, b3) + 6, SE_IY0 + 1, UI_S, UI_BG, acc, rev ? "REV" : "LOOP");
     { /* the track's steps under it (the Slicer's strip: there the slice each plays): a trig lit */
         u32 len = 0;
         u8 on[NUM_STEPS];

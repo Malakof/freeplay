@@ -14,7 +14,7 @@ from vdev_jam import device, link_symbol, main, midi
 from vdev_line_periods import Trace, SAVE_SIZE, BTN_PLAY
 
 
-def run(ppf, work):
+def run(ppf, work, weighted=False):
     d = device(ppf, work)
     s, v = d.s, d.vp
     b = boards.of(v)
@@ -28,17 +28,17 @@ def run(ppf, work):
     pv = v.r32(jam)
     tracks = [v.call_fn(d.vfn(pv, 0), pv, 8+t) for t in (0, 1)]
     mode = v.r32(d.ctrl+b.CTRL_STEP_MODE)
-    lengths = (15, 16)
+    lengths = (5, 6) if weighted else (15, 16)
 
     def index(t):
         return v.call_fn(d.vfn(tracks[t], 0x64), tracks[t])
 
     def setrow(t, pitch):
-        n = lengths[t]
+        n = lengths[1 if weighted and pitch == 67 else t]
         track = tracks[t]
         v.call_fn(d.vfn(track, 0x28), track, n)
         assert v.call_fn(d.vfn(track, b.TRACK_VT_LEN), track) == n
-        for i in range(n):
+        for i in range(int(weighted), n):
             st = d.step(8+t, i)
             v.call_fn(d.vfn(st, b.STEP_VT_SET_ON), st, 1)
             for k, x in ((9, t), (10, 0), (6, pitch), (0, 80+i), (1, 8)):
@@ -75,7 +75,7 @@ def run(ppf, work):
     tap(BTN_CLICK)
     goto('Chain')
     tap(BTN_CLICK)
-    s.turn(1, after_ms=100)
+    s.turn(4 if weighted else 1, after_ms=100)
     tap(BTN_CLICK)
     print('menu', d.texts()[-10:])
     s.shot(str(work / 'chain-menu.png'))
@@ -103,6 +103,22 @@ def run(ppf, work):
         assert action == (3 if queued else 0) and bool(pending) == queued
 
     tap(BTN_PLAY)
+    if weighted:
+        # The first draw keeps V1 and the second chooses V2. Each
+        # variation has an empty first step. V2 has one extra step.
+        for turn in range(1, 9):
+            check(f'Turn {turn}', 0, turn == 8)
+            s.run_ms(187 if turn & 1 else 188)
+        check('V2 after the second draw', 1, False)
+        s.run_ms(210)
+        check('V2 continues', 1, False)
+        tap(BTN_PLAY)
+        pitches = [p for _, c, p, vel in trace.events if c == 0 and vel]
+        assert pitches[:32] == [60]*32 and set(pitches[32:]) == {67}, pitches
+        trace.finish(work, 'weighted')
+        assert bytes(v.mu.mem_read(save, SAVE_SIZE)) == saved
+        print('PASS 1:3, two draws, 5 and 6 steps, rests on step one, Jack, settings')
+        return not v.stopped
     check('V2 queued on first turn', 0, True)
     s.run_ms(555)
     check('V1 queued on second turn', 1, True)
@@ -122,4 +138,5 @@ def run(ppf, work):
 
 
 if __name__ == '__main__':
-    main(run)
+    import sys
+    main(lambda image, work: run(image, work, '--weighted' in sys.argv))
