@@ -35,8 +35,15 @@ if (webgl && !still && !new URLSearchParams(location.search).has('poster')) {
       clearTimeout(actT);
       if (name !== actNow) actT = setTimeout(() => { actNow = name; play.act(name); }, 90);
     };
+    const stage = $('.stage'), catalog = $('#controls');
+    let running;
     const sync = () => {
       queued = false;
+      const frame = stage.getBoundingClientRect(), panel = catalog.getBoundingClientRect();
+      const visible = frame.bottom > 0 && frame.top < innerHeight &&
+        (panel.top > frame.top || panel.bottom < frame.bottom);
+      if (running !== visible) play.run(running = visible);
+      if (!visible) return;
       // wide: card centres meet the middle of the screen; narrow: card headings meet the upper part under the band
       const n = narrow.matches, top = n ? $('.stage').getBoundingClientRect().bottom : 0, mid = n ? top + (innerHeight - top) * 0.25 : innerHeight / 2;
       const cs = acts.map(a => { const b = a.getBoundingClientRect(); return n ? b.top + 70 : b.top + b.height / 2; });
@@ -52,7 +59,7 @@ if (webgl && !still && !new URLSearchParams(location.search).has('poster')) {
     };
     const queue = () => queued || (queued = true, requestAnimationFrame(sync));
     addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); sync();
-    new IntersectionObserver(([e]) => play.run(e.isIntersecting)).observe($('.stage'));
+    new ResizeObserver(queue).observe(catalog);
     requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('live'); segPill(); }));
 
     seg.addEventListener('click', e => {

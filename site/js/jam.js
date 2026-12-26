@@ -21,29 +21,72 @@
   showRhythm(buttons[0]);
   phrase.hidden = false;
 
-  // Without JS these are plain links to the seven complete sections.
-  const links = [...document.querySelectorAll('.selector a')];
+  // All topics remain readable as ordinary sections without JavaScript.
   const controls = document.getElementById('controls');
-  function selectBank(active) {
+  const links = [...controls.querySelectorAll('.selector a')];
+  const search = controls.querySelector('input');
+  const status = controls.querySelector('output');
+  const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const groups = [...controls.querySelectorAll('.bank')].map(bank => {
+    const category = links.find(link => link.hash === '#' + bank.id).textContent;
+    const topics = [...bank.querySelectorAll('dt')].map(title => {
+      const detail = title.nextElementSibling;
+      return { title, detail, text: normalize([category, title.dataset.lots, title.textContent, detail.textContent].join(' ')) };
+    });
+    return { bank, topics };
+  });
+  const total = groups.reduce((sum, group) => sum + group.topics.length, 0);
+  let active = links[0];
+  function filter() {
+    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    const current = words.length ? '#all' : active.hash;
     for (const link of links) {
-      document.getElementById(link.hash.slice(1)).hidden = link !== active;
-      if (link === active) link.setAttribute('aria-current', 'location');
+      if (link.hash === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
+    let count = 0;
+    for (const { bank, topics } of groups) {
+      const included = current === '#all' || current === '#' + bank.id;
+      let hits = 0;
+      for (const { title, detail, text } of topics) {
+        const match = included && words.every(word => text.includes(word));
+        title.hidden = detail.hidden = !match;
+        if (match) hits++;
+      }
+      bank.hidden = !hits;
+      count += hits;
+    }
+    status.value = count ? count + ' of ' + total + ' topics' : 'No matches. Try “slice” or “MIDI”.';
   }
-  function followHash() {
+  function select(link) {
+    active = link;
+    search.value = '';
+    filter();
+  }
+  function followHash(scroll = false) {
     const link = links.find(a => a.hash === location.hash);
     if (!link) return;
-    selectBank(link);
-    controls.scrollIntoView({ behavior: 'instant' });
+    select(link);
+    if (scroll) controls.scrollIntoView({ behavior: 'instant' });
   }
-  links.forEach(link => link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
-    event.preventDefault();
-    selectBank(link);
-    history.replaceState(null, '', link.hash);
-  }));
-  selectBank(links[0]);
-  addEventListener('hashchange', followHash);
-  addEventListener('load', followHash);
+  for (const link of document.querySelectorAll('a[href^="#bank-"], .selector a[href="#all"]')) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+      event.preventDefault();
+      if (controls.contains(link)) {
+        select(link);
+        history.replaceState(null, '', link.hash);
+      } else {
+        if (link.hash !== location.hash) history.pushState(null, '', link.hash);
+        followHash(true);
+        active.focus({ preventScroll: true });
+      }
+    });
+  }
+  search.addEventListener('input', filter);
+  controls.querySelector('.lookup').hidden = false;
+  controls.querySelector('#all').hidden = false;
+  filter();
+  addEventListener('hashchange', () => followHash());
+  followHash(true);
 })();
