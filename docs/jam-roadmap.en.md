@@ -26,25 +26,22 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 | 6 | J14 → J52a | Distinguish first-step visits from Repeat and Live Rec before adding degree styles. |
 | 7 | J60a | Test four passes and freeze on Randomize only. Disarm on exit. Preserve the Vary reroll gesture. |
 | 8 | J65a | Pin the kick in PLACE and shuffle only the free slices. |
-| 9 | J28a | Hold a proportional MIDI gate reduction. Release to the latest base. |
+| 9 | J28a | As for J55 and J79, first check Shift alone and both release orders on the actual page. Only then try a held MIDI gate reduction on one track. |
 | 10 | J72a → J59a | Check Arch 7 against Skip 5 in parallel with other tests. Then compare two repeatable Phrase presets. |
 
 ### RAM check before each slice
 
-The table counts bytes added to Jam since A01. B01 uses 40 of the 44 available bytes. Ranks 5–10 combine the measured prototype with optional estimates. No space is reserved. Check stack and region placement too. Keep the ceiling until M7 arena and K66 heap measurements are available.
+B01 measurements cover all three profiles. Requests are alternatives. Never add nested structures together. No bytes are reserved. Check each region, stack, M7 arena and K66 heap at first use.
 
-| Rank | Requirement to verify | Cumulative Jam bytes |
-|---|---| ---: |
-| 1–3 | A01 preserves the sizes of Jam and project settings. The menu message uses a temporary 28-byte buffer. | 0 |
-| 4 | J57a · measured in B01. Sixteen counters, sixteen lengths and the control. Masks and flags also use alignment gaps. | 40 |
-| 5 | J58a · B02 p2 reuses both Thin buffers without growing Jam. J79a would add 4 bytes for the seed alone. | 40–44 |
-| 6 | J52a · reuse the four existing Cycle slots and counters. | 40–44 |
-| 7 | J60a · about 4–8 bytes for period, generation and freeze if the second plan can be reused. | 44–52 |
-| 8 | J65a · 64-slice mask, 8 bytes inside Slicer subject to space checks. | 44–52 |
-| 9 | J28a · 4–8 bytes for target, owner and held offset. | 48–60 |
-| 10 | J72a and J59a · target no extra bytes for tests and presets. Compare with 20–27 bytes for an editable loop. | 48–60 |
-
-[Track offsets](jam-campagne.fr.md#j57a) require per-track tracking. The high estimate exceeds the original 44-byte margin by 8 at rank 7 and 16 at rank 9, excluding J79 context and the Slicer mask. The experimental 16-byte saving changes the layout of Jam and needs fresh qualification. These prototypes are separate images.
+| Measured structure | Available | Requests to resolve before development |
+|---|---|---|
+| `jam` · A01 4,076, B01 4,116 of 4,120 | **4 bytes** | J57 adds 40 bytes. [Track offsets](jam-campagne.fr.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
+| Same `jam`, other requests | **The same 4 bytes** | J28a about 2 before gesture handling. J39 1, J41 at least 2, J66 2, J61 and J62 4 each, J29 4 before route tracking, J69 at least 5 before logs. J61 may also need an 8-byte mask. They cannot all fit. The experimental 16-byte saving needs fresh qualification. |
+| `thin_state` · 2,088 inside modulation | No extra room proven | B02 p2 gives J58a exclusive use of both plans. J79a would need a 4-byte seed plus context outside Jam. J60a estimates 4 bytes for evolution outside Jam. Prove placement and coexistence before implementation. |
+| `cfw_mod` · 9,884 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
+| `cfw_state` · 232 of 256 | 24 raw bytes | No allocation. Check alignment and restart layout before moving anything. |
+| Slicer | No margin proven for J65 | Compare an 8-byte mask with a local encoding checked at every Shuffle access. |
+| Stack and scratch space | No transfer between budgets | A01 uses a 28-byte local menu buffer. Check concurrent high-water marks including interrupts. The 2,432-byte Pulses payload is busy while copying. |
 
 ## Playable milestones
 
@@ -108,7 +105,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J25 | P0 | 2 | S2 | Remix without moving the beat | `slicer` | J31 | Shuffle · fingerprint and preview for J65 | Same Undo and Redo, held step |
 | J26 | P0 | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
 | J27 | P0 | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
-| [J28](slices/j28.fr.md) | P1 | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Try a held proportional MIDI gate reduction. Release to the latest base. Reject any collision with ordinary Length edits. | Release, Stop, page, Save excludes offset |
+| [J28](slices/j28.fr.md) | P1 | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Test release orders on Length before assigning a gesture. Reject any selection loss. | Release, Stop, page, Save excludes offset |
 | [J29](slices/j29.fr.md) | P2 | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | Keep Motion momentary on Perform 13–14. Defer continuous CC74 until routing, release priority and base restoration are measured. | Jack and USB, duplicates, Off first |
 | J30 | P3 | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | a · Matrix target, patch locks | Switch patches with no residual value |
 | J31 | P0 | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
@@ -135,7 +132,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J52](slices/j52.fr.md) | P1 | 2 | S2 | Raise the bass each pass | `jam+jam_chord` | MIDI | Choose Up or Down as a Cycle style. Prove the first-step counter with Repeat and Live Rec before enabling pitch changes. | 15 against 16, release the right pitch |
 | J53 | P4 | 1 | L3 | Transform incoming playing | `hooks+midifx` | J42b,J24M | a · one isolated route and release tracking | Clock loss, disconnect without feedback |
 | J54 | P3 | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | a · transient depth before saved locks | Other steps and phases unchanged |
-| [J55](slices/j55.fr.md) | P2 | 3 | M3 | Move between two textures | `mod+jam` | J28a | Try a manual sample Matrix source. Return to the latest base when leaving the page. Verify both endpoints and no stored morph. | Endpoints and return, CC only after J29 |
+| [J55](slices/j55.fr.md) | P2 | 3 | M3 | Move between two textures | `mod+jam` | J28a | Check Shift and selection before a manual Sample Matrix source. Return to the latest base when leaving the page. Verify both endpoints and no stored morph. | Endpoints and return, CC only after J29 |
 | J56 | P3 | 1 | L3 | Chain sections | `jam+hooks` | — | a · arbitrate at variation boundary | Two nonempty variations, manual wins |
 | [J57](slices/j57.fr.md) | P1 | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | Keep manual Fill available. Report release independently of the automatic pass. Test 15/16, Repeat and restart. | Manual priority, Stop and restart |
 | [J58](slices/j58.fr.md) | P1 | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | Select one row, choose Vary at the Type stop and turn Amount. Save only the published pitches. Check Jack, Undo and Redo. | Jack, Undo, Redo. Clear on exit |

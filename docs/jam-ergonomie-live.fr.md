@@ -14,12 +14,12 @@ Le [texte initial](https://github.com/Malakof/freeplay/blob/2c7250211e65d894c650
 
 | Ce qui vient de se passer | Geste de retour | Ce qui reste |
 |---|---|---|
-| Fill manuel ou effet tenu | Relâcher Chance ou le pad tenu. | Une condition automatique peut continuer. Une note déjà partie finit selon son articulation. |
+| Fill manuel ou effet tenu | Relâcher Chance ou le pad tenu. | En mode Creative, une condition automatique peut continuer. En Perform d’origine, retaper un effet verrouillé. Une note déjà partie finit selon son articulation. |
 | Randomize avant Save | Sur le cadre haut, ramener Amount à 0 %. | Les pas stockés. À zéro, le tirage peut encore servir tant que le contexte est valide. |
 | Préparation Pulses | Grille, piste entière, sans pas tenu, Shift + Move à gauche. | Le motif écrit. La rotation et les protections du brouillon sont perdues. |
 | Mauvaise édition | Revenir à l’accueil, lire les libellés sous Shift. Shift + touche gauche sous l’écran pour Undo, Shift + droite pour Redo. | L’historique d’édition. Une tenue et une édition sont deux choses différentes. |
 | Mauvaise section | Variations, pad de la variation de départ pour le cycle suivant, Shift + pad pour le prochain pas. | Les réglages de session, les mutes et les autres pistes. Le rappel collectif par encodeur tenu + pad ne convient que si la colonne a été préparée sur toutes les pistes. |
-| État du motif à rappeler | Hors Randomize, en contexte de motif, Save fixe le repère et Shift + Save le rappelle. Vérifier la page et la portée sur une copie. | Un repère de motif peut avoir été remplacé. Ce geste ne récupère pas une prise de sortie et ne recharge pas le projet. |
+| État du motif à rappeler | Hors Randomize, en contexte de motif, Save fixe le repère et Shift + Save le rappelle. Vérifier la page et la portée sur une copie. | La conservation du repère après Save dans Randomize est à vérifier. Ce geste ne récupère pas une prise de sortie et ne recharge pas le projet. |
 
 **Lecture de la façade.** HG et BG sont les touches à gauche des deux cadres de l’écran. Sous l’écran, lire le libellé de la touche gauche avant d’appuyer. Back peut fermer une page sans armer Live Rec. Vérifier le témoin REC. Au centre, Play ou Stop, et sous Shift la chaîne de motifs. À droite, Perform ou Redo. Sur la grille, les colonnes 17, 18, 19 et 20 sont Mute, Solo, Variation et Select. Shift en change la fonction. L’encodeur est la molette cliquable. Les potentiomètres tactiles gardent leur propre rôle.
 
@@ -116,7 +116,7 @@ Le premier essai de scène A/B dose une correction de Matrix sur Sample. Un pres
 
 <a id="j28"></a>
 
-- **[J28 · Temporary Control](slices/j28.fr.md)** · P1 · Essai de raccourcissement momentané sur une seule piste MIDI.
+- **[J28 · Temporary Control](slices/j28.fr.md)** · P1 · À étudier. Aucun geste attribué pour une tenue de durée MIDI.
 <a id="j29"></a>
 
 - **[J29 · Modulation MIDI continue](slices/j29.fr.md)** · P2 · Extension reportée. Motion reste momentané, sur des contrôleurs et destinations connus.
@@ -141,7 +141,9 @@ La grille reste le point de départ. Sur les deux banques, utiliser les pads Mut
 
 ### Perform et repères
 
-En mode Creative sur la banque MIDI, choisir les pistes avant Perform. Les colonnes 11–12 donnent [Echo](jam-j7.fr.md), 13–14 [Motion](jam-j8.fr.md), 15–16 [Loop](jam-j10.fr.md). Une seule demande est active. Tenir deux pads puis relâcher le dernier ne rend pas le premier. En l’absence de sélection, la fonction du fork peut laisser le firmware d’origine agir. Vérifier ce cas sur un projet de test.
+En mode Creative sur la banque MIDI, choisir les pistes avant Perform. Les colonnes 11–12 donnent [Echo](jam-j7.fr.md), 13–14 [Motion](jam-j8.fr.md), 15–16 [Loop](jam-j10.fr.md). Une seule demande est active. Tenir deux pads puis relâcher le dernier ne rend pas le premier. En l’absence de sélection, la fonction du fork peut laisser le firmware d’origine agir. **Si la commande est restée à Perform d’origine**, notamment sans sélection MIDI valide, une frappe brève peut verrouiller un effet. Vérifier les pads. Retaper celui qui est resté actif et contrôler le son avant de sortir, puis à la réouverture. Loop peut agir sans sélection. Le retrait du doigt ne suffit que pour une tenue momentanée.
+
+Le manuel Play comporte une réserve sur Perform en MIDI, puis décrit une page MIDI et un regroupement des pistes qui partagent un canal ou un synthé (p. 150–153). La section Play+ décrit le verrouillage et la tenue (p. 180–182). Vérifier sur le firmware utilisé la sélection effective des deux banques. Le mode Creative de Jam a ses propres conditions.
 
 Ne pas demander au musicien de lire en permanence une ligne de texte qui disparaît ou masque le réglage. Afficher la cible avant l’opération, puis sa conséquence. Doubler une couleur par une position, une forme ou un libellé. Vérifier les trois [palettes](jam-j24.fr.md) sous plusieurs éclairages réels.
 
@@ -167,7 +169,7 @@ Ne pas demander au musicien de lire en permanence une ligne de texte qui dispara
 | Pulses | Grille sur une piste entière. Shift et les potentiomètres de la rangée inférieure. | Shift + Move à gauche efface le brouillon. À l’arrêt seulement, variation libre, armement puis confirmation distincte. |
 | SLICES → PLACE | Shift + BG pour entrer, encodeur pour le mode, pads pour écouter, HG pour relancer Shuffle. | Back abandonne, clic inscrit le placement. Rétablir les pas depuis l’accueil. |
 | LFO → Matrix | Sélectionner la source avant de modifier un dosage. BG bref pour entrer dans la matrice. | Back libère d’abord une case tenue. Une édition de modulation peut subsister. |
-| Perform MIDI Creative | Sélection puis maintien d’un effet. L’autre main reste libre tant qu’il n’y a pas de cumul. | Relâcher le dernier pad. Les notes envoyées doivent toutes recevoir une fin. |
+| Perform MIDI Creative | Sélection puis maintien d’un effet. L’autre main reste libre tant qu’il n’y a pas de cumul. | Relâcher le dernier pad Creative. Si le mode d’origine est intervenu, retaper tout pad resté actif et vérifier les fins. |
 | Prise de sortie | Aucun accès général aujourd’hui. | Un tour complet, une destination libre et un chemin de retour restent à démontrer. |
 
 **Contacts.** Pour toute extension, traiter l’entrée, les mouvements, la perte de page et les deux ordres de relâchement. Consommer la fin d’un contact pris par Jam même si la page disparaît. Ne pas voler un appui bref au profit d’un double ou d’un long sans comparer la latence. Conserver le double appui de réinitialisation là où il existe. Un potentiomètre tactile envoie un contact avant le premier cran. Tester la main posée sans mouvement, la rotation lente, la butée et le retrait après Stop.
@@ -233,9 +235,9 @@ Ces partitions de test viennent de la simulation contradictoire de Fable. Les co
 
 ### 3 · Ambient génératif
 
-1. Avant Play, choisir **Line → All MIDI**, **Advance → Hits**, une boucle d’accents de sept frappes et un contour de cinq. Affecter deux routes MIDI distinctes. Sur la grille, écouter 35 attaques par piste avec des silences décalés.
+1. Avant Play, choisir **Line → All MIDI**, **Advance → Hits**, **Groove → Skip 5** et **Phrase → Arch 7**. Affecter deux routes MIDI distinctes. Sur la grille, écouter 35 attaques par piste avec des silences décalés.
 2. Une main retire et ramène la seconde piste au mute. L’autre joue un Fill manuel. Noter les phases de chaque piste. Un accord n’avance qu’une fois en Hits. Ne pas assimiler la reprise du son à la remise à zéro du compteur.
-3. Revenir aux variations de départ. Si la phrase exige un autre préréglage Line dans le menu, **compter une rupture**. Les deux pistes partagent actuellement la configuration. Les mémoires J59 et la sélection J72 ne sont pas acquises.
+3. Revenir aux variations de départ. Si la phrase exige un autre préréglage Line dans le menu, **compter une rupture**. Les deux pistes partagent actuellement la configuration. Les préréglages J59 restent à essayer. J72 mesure la combinaison existante.
 
 ### 4 · House, basse et batterie improvisées
 
@@ -247,7 +249,7 @@ Ces partitions de test viennent de la simulation contradictoire de Fable. Les co
 
 1. Préparer quatre canaux Jack et une route USB, dont un numéro de canal identique sur les deux ports. Sélectionner la cible MIDI avant Perform. Laisser passer une attaque séquencée pour identifier la route.
 2. Une main tient Echo, relâche, puis essaie Loop et enfin Motion. L’autre agit sur les sélections uniquement entre deux prises. Ne pas compter sur la reprise du premier effet après le second. Essayer à part un canal partagé et une piste sans route.
-3. Sortir de Perform, vérifier les fins sur chaque récepteur. Refaire le test sans sélection sur un projet jetable. Le code actuel peut laisser agir Perform d’origine. Bloquer toute extension simultanée qui laisse une note, un CC ou un effet maintenu.
+3. Vérifier chaque récepteur. Sur une copie, refaire le test sans sélection. Retaper tout effet resté verrouillé avant de sortir de Perform. Rouvrir et vérifier que rien ne reprend. Le code actuel peut laisser agir Perform d’origine. Bloquer toute extension simultanée qui laisse une note, un CC ou un effet maintenu.
 
 ### 6 · Depuis un motif vide
 
@@ -259,13 +261,13 @@ Ces partitions de test viennent de la simulation contradictoire de Fable. Les co
 
 1. Pendant la lecture, choisir volontairement un mauvais dosage, puis une mauvaise cible. Relâcher le geste en cours. Lire la cible avant d’agir. Sur Randomize, ramener le dosage à zéro. Sur la grille Pulses, **Shift + Move à gauche** abandonne la préparation, protections comprises.
 2. Pour une écriture déjà faite, revenir à l’accueil, contrôler le libellé et utiliser Undo. Essayer Redo séparément. Pour une autre section, rappeler la variation d’origine. Ne jamais utiliser Reset par réflexe sur une page de paramètre.
-3. Compter les contacts, les sorties de page et les notes restées actives. Un retour à la bonne variation ne rend pas un réglage de session perdu. En cas de note bloquée, arrêter l’essai et consigner le port, le canal et le dernier geste.
+3. À l’accueil, poser un repère de motif par Save. Ouvrir Vary, doser puis Save. Quitter et essayer Shift + Save. Comparer les octets au repère dans l’émulateur sans présumer du résultat. Compter les contacts, les sorties de page et les notes restées actives. Un retour à la bonne variation ne rend pas un réglage de session perdu. En cas de note bloquée, arrêter l’essai et consigner le port, le canal et le dernier geste.
 
 ### 8 · Garder une mesure avec plusieurs traitements
 
 1. Sur une copie MIDI, préparer Cycles puis Line. Jouer la séquence avec Vary, sans quitter la page pour Perform. Comparer les hauteurs de la carte, les sorties MIDI et les octets écrits par Save.
 2. Refaire avec un effet Perform, séparément. La main posée sur Loop ne peut pas simultanément changer de page en garantissant la tenue. Une prise rétrospective exigerait un accès au gel dans ce contexte et une mesure complète reconnaissable.
-3. Retirer les traitements et relire. Distinguer une carte de notes sauvegardée, un effet tenu et une prise de sortie. **Une prise fidèle de l’ensemble en lecture reste indisponible.** Comparer le résultat à une trace indépendante. Le passage par Stop pour copier reste un échec du critère de continuité.
+3. Rejouer le test du repère de motif de la répétition 7, cette fois avec Line et Cycles. Retirer les traitements et relire. Distinguer une carte de notes sauvegardée, un effet tenu et une prise de sortie. **Une prise fidèle de l’ensemble en lecture reste indisponible.** Comparer le résultat à une trace indépendante. Le passage par Stop pour copier reste un échec du critère de continuité.
 
 Pour chacun des huit essais, relever les minutes 0, 2, 5, 8 et 10, les menus rouverts, la commande indisponible, le nombre maximal de mains, la piste et le port, les retours réussis et la partie réellement conservée. Noter séparément le ressenti musical, les mesures physiques et les assertions de l’émulateur.
 
