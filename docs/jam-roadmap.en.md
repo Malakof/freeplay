@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C17 on main](https://github.com/Malakof/freeplay/commit/21d84f0cb6fa119074f5b88424579df33a4277f7) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C18 on main](https://github.com/Malakof/freeplay/commit/fe83a5f954dd0943e49a5627bd7c65f3bc9d281c) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -17,9 +17,9 @@
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C17](jam-j29.en.md) keeps a refused Motion pad silent until the next press. [Map and Matrix](jam-j55.en.md#opening-map-or-matrix-with-a-track-selected) use the selected Sample tracks immediately.
+**Latest change.** [C18](jam-j48.en.md#following-a-quiet-return) refreshes the USB meters when a quiet signal becomes visible or disappears. The Reverb and Delay labels also follow their order on Play+ and Play RT.
 
-**Compatibility.** C17 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C14](jam-campagne.en.md#c14) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C18 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C14](jam-campagne.en.md#c14) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -212,7 +212,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J45 | P3 | Under study | 1 | L3 | More independent motion | `mod+lfoui` | J24M,J44b\* | [448 routes on four sources](jam-j45.en.md) tested. Measure the live audio budget before adding banks. | Legacy routes, stack and CPU |
 | J46 | P4 | Under study | 1 | L3 | Granular textures | `stream` | J24M | [One tapered grain](jam-j36.en.md#j46--one-resident-grain) in a host test. Check a single resident voice on the instrument. | Bounded peaks, no audio SD access |
 | J47 | P3 | Under study | 1 | M3 | Carve out frequencies | `svf` | J24M | [Notch experiment](jam-j45.en.md#j47--notch-experiment) in isolation. Listen for changes when switching slopes. | Resonance and level on eight tracks |
-| J48 | P4 | Under study | 1 | L3 | Separate USB mix channels | `usbaudio` | J24M | [Single stereo return](jam-j48.en.md) tested. Verify independent effect sends before expanding. | Returns, startup, Windows transfers |
+| J48 | P4 | Under study | 1 | L3 | Separate USB mix channels | `usbaudio` | J24M | [USB meters](jam-j48.en.md#following-a-quiet-return) follow quiet signals to zero. Verify independent returns, startup and Windows transfers. | Returns, startup, Windows transfers |
 | J49 | P4 | Under study | 1 | L3 | Control another instrument | `hooks+jam` | Norns | [Tested 48 local scenes](jam-j49.en.md). Verify panel ownership with a real device. | Restore pads and notes after disconnect |
 | J50 | P4 | Under study | 1 | L3 | Expand percussion | `synthed` | + J24M | [Two PERC voices](jam-j78.en.md#j50--existing-percussion-voices) keep their individual settings. Check the mix. | Listening, peaks, Undo and recall |
 | J51 | P3 | Under study | 1 | M2 | Accelerating echoes | `jam` | J42b,J24M | [Fixed Echo vs six shorter intervals](jam-j51.en.md). Check a single voice with a reserved release. | Six taps, reserved release, tail cut |

@@ -4,7 +4,7 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[C17 · Development build](docs/jam-j29.en.md)** waits for a fresh press after a refused MIDI sweep and uses the selected Sample tracks from the first Map touch. Hardware checks are pending.
+**[C18 · Development build](docs/jam-j48.en.md#following-a-quiet-return)** shows quiet USB levels and their return to silence. Hardware checks are pending.
 
 [Let one track change every four loops](docs/jam-j60.en.md) or [compare two draws by hand](docs/jam-j79.en.md).
 

@@ -44,7 +44,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J45 | P3 | Eight LFOs and Multi LFO | Under study | Two banks, store the source per track and check the four original LFOs |
 | J46 | P4 | Granular | Under study | One resident track, bounded grains. Density, position, spread, direction, length, envelope and modulation |
 | J47 | P3 | Notch, Ladder, MS-20, Vowel | Under study | Measure the resonance, levels and peaks of each filter separately on eight tracks |
-| J48 | P4 | USB routing and Windows | Under study | Pre/post-fader, effects, separate devices and transfer integrity |
+| J48 | P4 | USB routing and Windows | Under study | [Quiet USB levels](jam-j48.en.md#following-a-quiet-return) request a redraw at visible boundaries. Separate output channels remain under study. |
 | J49 | P4 | Norns Mode | Under study | play-norns compatibility and restoring the pads and notes on exit |
 | J50 | P4 | On-board DS | Under study | Compare Kick and Snare with PERC before Kick 2, Snare 2, Hat, Clap, Cowbell and Tom. Mutation, Undo, saving and library |
 | J51 | P3 | Time, Pace, Repeats, Ramp | Under study | Six bounces that speed up or slow down independently of velocity. Cut the tail at the next step or on Stop |
@@ -758,3 +758,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `13531f88142ba8531ba232a2ec07bad697b7e9f4083293c79fcfc65bf9d24777`
 - Universal Play SHA-256 `24f1b5d4dc4df37f0fc95faadf660cb146699e82b9714e9e5ed28bb49f0ac19a`
+
+### C18
+
+[Source](https://github.com/Malakof/freeplay/commit/fe83a5f954dd0943e49a5627bd7c65f3bc9d281c) · [Guide](jam-j48.en.md#following-a-quiet-return) · [Private Play+ kit](jam-c18-install.en.md)
+
+The [linked tests](../cfw/tests/test_j48_meters.py) check visible meter thresholds and the drop to silence at all three views on each profile. The [return check](../cfw/tests/test_j48_return.py) covers 32 synthetic blocks per profile. No channel routing or saved settings changed. Real USB host timing and recording still need physical checks.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,344 / 10,104 / 4,964.
+
+- Play+ SHA-256 `7c707d2fe428bcd7bf9e62983ed166d3846343506ca855a737f2e24a6276337f`
+- Universal Play SHA-256 `e6021e2e09f7a9588680ae426a678c86b51da14e6315cf0523d70a7dc78d1c86`
