@@ -196,8 +196,18 @@ def run(ppf, work):
     chord()
     s.tap(b.BTN_BACK, hold_ms=42, after_ms=95)
     assert not rig.amount() and not struct.unpack_from('<I', rig.plan(), 8)[0]
-    assert 'RANDOMIZE' not in frame() and rig.original[:2] == rig.snapshot()[:2]
+    home = rig.snapshot()
+    assert 'RANDOMIZE' not in frame() and rig.original[:2] == home[:2]
     assert not rig.applies and not rig.pushes and not rig.read(rig.thin + 2094, 1)[0]
+    # Back releases the Randomize command by touching Note. As with Filter,
+    # only the stock page label can change inside the Undo area.
+    old, now = rig.original[2], home[2]
+    assert old[:28] == now[:28] and old[32:] == now[32:]
+    pointer = struct.unpack_from('<I', now, 28)[0]
+    label = rig.read(pointer, 32).split(b'\0', 1)[0]
+    assert label == b'Note', label
+    print('back at zero, Note label, unchanged history', flush=True)
+    rig.original = home
     s.touch(9, hold_ms=42, after_ms=91)
     s.tap(top, hold_ms=39, after_ms=68)
     s.knob(9, 100, after_ms=95)

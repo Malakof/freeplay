@@ -6,6 +6,8 @@ inside a refused Save. Add --midi to exercise the other bank.
 --history --empty checks Redo after two no-op Saves at 1%.
 --history --home-active checks Redo after closing an active preview and
 saving a session from Home. --home-active checks the same return at 100%.
+--history --reopen checks two visits to Vary by touch without any turns.
+--held-touch keeps Randomize touched through Back, then turns it and saves.
 """
 import struct
 import sys
@@ -177,6 +179,18 @@ def run(ppf, work):
             assert not v.r32(rnd + 48) and 'RANDOMIZE' not in shot('active-home')
             s.tap(4, hold_ms=50, after_ms=220)
             assert 'Session saved' in shot('session-home') and not calls and grid() == undone
+        if '--reopen' in sys.argv:
+            assert not home and not stock and not control
+            for press in (True, False):
+                s.touch(9, after_ms=165)
+                assert not v.r32(rnd + 48) and 'RANDOMIZE0%' in shot('reopened-' + str(press))
+                if press:
+                    s.tap(4, hold_ms=50, after_ms=180)
+                    assert 'Vary 0% - No edit' in shot('reopen-zero')
+                s.tap(BTN_BACK, after_ms=175)
+                s.tap(4, hold_ms=50, after_ms=195)
+                assert 'Session saved' in shot('reopen-saved-' + str(press))
+                assert not calls and grid() == undone and v.r32(pairs + 0x800) == 64
         shift(9)
         shot('redo-previous')
         print('Redo restored previous edit', grid() == original, 'still undone', grid() == undone)
@@ -195,6 +209,33 @@ def run(ppf, work):
     assert 'Vary' in msg and '100%' in msg and grid() == original
     heard = preview()
     assert heard != ref
+    if '--held-touch' in sys.argv:
+        calls = []
+        v.hook_addr(link_symbol(ppf, 'cfw_rnd_apply'), lambda cpu: calls.append(cpu.r32(rnd + 48)))
+        v.inputs.touch(9, 0)
+        s.run_ms(95)
+        assert 'RANDOMIZE100%' in shot('touch-down') and not calls
+        s.tap(BTN_BACK, hold_ms=42, after_ms=165)
+        assert 'RANDOMIZE' not in shot('touch-home') and not v.r32(rnd + 48)
+        assert grid() == original and preview() == ref and not calls
+        s.knob(9, 100, after_ms=135)
+        shot('touch-turn')
+        v.inputs.touch(9, 1)
+        s.run_ms(120)
+        text = shot('touch-up')
+        now = preview()
+        print('released', text, 'grid', grid() == original, 'preview', now, 'heard', heard, flush=True)
+        s.tap(4, hold_ms=42, after_ms=220)
+        saved = shot('touch-saved')
+        print('Save', calls, notes(), flush=True)
+        assert 'RANDOMIZE100%' in text and 'Vary' in text and now == heard
+        assert 'Randomization applied' in saved and calls == [0x3f800000]
+        assert notes() == heard and not v.r32(rnd + 48)
+        s.tap(BTN_BACK, after_ms=160)
+        shift(BTN_BACK)
+        assert grid() == original
+        print('PASS Back while touching Randomize, turn, release, Save and Undo')
+        return not v.stopped
     if '--home-active' in sys.argv or '--save-first' in sys.argv:
         calls = []
         v.hook_addr(link_symbol(ppf, 'cfw_rnd_apply'), lambda cpu: calls.append(cpu.r32(rnd + 48)))
