@@ -30,8 +30,8 @@ The 37 items that were under study at the start of this round are grouped below.
 | Area | Items | Features |
 |---|---:|---|
 | Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64.en.md), J80, [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), J56, J70, [J67](jam-j67.en.md), J66, J77 |
-| MIDI and routing | 12 | J39, [J40](jam-j40.en.md), [J41](jam-j41.en.md), [J29](jam-j29.en.md), [J51](jam-j51.en.md), [J69](jam-j69.en.md), J76, J38, J49, J53, J73, J48 |
-| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), J55, J68, J45, J47, J54, J30, [J46](jam-j36.en.md#j46--one-resident-grain), J50, J78 |
+| MIDI and routing | 12 | J39, [J40](jam-j40.en.md), [J41](jam-j41.en.md), [J29](jam-j29.en.md), [J51](jam-j51.en.md), [J69](jam-j69.en.md), [J76](jam-j76.en.md), J38, J49, J53, J73, J48 |
+| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), J55, [J68](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J45](jam-j45.en.md), [J47](jam-j45.en.md#j47--notch-experiment), [J54](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), J30, [J46](jam-j36.en.md#j46--one-resident-grain), J50, J78 |
 
 **In testing.** J39 gives selected rows priority when the Loop history fills. The first combined trial could extend a retriggered note from 3,968 to 11,136 samples. The correction restores 3,968 in this test on all three profiles. Overlapping releases remain ambiguous. At 120 BPM, a dense [1/128 Loop](jam-j40.en.md#why-this-remains-a-study) still played only 12 of 32 distinct notes. J80 tests a fix for Mirror changing notes on empty steps. Pitch inversion remains under study.
 
@@ -180,16 +180,16 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J42 | P0 | Prototype | 3 | M2 | Preserve note tails | `jam_chord+midifx` | — | a · stock origin and existing counter, b · stress | Two Offs at block 396, live pad immediate |
 | J43 | P0 | Prototype | 3 | M2 | See what is playing | `jam+ui` | — | a · group descriptors and show target | Back during playback, no lost release |
 | J44 | P0 | Prototype | 3 | M3 | Reopen projects safely | `mod+fixed` | — | a · neutral defaults and protection, b · first required recall | Factory and old→Jam, preserve unknowns |
-| J45 | P3 | Under study | 1 | L3 | More independent motion | `mod+lfoui` | J24M,J44b\* | a · measure four saturated sources before banks | Legacy routes, stack and CPU |
+| J45 | P3 | Under study | 1 | L3 | More independent motion | `mod+lfoui` | J24M,J44b\* | [448 routes on four sources](jam-j45.en.md) tested. Measure the live audio budget before adding banks. | Legacy routes, stack and CPU |
 | J46 | P4 | Under study | 1 | L3 | Granular textures | `stream` | J24M | [One tapered grain](jam-j36.en.md#j46--one-resident-grain) in a host test. Check a single resident voice on the instrument. | Bounded peaks, no audio SD access |
-| J47 | P3 | Under study | 1 | M3 | Carve out frequencies | `svf` | J24M | a · SVF notch, other filters P4 | Resonance and level on eight tracks |
+| J47 | P3 | Under study | 1 | M3 | Carve out frequencies | `svf` | J24M | [Notch experiment](jam-j45.en.md#j47--notch-experiment) in isolation. Listen for changes when switching slopes. | Resonance and level on eight tracks |
 | J48 | P4 | Under study | 1 | L3 | Separate USB mix channels | `usbaudio` | J24M | a · one route before multiple devices | Returns, startup, Windows transfers |
 | J49 | P4 | Under study | 1 | L3 | Control another instrument | `hooks+jam` | Norns | a · explicit panel ownership, common exit | Restore pads and notes after disconnect |
 | J50 | P4 | Under study | 1 | L3 | Expand percussion | `synthed` | + J24M | a · compare two sounds to PERC before a new engine | Listening, peaks, Undo and recall |
 | J51 | P3 | Under study | 1 | M2 | Accelerating echoes | `jam` | J42b,J24M | [Fixed Echo vs six shorter intervals](jam-j51.en.md). Check a single voice with a reserved release. | Six taps, reserved release, tail cut |
 | [J52](slices/j52.en.md) | P1 | Prototype | 2 | S2 | Shift bass pitch on one pass | `jam+jam_chord` | MIDI | C02 covers keyboard, Live Rec and Vary on the fourth pass. Check unison releases and non-linear play modes. | 15 against 16, release the right pitch |
 | J53 | P4 | Under study | 1 | L3 | Transform incoming playing | `hooks+midifx` | J42b,J24M | a · one isolated route and release tracking | Clock loss, disconnect without feedback |
-| J54 | P3 | Under study | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | a · transient depth before saved locks | Other steps and phases unchanged |
+| J54 | P3 | Under study | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | [Temporary depth on a local retrigger](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base). Distinguish a played hit from a read. | Other steps and phases unchanged |
 | [J55](slices/j55.en.md) | P2 | Under study | 3 | M3 | Move between two textures | `mod+jam` | J28a | Check Shift and selection before a manual Sample Matrix source. Return to the latest base when leaving the page. Verify both endpoints and no stored morph. | Endpoints and return, CC only after J29 |
 | J56 | P3 | Under study | 1 | L3 | Chain sections | `jam+hooks` | — | a · arbitrate at variation boundary | Two nonempty variations, manual wins |
 | [J57](slices/j57.en.md) | P1 | Prototype | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | Keep manual Fill available. Report release independently of the automatic pass. Test 15/16, Repeat and restart. | Manual priority, Stop and restart |
@@ -203,7 +203,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J65](slices/j65.en.md) | P1 | Prototype | 2 | S2 | Change snares and keep the kick | `slicer` | J25,J31 | In PLACE, hold BG and press a pad to hear and pin the original slice. Check every occurrence across 50 rerolls and one Undo. | Multiplicities, no valid swap, Undo |
 | [J66](slices/j66.en.md) | P2 | Under study | 2 | M3 | Make one line answer another | `jam` | MIDI | Defer a single monophonic reply to the track above. Prove event ordering and reject shared routes. | Unison and contrary motion, 15 against 16 |
 | [J67](slices/j67.en.md) | P2 | Under study | 3 | M2 | Build intensity by bringing tracks in | `jam` | J43a | Use Mute 17 and Solo 18 first. [Six scripted mutes across both banks](jam-j67.en.md) passed. Check timing with a player and listen for CC changes before adding Energy. Preserve manual mutes. | Keep mutes across banks |
-| J68 | P3 | Under study | 1 | M2 | Bring motion home | `mod` | J55a | a · bound Drift and recall Home | Immediate then 1, 2 or 4 bars |
+| J68 | P3 | Under study | 1 | M2 | Bring motion home | `mod` | J55a | [Clipped values](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base) can hide an edit. Resolve before restoring the base. | Immediate then 1, 2 or 4 bars |
 | [J69](slices/j69.en.md) | P2 | Under study | 2 | L3 | Keep the last complete pass | `jam_loop+jam` | J42b,J24M | [15- and 16-step tests](jam-j69.en.md) show that Loop holds only part of the pass. Capture after Line and Cycles and before effects. Refuse conflicts with Pulses and occupied variations. | Reject loss, occupied variation or held note |
 | J70 | P4 | Under study | 1 | L3 | Shape tension across a piece | `jam` | J56 | a · weight Follow Actions | Minimum repeats, manual priority |
 | J71 | P4 | Covered by existing controls | 1 | S1 | Regenerate one parameter | `rnd` | — | Use existing types, defer slides | Only selected field changes |
@@ -211,7 +211,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J73 | P4 | Under study | 1 | L3 | Answer a human phrase | `midifx+jam` | J53 | a · silence after final Off, Call & Response | Human input interrupts reply without feedback |
 | J74 | P4 | Under study | 1 | M2 | Explore a two-axis contour | `jam` | J59 | Check a separate 4 × 4 clock. [Wrapping at 210 hits](jam-j59.en.md#why-the-two-axis-idea-needs-a-separate-clock-check) would skip two positions. | Both axes simultaneous, single read |
 | J75 | P4 | Under study | 1 | M2 | Mutate a rhythm | `jam` | J62 | [One move from a frozen mask](jam-j63.en.md) tested on a computer. Verify protections and restore on the panel. | 15 and 16 steps, reset to seed |
-| J76 | P3 | Under study | 1 | M3 | Answer an accent | `jam` | J51,J42b | a · positive delay on Echo voice, block recursion | One generation, silent at Stop |
+| J76 | P3 | Under study | 1 | M3 | Answer an accent | `jam` | J51,J42b | [One forced reply](jam-j76.en.md) tested. Bound the voice lifetime and prevent recursion. | One generation, silent at Stop |
 | [J77](slices/j77.en.md) | P2 | Under study | 2 | M2 | Use an LFO for pitch | `jam+mod` | MIDI | Sample one existing modulation LFO per attack. Compare timing with MIDI alone and with samples. Check shared Depth before admitting this mode. | Hold pitch and release correctly through modulation |
 | J78 | P3 | Under study | 1 | M2 | Compare timbre variants | `synthrand+synthed` | + | a · parent and seed per pad, no bank clone | Cancel, change patch, recover parent |
 | [J79](slices/j79.en.md) | P1 | Prototype | 3 | S2 | Compare two ideas before Save | `rnd` | J58a | C02 restores the previous draw by seed at 100%. Check held notes and playback across Save. | A ↔ B, invalidate on edit |
