@@ -8,7 +8,7 @@ computer's block over l / r while it streams) with a sine, so every FreePlay pat
   * Outputs page: the track 1 meter moves
   * Sample from USB: armed waits for sound, records, Stop writes Take 01.wav (header = frames) and imports it;
     Back while recording discards Take 02
-usage: vdev_usbaudio.py <patched.ppf> [--out DIR]   (exit status 0 = all pass)
+usage: vdev_usbaudio.py <patched.ppf> [--out DIR] [--quiet]   (exit status 0 = all pass)
 """
 import argparse
 import math
@@ -42,6 +42,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ppf')
     ap.add_argument('--out')
+    ap.add_argument('--quiet', action='store_true', help='probe quiet meters and record at peak 511')
     a = ap.parse_args()
     work = os.path.join(os.environ.setdefault('VPLAY_DIR', os.path.join('/tmp', 'vplay-' + str(os.getuid()))), 'audio')
     os.makedirs(work, exist_ok=True)
@@ -81,7 +82,7 @@ def main():
 
     def host_block(vp, l, r, n, *_):                 # the computer: a 441 Hz sine while "streaming"
         if host['on']:
-            buf = b''.join(struct.pack('<h', int(AMP * math.sin(2 * math.pi * (host['ph'] + i) / 100)))
+            buf = b''.join(struct.pack('<h', int(host.get('amp', AMP) * math.sin(2 * math.pi * (host['ph'] + i) / 100)))
                            for i in range(n))
             vp.mu.mem_write(l, buf)
             vp.mu.mem_write(r, buf)
@@ -105,6 +106,39 @@ def main():
         del blocks[:]
         s.run_ms(ms)
         return list(blocks)
+
+    # Observe the real renderer, not just the request to animate a frame.
+    # This still uses the simulated computer endpoint above.
+    rendered = []
+    level_addr = U_LV + (11 if PLAY else 14) * 2
+
+    def observe_meters(cpu):
+        ptr = usb()
+        if ptr:
+            left, right = struct.unpack('<HH', cpu.mu.mem_read(ptr + level_addr, 4))
+            rendered.append((u8(ptr + 833), left, right))
+
+    if a.quiet:
+        from vdev_sliceview import link_symbol
+        vp.hook_addr(link_symbol(a.ppf, 'cfw_usb_render'), observe_meters)
+
+    def quiet_meter(page, label):
+        if not a.quiet:
+            return
+        host['amp'] = 0
+        take(550)
+        rendered.clear()
+        host['amp'] = 511
+        take(300)
+        check(label + ' renders 511 on both channels', (page, 511, 511) in rendered, str(rendered[-5:]))
+        s.shot(os.path.join(out, label + '_quiet.png'))
+        rendered.clear()
+        host['amp'] = 0
+        take(300)
+        check(label + ' renders the return to silence', (page, 0, 0) in rendered, str(rendered[-5:]))
+        s.shot(os.path.join(out, label + '_silent.png'))
+        host['amp'] = AMP
+        take(300)
 
     def out_peak(bl):
         return max((abs(x) for o, _, _ in bl for x in struct.unpack('<256h', o)), default=0)
@@ -148,6 +182,7 @@ def main():
     s.run_ms(1500)
     check('Audio In page up (wmode 14)', u8(ram + WMODE) == 14, str(u8(ram + WMODE)))
     s.shot(os.path.join(out, 'usb_in.png'))
+    quiet_meter(1, 'input')
     s.turn(-100, after_ms=300)
     check('encoder: THROUGH 0', u8(ram + USB_SET) == 0, str(u8(ram + USB_SET)))
     bl = take(300)
@@ -222,8 +257,11 @@ def main():
     s.tap(BTN_PLAY, hold_ms=40, after_ms=300)      # stop
     check('Play on the Outputs page: still up', u8(ram + WMODE) == 14, str(u8(ram + WMODE)))
 
+    quiet_meter(0, 'outputs')
+
     # Sample from USB
     goto(2)
+    quiet_meter(2, 'recorder')
     check('Sample from USB page up', u8(ram + WMODE) == 14 and u8(usb() + 833) == 2, str(u8(ram + WMODE)))
     def takes():
         try:
@@ -243,12 +281,17 @@ def main():
     s.run_ms(300)
     check('silence: still armed, nothing recorded', u8(usb() + U_REC) == 1 and vp.r32(usb() + U_FRAMES) == 0,
           str(vp.r32(usb() + U_FRAMES)))
+    recording_amp = 511 if a.quiet else AMP
+    host['amp'] = recording_amp
     host['on'] = True
     s.run_ms(1000)
     check('sound: recording', u8(usb() + U_REC) == 2, str(u8(usb() + U_REC)))
     s.shot(os.path.join(out, 'usb_rec_on.png'))
     s.tap(BTN_CLICK, after_ms=1500)
     frames = vp.r32(usb() + U_FRAMES)
+    if a.quiet:
+        check('quiet take has no dropped blocks', vp.r32(usb() + 788) == 0)
+        host['amp'] = AMP
     check('Stop: file closed', u8(usb() + U_FILE) == 0 and u8(usb() + U_REC) == 0)
     new = sorted(takes() - before)
     check('one new take on the card', len(new) == 1, str(new))
@@ -259,7 +302,7 @@ def main():
     check('about a second recorded', 30000 < frames < 60000, str(frames))
     if wav:
         pcm = struct.unpack_from(f'<{min(2000, frames * 2)}h', wav, 44)
-        check('the take holds the sine', AMP - 400 < max(abs(x) for x in pcm) <= AMP + 2, str(max(abs(x) for x in pcm)))
+        check('the take holds the sine', recording_amp - (5 if a.quiet else 400) < max(abs(x) for x in pcm) <= recording_amp + 2, str(max(abs(x) for x in pcm)))
     check('imported: toast says so', 'Saved to USB Takes' in d.texts(), str(d.texts())[:200])
     s.tap(BTN_BOT, after_ms=200)
     vp.inputs.button(BTN_SHIFT, 0)

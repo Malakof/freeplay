@@ -505,6 +505,38 @@ int cfw_usb_input(u32 kind, u32 id, u32 val)
     return 1;
 }
 
+#define X0 (UI_LKEY_W + 6)
+#define X1 312
+
+/* a peak 0..32768 -> 0..max on a square-root curve (quiet sounds stay visible) */
+static u32 lvl(u32 v, u32 max)
+{
+    u32 x = (v > 32767 ? 32767 : v) << 17, r = 0, b = 1u << 30;
+    while (b > x)
+        b >>= 2;
+    for (; b; b >>= 2)
+        if (x >= r + b)
+            x -= r + b, r = (r >> 1) + b;
+        else
+            r >>= 1;
+    return (r + 2) * max >> 16; /* (r tops at 65534: + 2, so full scale lights the top) */
+}
+
+/* Output meters use pixels. The two rounded input bars have a minimum
+ * visible fill of four pixels. Keep the two rounding steps of ui_bar. */
+static u32 meter_width(u32 k)
+{
+    if (k >= USB_PAIRS)
+        return (k == USB_PAIRS ? 140 - X0 : X1 - 170) - 12;
+    return k < (USB_PAIRS + 1) / 2 ? 140 - X0 : X1 - 170;
+}
+
+static u32 meter_fill(u32 k, u32 v)
+{
+    u32 px = lvl(v, 1000) * meter_width(k) / 1000;
+    return k >= USB_PAIRS && px && px < 4 ? 4 : px;
+}
+
 /* main loop, the page up: the meters falling, a redraw when the picture changes */
 USB_FRAME void cfw_usb_frame(void *au)
 {
@@ -520,11 +552,17 @@ USB_FRAME void cfw_usb_frame(void *au)
         u->pk[i] = 0;
         l = l > fall ? l - fall : 0;
         u->lv[i] = (u16)(l = p > l ? p : l);
-        l >>= 10; /* 32 steps */
-        h = ui_fnv(h, &l, 1);
+        /* Compare what the page draws. A quiet return can already light
+         * five segments before the raw level reaches 1024. */
+        if (i >= USB_PAIRS || (u->page == PG_OUT && i < USB_OUT_CH / 2)) {
+            u8 shown = l ? (u8)(u->page == PG_OUT ? meter_fill(i, l) : lvl(l, 30)) : 0;
+            h = ui_fnv(h, &shown, 1);
+        }
     }
     u32 x[5] = {u->page, u->sel, cfw_ram.usb_set[US_THRU] | cfw_ram.usb_set[US_REVERB] << 8 | cfw_ram.usb_set[US_DELAY] << 16 |
                 (u32)cfw_ram.usb_set[US_OPT] << 24, u->frames / 4410, u->cols | (u32)u->file_open << 16};
+    if (USB_OUT_CH > 2 && u->page == PG_OUT)
+        x[4] |= (u32)u->rev_first << 24;
     h = ui_fnv(h, x, sizeof x) | 1;
     if (h != u->drawn) {
         u->drawn = h;
@@ -578,23 +616,6 @@ void cfw_usb_tick(void)
 #if USB_UI
 /* ---- drawing -------------------------------------------------------------------------------------------------- */
 
-#define X0 (UI_LKEY_W + 6)
-#define X1 312
-
-/* a peak 0..32768 -> 0..max on a square-root curve (quiet sounds stay visible) */
-static u32 lvl(u32 v, u32 max)
-{
-    u32 x = (v > 32767 ? 32767 : v) << 17, r = 0, b = 1u << 30;
-    while (b > x)
-        b >>= 2;
-    for (; b; b >>= 2)
-        if (x >= r + b)
-            x -= r + b, r = (r >> 1) + b;
-        else
-            r >>= 1;
-    return (r + 2) * max >> 16; /* (r tops at 65534: + 2, so full scale lights the top) */
-}
-
 static void seg_meter(int x, int y, int w, int h, u32 v)
 {
     u32 on = lvl(v, 30);
@@ -624,23 +645,24 @@ static void draw_out(struct usb_au *u)
                                               "Synth 1", "Synth 2", "Synth 3",
 #endif
                                               "Reverb", "Delay"};
+    u32 rev_first = u->rev_first;
     head(28, "TO THE COMPUTER");
     ui_text(X1, 28, UI_S, UI_DIM, OPT_RIGHTX, USB_OUT_CH == USB_CH ? (USB_SYNTHS ? "28 channels" : "22 channels") : "Stereo");
     for (u32 k = 0; k < USB_OUT_CH / 2; k++) { /* two columns: 7 + 7 rows (Play+), 6 + 5 (Play) */
-        u32 s = k >= USB_FX1 && !u->rev_first ? 2 * USB_FX1 + 1 - k : k, rc = (USB_PAIRS + 1) / 2; /* (the FX stems in the mixer's order) */
-        int col = k / rc, x = col ? 170 : X0, y = 46 + (int)(k % rc) * 20, w = col ? X1 - 170 : 140 - X0;
+        u32 s = k >= USB_FX1 && !rev_first ? 2 * USB_FX1 + 1 - k : k, rc = (USB_PAIRS + 1) / 2; /* (the FX stems in the mixer's order) */
+        int col = k / rc, x = col ? 170 : X0, y = 46 + (int)(k % rc) * 20, w = (int)meter_width(k);
         char b[8];
         *cfw_put_uint(cfw_put_str(cfw_put_uint(b, 2 * k + 1), "-"), 2 * k + 2) = 0;
         ui_text(x, y, UI_S, UI_SUB, 0, nm[s]);
         ui_text(x + w, y, UI_S, UI_DIM, OPT_RIGHTX, b);
         u32 c = k == USB_MASTER ? UI_TEXT : k < USB_SYNTH1 ? ui_track_color(k - USB_TRACK1) : k < USB_FX1 ? 0x9a80ff : 0x2ec5d3;
-        ui_bar(x, y + 14, w, 3, (s32)lvl(u->lv[k], 1000), 1000, c, UI_CELL);
+        ui_bar(x, y + 14, w, 3, (s32)meter_fill(k, u->lv[k]), w, c, UI_CELL);
     }
     head(186, "FROM THE COMPUTER");
     for (u32 k = 0; k < 2; k++) {
-        int x = k ? 170 : X0, w = k ? X1 - 170 : 140 - X0;
+        int x = k ? 170 : X0, w = (int)meter_width(USB_PAIRS + k);
         ui_text(x, 198, UI_S, UI_DIM, 0, k ? "R" : "L"); /* (caps centred on the bar) */
-        ui_bar(x + 12, 204, w - 12, 5, (s32)lvl(u->lv[USB_PAIRS + k], 1000), 1000, UI_MTR_OK, UI_CELL);
+        ui_bar(x + 12, 204, w, 5, (s32)meter_fill(USB_PAIRS + k, u->lv[USB_PAIRS + k]), w, UI_MTR_OK, UI_CELL);
     }
     ui_leftkeys("", "", 2, UI_BLUE);
 }
