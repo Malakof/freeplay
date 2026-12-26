@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """J20 live On Fill. Add --mirror for J21 to combine it with Hits Mirror.
 Run separately with --follow on J22 to cover Follow and Fill Follow.
+Use --stack to compare a manual Fill Stack and its release with the base.
 Use --stale to model a changed source at the next Fill press (J20+).
 
 Use a separate VPLAY_DIR for each profile and image. Only the source steps
@@ -18,7 +19,7 @@ import flows
 import hle
 
 
-def run(ppf, work, mirror, follow, stale):
+def run(ppf, work, mirror, follow, stale, stack=False):
     d = jack_track(ppf, work)
     s, v = d.s, d.vp
     first, resume = d.step(8, 0), d.step(8, 11)
@@ -110,6 +111,9 @@ def run(ppf, work, mirror, follow, stale):
             gap = (slots[i] - slots[i - 1]) * 44100 / (8 * 128)
             assert abs(blocks[i] - blocks[i - 1] - gap) <= (4 if i == 1 else 2), blocks
 
+    def positions():
+        return [i for i in range(16) if v.call_fn(source, d.step(8, i)) == first]
+
     v.hook_addr(JACK, listen)
     if stale:
         open_jam(d)
@@ -189,6 +193,37 @@ def run(ppf, work, mirror, follow, stale):
         turn(14, -1)
         assert pattern() == before
         print('PASS Follow, protected source, Fill Follow, first free source, release')
+        return not v.stopped
+
+    if stack:
+        for param, value in ((6, 60), (0, 80), (1, 24)):
+            step(first, param, value)
+        before = pattern()
+        open_jam(d)
+        set_row(d, 'Pulse Tools', 6)
+        assert 'Fill Stack' in d.texts()[-16:]
+        s.shot(str(work / 'fill-stack.png'))
+        flows.close_menu(s)
+        select()
+        turn(10, 4)
+        assert positions() == [0]
+        hold()
+        assert positions() == [0, 2, 4, 8, 12]
+        hle.enable_audio(v)
+        play()
+        s.run_ms(1100)
+        release()
+        assert positions() == [0]
+        s.run_ms(560)
+        blocks = stop('Fill Stack and release', [(60, 80)] * 4)
+        timing(blocks, [0, 2, 4, 8])
+        assert pattern() == before
+        turn(14, -1)
+        hold()
+        assert positions() == [0] and not v.call_fn(led, 8, 0)
+        release()
+        assert pattern() == before
+        print('PASS manual Fill Stack, release before the fifth attack, cancel')
         return not v.stopped
 
     # A quiet, distinct note on step 12 must come back one step after release.
@@ -278,10 +313,6 @@ def run(ppf, work, mirror, follow, stale):
     turn(10, 3)
     turn(11, 1)
     hold()
-
-    def positions():
-        return [i for i in range(16) if v.call_fn(source, d.step(8, i)) == first]
-
     assert positions() == [0, 3, 8, 13], positions()
     play()
     s.run_ms(280)
@@ -328,7 +359,8 @@ if __name__ == '__main__':
     mode.add_argument('--mirror', action='store_true')
     mode.add_argument('--follow', action='store_true')
     mode.add_argument('--stale', action='store_true')
+    mode.add_argument('--stack', action='store_true')
     args = parser.parse_args()
     if not __debug__:
         parser.error('assertions require Python without -O')
-    main(lambda _, work: run(args.ppf, work, args.mirror, args.follow, args.stale))
+    main(lambda _, work: run(args.ppf, work, args.mirror, args.follow, args.stale, args.stack))

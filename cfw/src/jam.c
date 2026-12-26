@@ -425,6 +425,11 @@ void cfw_jam_decision(void *step, u32 pass)
         j->decision = 0;
 }
 
+static int on_fill(const struct jam *j)
+{
+    return j->pulse_on - 2u <= 4 && !(j->pulse_on & 1);
+}
+
 void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int sequenced)
 {
     struct jam *j = cfw_jam_state();
@@ -440,7 +445,7 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int se
     /* An On Fill pulse map is still strictly manual. Keep the same gate
      * and direction as its source lookup on the previewed row. */
     if (sequenced && j->auto_len - 1u < NUM_STEPS &&
-        !(j->pulse.state == 1 && j->pulse.track == t && (j->pulse_on == 2 || j->pulse_on == 4)))
+        !(j->pulse.state == 1 && j->pulse.track == t && on_fill(j)))
         fill |= (j->auto_mask >> t) & 1;
     u32 bit = 1u << t, prev = t % 8 ? bit >> 1 : 0;
     int allow = gate <= 2 ? !gate || !prev || ((j->known & prev) && (!!(j->passed & prev) == (gate == 1)))
@@ -645,7 +650,15 @@ static void meter_mode(struct jam *j)
 /* Touch bits 0..4 belong to the five Pulse knobs. */
 #define PULSE_CONFIRMED 0x20u
 #define PULSE_FOLLOW 0x40u
+#define PULSE_STACK 0x80u
 #define PULSE_REMAP 15u
+
+/* Independent of manual Fill. The same source and order survive toggling Fill. */
+static u32 pulse_style(const struct jam *j)
+{
+    return j->pulse_on >= 5 ? PULSE_STACK : j->pulse_on >= 3 ? PULSE_FOLLOW : 0;
+}
+
 static void distribute(struct jam *j, u32 id, s32 delta);
 
 /* A snapshot on edit, never polled by the audio callback. A new target or
@@ -709,7 +722,7 @@ static void option_changed(void *const *f)
         j->pulse.state = 0;
     else if (j && j->pulse.state == 1) {
         cfw_pulse_validate(j);
-        if (j->pulse.state == 1 && !!(j->pulse.touched & PULSE_FOLLOW) != (j->pulse_on >= 3))
+        if (j->pulse.state == 1 && (j->pulse.touched & (PULSE_FOLLOW | PULSE_STACK)) != pulse_style(j))
             distribute(j, PULSE_REMAP, 0);
     }
     if (j && j->classic)
@@ -723,7 +736,7 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const keep[] = {"On", "Off"};
     static const char *const toggle[] = {"Off", "On"};
     static const char *const palettes[] = {"Default", "Red-Green", "Blue-Yellow"};
-    static const char *const pulse_modes[] = {"Off", "On", "On Fill", "Follow", "Fill Follow"};
+    static const char *const pulse_modes[] = {"Off", "On", "On Fill", "Follow", "Fill Follow", "Stack", "Fill Stack"};
     static const char *const meters[] = {"Off", "Average", "Peak", "Overruns", "Echo Loss"};
     static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
@@ -964,8 +977,6 @@ s32 cfw_line_param(void *step, u32 id, s32 value)
 /* Live Euclidean distribution. The foreground publishes one bounded lookup
  * table. The sequencer never writes a step, allocates memory or runs a search. */
 
-static int on_fill(const struct jam *j) { return j->pulse_on == 2 || j->pulse_on == 4; }
-
 static u8 *pulse_step(struct jam *j, u32 i)
 {
     return (u8 *)j->buf + BUF_STEP0 + j->pulse.track * BUF_TRACK_STRIDE + i * BUF_STEP_SIZE;
@@ -1066,7 +1077,8 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     struct pulses *p = &j->pulse;
     u32 n = p->length, free = 0, fixed = 0, seed = 0, rank = 0;
     u8 map[NUM_STEPS];
-    int follow = j->pulse_on >= 3;
+    u32 style = pulse_style(j);
+    int follow = style == PULSE_FOLLOW;
     s32 d = delta > 64 ? 64 : delta < -64 ? -64 : delta;
     if (id < 12)
         p->changed = 1;
@@ -1092,21 +1104,40 @@ static void distribute(struct jam *j, u32 id, s32 delta)
         cfw_toast("Need a note");
         return;
     }
-    s32 count = seed ? p->count + (id == 10 ? d : 0) : (s32)fixed;
+    /* Passing through Follow with every source pinned must not erase the
+     * requested density. With no seed, free positions still map to zero. */
+    s32 count = seed || id == PULSE_REMAP ? p->count + (id == 10 ? d : 0) : (s32)fixed;
     p->count = count < (s32)fixed ? fixed : count > (s32)(fixed + free) ? fixed + free : (u32)count;
     p->rotate = free ? (p->rotate + free * 64 + (id == 11 ? d : 0)) % free : 0;
-    /* Read the original before redistributing it. A displaced step can
-     * still seed the following slots, even if it will no longer sound. */
+    u32 hits = p->count - fixed;
+    u32 order[2];
+    int stack = style == PULSE_STACK;
+    if (stack) {
+        /* Split the space between hits before filling shorter gaps. Rank
+         * only free slots. Repeated positions for uneven lengths count once.
+         * Every density is a prefix of the same order, independent of history. */
+        order[0] = order[1] = 0;
+        for (u32 i = 0, left = hits; i < 64 && left; i++) {
+            u32 at = ((__builtin_bitreverse32(i) >> 26) * free) >> 6;
+            u32 bit = 1u << (at & 31);
+            if (!(order[at >> 5] & bit)) {
+                order[at >> 5] |= bit;
+                left--;
+            }
+        }
+    }
+    /* A displaced step can still seed later slots in Follow. */
     u32 last = seed;
     for (u32 i = 0; i < n; i++) {
         if (!p->changed || pulse_pinned(p, i))
             continue;
         if (follow && map[i])
             last = map[i];
-        u32 at = (rank++ + free - p->rotate) % free, hits = p->count - fixed;
-        map[i] = (at * hits) % free < hits ? (map[i] ? map[i] : last) : 0;
+        u32 at = (rank++ + free - p->rotate) % free;
+        int hit = stack ? (order[at >> 5] >> (at & 31)) & 1 : (at * hits) % free < hits;
+        map[i] = hit ? (map[i] ? map[i] : last) : 0;
     }
-    p->touched = (p->touched & ~PULSE_FOLLOW) | (follow ? PULSE_FOLLOW : 0);
+    p->touched = (p->touched & ~(PULSE_FOLLOW | PULSE_STACK)) | style;
     cfw_edit_lock();
     cfw_copy(p->map, map, n);
     p->state = 1;
@@ -1122,7 +1153,7 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     else if (seed && on_fill(j) && cfw_gate_of(pulse_step(j, seed - 1)) == 4)
         pulse_number("No Fill / hits ", p->count);
     else
-        pulse_number("Pulses ", p->count);
+        pulse_number(stack ? "Stack " : "Pulses ", p->count);
 }
 
 static void pulse_store(struct jam *j, u8 *ctrl, u32 id, s32 delta)

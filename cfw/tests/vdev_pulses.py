@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""J18. Physical Shift gestures, live routing, occupied target, confirm, undo."""
+"""J18 and J62. Panel gestures, routing, occupied target, confirm and Undo.
+
+Use --stack to exercise nested density and --repeat for contact rearming.
+"""
 import sys
 from collections import Counter
 from vdev_jam import main, link_symbol
@@ -46,7 +49,11 @@ def run(ppf, work):
         s.pad(0, col, hold_ms=40, after_ms=370)
         s.pad(0, 18, hold_ms=40, after_ms=220)
     open_jam(d)
-    set_row(d, 'Pulse Tools', 1)
+    stack = '--stack' in sys.argv[2:]
+    set_row(d, 'Pulse Tools', 5 if stack else 1)
+    if stack:
+        assert 'Stack' in d.texts()[-16:]
+        s.shot(str(work / 'stack-mode.png'))
     print(d.texts()[-8:])
     flows.close_menu(s)
     s.pad(0, 19, hold_ms=40, after_ms=180)
@@ -54,6 +61,12 @@ def run(ppf, work):
     assert live() == [0, 4, 8, 12] and notes() == [0]
     assert v.call_fn(led, 8, 0) and not v.call_fn(led, 9, 0)
     s.shot(str(work / 'pulses.png'))
+    if stack:
+        turn(10, 1)
+        assert live() == [0, 2, 4, 8, 12] and notes() == [0]
+        s.shot(str(work / 'stack-five.png'))
+        turn(10, -1)
+        assert live() == [0, 4, 8, 12] and notes() == [0]
     turn(11, 1)
     assert live() == [1, 5, 9, 13]
     events = []
@@ -80,10 +93,11 @@ def run(ppf, work):
     chosen = live()
     leds = viewer.leds(v)[:16]
     print('LED', leds)
-    assert [i for i, (r, g, b) in enumerate(leds) if g > b > r] == [3, 8, 13]
+    added = [3, 6, 10] if stack else [3, 8, 13]
+    assert [i for i, (r, g, b) in enumerate(leds) if g > b > r] == added
     assert leds[0][0] > leds[0][2] > leds[0][1]
     s.shot(str(work / 'rotate.png'))
-    assert chosen == [0, 3, 8, 13] and notes() == [0]
+    assert chosen == [0] + added and notes() == [0]
     events.clear()
     s.tap(BTN_PLAY, hold_ms=35, after_ms=180)
     turn(14, 1)
