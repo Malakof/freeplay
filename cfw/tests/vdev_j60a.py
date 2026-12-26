@@ -229,7 +229,8 @@ def run(ppf, work):
                 button(z, True, 92)
                 assert check(label, shot=start==hg and not reverse) == active
         tap(b.BTN_BACK)
-        assert check('home', shot=True) == active and 'RANDOMIZE' not in frame()
+        check('home', 'zero', shot=True)
+        assert not dose() and 'RANDOMIZE' not in frame()
         touch(1)
         check('note', 'observation', shot=True)
         tap(b.BTN_BACK)

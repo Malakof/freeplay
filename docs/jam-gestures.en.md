@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md)
 
-**B2R control checks on Play+ 1.3.0 and Play 1.6.0 RT and K66.** Try these gestures on a copy of a project. They use the existing controls. The temporary gate and automatic evolution ideas remain under study.
+**Play+ 1.3.0 and Play 1.6.0 RT and K66.** Try these gestures on a copy of a project. The Length examples come from B2R. The Vary instructions follow [the current controls](jam-c0r.en.md).
 
 ## Check the target before turning Length
 
@@ -17,6 +17,8 @@ The 126 emulated cases included a second track as a control. An explicit Shift h
 
 ## Compare four draws by hand
 
+For the two most recent draws, try [Previous](jam-j79.en.md). From Home, Save stores a session. To write a draw, keep Vary open.
+
 Select a single row in column 20. Touch **Randomize**, select **Type** with the lower left key and turn to **Vary**. Select the upper value and turn to 100%. For each new draw, return to **Type** and turn one click farther right. You can also hold **Shift first**, then press **Save** on Type. Pressing Save first can write the preview immediately.
 
 <p><a href="../screens/jam/j60-vary.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d263a0ff73ba8fac330fb2f40472038ebbea27f3/screens/jam/j60-vary.png" width="50%" align="top" alt="Track 1 · Vary during playback" title="Vary is at 100% on one Sample track at 120 BPM. Turn the amount down to zero and back up to compare the original with the same draw while the source stays unchanged."></a><a href="../screens/jam/j60-two-tracks.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d263a0ff73ba8fac330fb2f40472038ebbea27f3/screens/jam/j60-two-tracks.png" width="50%" align="top" alt="Vary · two tracks selected" title="Select one track appears when a second track joins the selection. Vary drops to zero. Select only the row you intend to change before turning the amount up again."></a></p>
@@ -24,8 +26,8 @@ Select a single row in column 20. Touch **Randomize**, select **Type** with the 
 | To do this | Use this control |
 |---|---|
 | Keep the latest draw | Leave Vary selected and stop rerolling. With an unchanged source, turn the amount to 0% and back to 100% to compare the same draw. |
-| Stop the preview | Touch Note without turning. Back hides the page and Stop halts playback. Either can leave Vary active. |
-| Write the draw | Check the amount first. Press Save. From Home use Shift + Back to undo and Shift + Perform to redo. Saving at zero can discard an outstanding Redo. |
+| Stop the preview | Press Back to cancel the draw and return to 0%. Stop alone can leave a preview active. |
+| Write the draw | Release held steps. Press Save inside Vary. With Run active, the first press freezes it. At Home use Shift + Back to undo and Shift + Perform to redo. |
 | Recover from a second selected row | Select a single row again. Adding a second track disables the preview and resets the amount. |
 
 The 24 emulator runs cover both banks on each profile. The 64-hit tests used a prepared row at rest. Each of four deliberate rerolls changed the seed once. The full 1,040-byte plan returned after turning down and back up. Short playback checks used four notes entered on the panel. They do not establish continuous four-pass evolution, audio quality or physical timing.

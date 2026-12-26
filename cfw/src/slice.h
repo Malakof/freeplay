@@ -485,7 +485,9 @@ struct thin_state {
 };
 int cfw_vary_page(void);
 void *cfw_vary_editor(void *app);
-int cfw_vary_zero(void *rnd);
+int cfw_is_vary(void *rnd);
+void cfw_vary_leave(void *rnd);
+int cfw_vary_refuse(void *rnd);
 u8 *cfw_vary_save_latch(void);
 int cfw_evolve_input(struct thin_state *x, u32 kind, u32 id, u32 val);
 struct thin_state *cfw_thin_state(void);

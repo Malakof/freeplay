@@ -14,7 +14,7 @@ Use the emulator only. The 1.0 beta is still in development. Do not install this
 
 **[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
 
-To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), try another line with [Vary](docs/jam-b02.en.md) and turn it down to 0% to compare. After **Back**, **Save** can still write Vary. [Find your starting pattern](docs/jam-b2l.en.md#find-your-starting-pattern-after-vary) explains the **Session saved** and **Session recalled** confirmations.
+To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), then try a different line with [Vary](docs/jam-b02.en.md). In the current development build, **Save** inside Vary writes the preview. **Back** cancels it. From Home, **Save** stores a session and **Shift + Save** recalls it. See [Save and Redo](docs/jam-c0r.en.md) for exceptions.
 
 **Earlier development builds.** On [A01](docs/jam-a01.en.md), B01 and B02, a random action on a [P-Lock](docs/jam-campagne.en.md#verrous) can retrigger a note. B2L p3 may leave the filter at the wrong value. These builds are test references.
 

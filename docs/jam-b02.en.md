@@ -4,6 +4,8 @@
 
 **Prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Check for **FreePlay Jam B02** in **Settings → Firmware**. Hardware and listening tests are pending. Work on a copy of your set.
 
+**On C22**, press **Save** in Vary to write the preview. **Back** cancels the preview and restores the session commands at Home. See [Save and Redo](jam-c0r.en.md) and [Compare two draws](jam-j79.en.md) for the current behaviour. The instructions below describe B02.
+
 All 63 factory set loads and 141 regression scenarios passed in emulation on B02. A separate test reproduced the P-Lock fault below on all three profiles. [Test results](jam-campagne.en.md#b02).
 
 **In B02, avoid Rnd actions on a P-Lock.** Even after **P-Lock added** appears, the step can trigger a note and send its filter value twice. Hold the step, touch **Chance**, press the lower left button to select **Action 1** and turn the Chance knob to **Play Step**. Release the step. With **Chance 1** set to **Always**, all three emulated profiles sent the filter once with no note. For a fixed value, clear random actions on the other pairs as well. [Three-profile reproduction](jam-campagne.en.md#verrous).
@@ -29,7 +31,7 @@ All 63 factory set loads and 141 regression scenarios passed in emulation on B02
 | Undo or redo | Press **Back** to return home. Use **Shift + Back** for Undo and **Shift + Perform** for Redo. Check the edit name on screen. |
 | Draw again | In **Randomize**, hold **Shift** before pressing **Save**. If you press Save first, the write command has already run. |
 
-**Recall a reference pattern.** Before varying, touch **Note** without turning, press **Back**, then **Save**. Check for **Session saved**. After writing a variation, leave Randomize, touch **Note** again without turning, then press **Back** and **Shift + Save**. Look for **Session recalled**. On all three emulated profiles the original grid came back byte for byte. With **Back** alone the home screen looked the same, but **Shift + Save** showed **Randomization reset** and kept the written notes. A bookmark recalls the pattern. To reverse a single edit, use Undo.
+**Recall a reference pattern on B02.** Before varying, touch **Note** without turning, press **Back**, then **Save**. Check for **Session saved**. After writing a variation, leave Randomize, touch **Note** again without turning, then press **Back** and **Shift + Save**. Look for **Session recalled**. On all three emulated profiles the original grid came back byte for byte. With **Back** alone the home screen looked the same, but **Shift + Save** showed **Randomization reset** and kept the written notes. A bookmark recalls the pattern. To reverse a single edit, use Undo.
 
 **Save** uses the map published for playback, even when you have just turned the knob. A sounding note keeps its release. Vary leaves effects, routing, Line and Cycles out of the written notes. To keep your work on disk, use **Save Project As** with a new name.
 
@@ -45,7 +47,7 @@ All 63 factory set loads and 141 regression scenarios passed in emulation on B02
 
 <p><a href="../screens/jam/b02-source.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@857f27250852f693b7a5ef613c94e331e9bd9dad/screens/jam/b02-source.png" width="50%" align="top" alt="Vary · source changed" title="In this test the selection changes just as Save is pressed. Source changed stops the preview without writing notes. Check for 0% before restoring your selection."></a><a href="../screens/jam/b02-unchanged.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@857f27250852f693b7a5ef613c94e331e9bd9dad/screens/jam/b02-unchanged.png" width="50%" align="top" alt="Vary · second Save at zero" title="No change means the notes are intact. Turn the amount up to compare the same draw. If you have an edit to redo, restore it before pressing Save."></a></p>
 
-**Protect Redo.** If you have just undone an edit and want it back, redo it before pressing Save. Each Save in Randomize creates a history entry. Even at 0% this can discard your previous Redo. In the test, after two empty Saves it took a third Undo to reach the preceding edit. To compare with the original, turn the amount down without pressing Save.
+**Protect Redo on B02.** If you have just undone an edit and want it back, redo it before pressing Save. Each Save in Randomize creates a history entry. Even at 0% this can discard your previous Redo. In the test, after two empty Saves it took a third Undo to reach the preceding edit. To compare with the original, turn the amount down without pressing Save.
 
 Read the message even if you see a green check mark.
 

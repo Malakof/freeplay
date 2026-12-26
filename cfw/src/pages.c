@@ -2117,6 +2117,15 @@ int cfw_pages_input(u32 kind, u32 id, u32 val)
      * control rules): Back lets go of it, the view stays */
     if (kind == IN_KEY && id == BTN_BACK && val == IN_PRESS && knob_page && g->in_view && !g->fxe && !cfw_mfx_open() &&
         !(cfw_slicer_state() & 3) && !g->xsel && !((v->shift & 1) && slicer_view(g->app, g->home, g->page))) {
+        void *ctrl = (char *)g->app + APP_CTRL, *rnd = (char *)ctrl + CTRL_RND;
+        if (U32(ctrl, CTRL_KNOB) == 9 && cfw_is_vary(rnd)) {
+            cfw_vary_leave(rnd);
+            /* Stock still routes Home Save to Randomize after the page closes.
+             * Touch Note without turning, just as on the panel, to release it. */
+            void *l = (char *)g->app + APP_LISTENER;
+            fw_in_track(l, 1, IN_PRESS, 0);
+            fw_in_track(l, 1, IN_RELEASE, 0);
+        }
         g->in_view = 0;
         g->smpview = 0;
         g->sed = 0;

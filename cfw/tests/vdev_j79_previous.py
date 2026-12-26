@@ -345,9 +345,12 @@ def run(ppf, work):
             toggle('again-' + str(i), 'B', newest)
             first = newest
         tap(b.BTN_BACK)
-        assert 'RANDOMIZE' not in frame() and check('home') == first
+        assert 'RANDOMIZE' not in frame() and not dose()
+        check('home', 'zero', shot=True)
+        assert not byte(thin + 2094)
         touch(9)
         tap(hg)
+        turn(100)
         gesture()
         assert check('returned') == first and 'No previous' in frame()
         reroll()

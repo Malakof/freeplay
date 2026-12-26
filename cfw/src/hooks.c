@@ -833,9 +833,8 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
     /* Stock pushes history before checking the dose on either Randomize row. */
     void *app = (char *)l - APP_LISTENER;
     if (save && a == BTN_SAVE && b == IN_PRESS && cfw_vary_editor(app) &&
-        cfw_vary_zero((char *)app + APP_CTRL + CTRL_RND)) {
+        cfw_vary_refuse((char *)app + APP_CTRL + CTRL_RND)) {
         *save = 1;
-        cfw_toast("Vary 0% - No edit");
         return;
     }
     if (left)

@@ -3,6 +3,9 @@
 
 --history --both-rows checks Type, Amount and both release orders for Shift
 inside a refused Save. Add --midi to exercise the other bank.
+--history --empty checks Redo after two no-op Saves at 1%.
+--history --home-active checks Redo after closing an active preview and
+saving a session from Home. --home-active checks the same return at 100%.
 """
 import struct
 import sys
@@ -146,7 +149,14 @@ def run(ppf, work):
         s.tap(0, after_ms=130)
         text = shot('before-zero')
         assert 'RANDOMIZE0%' in text and ('Vary' not in text) == ('--stock' in sys.argv)
-        if not control:
+        if '--empty' in sys.argv:
+            assert not stock and not control
+            s.knob(9, 1, after_ms=180)
+            for i in range(2):
+                s.tap(4, hold_ms=45, after_ms=200)
+                assert 'Vary no edit' in shot('empty-redo-' + str(i))
+                assert not calls and grid() == undone
+        elif not control:
             if '--shift-during' in sys.argv or '--both-rows' in sys.argv:
                 save_then_shift(False)
             elif '--shift-inside' in sys.argv:
@@ -158,7 +168,15 @@ def run(ppf, work):
                 assert 'Vary 0% - No edit' in msg and 'Randomization applied' not in msg
         assert calls == ([0] if stock and not control else []), calls
         assert grid() == undone
+        home = '--home-active' in sys.argv
+        if home:
+            s.knob(9, 100, after_ms=210)
+            assert v.r32(rnd + 48) == 0x3f800000 and 'Vary' in shot('before-back')
         s.tap(BTN_BACK, after_ms=210)
+        if home:
+            assert not v.r32(rnd + 48) and 'RANDOMIZE' not in shot('active-home')
+            s.tap(4, hold_ms=50, after_ms=220)
+            assert 'Session saved' in shot('session-home') and not calls and grid() == undone
         shift(9)
         shot('redo-previous')
         print('Redo restored previous edit', grid() == original, 'still undone', grid() == undone)
@@ -182,8 +200,17 @@ def run(ppf, work):
         v.hook_addr(link_symbol(ppf, 'cfw_rnd_apply'), lambda cpu: calls.append(cpu.r32(rnd + 48)))
         if '--home-active' in sys.argv:
             s.tap(BTN_BACK, after_ms=210)
-            assert 'RANDOMIZE' not in shot('active-home')
+            assert 'RANDOMIZE' not in shot('active-home') and not v.r32(rnd + 48)
+            assert preview() == ref and v.r32(rnd + 16) == seed and grid() == original
+            assert v.r32(pairs + 0x800) == 64
             s.tap(4, hold_ms=50, after_ms=220)
+            assert 'Session saved' in shot('session-home') and not calls and grid() == original
+            s.touch(9, after_ms=160)
+            s.tap(0, after_ms=100)
+            s.knob(9, 100, after_ms=220)
+            assert preview() == heard and v.r32(rnd + 16) == seed
+            print('PASS Back stopped Vary, Home Save stored the session, dose restored the draw')
+            return not v.stopped
         else:
             v.inputs.button(4, 0)
             s.run_ms(90)
@@ -216,8 +243,8 @@ def run(ppf, work):
             shot('home-before')
             s.tap(4, hold_ms=50, after_ms=220)
             text = shot('home-after')
-            assert 'Vary 0% - No Redo' in text and 'Session saved' not in text
-            assert calls == [0x32c00000], calls
+            assert 'Session saved' in text and not v.r32(rnd + 48)
+            assert not calls
         else:
             v.inputs.button(BTN_SHIFT, 0)
             s.run_ms(90)
@@ -250,8 +277,8 @@ def run(ppf, work):
             s.tap(4, hold_ms=45, after_ms=200)
             text = shot('save-neutral-' + str(press))
             assert ('RANDOMIZE0%' if zero else 'RANDOMIZE1%') in text
-            assert ('Vary 0% - No edit' if zero else 'Vary no edit - No Redo') in text and 'Randomization applied' not in text
-            assert calls == ([] if zero else [dose] * (press + 1)), calls
+            assert ('Vary 0% - No edit' if zero else 'Vary no edit') in text
+            assert 'No Redo' not in text and 'Randomization applied' not in text and not calls
             assert not writes and grid() == original
             assert v.r32(rnd + 48) == dose and v.r32(rnd + 16) == seed
         s.knob(9, 100, after_ms=225)
@@ -318,8 +345,7 @@ def run(ppf, work):
     print('written pitches', notes())
     assert notes() != ref and printed != original
     s.tap(BTN_BACK, after_ms=210)
-    # Home still remembers Randomize as the last touched knob. Compare
-    # switching to Note explicitly, with and without the selected row.
+    # Back releases Randomize. Compare with an explicit Note touch.
     if '--wait' in sys.argv:
         s.run_ms(2500)
     if '--note' in sys.argv or '--clear' in sys.argv:
@@ -337,10 +363,7 @@ def run(ppf, work):
     text = shot('reset')
     reset = grid()
     print('after Shift + Save', notes(), 'original', reset == original, 'printed', reset == printed)
-    if '--note' in sys.argv or '--clear' in sys.argv:
-        assert 'Session recalled' in text and reset == original
-    else:
-        assert 'Randomization reset' in text and reset == printed
+    assert 'Session recalled' in text and reset == original
     return not v.stopped
 
 

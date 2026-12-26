@@ -195,10 +195,13 @@ def run(ppf, work):
     verify('save-freeze', False, a)
     chord()
     s.tap(b.BTN_BACK, hold_ms=42, after_ms=95)
-    verify('back', False, a)
-    assert 'RANDOMIZE' not in frame()
+    assert not rig.amount() and not struct.unpack_from('<I', rig.plan(), 8)[0]
+    assert 'RANDOMIZE' not in frame() and rig.original[:2] == rig.snapshot()[:2]
+    assert not rig.applies and not rig.pushes and not rig.read(rig.thin + 2094, 1)[0]
     s.touch(9, hold_ms=42, after_ms=91)
     s.tap(top, hold_ms=39, after_ms=68)
+    s.knob(9, 100, after_ms=95)
+    verify('back-restored', False, a)
     chord()
     verify('armed-again', True, a)
     s.knob(9, -100, after_ms=95)

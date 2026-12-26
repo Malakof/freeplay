@@ -335,6 +335,23 @@ int cfw_evolve_input(struct thin_state *x, u32 kind, u32 id, u32 val)
     return 0;
 }
 
+static void drop(struct thin_state *x, void *rnd)
+{
+    x->side = x->compare = x->armed_ms = 0;
+    U32(rnd, RND_AMOUNT) = 0;
+    x->plan[x->index].amount = 0;
+    cfw_colors_refresh_pads();
+}
+
+void cfw_vary_leave(void *rnd)
+{
+    struct thin_state *x = cfw_thin_state();
+    if (x)
+        drop(x, rnd);
+    else
+        U32(rnd, RND_AMOUNT) = 0;
+}
+
 void cfw_thin_tick(struct thin_state *x, void *rnd)
 {
     u32 a = cfw_thin_amount(rnd);
@@ -391,10 +408,7 @@ void cfw_thin_tick(struct thin_state *x, void *rnd)
             next->map[3][0] == 2 ? "No linked paths" :
             !next->map[2][VARY_CHOICES] ? "Need two pitches" : 0;
         if (why) {
-            x->side = x->compare = x->armed_ms = 0;
-            U32(rnd, RND_AMOUNT) = 0;
-            old->amount = 0;
-            cfw_colors_refresh_pads();
+            drop(x, rnd);
             cfw_toast(why);
             return;
         }
@@ -544,7 +558,7 @@ static void rotate(u8 *pv, u32 t, u8 *map)
     }
 }
 
-int cfw_thin_apply(void *rnd, void *pattern)
+static int apply(void *rnd, void *pattern, int checking)
 {
     struct thin_state *x = cfw_thin_state();
     u32 a = cfw_thin_amount(rnd);
@@ -567,9 +581,7 @@ int cfw_thin_apply(void *rnd, void *pattern)
              * player can restore the source and try the same draw again. */
             const char *why = t >= NUM_TRACKS ? "Select one track" :
                 !old->amount || old->mode != p->mode ? "No preview" : "Source changed";
-            U32(rnd, RND_AMOUNT) = 0;
-            old->amount = 0;
-            cfw_colors_refresh_pads();
+            drop(x, rnd);
             cfw_toast(why);
             return 0;
         }
@@ -580,9 +592,11 @@ int cfw_thin_apply(void *rnd, void *pattern)
         while (s < NUM_STEPS && (!old->map[0][s] || old->map[0][s] == old->map[1][s]))
             s++;
         if (s == NUM_STEPS) {
-            cfw_toast("Vary no edit - No Redo");
+            cfw_toast(checking ? "Vary no edit" : "Vary no edit - No Redo");
             return 0;
         }
+        if (checking)
+            return 1;
         cfw_edit_lock();
         for (; s < NUM_STEPS; s++)
             if (old->map[0][s] && old->map[0][s] != old->map[1][s]) {
@@ -618,4 +632,22 @@ int cfw_thin_apply(void *rnd, void *pattern)
         cfw_edit_unlock();
     }
     return 1;
+}
+
+/* Stock opens an Undo entry before dispatch. Check the published plan
+ * on the press, then validate again at the actual write. */
+int cfw_vary_refuse(void *rnd)
+{
+    if (!cfw_is_vary(rnd))
+        return 0;
+    if (!cfw_thin_amount(rnd)) {
+        cfw_toast("Vary 0% - No edit");
+        return 1;
+    }
+    return !apply(rnd, PTR(PTR(rnd, RND_SEL), SEL_PVIEW), 1);
+}
+
+int cfw_thin_apply(void *rnd, void *pattern)
+{
+    return apply(rnd, pattern, 0);
 }

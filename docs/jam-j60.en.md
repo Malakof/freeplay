@@ -19,7 +19,7 @@
 
 **Order matters.** Upper then lower selects Type. A clockwise click there rerolls immediately. Upper alone plus a clockwise click at the hard stop is Previous. Keep Shift up and leave the Randomize knob alone while using the two-button gesture. Two clicks, a long press or a different control can cancel the gesture. A different edit returns you to manual control.
 
-Stop, leaving the page, changing the target or turning the amount down ends the run. **Back** and **Stop** can leave the current preview active. To leave without applying anything, turn the amount to **0%** first. Touching the **Filter** knob also ended the preview in the test. On MIDI tracks the same knob opens **CC**. Turning the knob can edit the selected notes.
+Stop, leaving the page, changing the target or turning the amount down ends the run. **Stop** can leave the current preview active. On C22, pressing **Back** in Vary also stops the preview and resets the amount to **0%**. To keep the current pitches, freeze the run and press **Save** again before leaving. Touching **Filter** also ended the preview in the test. On MIDI tracks the same knob opens **CC**. Turning the knob can edit the selected notes.
 
 <p><a href="../screens/jam/j60-clear-pair.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3508eb8abf7dc8ee1f7e15f1733927302a2e3c99/screens/jam/j60-clear-pair.png" width="50%" align="top" alt="Clear A/B at 0% on MIDI 1" title="An A/B comparison already owns the two draws. The attempted start keeps both available. Choose a draw and lower the amount to zero before starting a run."></a><a href="../screens/jam/j60-late.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3508eb8abf7dc8ee1f7e15f1733927302a2e3c99/screens/jam/j60-late.png" width="50%" align="top" alt="Vary late on Play RT" title="The next draw missed its deadline in this delayed preparation test. The sequencer keeps playing the current draw for another loop before trying again."></a></p>
 
@@ -38,7 +38,7 @@ Keep the current draw by leaving the controls alone. Use [Previous](jam-j79.en.m
 
 On all three virtual panels, Sample and MIDI each completed two automatic changes on a four-step pattern. The draw changed at the start of loop five and loop nine. After ten loops, touching Filter or CC stopped Run before the next change. The constant pattern, a stable draw after exit and the empty Undo log were checked through the first 52 step visits. The MIDI run also compared Jack pitches and paired the releases.
 
-During playback, Save froze the preview across the next boundary. While stopped, the gesture also froze it. A separate stopped test returned to a displayed **0%** before the first automatic change, with steps, selection and Undo unchanged. The Sample check followed triggers and preview data without testing audible pitches. These checks do not cover every way of leaving [Vary](jam-c0r.en.md#boundaries). Back can leave a preview active.
+During playback, Save froze the preview across the next boundary. While stopped, the gesture also froze it. A separate stopped test returned to a displayed **0%** before the first automatic change, with steps, selection and Undo unchanged. The Sample check followed triggers and preview data without testing audible pitches. These checks do not cover every way of leaving [Vary](jam-c0r.en.md#boundaries). On C06, Back could leave a preview active.
 
 ## C06 checks
 

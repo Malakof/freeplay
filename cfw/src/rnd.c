@@ -433,9 +433,9 @@ static u32 percent(void *rnd)
     return af <= 0 ? 0 : af >= 1 ? 100 : (u32)(af * 100 + 0.5f);
 }
 
-int cfw_vary_zero(void *rnd)
+int cfw_is_vary(void *rnd)
 {
-    return cfw_ptr_ok(PTR(rnd, RND_SEL)) && kind(rnd) == T_VARY && !percent(rnd);
+    return cfw_ptr_ok(PTR(rnd, RND_SEL)) && kind(rnd) == T_VARY;
 }
 
 u32 cfw_thin_amount(void *rnd)
