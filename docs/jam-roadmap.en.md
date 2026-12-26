@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C12 on main](https://github.com/Malakof/freeplay/commit/aba841102aac245a0b53d2fe883c4565314d280c) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C13 on main](https://github.com/Malakof/freeplay/commit/c25027252131b0f969526fbb302b6a99d58b5122) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -17,9 +17,9 @@
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C12](jam-j80.en.md#missing-pitches-in-c12) keeps missing pitches silent in the Randomize preview and clears a held pad after a visit to the Slicer during loading. Explicit MIDI **No Note** values can still change.
+**Latest change.** [C13](jam-j56-cancel.en.md) lets you withdraw a pending variation change. Tap the playing slot on its own and release it before the end of the loop. Automatic section changes remain open.
 
-**Compatibility.** C12 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C13 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -191,7 +191,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J53 | P4 | Under study | 1 | L3 | Transform incoming playing | `hooks+midifx` | J42b,J24M | [115 pitch pairs in a model](jam-j53.en.md). Verify real input and release ownership. | Clock loss, disconnect without feedback |
 | J54 | P3 | Under study | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | [Temporary depth on a local retrigger](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base). Distinguish a played hit from a read. | Other steps and phases unchanged |
 | [J55](slices/j55.en.md) | P2 | Prototype | 3 | M3 | Move between two textures | `mod+jam` | J28a | [HAND](jam-j55.en.md) previews Note, Attack and Decay on one Sample track. Verify routing changes, voice swaps and response by ear. | Endpoints and return, CC only after J29 |
-| J56 | P3 | Under study | 1 | L3 | Chain sections | `jam+hooks` | — | [Two tracks of 15 and 16 steps](jam-j56.en.md) still switched to V2 after a second press on V1. Test cancellation before automating this. | Two nonempty variations, manual wins |
+| J56 | P3 | Under study | 1 | L3 | Chain sections | `jam+hooks` | — | [Cancel a queued variation](jam-j56-cancel.en.md) with a short tap. Automatic section changes remain open. | Two nonempty variations, manual wins |
 | [J57](slices/j57.en.md) | P1 | Prototype | 3 | S2 | Refresh a groove every four passes | `jam` | J43a | Keep manual Fill available. Report release independently of the automatic pass. Test 15/16, Repeat and restart. | Manual priority, Stop and restart |
 | [J58](slices/j58.en.md) | P1 | Prototype | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | Select one row, choose Vary at the Type stop and turn Amount. Save only the published pitches. Check Jack, Undo and Redo. | Jack, Undo, Redo. Clear on exit |
 | [J59](slices/j59.en.md) | P1 | Under study | 3 | M2 | Keep a melody for this session | `jam` | MIDI | [Compare the existing shapes on two tracks](jam-j59.en.md) before choosing new Phrase presets. All MIDI shares settings and each track keeps its own phase. | Five values over sixteen, rest and resume |

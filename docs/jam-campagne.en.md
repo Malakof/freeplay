@@ -52,7 +52,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J53 | P4 | Incoming MIDI transformation | Under study | Pulses without a feedback loop, stop on clock loss |
 | J54 | P3 | Per-step LFO | Under study | Temporary triggering and depth without moving the other phases |
 | J55 | P2 | A/B scenes | Prototype | [HAND](jam-j55.en.md) uses a zero-depth Matrix source on one Sample track. Verify physical control feel, pitch and envelope response. |
-| J56 | P3 | Follow Actions | Under study | [Tapping the current slot](jam-j56.en.md) did not cancel a queued variation on any of the three emulated profiles. |
+| J56 | P3 | Follow Actions | Under study | [Cancel a queued variation](jam-j56-cancel.en.md) before the track wraps. Automatic section changes remain open. |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Prototype | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
 | J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C06 preserves Redo](jam-c0r.en.md) at 0% on both rows of the open Vary editor. Save at home remains a risk. |
 | J59 | P1 | Déjà Vu in Line with J72 | Under study | [Two-track test](jam-j59.en.md) · The linked functions kept separate positions over 211 and 106 attacks. Listen on hardware before choosing new presets. |
@@ -698,3 +698,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `2cbfbee17c45ed4f5386efc9357b7d80f9219af96f80648440d1503a7492c728`
 - Universal Play SHA-256 `523917a289bf9f935f090c70b478a805cd279666b4966e6ac870b60d6a929c4c`
+
+### C13
+
+[Source](https://github.com/Malakof/freeplay/commit/c25027252131b0f969526fbb302b6a99d58b5122) · [Guide](jam-j56-cancel.en.md) · [Private Play+ kit](jam-c13-install.en.md)
+
+The virtual panels checked two MIDI tracks of different lengths, a Sample row, Copy in both orders and a press across a boundary. The direct tests checked 48 cancellations and 1,248 exclusions per profile. RAM layout 26 reserves six more bytes for this gesture. It adds no saved settings. Open and New clear the gesture.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,448 / 10,216 / 5,960.
+
+- Play+ SHA-256 `687ae45fff6a89a23958f9febee55fd89209e58507802a63d03efc0afd17e59f`
+- Universal Play SHA-256 `27015234f5dda0fab74df70868dc23d0dae3f7708c0bebbc49cd23a343592c11`

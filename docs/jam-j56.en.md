@@ -4,7 +4,9 @@ Use column 19 to show a track's variations. Choose a variation on that
 row. While stopped, the grid changes at once. During playback, allow
 for the end of the track before expecting a new phrase.
 
-## A pending change
+[In C13, tap and release the playing variation on its own](jam-j56-cancel.en.md) to withdraw the request before the track wraps. The example below records the earlier behaviour.
+
+## A pending change in C05
 
 Prepare two MIDI tracks, 15 and 16 steps long, on different Jack
 channels. Fill Variation 1 and Variation 2 with different pitches.

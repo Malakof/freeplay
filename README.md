@@ -4,7 +4,7 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[C12 · Development build](docs/jam-j80.en.md#missing-pitches-in-c12)** fixes [missing pitches in Randomize](docs/jam-j80.en.md#missing-pitches-in-c12) and a [Slicer pad](docs/jam-j35b.en.md) that could stay marked as held during sample loading. See also [Preview CC](docs/jam-j38.en.md) and [HAND](docs/jam-j55.en.md). Hardware checks are pending.
+**[C13 · Development build](docs/jam-j56-cancel.en.md)** lets you [cancel a queued variation](docs/jam-j56-cancel.en.md) before a track wraps. See also [Preview CC](docs/jam-j38.en.md), [Beat](docs/jam-j35b.en.md), [HAND](docs/jam-j55.en.md) and [Vary Links](docs/jam-j64-links.en.md). Hardware checks are pending.
 
 [Let one track change every four loops](docs/jam-j60.en.md) or [compare two draws by hand](docs/jam-j79.en.md).
 
