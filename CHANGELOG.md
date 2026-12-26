@@ -1,5 +1,17 @@
 # Changelog
 
+## [FreePlay Jam C23 · Source preview 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) · 26 December 2026
+
+For Play+ 1.3.0 and Play 1.6.0 (RT and K66) in emulation only. [All 19 controls and their limits](docs/jam-roadmap.en.md#c23-controls) · [Build instructions](docs/DEVELOPING.md#c23-source-preview) · [Test results](docs/jam-campagne.en.md#c23) · [Gallery](docs/screenshots.md)
+
+- [Mutate](docs/jam-j63.en.md) moves one hit and Groove XY blends four rhythms. Use **Shift + touch Chance** for a temporary Fill. The physical Fill key still opens the editor and applies a generator on the next press.
+- Alternate two variations with [Chain](docs/jam-j56.en.md), favour one with [Weighted Chain](docs/jam-j70.en.md) or bring in one row at a time with [Energy](docs/jam-j67.en.md).
+- Try [Déjà Vu or XY 4×4](docs/jam-j59.en.md), follow a MIDI lead in the [same or opposite direction](docs/jam-j66.en.md) or shape notes with [LFO4](docs/jam-j77.en.md).
+- [TRG Half and Wander Home](docs/jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base) change how modulation starts and returns. [Short loops](docs/jam-j36.en.md#j37--resident-sample-boundaries) repeat a resident region on One Shot tracks.
+- Send an [extra controller](docs/jam-j38.en.md), answer a [keyboard note](docs/jam-j73.en.md) or an [accent](docs/jam-j76.en.md), or use the [USB Grid adapter](docs/jam-j49.en.md) with a dedicated receiver. Reserve channel 16 before enabling Accent Reply or USB Grid.
+- On Play+, compare [two synth patches](docs/jam-j78.en.md), try LFO1 on VAP Synth 1 filter locks or import a [BeatRAM stereo loop](docs/jam-j34.en.md#two-seconds-of-stereo-on-play).
+- Missing settings use neutral defaults. Keep copies of both the project and its workspace before switching versions. Saves that use these controls can require Jam.
+
 ## [FreePlay Jam C22 · Source preview 1](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) · 26 December 2026
 
 For Play+ 1.3.0 and Play 1.6.0 (RT and K66) in emulation only. [Build instructions](docs/DEVELOPING.md#c22-source-preview) · [Results and limits](docs/jam-campagne.en.md#c22) · [Gallery](docs/screenshots.md) · [Roadmap](docs/jam-roadmap.en.md#beta-progress)

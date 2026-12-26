@@ -27,13 +27,13 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J27 | P0 | [LFO TRG](jam-j27.en.md) | Tested on all three emulated profiles | C18 checked [all 32 filter contributions](../cfw/tests/test_j27_matrix.py) and the neighbouring track. A separate [single-hit Drift run](../cfw/tests/test_j27_steady.py) checked 480,910 consecutive blocks on each profile. |
 | J28 | P1 | Temporary MIDI gate | Tested on all three emulated profiles | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
 | J29 | P2 | LFO to CC | Under study | [Motion](jam-j29.en.md) stays silent after a refusal, even if a route becomes available. Check continuous control on both ports. |
-| J30 | P3 | LFO to internal Play+ macros | Implemented in C23 | [LFO1 Filter Locks](jam-j78.en.md). Play+ VAP Synth 1 only. Modulate CC105 locks for one run and restore the base at Stop. |
+| J30 | P3 | LFO to internal Play+ macros | Implemented in C23 | [LFO1 Filter Locks](jam-j78.en.md#j30--a-single-destination). Play+ VAP Synth 1 only. Modulate CC105 locks for one run and restore the base at Stop. |
 | J32 | P0 | Undo for cuts and APPLY | Tested on all three emulated profiles | Restore the boundaries and the associated steps together |
 | J33 | P0 | Distinct Beat sensitivities | Tested on all three emulated profiles | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
-| J34 | P2 | Progressive Beat beyond 256 KiB | Implemented in C23 | [BeatRAM](jam-j34.en.md). Play+ only. Opt in to a whole stereo loop below 131,072 frames. A pool edit cancels the scan. |
+| J34 | P2 | Progressive Beat beyond 256 KiB | Implemented in C23 | [BeatRAM](jam-j34.en.md#two-seconds-of-stereo-on-play). Play+ only. Opt in to a whole stereo loop below 131,072 frames. A pool edit cancels the scan. |
 | J35 | P3 | Beat on Play RT and K66 | Tested on all three emulated profiles | [Beat](jam-j35b.en.md#checking-a-preview-during-playback) matched the Play+ cuts at five rates. Check physical timing and audition the boundaries. |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
-| J37 | P3 | Loop Start, Loop End and fade | Implemented in C23 | [Short loops](jam-j36.en.md). Repeat a resident forward region. Check the joins by ear. A tagged mask recalls eligible rows. |
+| J37 | P3 | Loop Start, Loop End and fade | Implemented in C23 | [Short loops](jam-j36.en.md#j37--resident-sample-boundaries). Repeat a resident forward region. Check the joins by ear. A tagged mask recalls eligible rows. |
 | J38 | P4 | Additional CC banks | Implemented in C23 | [Send CC](jam-j38.en.md). Send one of eight additional controllers over a known Jack or USB route. No additional lock bank. |
 | J39 | P2 | Selection on the Loop take | Tested on all three emulated profiles | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
 | J40 | P3 | Extended MIDI history | Under study | [Check 32 shared slots](jam-j40.en.md). A late release from an evicted note can shorten a newer note of the same pitch and channel. |
@@ -50,7 +50,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J51 | P3 | Time, Pace, Repeats, Ramp | Under study | Six bounces that speed up or slow down independently of velocity. Cut the tail at the next step or on Stop |
 | J52 | P1 | Cycles per scale degree | Tested on all three emulated profiles | [Design](slices/j52.en.md) · [C02](jam-c02.en.md) includes [four styles by degree](jam-j52.en.md). Check sustained unisons and scale transitions. |
 | J53 | P4 | Incoming MIDI transformation | Under study | Pulses without a feedback loop, stop on clock loss |
-| J54 | P3 | Per-step LFO | Implemented in C23 | [TRG Half](jam-j45.en.md). Halve local modulation on a selected Sample attack. Check repeats, swing and mutes. |
+| J54 | P3 | Per-step LFO | Implemented in C23 | [TRG Half](jam-j45.en.md#j54--half-depth-on-one-step). Halve local modulation on a selected Sample attack. Check repeats, swing and mutes. |
 | J55 | P2 | A/B scenes | Tested on all three emulated profiles | [HAND](jam-j55.en.md) uses a zero-depth Matrix source on one Sample track. Verify physical control feel, pitch and envelope response. |
 | J56 | P3 | Follow Actions | Implemented in C23 | [Chain](jam-j56.en.md). Alternate two visited nonempty variations on one open row every one or four passes. |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Tested on all three emulated profiles | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
@@ -64,7 +64,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J65 | P1 | Shuffle per slice role | Tested on all three emulated profiles | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
 | J66 | P2 | Melodic response between tracks | Implemented in C23 | [Same Above and Contra Above](jam-j66.en.md). Use a monophonic external MIDI lead and a separate channel for the answer. |
 | J67 | P2 | Energy · gradual entry of tracks | Implemented in C23 | [Energy](jam-j67.en.md). Admit the first one to eight rows in both banks. Mute and Solo stay independent. |
-| J68 | P3 | Wander · scene movement | Implemented in C23 | [Wander Home](jam-j45.en.md). Bring temporary Attack or Decay movement back to its base immediately or over one to eight bars. |
+| J68 | P3 | Wander · scene movement | Implemented in C23 | [Wander Home](jam-j45.en.md#j68--wander-and-home). Bring temporary Attack or Decay movement back to its base immediately or over one to eight bars. |
 | J69 | P2 | Retrospective MIDI capture | Under study | [J69 design note](slices/j69.en.md) · Study postponed. Save the parameters of a complete pass to an empty variation. |
 | J70 | P4 | Form and tension · Follow Actions | Implemented in C23 | [Weighted Chain](jam-j70.en.md). Draw between two variations every four turns with 3 to 1 or 1 to 3 odds. |
 | J71 | P4 | Acid per parameter | Absorbed | [Randomize by field](jam-j71.en.md) lists single and paired edits. Verify playback and controls on a board. |
@@ -625,11 +625,11 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 ## Combined build checks
 
-Development images are for emulation. See [C23](#c23) for the latest changes. The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
+Development images are for emulation. See the [C23 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) and its [results](#c23). The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
 
 ### C23
 
-[Firmware source](https://github.com/Malakof/freeplay/commit/9556d24b3baf087e4cb81cd164a64365fdb26e5a) · [Build](DEVELOPING.md#c23-source-preview) · [Private Play+ emulator kit](jam-c23-install.en.md) · [Screenshots](screenshots.md)
+[Firmware source](https://github.com/Malakof/freeplay/commit/9556d24b3baf087e4cb81cd164a64365fdb26e5a) · [Build](DEVELOPING.md#c23-source-preview) · [Private Play+ emulator kit](jam-c23-install.en.md) (local only, excluded from the release) · [Screenshots](screenshots.md)
 
 The [nineteen controls](jam-roadmap.en.md#c23-controls) include three Play+ features. BeatRAM needs a fresh import. LFO1 Filter Locks targets VAP on Synth 1. Patch comparison keeps a temporary reference. The other sixteen changes target all three profiles, with separate receiver checks for the MIDI tools.
 
@@ -646,6 +646,10 @@ The [nineteen controls](jam-roadmap.en.md#c23-controls) include three Play+ feat
 **Playback and recovery.** Each [sequencer run](../cfw/tests/vdev_midi_live.py) covered eight tracks and three starts over 72 seconds. Each attack had a matching release, with 4,608 pairs on Play+, 4,632 on RT and 4,608 on K66. [Safe start](../cfw/tests/vdev_safestart.py) and [300 panel actions](../cfw/tests/vdev_stress.py) with seed 1802 passed on each profile. We saw no fault, hang or reboot during the panel runs.
 
 **MIDI load.** On each profile [accelerated MIDI](../cfw/tests/vdev_midi_soak.py) ran 1,938 cycles and 1,240,320 audio blocks, just over one simulated hour. The Jack output delivered 15,502 note pairs and USB delivered 15,501. A separate [K66 test](../cfw/tests/vdev_jam_uart.py) verified the order of the bytes at the UART driver.
+
+**Panel checks.** The 26 focused runs covered all three profiles for USB Grid, Key Reply, weighted switching, TRG Half and Wander Home. Only the Play+ panel runs in this group covered Energy, ordinary Chain, Déjà Vu, XY 4×4, LFO4 Shape, Send CC, Accent Reply, both temporary Fill modes, patch comparisons and VAP filter locks. Separate runs covered both temporary Fill modes on Play RT and K66, Same Above and Contra Above on Play+, and the four Fill generators on all three profiles. Use the [individual guides](jam-roadmap.en.md#c23-controls) for the limits of each feature.
+
+**Regression suite.** The 49 scenarios produced 141 passing runs across the three profiles after three replays. The [Jam context test](../cfw/tests/vdev_jam_context.py) expected the previous 21 menu rows. It now checks the exact count, name and position of all 28 entries. The three replays passed with the same firmware, including the checks on hints and note releases during playback.
 
 **Build.** The embedded tests passed 7/7 on Play+, 7/7 on Play RT and 9/9 on Play K66. The appended blocks have 10,448, 6,860 and 3,500 bytes free respectively. The three font checks and 15 MIDI interrupt tests passed. The J19 comparison covered 1,792 LFO combinations and 1,536 USB audio blocks per profile. A fresh Git archive built with the [documented commands](DEVELOPING.md#c23-source-preview) reproduced both images byte for byte.
 

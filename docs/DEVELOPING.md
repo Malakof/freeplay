@@ -36,7 +36,7 @@ stock_firmware/PolyendPlay_v1.6.0.ppf
 
 ## C23 source preview
 
-Use a fresh checkout of [the C23 firmware source](https://github.com/Malakof/freeplay/tree/9556d24b3baf087e4cb81cd164a64365fdb26e5a). Follow [Setting up](#setting-up) with your own official files. Keep both inputs and outputs private. Use only the emulator. These commands start in the repository root.
+Use the `jam-c23-preview.1` source archive or check out that tag in a fresh directory. It includes the [C23 firmware source](https://github.com/Malakof/freeplay/tree/9556d24b3baf087e4cb81cd164a64365fdb26e5a) and the updated Fill and Jam menu tests. Follow [Setting up](#setting-up) with your own official files. Keep both inputs and outputs private. Use only the emulator. These commands start in the repository root.
 
 ```sh
 . .venv/bin/activate
