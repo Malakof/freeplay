@@ -406,6 +406,24 @@ static void *perf_screen(void *ui, struct pg *g, void *disp)
     cfw_slots_show(f, disp, PERF_SLOTS, 3, 0);
     return f;
 }
+/* Entering Perform alone can leave a parameter editor on screen. Only
+ * the empty preset card is available for a momentary gate. */
+int cfw_gate_page(void)
+{
+    struct pg *g = pg_valid();
+    if (!g || g->page != PG_PERF || cfw_ram.view.wmode != WMODE_PAGE)
+        return 0;
+    void *ui = PTR((char *)g->app + APP_LISTENER, LISTENER_UI);
+    return cfw_ptr_ok(ui) &&
+           PTR(ui, UI_CUR_SCREEN) == PTR(ui, UI_PERF_SCREEN) && cfw_str_eq(g->title[0], "Preset") &&
+           cfw_str_eq(g->val[0], "Not selected");
+}
+
+static u32 gate_factor(void)
+{
+    struct jam *j = cfw_jam_state();
+    return j ? j->gate_hold >> 4 : 0;
+}
 #define LIM_HOLD_MS 1500
 
 void cfw_pages_tick(void *app)
@@ -503,7 +521,7 @@ void cfw_pages_tick(void *app)
     if (page == PG_PERF) {
         g->slv = g->cxp = g->mfx = 0; /* (the page under the card: not drawn, its layers' inputs off) */
         perf_screen(ui, g, disp);
-        u32 key = hash_str(hash_str(0x50455246u, g->title[0]), g->val[0]);
+        u32 key = hash_str(hash_str(0x50455246u, g->title[0]), g->val[0]) ^ gate_factor();
         if (key != g->key)
             g->key = key, g->drawn_ms = now, ui_anim(disp, (u32)v->slot);
         return;
@@ -2847,7 +2865,9 @@ static void perf_v3(const struct pg *g)
 {
     static const char gn[] = "Tune\0Filter Cutoff\0Overdrive\0Bit Depth\0Rearrange\0Repeat\0Delay\0Reverb\0Loop\0";
     static const u32 gc[10] = {0xff1800, 0xf7911e, 0xffff61, 0xffff61, 0x6aff5d, 0x84fcdd, 0x5d3eff, 0xffb9ff, 0xff60a4, UI_AMBER};
-    const char *v = g->val[0], *q = gn;
+    static const char *const ratios[] = {"3/4", "1/2", "1/4", "1/8"};
+    u32 fct = gate_factor();
+    const char *v = fct ? ratios[(fct - 1) & 3] : g->val[0], *q = gn;
     int kind = 0, n = 0, d = 1, neg = *v == '-';
     for (; *q && !cfw_str_eq(g->title[0], q); q += slen(q) + 1)
         kind++;
@@ -2855,7 +2875,7 @@ static void perf_v3(const struct pg *g)
     const int x0 = 8, x1 = 312, y0 = 30, y1 = 212, px0 = x0 + 14, px1 = x1 - 14, py0 = y0 + 72, py1 = y1 - 12,
               w = px1 - px0, cy = (py0 + py1) / 2, cw = w / 16;
     char lab[24];
-    upper(lab, g->title[0], sizeof lab);
+    upper(lab, fct ? "Temp Gate" : g->title[0], sizeof lab);
     ui_rect(UI_CARD, x0, y0, x1, y1, 6);
     ui_rect(acc, x0, y0, x0 + 3, y1, 0);
     ui_text(px0, y0 + 8, UI_S, UI_SUB, 0, lab);
@@ -2888,6 +2908,9 @@ static void perf_v3(const struct pg *g)
     } else { /* Loop: n / d steps played over and over (the first lit) */
         for (int s = 0; s < 16; s++)
             ui_rect(UI_DIM, px0 + s * cw, py1 - 6, px0 + s * cw + cw - 2, py1, 1);
+        if (fct)
+            for (int s = 0; s < 16 * n / d; s++)
+                ui_rect(acc, px0 + s * cw, py1 - 6, px0 + s * cw + cw - 2, py1, 1);
         if (kind == 8 && n > 0 && d > 0)
             for (int i = 0, a = 0; a < 16 * cw && i < 128; i++) {
                 int b = (i + 1) * n * cw / d;

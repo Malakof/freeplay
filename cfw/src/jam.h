@@ -61,7 +61,10 @@ struct jam {
     struct pulses pulse;
     /* Use this space first for new session controls. Keep the Line and Fill
      * offsets stable for the ARM probes and the enclosing modulation object. */
-    u8 session_room[56];
+    u8 session_room[48];
+    volatile u32 gate_epoch;
+    volatile u8 gate_hold; /* factor in upper nibble and MIDI row 1..8 below, zero when inactive */
+    u8 gate_down, gate_pattern, gate_attack;
     u8 phase_line[8], last_line, key_line, attacked, index_line;
     u32 palette; /* LED session preference, never saved in a project */
     u32 auto_ref; /* 0 disabled, 1..16 reference row, never persisted */
@@ -92,6 +95,8 @@ const u8 *cfw_line_led(u32 row, u32 pos);
 s32 cfw_cycle_param(u32 id, s32 value);
 void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int sequenced);
 int cfw_jam_pad(void *l, u32 pad, u32 action);
+int cfw_gate_page(void);
+int cfw_gate_input(u32 kind, u32 id, u32 val);
 void cfw_jam_stop(void);
 void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat);
 void cfw_jam_audio(u32 now, u32 beat);
@@ -122,6 +127,8 @@ _Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
                __builtin_offsetof(struct jam, pulse.map) == 1508 &&
                __builtin_offsetof(struct jam, pulse.body) == 1572 &&
                __builtin_offsetof(struct jam, session_room) == 4004 &&
+               __builtin_offsetof(struct jam, gate_epoch) == 4052 &&
+               __builtin_offsetof(struct jam, gate_hold) == 4056 &&
                __builtin_offsetof(struct jam, phase_line) == 4060, "Update the Pulses, palette and Line probes");
 /* The grid flag occupies the original padding before the 16-bit masks. */
 _Static_assert(__builtin_offsetof(struct jam, grid_pitch) == 1457 &&

@@ -683,7 +683,8 @@ static int activity(u32 kind, u32 a, u32 b)
     if (*kd & SAVER_ON) { /* the screensaver: this input wakes it (chrome.c) and does nothing else */
         *kd &= ~(SAVER_ON | WAKE_PAD | WAKE_IN);
         if (b == IN_RELEASE && kind != IN_KNOB && kind != IN_ENC)
-            return 0; /* but a release goes on: its press (from before the screensaver) was stock's, nothing stuck */
+            /* A release wakes the saver and follows its original press. */
+            return cfw_ext_ok() && cfw_gate_input(kind, a, b);
         if (kind == IN_PAD && b == IN_PRESS && a < 255)
             *kd |= (a + 1) << 16;
         else if ((kind == IN_KEY || kind == IN_TOUCH) && b == IN_PRESS && a < 31) /* (a knob: grabbed, its turns too) */
@@ -699,7 +700,8 @@ static int activity(u32 kind, u32 a, u32 b)
                                                       * runs: it stops */
         return 1;
 #endif
-    return 0;
+    /* Pair the Perform gate release even after a screen or mode change. */
+    return cfw_ext_ok() && cfw_gate_input(kind, a, b);
 }
 
 #ifdef PATCH_EDIT

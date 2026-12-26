@@ -1,6 +1,7 @@
 /* Keep whole tracks through Perform transitions. Stock's Perform pad
  * groups tracks sharing one MIDI channel. Use the single-track setter. */
 #include "jam.h"
+extern char fw_app_obj[];
 #define CTRL_PERFORM (CTRL_MODE + 0x24)
 extern void fw_in_button(void *l, u32 a, u32 b, u32 c);
 extern void fw_sel_track(void *sel, u32 track, int on);
@@ -229,10 +230,92 @@ int cfw_jam_pad(void *l, u32 pad, u32 action)
     return 1;
 }
 
+/* Only one complete MIDI selection on Perform's empty Preset card. The
+ * selected row bit alone does not establish that all 64 positions are ours. */
+static u32 gate_row(const struct jam *j)
+{
+    u8 *ctrl = (u8 *)fw_app_obj + APP_CTRL, *sel = ctrl + CTRL_SEL;
+    const u8 *pairs = PTR(sel, SEL_PAIRS);
+    if (!j->buf || j->classic || j->request || j->active || j->held || j->loop_down || j->selected_down ||
+        !performing(ctrl) || keyboard(ctrl) || U8(PTR(ctrl, CTRL_STEP_MODE), MODE_LIVE_REC) ||
+        !U8(sel, SEL_SYNTH_BANK) || (cfw_ram.view.shift & 1) || cfw_ram.view.pool_busy ||
+        (cfw_ram.screen.kt_dropped & SAVER_ON) || !cfw_gate_page() ||
+        !cfw_ptr_ok(pairs) || U32(pairs, PAIRS_COUNT) != NUM_STEPS)
+        return 0;
+    u32 t = pairs[0];
+    if (t < 8 || t >= NUM_TRACKS || U32(sel, SEL_TRACKS) != (1u << t))
+        return 0;
+    u32 seen[2] = {0, 0};
+    for (u32 i = 0; i < NUM_STEPS; i++) {
+        u32 k = pairs[2 * i + 1];
+        if (pairs[2 * i] != t || k >= NUM_STEPS)
+            return 0;
+        seen[k >> 5] |= 1u << (k & 31);
+    }
+    return (seen[0] & seen[1]) == ~0u ? t - 7 : 0;
+}
+
+int cfw_gate_input(u32 kind, u32 id, u32 val)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j)
+        return 0;
+    if (kind == IN_KEY && id == BTN_BOT) {
+        if (val != IN_PRESS) {
+            int ours = j->gate_down;
+            if (val == IN_RELEASE) {
+                /* Stock counts Bottom up while Shift is down as a combo.
+                 * Keep that release from turning Shift into a lone tap. */
+                if (ours && (cfw_ram.view.shift & 1))
+                    cfw_ram.view.shift |= 2;
+                j->gate_down = j->gate_hold = 0;
+            }
+            return ours;
+        }
+        j->gate_down = j->gate_hold = 0;
+        u32 epoch = j->gate_epoch, row = gate_row(j);
+        if (!row)
+            return 0;
+        j->gate_down = 1;
+        j->gate_pattern = (u8)U32(fw_app_obj + APP_PATMGR, PM_PLAYING);
+        cfw_edit_lock();
+        if (epoch == j->gate_epoch)
+            j->gate_hold = 0x20 | row;
+        cfw_edit_unlock();
+        return 1;
+    }
+    if (!j->gate_down)
+        return 0;
+    if (kind == IN_ENC) {
+        /* After cancellation only the matching release is ours. A lost
+         * release must never take the encoder away from the next page. */
+        if (!j->gate_hold)
+            return 0;
+        if (!cfw_gate_page()) {
+            j->gate_hold = 0;
+            return 0;
+        }
+        /* Stop can cancel from an interrupt. A later turn cannot rearm. */
+        cfw_edit_lock();
+        u32 req = j->gate_hold;
+        if (req) {
+            s32 f = (s32)(req >> 4) + (s32)val;
+            j->gate_hold = (u8)((f < 1 ? 1 : f > 4 ? 4 : f) << 4 | (req & 15));
+        }
+        cfw_edit_unlock();
+        return req != 0;
+    }
+    if (val == IN_PRESS || kind == IN_KNOB)
+        j->gate_hold = 0;
+    return 0;
+}
+
 void cfw_jam_stop(void)
 {
     struct jam *j = cfw_jam_state();
     if (j) {
+        j->gate_epoch++;
+        j->gate_hold = 0;
         j->request = 0;
         j->drop_latch = j->cancel = j->reset_history = 1;
     }
@@ -248,7 +331,6 @@ static void release(struct jam_voice *v)
 /* Auto Fill is disabled during Live Rec. Only grid attacks advance it. */
 #define AUTO_READY 255
 _Static_assert(BUF_STEP0 == 0x144 || BUF_STEP0 == 0x138, "Check the track header before step zero");
-extern char fw_app_obj[];
 
 static void auto_cancel(struct jam *j)
 {
@@ -475,7 +557,14 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int se
     j->art = t >= 8 ? (u8)cfw_art_of(step) : 0;
     j->first = 1;
     j->source = (u8)(t + 1);
+    /* One snapshot per attack. No changes to running notes, the stored
+     * Length, manual keyboard events or generated Loop notes. */
+    u32 held = j->gate_hold;
+    if (held && j->gate_pattern != U32(fw_app_obj + APP_PATMGR, PM_PLAYING))
+        held = j->gate_hold = 0;
+    j->gate_attack = sequenced && t >= 8 && (held & 15) == t - 7 ? held >> 4 : 0;
     fw_trigger_step(step, ctx, event);
+    j->gate_attack = 0;
     j->line_step = 0;
     j->source = j->art = 0;
     if (j->key_line && j->attacked && advance && t >= 8)
@@ -530,6 +619,10 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         u32 solo = U32(grid, MODE_MUTE + 4);
         j->mute = (u8)((U32(grid, MODE_MUTE) | (solo ? ~solo : 0)) >> 8);
     }
+    u32 req = j->gate_hold;
+    if (req && (buf != j->buf || j->gate_pattern != U32(fw_app_obj + APP_PATMGR, PM_PLAYING) ||
+                gate_row(j) != (req & 15)))
+        j->gate_hold = 0;
     if (j->request && (j->classic || buf != j->buf || !performing(ctrl) || keyboard(ctrl) || !U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) ||
                        ((j->request ^ U32(ctrl + CTRL_SEL, SEL_TRACKS)) & 0xff00)))
         j->request = 0;
@@ -887,9 +980,9 @@ s32 cfw_cycle_param(u32 id, s32 value)
 {
     enum { MIDI_GATE = 1 };
     struct jam *j = cfw_jam_state();
-    if (!j || !j->cycle_track || value <= 0 || j->source < 9 || j->source > 16)
+    if (!j || value <= 0 || j->source < 9 || j->source > 16)
         return value;
-    u32 style = cycle_style(j);
+    u32 style = j->cycle_track ? cycle_style(j) : 0;
     if (id == SP_VOLUME && value <= 127) {
         if (style == 3 || style == 5 || style == 8)
             return value > 24 ? value - 24 : 1;
@@ -897,9 +990,13 @@ s32 cfw_cycle_param(u32 id, s32 value)
             return value < 103 ? value + 24 : 127;
     } else if (id == MIDI_GATE && value <= 3840) {
         if (style == 1 || style == 5 || style == 7)
-            return value > 1 ? value / 2 : 1;
+            value = value > 1 ? value / 2 : 1;
         if (style == 2 || style == 6 || style == 8)
-            return value < 1920 ? value * 2 : 3840;
+            value = value < 1920 ? value * 2 : 3840;
+        if (j->gate_attack) {
+            value = j->gate_attack == 1 ? value * 3 / 4 : value >> (j->gate_attack - 1);
+            return value ? value : 1;
+        }
     }
     return value;
 }
