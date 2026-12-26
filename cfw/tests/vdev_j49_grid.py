@@ -28,12 +28,15 @@ def run(ppf, work):
     s.turn(1, after_ms=130)
     tap(BTN_CLICK)
     print('Menu', d.texts()[-10:])
+    s.run_ms(1800)  # Let the Perform hint clear the selected row.
+    assert d.menu_is_open()
     s.shot(str(work / 'j49-grid.png'))
     tap(BTN_BACK)
     tap(BTN_BACK)
+    ch = ('usb', 15)
+    assert all(ev[0] != ch for ev in m.events)
     tap(9)
     print('Armed', d.texts()[-10:], m.events)
-    ch = ('usb', 15)
     assert (ch, 6, 118) in m.events
     v.inputs.pad(7, 15, 0)
     s.run_ms(125)

@@ -402,7 +402,7 @@ On the Chance page, hold Shift and press PAIR, then pick pair 1, 2 or 3 (pair 1 
 
 ## New Fill and Randomize types
 
-**Write notes with Fill.** Press Fill on the grid and turn TYPE past Random+ for four melodic types. Press Fill again to fill the steps you've selected, or every step of the selected tracks. **Shift + Fill deletes steps.**
+**Write notes with Fill.** Press Fill on the grid and turn TYPE past Random+ for four melodic types. Press Fill again to fill the steps you've selected, or every step of the selected tracks. **Shift + Fill deletes steps.** Shift + Back undoes that deletion. Select the track again if the selection is empty after Undo.
 
 For a [temporary Fill](docs/jam-j63.en.md#try-a-temporary-fill), release all pads on the grid, hold Shift and touch Chance without turning it. Release Chance to end the variation. [Auto Fill](docs/jam-b01.en.md) can trigger a variation on a scheduled pass.
 

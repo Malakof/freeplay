@@ -102,10 +102,12 @@ def main():
     proj = vp.r32(APP + PATMGR)
     vp.mu.mem_write(proj + 0x1f8, b'\x01')                       # Scale Filter on
 
+    before = trigs()
     s.tap(BTN_FILL, hold_ms=60, after_ms=600)       # the Fill screen
     turn(20)                                         # stock's types up to Random+ (it stops there)
     turn(1)                                          # Scale Run
     s.shot(os.path.join(out, 'fill_type.png'))
+    check('Opening Fill and selecting a type leaves the row alone', trigs() == before)
     apply('run')
     r = trigs()
     want = [60 + MAJOR[i % 8 % 7] + (12 if i % 8 == 7 else 0) for i in range(16)]
@@ -114,6 +116,7 @@ def main():
 
     s.tap(BTN_FILL, hold_ms=60, after_ms=600)       # (the screen again, if the press closed it)
     turn(1)                                          # Harmonize
+    s.shot(os.path.join(out, 'fill_harmonize.png'))
     apply('harm')
     r = trigs(8)
     check('Harmonize Triads: I ii iii IV V vi vii° I = Major Minor Minor Major Major Minor Dim Major',
@@ -122,6 +125,7 @@ def main():
 
     s.tap(BTN_FILL, hold_ms=60, after_ms=600)
     turn(1)                                          # Bassline
+    s.shot(os.path.join(out, 'fill_bassline.png'))
     apply('bass')
     r = trigs()
     check('Bassline 1: C an octave down on steps 1 5 9 13, the rest off',
@@ -155,8 +159,23 @@ def main():
     # (hardware 2026-12-04) trigs tapped in (stock clears the selection) on track 10, the default (Chromatic) scale:
     # Harmonize works on the knob pages' track, and a scale with no triad takes the root's Major (C: Major)
     s.tap(7, after_ms=300)                           # Back: the Fill screen closed
-    s.pad(0, 19, hold_ms=40, after_ms=300)           # track 9 off, track 10 alone: the knob pages' track
+    written = trigs()
+    vp.inputs.button(BTN_SHIFT, 0)
+    s.run_ms(65)
+    s.tap(BTN_FILL, hold_ms=60, after_ms=350)
+    cleared = trigs()
+    check('Shift + Fill clears the selected track',
+          all(x and x[0] for x in written) and all(x and not x[0] for x in cleared), str(cleared))
+    s.tap(7, hold_ms=60, after_ms=400)               # Shift + Back undoes the deletion
+    vp.inputs.button(BTN_SHIFT, 1)
+    s.run_ms(160)
+    check('Undo restores the written notes', trigs() == written)
+    # The delete and Undo sequence leaves no track selected.
+    rows = vp.r32(d.sel + 12)
+    print('Selection after Undo', hex(rows))
+    check('No track selected after Delete and Undo', rows == 0, hex(rows))
     s.pad(1, 19, hold_ms=40, after_ms=300)
+    check('Only track 10 selected before tapping its notes', vp.r32(d.sel + 12) == 1 << 9)
     for k in (0, 2, 4):
         s.pad(1, k, hold_ms=40, after_ms=300)
     pt = vp.call_fn(sym['cfw_pages_track'] | 1) if 'cfw_pages_track' in sym else -1
