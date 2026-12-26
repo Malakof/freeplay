@@ -1,8 +1,8 @@
 # J64 · Does keeping familiar note changes help?
 
-[Try Vary](jam-b02.en.md) · [Compare two Vary draws](jam-j79.en.md)
+[Try Vary Links in C08](jam-j64-links.en.md) · [Try Vary](jam-b02.en.md) · [Compare two Vary draws](jam-j79.en.md)
 
-**Vary** chooses a pitch independently for each affected hit. A pitch used twice in the source gets two chances to be picked. J64 asks a different question. Should the next pitch always follow a change already in the phrase? This is a listening study. There is no new Randomize type.
+**Vary** chooses a pitch independently for each affected hit. A pitch used twice in the source gets two chances to be picked. J64 asks a different question. Should the next pitch always follow a change already in the phrase? The comparison below describes the initial study. C08 adds a session option in the Jam menu. It works with the existing Vary type.
 
 ## A four-note test
 

@@ -4,7 +4,7 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[C07 · Development build](docs/jam-j39.en.md)** adds priority for selected MIDI rows during Loop capture. [Mirror](docs/jam-j80.en.md) now skips incomplete pitch pairs. You can also try [Vary Run](docs/jam-j60.en.md), [Pulse Avoid](docs/jam-j61.en.md) and [temporary MIDI gates](docs/jam-j28.en.md) in the emulator. Hardware checks are pending.
+**[C08 · Development build](docs/jam-j64-links.en.md)** adds [Vary Links](docs/jam-j64-links.en.md) to the Jam menu. Try it with [Vary Run](docs/jam-j60.en.md) or [compare A and B](docs/jam-j79.en.md). The emulator also includes [Loop priority](docs/jam-j39.en.md) and [Mirror](docs/jam-j80.en.md). Hardware checks are pending.
 
 [Let one track change every four loops](docs/jam-j60.en.md) or [compare two draws by hand](docs/jam-j79.en.md).
 

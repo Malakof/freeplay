@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C07 on main](https://github.com/Malakof/freeplay/commit/d0894cc01b213500aa779f2a7f3c1403f6e8e99f) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C08 on main](https://github.com/Malakof/freeplay/commit/bf9f87d39ad1b392b4af7843c37f46864cff684d) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -12,14 +12,14 @@
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
 | Tested on all three emulated profiles | 1 | [J72 · Line](jam-j17.en.md) | Listen through all 35 attacks on hardware. |
-| Prototypes on main | 20 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [temporary MIDI gate](jam-j28.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md) and [Loop priority](jam-j39.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
-| Under study | 35 | J59 · Phrase presets, 8 P2, 15 P3 and 11 P4 items | Verify J59 on a board. See every remaining feature [below](#priorities-by-lot). |
+| Prototypes on main | 21 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [temporary MIDI gate](jam-j28.en.md), [Pulse Avoid](jam-j61.en.md), [Vary Run](jam-j60.en.md), [Loop priority](jam-j39.en.md) and [Vary Links](jam-j64-links.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
+| Under study | 34 | J59 · Phrase presets, 8 P2, 14 P3 and 11 P4 items | Verify J59 on a board. See every remaining feature [below](#priorities-by-lot). |
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C07](jam-j39.en.md) gives selected rows priority when the 32-note Loop history fills. Select before the busy passage. Check the first pad for **Loop short** or **Loop empty**.
+**Latest change.** [C08](jam-j64-links.en.md) rearranges pitches without adding new pairs of successive notes. Enable **Vary Links** with the amount at 0%. Open and New turn it off. Save As keeps it for this session.
 
-**Compatibility.** C07 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02, C03, C04 and C05 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C08 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through C06 each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -29,7 +29,7 @@ The 37 items that were under study at the start of this round are grouped below.
 
 | Area | Items | Features |
 |---|---:|---|
-| Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64.en.md), [J80](jam-j80.en.md), [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), [J56](jam-j56.en.md), [J70](jam-j70.en.md), [J67](jam-j67.en.md), [J66](jam-j66.en.md), [J77](jam-j77.en.md) |
+| Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64-links.en.md), [J80](jam-j80.en.md), [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), [J56](jam-j56.en.md), [J70](jam-j70.en.md), [J67](jam-j67.en.md), [J66](jam-j66.en.md), [J77](jam-j77.en.md) |
 | MIDI and routing | 12 | [J39](jam-j39.en.md), [J40](jam-j40.en.md), [J41](jam-j41.en.md), [J29](jam-j29.en.md), [J51](jam-j51.en.md), [J69](jam-j69.en.md), [J76](jam-j76.en.md), J38, [J49](jam-j49.en.md), [J53](jam-j53.en.md), [J73](jam-j73.en.md), [J48](jam-j48.en.md) |
 | Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), J55, [J68](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J45](jam-j45.en.md), [J47](jam-j45.en.md#j47--notch-experiment), [J54](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J30](jam-j78.en.md#j30--a-single-destination), [J46](jam-j36.en.md#j46--one-resident-grain), [J50](jam-j78.en.md#j50--existing-percussion-voices), [J78](jam-j78.en.md) |
 
@@ -44,9 +44,9 @@ The 37 items that were under study at the start of this round are grouped below.
 | P0 · Reliability | 14 | 0 | 9 | 4 implemented, 1 needs board measurements |
 | P1 · Live play | 9 | 1 | 7 | 1 tested on all three emulated profiles |
 | P2 · Extensions | 12 | 8 | 4 | |
-| P3 · Specific uses | 15 | 15 | 0 | |
+| P3 · Specific uses | 15 | 14 | 1 | |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **35** | **20** | **7** |
+| **Total** | **62** | **34** | **21** | **7** |
 
 **Reading progress.** Under study includes designs with decisions already made but no complete working feature yet. A prototype still needs the checks in its acceptance column, even after integration. The [62-item table](#priorities-by-lot) gives the status, dependency and acceptance test for each item. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -79,7 +79,7 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 
 | Measured structure | Available | Requests to resolve before development |
 |---|---|---|
-| `jam` · C07 4,116 of 4,120 | **12 reserved inside, 4 left outside** | Loop priority uses 20 bytes from the reserve. J57 adds 40 bytes. [Track offsets](jam-campagne.en.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
+| `jam` · C08 4,116 of 4,120 | **8 reserved inside, 4 left outside** | Vary Links uses four bytes. Loop priority uses 20 bytes from the reserve. J57 adds 40 bytes. [Track offsets](jam-campagne.en.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
 | Same `jam`, other requests | **The same 32-byte reserve** | J28a uses 8 and J61a uses 16 of the original 56 bytes. J39 1, J41 at least 2, J66 2, J62 zero in C03, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 includes its 8-byte mask and source tracking. Assign each field once and check structure padding after each change. |
 | `thin_state` · 2,096 inside modulation | No extra room proven | B02 r1 gives J58a exclusive use of both plans. J79a uses eight bytes for a seed and comparison state in C02. C06 shares the two plans between Run and A/B, which cannot run together. Save ownership uses one padding byte in the page state. |
 | `cfw_mod` · 9,892 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
@@ -199,7 +199,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J61](slices/j61.en.md) | P2 | Prototype | 2 | M2 | Make space for bass | `jam` | — | Pick the source in Jam and the target with Select. Reject self-links, stale sources and incompatible clocks. | Same with reversed order, preserve protections |
 | [J62](slices/j62.en.md) | P2 | Prototype | 2 | M2 | Build drum density gradually | `jam` | J22 | Choose Stack before play, then Shift + Track Length. Verify nested hits and protected rests in both directions. | Nested positions, rotation, protections |
 | J63 | P4 | Under study | 1 | L3 | Explore grooves by movement | `jam` | J62 | [Four corners and centre](jam-j63.en.md) tested on a computer. Check the musical result and the controls. | Corners, centre, independent densities |
-| J64 | P3 | Under study | 1 | M2 | Recall familiar transitions | `rnd` | J58a | [Compare 1,024 draws](jam-j64.en.md). Check familiar transitions with Previous and Run. | Maximum fidelity invents no edge |
+| J64 | P3 | Prototype | 1 | M2 | Recall familiar transitions | `rnd` | J58a | [Vary Links](jam-j64-links.en.md) preserves successive pitch pairs. Compare the [listening examples](jam-j64.en.md) in both banks. | Maximum fidelity invents no edge |
 | [J65](slices/j65.en.md) | P1 | Prototype | 2 | S2 | Change snares and keep the kick | `slicer` | J25,J31 | In PLACE, hold BG and press a pad to hear and pin the original slice. Check every occurrence across 50 rerolls and one Undo. | Multiplicities, no valid swap, Undo |
 | [J66](slices/j66.en.md) | P2 | Under study | 2 | M3 | Make one line answer another | `jam` | MIDI | [Tested 224 simultaneous attacks](jam-j66.en.md) on all three profiles. Check that the response follows the pitch actually sent. | Unison and contrary motion, 15 against 16 |
 | [J67](slices/j67.en.md) | P2 | Under study | 3 | M2 | Build intensity by bringing tracks in | `jam` | J43a | Use Mute 17 and Solo 18 first. [Six scripted mutes across both banks](jam-j67.en.md) passed. Check timing with a player and listen for CC changes before adding Energy. Preserve manual mutes. | Keep mutes across banks |

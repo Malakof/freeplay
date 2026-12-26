@@ -60,7 +60,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J61 | P2 | Rhythmic links in Pulses | Prototype | [Design](slices/j61.en.md) · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits. |
 | J62 | P2 | Stack and Fill Stack | Prototype | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
 | J63 | P4 | XY rhythm map | Under study | [Compare the four corners and centre](jam-j63.en.md) and check the independent densities of kick, snare and hi-hat. With zero chaos, the reverse path returns to the pattern |
-| J64 | P3 | Markov · note transitions | Under study | [The computer experiment](jam-j64.en.md) preserves observed transitions. Compare by ear and verify the four-step case on the panel. |
+| J64 | P3 | Markov · note transitions | Prototype | [Vary Links](jam-j64-links.en.md) works with Previous and Run. Compare the results with ordinary Vary on hardware. |
 | J65 | P1 | Shuffle per slice role | Prototype | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
 | J66 | P2 | Melodic response between tracks | Under study | [Two independent tracks](jam-j66.en.md) kept their order at 224 simultaneous attacks. No pitch response is active yet. |
 | J67 | P2 | Energy · gradual entry of tracks | Under study | [J67 design note](slices/j67.en.md) · Postponed. First use Mute and Solo to bring tracks in and take them out. |
@@ -627,6 +627,12 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 Development images are for emulation. The public test release is still J19. Factory runs, board measurements and listening are separate from synthetic project tests. A new Jam project can depend on Jam features.
 
+### C06 follow-up
+
+All 63 factory openings passed on the [Vary Run build](jam-j60.en.md), with 27 on Play+, 18 on Play RT and 18 on K66. The tests used isolated virtual cards and verified that the clean boot files remained unchanged. They do not measure physical card performance or sound.
+
+All 54 checks in the extended panel list passed after three corrected reruns. The original test expected 0% even after a clockwise click had moved the preview to 1%. It now checks 1%, returns to zero and verifies that Save preserves Redo. This count overlaps the earlier 36 targeted checks.
+
 ### C07
 
 [Source](https://github.com/Malakof/freeplay/commit/d0894cc01b213500aa779f2a7f3c1403f6e8e99f) · [Guide](jam-j39.en.md) · [Private Play+ kit](jam-c07-install.en.md)
@@ -637,3 +643,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `98b1ef88163e8b9742ff4500866a7e5f1c1f547eff0d1d1eafd88ad016c8b746`
 - Universal Play SHA-256 `059e81bee547800daa02b61955013e061215290e50e3ce1d23035e164b9ddf62`
+
+### C08
+
+[Source](https://github.com/Malakof/freeplay/commit/bf9f87d39ad1b392b4af7843c37f46864cff684d) · [Guide](jam-j64-links.en.md) · [Private Play+ kit](jam-c08-install.en.md)
+
+The nine targeted panel runs passed across the three profiles. Six used Links in both banks and three checked Save during ordinary Vary Run. The option starts off, uses four bytes of session memory and does not change the 2,376-byte settings file. Each MIDI panel test compared the output with the preview. Check listening and dense timing on the instrument.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 80 / 484 / 6,488.
+
+- Play+ SHA-256 `3007acf691e403455e08b44063525747df5c2b26e25989f6f8cd3767a5f57204`
+- Universal Play SHA-256 `d962e7d472b3bada5cbf2802a98924a0bf2329583c8dc5fac7a6909ceacc3d7d`
