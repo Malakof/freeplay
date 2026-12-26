@@ -625,11 +625,11 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 ## Combined build checks
 
-The [C22 build](#c22) is being tested in emulation. The previous [source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1) is still available.
+Development images are for emulation. The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
 
 ### C22
 
-[Source](https://github.com/Malakof/freeplay/commit/a30180a61fea797b0167316d789a0fb1748b1dcc) · [Build](DEVELOPING.md#c22-source-preview) · [Play+ kit instructions](jam-c22-install.en.md) · [Emulator results](jam-roadmap.en.md#emulator-results) · [Screenshots](screenshots.md)
+[Firmware source](https://github.com/Malakof/freeplay/commit/a30180a61fea797b0167316d789a0fb1748b1dcc) · [Build](DEVELOPING.md#c22-source-preview) · [Private Play+ emulator kit](jam-c22-install.en.md) · [Emulator results](jam-roadmap.en.md#emulator-results) · [Screenshots](screenshots.md)
 
 Nine features completed their emulator checks. [Fixed Sample](jam-j26.en.md) and [project recovery](jam-j44.en.md) cover older sets. [Beat](jam-j35b.en.md) discards stale cuts. [Echo and ARP](jam-j42.en.md) handle releases after Stop. [Auto Fill](jam-b01.en.md) restarts the count on Play. [Vary](jam-c0r.en.md) and [Previous](jam-j79.en.md) keep session history available. [Pulse Avoid](jam-j61.en.md) and [Stack](jam-j62.en.md) publish the rhythm and the Fill policy together.
 
@@ -641,9 +641,17 @@ Nine features completed their emulator checks. [Fixed Sample](jam-j26.en.md) and
 
 **MIDI load.** The accelerated stress test ran 1,938 cycles and 1,240,320 audio blocks on each profile, just over one simulated hour. The Jack output delivered 15,502 note pairs and USB delivered 15,501 on each profile. The original K66 UART driver delivered all 831 bytes of the separate burst test in order.
 
+**Playback.** Each [sequencer run](../cfw/tests/vdev_midi_live.py) covered eight tracks and three starts over 72 seconds. Each attack had a matching release, with 4,608 pairs on Play+, 4,632 on RT and 4,608 on K66. In a separate [panel stress test](../cfw/tests/vdev_stress.py), each profile completed 300 actions with seed 1802 without a fault, hang or reboot.
+
+**Focused tests.** All 51 Beat, Pulse and Auto Fill runs passed, including a 15-step track playing against 16 steps. The 18 additional Vary and Previous runs covered MIDI history, reopening, touch after Back, context switches, a forced selection change and session recall. These checks overlap with the general suite.
+
+**Vary limits.** On each profile a forced selection change at the start of the write left the grid unchanged and displayed **Source changed**. The original firmware had already opened an Undo entry, which can still cost a Redo. In a separate test, releasing Randomize in Fill and pressing Shift + Save back at Home recalled the original session. See the [limits of these checks](jam-c0r.en.md#boundaries).
+
+**Regression suite.** The 49 scenarios produced 141 passing runs across the three profiles. The first run of the suite passed 138 of 141. On every profile the [Loop test](../cfw/tests/vdev_random_loop.py) selected Loop Velocity when checking Loop Gate because Invert had shifted the menu positions. The test now checks the displayed type before measuring each contour and also follows the new Sample menu positions. The original test failed the same way on C18. We replayed the corrected test on all three C22 profiles and on the same three C18 profiles. All six replays passed without changing either release’s firmware.
+
 **Reproduction.** A second build from a clean Git archive matched both images byte for byte. All ten tool tests, including the comparison with LLD, both watchdog tests and the three font checks passed.
 
-**Scope.** The three virtual profiles used separate boot states and virtual cards. No physical device or listening test was involved. Keep a backup of both project and workspace. Format versions cannot date edits. Read the [recovery warnings](jam-j44.en.md#what-happens-at-restart) before testing a downgrade.
+**Scope.** The three virtual profiles used separate boot states and virtual cards. No physical device or listening test was involved. The warm restart test called the reset routine directly with C18 state. It did not exercise a complete boot sequence. We did not remeasure MIDI interrupt masking on the final build or test a failed Beat insertion after a deletion. Keep a backup of both project and workspace. Format versions cannot date edits. Read the [recovery warnings](jam-j44.en.md#what-happens-at-restart) before testing a downgrade.
 
 **Build.** The two release images passed 7, 7 and 9 emulated checks on Play+, Play RT and K66 respectively. All modified bytes fell inside declared regions. With the new controls off, all 7,800 C05 reference outputs per profile matched. The comparison with J19 covered 1,792 LFO combinations and 1,536 USB audio blocks per profile.
 

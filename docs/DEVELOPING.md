@@ -36,7 +36,7 @@ stock_firmware/PolyendPlay_v1.6.0.ppf
 
 ## C22 source preview
 
-Use a fresh checkout of [the C22 source](https://github.com/Malakof/freeplay/tree/a30180a61fea797b0167316d789a0fb1748b1dcc). Follow [Setting up](#setting-up) with your own official files. Keep both inputs and outputs private. Use only the emulator. These commands start in the repository root.
+Use the `jam-c22-preview.1` source archive or check out that tag in a fresh directory. Follow [Setting up](#setting-up) with your own official files. Keep both inputs and outputs private. Use only the emulator. These commands start in the repository root.
 
 ```sh
 . .venv/bin/activate

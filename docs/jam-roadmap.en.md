@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C22 on main](https://github.com/Malakof/freeplay/commit/a30180a61fea797b0167316d789a0fb1748b1dcc) · 1.0 beta in development.** The combined C22 build is being tested in emulation. [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test beta. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C22 firmware source](https://github.com/Malakof/freeplay/commit/a30180a61fea797b0167316d789a0fb1748b1dcc) · 1.0 beta in development.** [C22](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) is a source preview for emulation. [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test beta. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -17,7 +17,7 @@
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** C22 completes the emulator checks for nine features. See [project recovery](jam-j44.en.md#what-happens-at-restart) before switching from an older build.
+**Latest change.** [C22](jam-campagne.en.md#c22) completes the emulator checks for nine features. See [project recovery](jam-j44.en.md#what-happens-at-restart) before switching from an older build.
 
 **Compatibility.** C22 opened 27 factory projects on Play+ and the 18 shared projects on each original Play profile. Missing Jam settings use neutral defaults. A new Jam project may depend on features absent from the original firmware. Use copies for all tests.
 

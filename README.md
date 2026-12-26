@@ -2,13 +2,13 @@
 
 [Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Beta progress](docs/jam-roadmap.en.md#beta-progress) · [All 62 roadmap items](docs/jam-roadmap.en.md#priorities-by-lot) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md) · [Live controls and test sessions](docs/jam-ergonomie-live.en.md) · [Send a test report](docs/TESTING.md#send-a-test-report)
 
-Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
+Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, including automatic Beat slicing for Play+ and short mono samples on Play.
 
-**[C18 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c18-preview.1)** · [Build for the emulator](docs/DEVELOPING.md#c18-source-preview) · [Screenshots at release](https://github.com/Malakof/freeplay/blob/jam-c18-preview.1/docs/screenshots.md)
+**[C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1)** · [Build for the emulator](docs/DEVELOPING.md#c22-source-preview) · [Screenshots at release](https://github.com/Malakof/freeplay/blob/jam-c22-preview.1/docs/screenshots.md)
 
 Use the emulator only. The 1.0 beta is still in development. Do not install this preview on a device.
 
-**[C18 · Development build](docs/jam-j48.en.md#following-a-quiet-return)** shows quiet USB levels and their return to silence. Hardware checks are pending.
+**[C22 · What changed](docs/jam-campagne.en.md#c22)** · Stop and restart [Auto Fill](docs/jam-b01.en.md#quick-restarts), cancel a [Vary preview](docs/jam-c0r.en.md) or test [Beat on Play](docs/jam-j35b.en.md). Before switching versions, read about [project recovery](docs/jam-j44.en.md#what-happens-at-restart).
 
 [Let one track change every four loops](docs/jam-j60.en.md) or [compare two draws by hand](docs/jam-j79.en.md).
 
@@ -83,10 +83,10 @@ To develop the pattern, try [neighbour conditions](docs/jam-j16.en.md) or [Groov
 | B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) |
 | A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) |
 | J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) |
-| J42a | [Step ARP overlap and Slicer messages](docs/jam-j42.en.md) |
+| J42 | [Echo after Stop, Step ARP overlap and Slicer messages](docs/jam-j42.en.md) |
 | J33 | [Compare Beat layouts on Play+](docs/jam-j33.en.md) |
 | J34 | [Check which loops fit at 170 BPM](docs/jam-j34.en.md) |
-| J35 | [Compare the Beat detector on Play RT and K66](docs/jam-j35.en.md) |
+| J35 | [Beat on Play RT and K66](docs/jam-j35b.en.md) · [Detector comparison](docs/jam-j35.en.md) |
 | J40 | [Check how many attacks fit in Loop](docs/jam-j40.en.md) |
 | J59 and J74 | [Compare two Phrase tracks with different attack counts](docs/jam-j59.en.md) |
 | J63 and J75 | [Move five hits while protecting key steps](docs/jam-j63.en.md) |
