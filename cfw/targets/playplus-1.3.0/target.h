@@ -39,6 +39,7 @@
 
 /* ---- layouts particular to this firmware --------------------------------------------------------------------- */
 #define APP_MENU_CTX 0x4460 /* the menu controller (layout.h MENU_CTX_*) inside the app */
+#define PM_VARIATIONS 0x188 /* variation manager within APP_PATMGR */
 #define APP_PATMGR 0x4430   /* pattern manager inside the app (ctor FUN_600db0d4) */
 #define UI_TOAST 0x148      /* UI manager: toast widget for fw_toast_show */
 #define UI_CUR_SCREEN 0x300 /* UI manager: currently shown screen */

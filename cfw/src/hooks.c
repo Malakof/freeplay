@@ -741,6 +741,8 @@ void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
     void *empty = ok && (b == IN_PRESS || b == IN_RELEASE) ? cfw_fixed_before(app, a) : 0;
     u32 serial = cfw_ram.clip_serial;
     fw_in_pad(l, a, b, c);
+    if (ok)
+        cfw_variation_after(a, b);
     if (empty && serial == cfw_ram.clip_serial)
         cfw_fixed_after(app, a, empty);
 }

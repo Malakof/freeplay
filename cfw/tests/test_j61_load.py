@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""J61 and J64 project Open, New and Save As through the linked ARM mod tick.
+"""J56, J61 and J64 project Open, New and Save As through the linked ARM mod tick.
 The single initialization precedes arming. No direct clear between projects.
 All project storage lives in the inherited in-memory fixture.
 """
@@ -22,7 +22,7 @@ def probe(root, profile):
     e.mu.hook_add(UC_HOOK_CODE, lambda cpu, pc, count, _: seen.append(pc), begin=addr, end=addr)
 
     def state():
-        return e.r32(j + AVOID), e.r32(j + TOOLS), e.r8(j + PULSE), e.r32(j + 4020)
+        return e.r32(j + AVOID), e.r32(j + TOOLS), e.r8(j + PULSE), e.r32(j + 4020), e.r32(j + 4024), e.r16s(j + 4028)
 
     def project(name, operation=0, folder=b'/Projects'):
         nonlocal now
@@ -40,23 +40,25 @@ def probe(root, profile):
         e.w32(j + TOOLS, 5)
         e.w8(j + PULSE, 1)
         e.w32(j + 4020, 1)
-        assert state() == (16, 5, 1, 1)
+        e.w32(j + 4024, 0x112)
+        e.write(j + 4028, bytes((32, 0)))
+        assert state() == (16, 5, 1, 1, 0x112, 32)
 
     data = default[:4] + bytes([37]) + default[5:]
     d.files['/Projects/cfwMod.With'] = data
     arm()
     assert project('With') == data
-    assert state() == (0, 0, 0, 0) and seen == [addr]
+    assert state() == (0, 0, 0, 0, 0, 0) and seen == [addr]
     arm()
     assert project('Carry', 1) == data
-    assert state() == (16, 5, 1, 1) and seen == [addr]
+    assert state() == (16, 5, 1, 1, 0x112, 32) and seen == [addr]
     assert d.files['/Projects/cfwMod.Carry'] == data
     assert project('Absent') == default
-    assert state() == (0, 0, 0, 0) and seen == [addr] * 2
+    assert state() == (0, 0, 0, 0, 0, 0) and seen == [addr] * 2
     arm()
     assert project('New', 2, b'/') == default
-    assert state() == (0, 0, 0, 0) and seen == [addr] * 3
-    print('PASS', profile, hex(addr), 'Open present, Save As, Open absent, New. 3 resets, 1 carry. Exact 2376-byte Save As.')
+    assert state() == (0, 0, 0, 0, 0, 0) and seen == [addr] * 3
+    print('PASS', profile, hex(addr), 'Open present, Save As, Open absent, New. 3 resets including variation tap and held keys, 1 carry. Exact 2376-byte Save As.')
 
 
 if __name__ == '__main__':

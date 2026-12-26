@@ -63,8 +63,8 @@ def run(root, profile):
     e.w8(b.sym('cfw_ram') + SHIFT, 1)
     e.stub(d.sym['cfw_toast'], lambda cpu, text, *_: log.append(cpu.cstr(text)))
     e.stub(d.sym['cfw_colors_refresh_pads'], lambda *_: 0)
-    links, tail = data(j + 4020, 4), data(j + 4032, 20)
-    e.write(j + 4024, bytes(range(8)))
+    links, tail = data(j + 4020, 10), data(j + 4032, 20)
+    e.write(j + 4030, bytes(range(2)))
     save = data(d.save, SIZE)
 
     def set_hit(row, index, state):
@@ -254,8 +254,8 @@ def run(root, profile):
         assert d.call('cfw_pulse_source', step(0, 0)) == step(0, 0)
         turn(14, -1)
 
-    assert data(j + 4020, 4) == links and data(j + 4032, 20) == tail
-    assert data(j + 4024, 8) == bytes(range(8))
+    assert data(j + 4020, 10) == links and data(j + 4032, 20) == tail
+    assert data(j + 4030, 2) == bytes(range(2))
     assert data(d.save, SIZE) == save
 
     # Links, spare bytes and adjacent state must stay intact. Establish
@@ -300,8 +300,8 @@ def run(root, profile):
     assert not byte(gate + 4) and byte(gate + 5)
     assert d.call('cfw_gate_input', b.IN_KEY, b.BTN_BOT, b.IN_RELEASE)
     assert not byte(gate + 5)
-    assert data(j + 4020, 4) == links and data(j + 4032, 20) == tail
-    assert data(j + 4024, 8) == bytes(range(8)) and (body(9), body(8)) == bodies
+    assert data(j + 4020, 10) == links and data(j + 4032, 20) == tail
+    assert data(j + 4030, 2) == bytes(range(2)) and (body(9), body(8)) == bodies
     print(profile, 'PASS Gate and Avoid isolation, Stop, project reset and paired release')
     print('PASS', profile, cases, 'maps, both banks, six modes, protected rests and hits, copy refusal')
 

@@ -259,11 +259,89 @@ static u32 gate_row(const struct jam *j)
     return (seen[0] & seen[1]) == ~0u ? t - 7 : 0;
 }
 
+/* A release on the playing variation normally leaves another choice
+ * queued. Withdraw only an observed, incomplete end-of-loop request.
+ * Neither slot is discarded. Stock reloads the spare on the next choice.
+ * The manager still has a bit set after a swap, while the previous slot
+ * awaits writeback. Never touch that bit without the matching action. */
+#define VAR_QUEUE 0x68   /* variation manager, one index per track */
+#define VAR_PENDING 0xa8 /* variation manager, track bits */
+#define VAR_GRID_KEYS 0x18 /* the grid shows the piano keyboard */
+
+static void variation_tap(struct jam *j, u32 pad, u32 action)
+{
+    u8 *ctrl = (u8 *)fw_app_obj + APP_CTRL, *grid = PTR(ctrl, CTRL_MODE);
+    if (!cfw_is_step_grid(grid) || !U32(grid, MODE_VARIATION_ROWS) || U8(grid, VAR_GRID_KEYS) ||
+        U8(grid, MODE_LIVE_REC) || cfw_ram.view.shift || U8(fw_app_obj + APP_LISTENER, LISTENER_SHIFT))
+        return;
+    u32 row = pad / LED_COLS, col = pad % LED_COLS;
+    u32 t = row + (U8(grid, MODE_BANK) ? 8u : 0u), bit = 1u << t;
+    if (!(U32(grid, MODE_VARIATION_ROWS) & bit))
+        return;
+    /* Stock's press must own exactly this pad. Its release clears it. */
+    for (u32 k = 0; k < 4; k++)
+        if (U32(grid, MODE_PRESSED + 4 * k) !=
+            (action == IN_PRESS && k == row / 2 ? 1u << (col + 16 * (row & 1)) : 0u))
+            return;
+    void *ui = PTR(fw_app_obj + APP_LISTENER, LISTENER_UI), *seq = PTR(fw_app_obj, APP_SEQ_PTR);
+    if (!cfw_ptr_ok(ui) || !cfw_param_screen(ui) || cfw_fill_screen(ui) || !cfw_ptr_ok(seq) ||
+        !VFN(seq, SEQ_VT_PLAYING, int)(seq) || !cfw_ptr_ok(j->buf) ||
+        PTR(ctrl + CTRL_SEL, SEL_PVIEW) != j->buf || VFN(seq, SEQ_VT_PLAY_BUF, void *)(seq) != j->buf)
+        return;
+    u8 *pm = (u8 *)fw_app_obj + APP_PATMGR, *vm = pm + PM_VARIATIONS;
+    if (PTR(vm, 4) != pm || PTR(vm, 12) != seq)
+        return;
+    u8 *req = (u8 *)j->buf + BUF_STEP0 + t * BUF_TRACK_STRIDE - 16;
+    /* No driver or firmware calls under PRIMASK. Recheck both owners at
+     * the decision point, including a swap or Stop inside stock input. */
+    u32 mask;
+    __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
+    u32 other = U32(req, 8), flags = U32(vm, VAR_PENDING), pattern = U32(pm, PM_PLAYING);
+    if ((flags & bit) && U8(req, 0) == 3 && U32(req, 12) == col && other < 16 && other != col &&
+        U32(vm, VAR_QUEUE + 4 * t) == other && pattern < 128 && U32(pm, PM_QUEUED) == ~0u) {
+        /* Track, active and spare occupy four bits each, pattern seven.
+         * The two slots differ, so neither sentinel can be a valid tap. */
+        u32 id = t | col << 4 | other << 8 | pattern << 12, now = fw_millis;
+        u32 saved = j->variation_tap;
+        if (action == IN_PRESS)
+            j->variation_tap = id | now << 19;
+        else if ((saved & 0x7ffff) == id && ((now - (saved >> 19)) & 8191) < 280) {
+            U8(req, 0) = 0;
+            U32(vm, VAR_PENDING) = flags & ~bit;
+        }
+    }
+    __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
+}
+
+void cfw_variation_after(u32 pad, u32 action)
+{
+    struct jam *j = cfw_jam_state();
+    if (!j || j->variation_keys)
+        return;
+    if (pad < LED_COLS * PAD_ROWS && pad % LED_COLS < PAD_COLS &&
+        (action == IN_PRESS || (action == IN_RELEASE && j->variation_tap)))
+        variation_tap(j, pad, action);
+    /* Even a release that lost its grid or buffer retires this tap. */
+    if (action != IN_PRESS)
+        j->variation_tap = 0;
+}
+
 int cfw_gate_input(u32 kind, u32 id, u32 val)
 {
     struct jam *j = cfw_jam_state();
     if (!j)
         return 0;
+    /* A tap is only eligible while no panel key is down. Keep the
+     * independent key mask through transport changes. */
+    if (kind == IN_KEY && id <= BTN_VIEW) {
+        u32 bit = 1u << id;
+        if (val == IN_RELEASE)
+            j->variation_keys &= (u16)~bit;
+        else
+            j->variation_keys |= (u16)bit;
+    }
+    if (!(kind == IN_PAD && val == IN_RELEASE))
+        j->variation_tap = 0;
     if (kind == IN_KEY && id == BTN_BOT) {
         if (val != IN_PRESS) {
             int ours = j->gate_down;
@@ -318,6 +396,7 @@ void cfw_jam_stop(void)
 {
     struct jam *j = cfw_jam_state();
     if (j) {
+        j->variation_tap = 0;
         j->gate_epoch++;
         j->gate_hold = 0;
         j->request = 0;
@@ -623,6 +702,10 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         u32 solo = U32(grid, MODE_MUTE + 4);
         j->mute = (u8)((U32(grid, MODE_MUTE) | (solo ? ~solo : 0)) >> 8);
     }
+    /* Retire a lost release before the short gesture timer can wrap. */
+    u32 tap = j->variation_tap;
+    if (tap && ((fw_millis - (tap >> 19)) & 8191) >= 280)
+        j->variation_tap = 0;
     /* Publish the last completed selection even when no scene pad is held. */
     j->loop_priority = !j->classic && U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) &&
                        performing(ctrl) && !keyboard(ctrl) ? (u8)(U32(ctrl + CTRL_SEL, SEL_TRACKS) >> 8) : 0;
@@ -645,6 +728,7 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         j->drop_latch = j->cancel = j->reset_history = 1;
         cfw_zero(j->dest, sizeof j->dest);
         j->auto_len = 0;
+        j->variation_tap = 0;
         j->buf = buf;
         cfw_edit_unlock();
     }

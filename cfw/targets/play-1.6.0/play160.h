@@ -5,6 +5,7 @@
 #define PLAY160_H
 
 #define APP_MENU_CTX 0x2e90 /* the menu controller (layout.h MENU_CTX_*) inside the app */
+#define PM_VARIATIONS 0x158 /* variation manager within APP_PATMGR */
 #define APP_PATMGR 0x2e60   /* pattern manager inside the app (app ctor 0x600407f4 -> pm ctor 0x6005162c) */
 #define UI_TOAST 0x144      /* UI manager: toast widget for fw_toast_show (Play+: 0x148) */
 #define UI_CUR_SCREEN 0x2fc /* UI manager: currently shown screen (Play+: 0x300) */

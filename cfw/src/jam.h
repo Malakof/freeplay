@@ -64,7 +64,9 @@ struct jam {
     u32 avoid_ref; /* Off, Sample 1..8, MIDI 1..8 */
     u8 avoid_mask[8], avoid_src, avoid_pattern, avoid_num, avoid_den;
     u32 vary_links; /* next Vary audition, never saved */
-    u8 session_room[8];
+    volatile u32 variation_tap;
+    u16 variation_keys;
+    u8 session_room[2];
     u16 loop_gap_at[8];    /* latest missing block per MIDI row */
     volatile u16 loop_cue; /* request tag and capture result for the foreground */
     volatile u8 loop_priority;
@@ -116,6 +118,7 @@ s32 cfw_line_param(void *step, u32 id, s32 value);
 const u8 *cfw_line_led(u32 row, u32 pos);
 s32 cfw_cycle_param(u32 id, s32 value);
 void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int sequenced);
+void cfw_variation_after(u32 pad, u32 action);
 int cfw_jam_pad(void *l, u32 pad, u32 action);
 int cfw_gate_page(void);
 int cfw_gate_input(u32 kind, u32 id, u32 val);
@@ -154,7 +157,9 @@ _Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
                __builtin_offsetof(struct jam, avoid_ref) == 4004 &&
                __builtin_offsetof(struct jam, loop_gap_at) == 4032 &&
                __builtin_offsetof(struct jam, vary_links) == 4020 &&
-               __builtin_offsetof(struct jam, session_room) == 4024 &&
+               __builtin_offsetof(struct jam, variation_tap) == 4024 &&
+               __builtin_offsetof(struct jam, variation_keys) == 4028 &&
+               __builtin_offsetof(struct jam, session_room) == 4030 &&
                __builtin_offsetof(struct jam, gate_epoch) == 4052 &&
                __builtin_offsetof(struct jam, gate_hold) == 4056 &&
                __builtin_offsetof(struct jam, phase_line) == 4060, "Update the Pulses, palette and Line probes");
