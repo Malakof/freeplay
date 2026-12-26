@@ -1,6 +1,6 @@
 # FreePlay Jam · Tracking after J19
 
-[Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
+[C23 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1) · [Play+ first test](jam-c23-install.en.md) · [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
 For the current combined build, see [combined build checks](#combined-build-checks). Previous checks include [C06 Vary Run checks](jam-j60.en.md#c06-checks), [C05 Pulse Avoid checks](jam-j61.en.md#c05-measurements), [C04 MIDI gate checks](jam-j28.en.md#c04-measurements), [C03 Stack checks](jam-j62.en.md#c03-measurements), [C02 integration checks](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
 
@@ -625,11 +625,13 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 ## Combined build checks
 
-Development images are for emulation. See the [C23 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) and its [results](#c23). The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
+C23 Test 1 uses the exact preview image for a first Play+ trial. No physical result is recorded. Keep the two original Play profiles in emulation. See the [C23 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) and its [results](#c23). The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
 
 ### C23
 
-[Firmware source](https://github.com/Malakof/freeplay/commit/9556d24b3baf087e4cb81cd164a64365fdb26e5a) · [Build](DEVELOPING.md#c23-source-preview) · [Private Play+ emulator kit](jam-c23-install.en.md) (local only, excluded from the release) · [Screenshots](screenshots.md)
+**Play+ Test 1.** A new Play+ build matched the preview digest below. The private kit separates the candidate from official recovery. The [first session checklist](TESTING.md#first-session-on-play) covers the hardware work still open. Earlier preview results remain emulator evidence.
+
+[Firmware source](https://github.com/Malakof/freeplay/commit/9556d24b3baf087e4cb81cd164a64365fdb26e5a) · [Build](DEVELOPING.md#play-first-hardware-test) · [Private Play+ test kit](jam-c23-install.en.md) (local only, excluded from the release) · [Screenshots](screenshots.md)
 
 The [nineteen controls](jam-roadmap.en.md#c23-controls) include three Play+ features. BeatRAM needs a fresh import. LFO1 Filter Locks targets VAP on Synth 1. Patch comparison keeps a temporary reference. The other sixteen changes target all three profiles, with separate receiver checks for the MIDI tools.
 

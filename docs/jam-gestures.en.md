@@ -1,6 +1,6 @@
 # FreePlay Jam · Length and Vary
 
-[Guide](../README.md) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md)
+[Guide](../README.md) · [Fill key and temporary Fill](jam-j63.en.md#try-a-temporary-fill) · [C23 controls](jam-roadmap.en.md#c23-controls) · [Screenshots](screenshots.md) · [Roadmap](jam-roadmap.en.md)
 
 **Play+ 1.3.0 and Play 1.6.0 RT and K66.** Try these gestures on a copy of a project. The Length examples come from B2R. The Vary instructions follow [the current controls](jam-c0r.en.md).
 

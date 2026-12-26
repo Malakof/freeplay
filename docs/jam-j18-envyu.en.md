@@ -1,5 +1,7 @@
 # What envyu could still add to the Play+
 
+> Historical reference. See [C23 results](jam-campagne.en.md#c23), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c23-install.en.md).
+
 [Roadmap](jam-roadmap.en.md) · [Tests](jam-tests.en.md)
 
 For a MIDI jam I would start with **accessible colours** and **unipolar modulation**. For drum variations I would choose **Fixed**. For sound design **Granular** offers the most distinctive new possibilities. Its audio load needs measuring before expanding it.

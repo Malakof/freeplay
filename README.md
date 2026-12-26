@@ -1,45 +1,35 @@
 # FreePlay Jam · Play and Play+
 
-[Screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Beta progress](docs/jam-roadmap.en.md#beta-progress) · [All 62 roadmap items](docs/jam-roadmap.en.md#priorities-by-lot) · [Build J19](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) · [J19 results](docs/jam-j19.en.md) · [CPU](docs/jam-j19.en.md#cpu) · [Play+ recovery](docs/jam-j19-install.en.md) · [Licences](NOTICE.md) · [Live controls and test sessions](docs/jam-ergonomie-live.en.md) · [Send a test report](docs/TESTING.md#send-a-test-report)
+[Explore the instrument](https://malakof.github.io/freeplay/) · [238 screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Roadmap](docs/jam-roadmap.en.md#beta-progress) · [Send a test report](docs/TESTING.md#send-a-test-report) · [Licences](NOTICE.md)
 
-Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, including automatic Beat slicing for Play+ and short mono samples on Play.
+Turn a single kick into a rotating rhythm, vary a bass line over four passes or hold MIDI echoes under your fingers. FreePlay Jam extends [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) with performance tools for the Polyend Play and Play+.
 
-**[C23 · Source preview 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1)** · [All 19 controls](docs/jam-roadmap.en.md#c23-controls) · [Build for the emulator](docs/DEVELOPING.md#c23-source-preview) · [Test log](docs/jam-campagne.en.md#c23)
+**[C23 · Play+ Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1)** · [Build a private kit](docs/DEVELOPING.md#play-first-hardware-test) · [Installation and recovery](docs/jam-c23-install.en.md) · [19 new controls](docs/jam-roadmap.en.md#c23-controls) · [Test results](docs/jam-campagne.en.md#c23)
 
-Use the emulator only. The 1.0 beta is still in development. Do not install this preview on a device.
+The first physical trial targets **Play+ only**. The C23 firmware matches the preview byte for byte. Installation, recovery and sound on the instrument remain unverified. Keep original Play RT and K66 builds in the emulator. The complete 1.0 beta still has [12 open studies](docs/jam-roadmap.en.md#remaining-work).
 
 **Try a live Fill.** Put a kick on the first step of a 16-step track. Choose [Pulse Tools → Fill Mutate](docs/jam-j63.en.md#mutate-one-hit). Select the track, hold Shift and turn Track Length four clicks right. Turn Shift + Filter to select a seed. Leave Auto Fill off, start playback and release all pads. Hold Shift and touch Chance without turning it. Release Chance to bring the kick back. **Shift + Fill deletes steps.** The physical Fill key opens the editor. Its second press can overwrite steps.
 
-**[C22 · What changed](docs/jam-campagne.en.md#c22)** · Stop and restart [Auto Fill](docs/jam-b01.en.md#quick-restarts), cancel a [Vary preview](docs/jam-c0r.en.md) or test [Beat on Play](docs/jam-j35b.en.md). Before switching versions, read about [project recovery](docs/jam-j44.en.md#what-happens-at-restart).
-
-[Let one track change every four loops](docs/jam-j60.en.md) or [compare two draws by hand](docs/jam-j79.en.md).
-
-**[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
-
-To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), then try a different line with [Vary](docs/jam-b02.en.md). In the current development build, **Save** inside Vary writes the preview. **Back** cancels it. From Home, **Save** stores a session and **Shift + Save** recalls it. See [Save and Redo](docs/jam-c0r.en.md) for exceptions.
-
-**Earlier development builds.** On [A01](docs/jam-a01.en.md), B01 and B02, a random action on a [P-Lock](docs/jam-campagne.en.md#verrous) can retrigger a note. B2L p3 may leave the filter at the wrong value. These builds are test references.
+Try [Auto Fill every fourth pass](docs/jam-b01.en.md), [Vary Run](docs/jam-j60.en.md) or [compare two draws](docs/jam-j79.en.md). In Vary, **Save** writes the preview and **Back** cancels. At Home, **Save** stores a session and **Shift + Save** recalls it. See [Save and Redo](docs/jam-c0r.en.md) and [Length gestures](docs/jam-gestures.en.md).
 
 **[Factory sets and older projects](docs/jam-j44.en.md).** Missing settings preserve the original behaviour. If **Settings unsaved** appears, stop playback and use **Save Project As** with an unused name. Keep a backup of your originals. Projects that use Jam features may require Jam.
 
-**In development.** Fit [a bass line around a kick](docs/jam-j61.en.md) or [shorten MIDI notes while holding a key](docs/jam-j28.en.md). Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log](docs/jam-campagne.en.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
+**Live controls.** Fit [a bass line around a kick](docs/jam-j61.en.md) or [shorten MIDI notes while holding a key](docs/jam-j28.en.md). Prepare a rhythm with [Pulses On Fill](docs/jam-j20.en.md), invert accents and pitch movement with [Hits Mirror](docs/jam-j21.en.md), or add hits that [follow the original melody](docs/jam-j22.en.md). Try a [unipolar LFO](docs/jam-j23.en.md) on the filter or change the [Jam LED palette](docs/jam-j24.en.md). The [progress log](docs/jam-campagne.en.md) tracks tests and outstanding hardware checks. Use [Fixed Sample](docs/jam-j26.en.md) to swap the snare while keeping the claps. [LFO TRG](docs/jam-j27.en.md) restarts the kick filter without shifting the bass.
 
-**Slicer controls.** On Play and Play+, [shuffle slices across existing hits](docs/jam-j25.en.md), [audition slices before Play](docs/jam-j31.en.md) with a sample fully in RAM, or [undo a cut edit](docs/jam-j32.en.md). [Skip identical Beat results](docs/jam-j33.en.md) on Play+ or with a resident mono sample on Play. These features are outside the J19 beta and J24M kit.
+**Slicer controls.** On Play and Play+, [shuffle slices across existing hits](docs/jam-j25.en.md), [audition slices before Play](docs/jam-j31.en.md) with a sample fully in RAM, or [undo a cut edit](docs/jam-j32.en.md). [Skip identical Beat results](docs/jam-j33.en.md) on Play+ or with a resident mono sample on Play. For a longer stereo loop on Play+, see [BeatRAM](docs/jam-j34.en.md#two-seconds-of-stereo-on-play).
 
-**[J19 beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) ships as source only.** For the public beta, use the `jam-j19-beta.1` tag and [its build instructions](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) with the official firmware for your model. The Git clone keeps the original FreePlay 1.0.2 packages in `patches/` for the legacy installer. The beta source archives exclude those packages. No firmware image is distributed.
+| Instrument | Official input | C23 output built locally | Scope |
+|---|---|---|---|
+| Play+ | 1.3.0 | `PlayPlus_FreePlay.ppf` | Experimental first hardware test |
+| Play RT or K66 | 1.6.0 | `PolyendPlay_FreePlay.ppf` | Emulation only |
 
-**J19 was tested in emulation only.** Back up the entire card and your projects. Keep a [separate recovery card](#going-back-to-the-official-firmware). A failed update can cause data loss or leave the device unusable. Hardware installation, recovery and audio deadlines remain unverified. J19 protects octave echoes and transposed arpeggio notes after Stop. See [when the protection applies](docs/jam-j19.en.md#midi).
-
-| Instrument | Official input | J19 output built locally |
-|---|---|---|
-| Play+ | 1.3.0 | `PlayPlus_FreePlay.ppf` |
-| Play, RT or K66 | 1.6.0 | `PolyendPlay_FreePlay.ppf` containing both Play images |
+The public release ships source and screenshots. Supply your own official firmware locally. The legacy 1.0.2 installer cannot build Jam. [J19](docs/jam-j19.en.md) and [C22](docs/jam-campagne.en.md#c22) remain available for earlier results.
 
 ## Start a jam
 
-**After J19** · [Early prototypes](docs/jam-refinements.en.md) · [Next ten steps](docs/jam-roadmap.en.md#next-ten-slices)
+[Live controls and eight rehearsals](docs/jam-ergonomie-live.en.md) · [All 62 roadmap items](docs/jam-roadmap.en.md#priorities-by-lot)
 
-[Tests and limits](docs/jam-tests.en.md)
+[C23 checks and limits](docs/jam-campagne.en.md#c23)
 
 **Try a live transition.** Place one kick on step 1 of a 16-step track. Enable **Menu → Jam → Pulse Tools**, return to the grid and select the track with its rightmost pad. Hold **Shift** and turn **Track Length** three clicks right. You should see hits on steps 1, 5, 9 and 13. Turn **Filter** one click right to move them to 2, 6, 10 and 14. Turn **Move** left to return to the original pattern.
 
@@ -115,7 +105,7 @@ To develop the pattern, try [neighbour conditions](docs/jam-j16.en.md) or [Groov
 | CPU | [Performance and options](docs/jam-performance.en.md) |
 | Beat | [Automatic slicing on Play+](docs/beat-slicer.md) |
 | Play+ | [Remaining envyu features and their value](docs/jam-j18-envyu.en.md) |
-| Play+ | [Test image and recovery](docs/jam-j19-install.en.md) |
+| Play+ | [C23 test image and recovery](docs/jam-c23-install.en.md) |
 | J18 | [Live Pulses and Rotate](docs/jam-j18.en.md) |
 | J17 | [Groove and Phrase](docs/jam-j17.en.md) |
 | J16 | [Neighbour conditions and Fill](docs/jam-j16.en.md) |
@@ -194,7 +184,7 @@ Save a separate project copy before switching versions. [Read the compatibility 
 
 [Controls and virtual tests](docs/beat-slicer.md) · [MIDI feature priorities](docs/jam-playplus.en.md)
 
-On Play+, Beat detects up to 32 slices in a sample with less than 256 KiB of resident PCM. Play the track once before auditioning slices. Open the Slice engine and tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **CANCEL** discards the preview. In J19, **APPLY** replaces the cuts without Undo and opens **CUT**. **PLACE** writes the steps separately.
+Beat detects up to 32 slices in short resident samples. Use mono on [original Play](docs/jam-j35b.en.md). Play+ also handles stereo and supports [BeatRAM imports](docs/jam-j34.en.md#two-seconds-of-stereo-on-play) for longer loops. Open the Slice engine and tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **CANCEL** discards the preview. **APPLY** replaces the cuts and opens **CUT**. Use **Shift + Back** inside Slicer to restore the previous cuts. **PLACE** writes the steps separately.
 
 <p>
 <a href="screens/beat/attacks.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/beat/attacks.png" alt="Beat preview on a virtual Play+ with eight detected slices" title="At sensitivity 8 of 16, Beat suggests eight slices. Check the white markers against the attacks before choosing Apply or Cancel."></a>
@@ -269,11 +259,11 @@ FreePlay follows the same controls throughout
 
 ## How to install
 
-For J19, [build the `jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building) from the exact official image for your instrument. Compare your build report and [test results](docs/jam-j19.en.md), then read the [Play+ test procedure](docs/jam-j19-install.en.md). The Play+ procedure and firmware do not apply to an original Play. Refer to the manual for your model. Firmware updates can cause data loss or make the device unusable. Save all projects and back up your entire SD card first.
+Read the [Play+ Test 1 procedure](docs/jam-c23-install.en.md) first. Use the [C23 source and kit instructions](docs/DEVELOPING.md#play-first-hardware-test) with your own official Play+ 1.3.0 file. Verify both SHA-256 values, back up the entire card and prepare separate test and recovery cards. Never extract the kit onto a card. A failed update can cause data loss or leave the unit unusable. The original Play is outside this hardware trial.
 
 ## Going back to the official firmware
 
-Prepare a separate recovery card with the official file as the only image in `/Firmware`. On Play+, Reset can select a file at random. If the menus work, use **Settings → Firmware → Update Firmware** with the correct official file. Otherwise follow your model's emergency procedure. Recovery is unverified with J19 and does not undo project edits.
+Prepare a separate recovery card with the official file as the only image in `/Firmware`. On Play+, Reset can select a file at random. If the menus work, use **Settings → Firmware → Update Firmware** with the correct official file. Otherwise follow your model's emergency procedure. Recovery is unverified with C23 and does not undo project edits.
 
 ## Slicer
 
@@ -587,7 +577,7 @@ Pick Life, Cascade, Pipes or Off in *Settings → Screensaver*, and how long it 
 
 ## Faster screen and pads
 
-The figures below come from the upstream guide. They do not measure J19 audio headroom.
+The figures below come from the upstream guide. They do not measure C23 audio headroom.
 
 - **Screen updates take about half the work.** The official firmware sends every byte to the display through a general-purpose driver. FreePlay sends the same bytes with much less work in between, so the screen keeps up better while you turn knobs during playback, and more of the processor is left for sound. The picture is exactly the same.
 - **Knobs and pads are read more often.** Two checks the official firmware repeats thousands of times a second now skip empty data, so the device gets round to your knobs and pads about 70 % more often than the official firmware (Play+ and RT Play; partly on the K66).
@@ -597,10 +587,10 @@ The figures below come from the upstream guide. They do not measure J19 audio he
 ## Known limits
 
 - The four global LFOs, Sustain and Release target sample tracks. Play+ also has [synth modulation inside patches](docs/jam-j11.en.md).
-- In J19, play a sample track once before auditioning its slices on the pads. Undo restores step edits but leaves a moved cut in place.
+- [Pad audition](docs/jam-j31.en.md) before playback requires a resident sample. [Cut recovery](docs/jam-j32.en.md) in Slicer is separate from step Undo at Home.
 - Long samples are experimental. On the Play+, a long stereo sample pitched up a lot (above about note 105) can have short gaps: the card can't keep up.
 - Long samples have no adjustable sample loop points.
-- **Menu → Jam → Audio CPU** can display invalid load on Play+ and RT in J19. The K66 average can hide spikes. See the [J19 CPU notes](docs/jam-j19.en.md#cpu) and [new meter in development](docs/jam-audio-cpu.en.md).
+- **Menu → Jam → Audio CPU** shows [block load and lost echoes](docs/jam-audio-cpu.en.md). Record the peak as well as the average. Physical timing still needs checking.
 
 ## Make your own version
 

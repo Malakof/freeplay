@@ -1,6 +1,6 @@
 # FreePlay Jam · Screenshots
 
-[Back to the guide](../README.md) · [J19 beta · 73 screenshots · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-j19-beta.1/FreePlay-jam-j19-beta.1-screenshots.zip)
+[Back to the guide](../README.md) · [Explore FreePlay Jam](https://malakof.github.io/freeplay/) · [All 238 screenshots · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-c23-test.1/FreePlay-jam-c23-test.1-screenshots.zip)
 
 <p>
 <a href="../screens/home.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/home.png" width="25%" align="top" alt="Home · sliced break at 120 BPM" title="Track 1 is playing slice 5 of 8 in break120 at 120 BPM. Follow the yellow line across the waveform to see where the current hit falls."></a><a
@@ -239,7 +239,8 @@
  href="../screens/jam/j30-armed.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j30-armed.png" width="25%" align="top" alt="Play+ · LFO1 until Stop" title="The route is armed for one run. Choose the action again to disarm early or stop playback to restore the base value."></a><a
  href="../screens/jam/j78-compare.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j78-compare.png" width="25%" align="top" alt="Play+ · Compare A-B" title="Make a Subtle, Medium or Wild draw on one synth. Stop and release any held notes before switching between patches."></a><a
  href="../screens/jam/j78-original.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j78-original.png" width="25%" align="top" alt="Play+ · A / Original" title="After a Medium draw, Compare A-B restores the starting parameters. The pair stays available until the next draw, reset or conflicting edit."></a><a
- href="../screens/jam/j78-variation.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j78-variation.png" width="25%" align="top" alt="Play+ · B / Variation" title="Compare again to return to the variation. Each switch changes the actual patch. Save the version you want before leaving the comparison."></a>
+ href="../screens/jam/j78-variation.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j78-variation.png" width="25%" align="top" alt="Play+ · B / Variation" title="Compare again to return to the variation. Each switch changes the actual patch. Save the version you want before leaving the comparison."></a><a
+ href="../screens/jam/c23-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@e386e4ea0ac656b435854615f844d55b95cdabdb/screens/jam/c23-version.png" width="25%" align="top" alt="Play+ · FreePlay Jam C23" title="In Settings, open Firmware and check the second line for FreePlay Jam C23 and 1.3.0. Several versions share build 2097. Photograph both lines before reporting a test."></a>
 </p>
 
 [Back to the guide](../README.md)

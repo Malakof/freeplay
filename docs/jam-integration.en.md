@@ -1,5 +1,7 @@
 # FreePlay Jam · Integration of lots J20 to J80
 
+> Historical reference. See [C23 results](jam-campagne.en.md#c23), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c23-install.en.md).
+
 [Tracking and tests by lot](jam-campagne.en.md) · [Roadmap](jam-roadmap.en.md)
 
 **Design consolidated after an adversarial Fable high review.** The numbers serve to track use cases. Several lots can share a control or a single delivery. The tracking table is the authoritative reference for availability. The principles below apply to the first lot that needs them, with no RAM reserved and no format change made in advance.

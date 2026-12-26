@@ -1,5 +1,11 @@
 # Changelog
 
+## [FreePlay Jam C23 · Play+ Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1) · 26 December 2026
+
+- Prepare a [private Play+ kit](docs/DEVELOPING.md#play-first-hardware-test) with separate official recovery, exact digests and a [first-session checklist](docs/TESTING.md#first-session-on-play). The candidate is byte-identical to C23 Preview 1. Hardware validation is open.
+- Explore the [presentation site](https://malakof.github.io/freeplay/), the [238-screen gallery](docs/screenshots.md) and the [12 remaining studies](docs/jam-roadmap.en.md#remaining-work). The public release contains no PPF files.
+
+
 ## [FreePlay Jam C23 · Source preview 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) · 26 December 2026
 
 For Play+ 1.3.0 and Play 1.6.0 (RT and K66) in emulation only. [All 19 controls and their limits](docs/jam-roadmap.en.md#c23-controls) · [Build instructions](docs/DEVELOPING.md#c23-source-preview) · [Test results](docs/jam-campagne.en.md#c23) · [Gallery](docs/screenshots.md)

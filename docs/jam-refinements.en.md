@@ -1,5 +1,7 @@
 # After J18 · Three refinements for live playing
 
+> Historical reference. See [C23 results](jam-campagne.en.md#c23), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c23-install.en.md).
+
 > These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
 
 [J18 guide](jam-j18.en.md) · [Roadmap](jam-roadmap.en.md) · [Tests](jam-tests.en.md)

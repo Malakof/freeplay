@@ -4,9 +4,9 @@
 
 ## Beta progress
 
-**[C23 firmware source](https://github.com/Malakof/freeplay/commit/9556d24b3baf087e4cb81cd164a64365fdb26e5a) · 1.0 beta in development.** Use this build in emulation only. Each new control has a defined scope. Hardware and listening checks remain open.
+**[C23 firmware source](https://github.com/Malakof/freeplay/commit/9556d24b3baf087e4cb81cd164a64365fdb26e5a) · 1.0 beta in development.** [C23 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1) prepares a [first Play+ trial](jam-c23-install.en.md). Keep Play RT and K66 in emulation. Each new control has a defined scope. Hardware and listening checks remain open.
 
-[All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
+[All 62 items and acceptance tests](#priorities-by-lot) · [12 remaining studies](#remaining-work) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
 | Where things stand | Count | Features | What remains |
 |---|---:|---|---|
@@ -48,7 +48,31 @@
 | J73 | [Key Reply](jam-j73.en.md). One answer after the final isometric key release while stopped. External input still depends on J53. |
 | J76 | [Accent Reply](jam-j76.en.md). One octave reply on reserved channel 16 for a strong attack. Keep the receiver separate. |
 
-The twelve studies still open are J29, J36, J40, J41, J45, J46, J47, J48, J50, J51, J53 and J69. Each includes a J24M dependency. This count excludes the separate board qualification itself. Earlier work still needs integration, listening and hardware checks before the 1.0 beta.
+## Remaining work
+
+These twelve studies are outside Test 1. The proposed order groups related features. Each row separates work possible in software from what needs a device. J24M is the separate hardware qualification for all three boards. Earlier builds and studies are retained below for comparison.
+
+| Priority | Feature | Next software check | Hardware check |
+|---|---|---|---|
+| P2 | [J29 · Continuous CC](jam-j29.en.md) | Limit message rate, deduplicate CC74 and prioritise releases. | Measure Jack and USB queues with a physical receiver. |
+| P3 | [J40 · Longer history](jam-j40.en.md) | Protect overlapping notes when an older event leaves the buffer. | Measure note lengths, memory margin and jitter during dense chords. |
+| P2 | [J41 · Echo with Loop](jam-j41.en.md) | Combine effects with separate note ownership and clean Stop. | Measure output under load and listen for early releases. |
+| P3 | [J51 · Echo ramp](jam-j51.en.md) | Schedule six variable intervals and reserve releases. | Measure the spacing through both ports. |
+| P2 | [J69 · Capture a pass](jam-j69.en.md) | Capture rests and notes before effects, reject partial takes, test Undo. | Compare the copy with the audible performance. |
+| P3 | [J45 · More LFOs](jam-j45.en.md) | Prototype a second bank and neutral defaults. | Measure worst-case block time and stack with all routes active. |
+| P3 | [J47 · Filter types](jam-j45.en.md#j47--notch-experiment) | Compare frequency response and gain starting with Notch. | Check clicks, resonance and peaks on eight tracks. |
+| P4 | [J46 · Grains](jam-j36.en.md#j46--one-resident-grain) | Schedule a bounded grain on one resident sample. | Measure overlap limits and listen for discontinuities. |
+| P4 | [J50 · Percussion](jam-j78.en.md#j50--existing-percussion-voices) | Compare PERC voices and patch recall on Play+. | Listen to matched levels and measure mix peaks. |
+| P4 | [J53 · MIDI input](jam-j53.en.md) | Track input ownership and simulate clock loss. | Check cable removal, reconnect and feedback. |
+| P3 | [J36 · High pitches](jam-j36.en.md) | Compare refill strategies with simulated card delays. | Test multiple cards above note 105. |
+| P4 | [J48 · USB routing](jam-j48.en.md) | Test isolated returns and startup with synthetic inputs. | Check actual host channels, Windows transfers and reconnect. |
+
+## Upstream changes
+
+Test 1 keeps the FreePlay 1.0.2 base. The following upstream releases are separate from the 62 Jam items. Their patch packages do not contain Jam.
+
+- [FreePlay 1.0.3](https://github.com/sloppyjoo/freeplay/commit/aea1beaa0efe11eda69a0d83bc309a321b71e411) improves display refresh under load and streaming with long paths. Reproduce both cases on all three profiles and check the extra memory needed for longer paths. Check the held-step slice shortcut against Jam pins, PLACE and cut recovery.
+- [FreePlay 1.0.4](https://github.com/sloppyjoo/freeplay/commit/1cb61739cd108d987b425dc9b41109fca6c5c9ca) corrects the stereo display, MIDI Note Length readout and pack counts. Compare upstream tests for Arp, Echo and Randomize with [Jam note releases](jam-j42.en.md), lock-only steps and octave limits before changing either engine. Check build and emulator changes separately.
 
 ## Prototype checks
 
@@ -94,7 +118,7 @@ The 37 items that were under study at the start of this round are grouped below.
 |---|---:|---|
 | Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64-links.en.md), [J80](jam-j80.en.md), [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), [J56](jam-j56.en.md), [J70](jam-j70.en.md), [J67](jam-j67.en.md), [J66](jam-j66.en.md), [J77](jam-j77.en.md) |
 | MIDI and routing | 12 | [J39](jam-j39.en.md), [J40](jam-j40.en.md), [J41](jam-j41.en.md), [J29](jam-j29.en.md), [J51](jam-j51.en.md), [J69](jam-j69.en.md), [J76](jam-j76.en.md), [J38](jam-j38.en.md), [J49](jam-j49.en.md), [J53](jam-j53.en.md), [J73](jam-j73.en.md), [J48](jam-j48.en.md) |
-| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35b.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), [J55](jam-j55.en.md), [J68](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J45](jam-j45.en.md), [J47](jam-j45.en.md#j47--notch-experiment), [J54](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base), [J30](jam-j78.en.md#j30--a-single-destination), [J46](jam-j36.en.md#j46--one-resident-grain), [J50](jam-j78.en.md#j50--existing-percussion-voices), [J78](jam-j78.en.md) |
+| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35b.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), [J55](jam-j55.en.md), [J68](jam-j45.en.md#j68--wander-and-home), [J45](jam-j45.en.md), [J47](jam-j45.en.md#j47--notch-experiment), [J54](jam-j45.en.md#j54--half-depth-on-one-step), [J30](jam-j78.en.md#j30--a-single-destination), [J46](jam-j36.en.md#j46--one-resident-grain), [J50](jam-j78.en.md#j50--existing-percussion-voices), [J78](jam-j78.en.md) |
 
 **Limits in playback.** With a stable cut, [Loop](jam-j39.en.md#when-an-entire-chord-cannot-play-at-once) reached 32 of 32 pitches over 96 simulated blocks at 120 BPM. The [earlier comparison](jam-j40.en.md#why-this-remains-a-study) reached 12. Identical pitches on one channel can still have [ambiguous releases](jam-j39.en.md#retriggered-notes). Use [Invert](jam-j80.en.md#invert-intervals) to reflect a melody in its scale.
 
@@ -151,12 +175,14 @@ This was the first sequence after J42a. The [live table](#priorities-by-lot) rec
 
 ## Playable milestones
 
+This was the original sequence. See [C23 controls](#c23-controls) for the features delivered since then and [remaining work](#remaining-work) for the current queue.
+
 - **A · Reliability and orientation** (1–3). Complete panel, memory and MIDI checks before distribution. Finish J24 on physical LEDs in parallel.
 - **B · Playable variations** (4–7). A Fill, a degree change per pass and one Randomize proposal can build a chorus. One draw or evolving proposal per target.
-- **C · Remix and return** (8–10). After these ten, J62 then J61 extend Pulses. J65b adds groups if pins fall short. J67 remains deferred pending timed Mute and Solo tests.
+- **C · Remix and return** (8–10). After these ten, J62 then J61 extend Pulses. J65b adds groups if pins fall short. [J67 Energy](jam-j67.en.md) is in C23. Time Mute and Solo on the instrument.
 - **D · Keep a take**. J39, J28b (copy while stopped), J69a (one mono track pass). In parallel J34 extends Beat on Play+. J29 precedes the CC part of J55. J41 starts with Echo and Loop. Try J66 and J77 without extra voices.
 - **E · Targeted depth**. J44b at the first recall requirement, J30, J35–37, J40 then J69b, J45, J47a, J51, J52b, J54, J56, J64, J68, J76, J78 and J80 as tests justify them. Compare J64 and J58 by ear before keeping both.
-- **Research**. J38, J46, J47b, J48–50, J53, J63, J70, J73–75 need a demonstrated use case or budget. Existing controls cover J71. No reserved storage.
+- **Research**. J46, J47b, J48, J50 and J53 still need a demonstrated use case or budget. Existing controls cover J71. No reserved storage.
 
 ## Build history through B2R
 
@@ -196,7 +222,7 @@ This was the first sequence after J42a. The [live table](#priorities-by-lot) rec
 
 | Place | First use | Exit rule |
 |---|---|---|
-| Randomize | Vary weights pitches from one row. Previous remains unproven. Evolve would run only on this page. | One plan shared with Thin, Swap and Scatter. 0% restores the base. Save writes published pitches before output effects. |
+| Randomize | Vary weights pitches from one row. [Previous](jam-j79.en.md) has passed emulator checks. Evolve would run only on this page. | One plan shared with Thin, Swap and Scatter. 0% restores the base. Save writes published pitches before output effects. |
 | Pulses | One track and a playable template. Stack then Avoid against a frozen source grid. | Protect hits and rests. Editing the track cancels the preparation visibly. Manual Fill wins. |
 | Line and Cycles | Try Arch 7 with Skip 5 before adding Phrase presets. Try one degree per pass. | One Line configuration with a phase per track. Distinguish Hits, Grid and passes. Off restores the base. |
 | SLICES → PLACE | Pin the slices to keep before Shuffle. Fixed Sample still changes the dominant sound. | Back cancels, click applies. Shift + Back in Slicer restores cuts. At Home, Shift + Back then Shift + Perform undo and redo a sequence edit. |
@@ -296,7 +322,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 |---|---|---|
 | 1 | In J19 a slice pad needs the track to play first. Moving a cut and using APPLY lack Undo. | [J31](jam-j31.en.md) enables audition before Play only for samples fully in RAM. Repeat the test after reloading. [J32](jam-j32.en.md) uses **Shift + Back** to restore the last cut edit and affected step boundaries. Check APPLY on Play+ too. Shuffle only changes assignments. |
 | 2 | Several of Beat’s 16 sensitivity settings can yield identical cuts. | [J33 on Play+](jam-j33.en.md) lets **Sample Start** jump to the next distinct result in either direction. All 26 stereo checks passed on a virtual Play+. Check wraparound from 16 to 1, zoom and the delay before APPLY on hardware. |
-| 3 | [Beat on Play+](beat-slicer.md) accepts up to 32 slices and less than 256 KiB of resident PCM, about 1.49 seconds of stereo at 44.1 kHz. Manual slicing allows 64 slices. | Analyse in blocks with bounded memory and immediate cancellation. Try a two-second stereo loop, then longer files during playback. Evaluate RT and K66 ports afterwards. |
+| 3 | [Beat on Play+](beat-slicer.md) accepts up to 32 slices. The original limit was less than 256 KiB. C23 also supports [BeatRAM](jam-j34.en.md#two-seconds-of-stereo-on-play) below 131,072 stereo frames. Manual slicing allows 64 slices. | Check memory and playback with a two-second stereo loop on Play+. [RT and K66](jam-j35b.en.md) use short resident mono samples. |
 | 4 | Long stereo samples pitched above roughly note 105 can drop out on Play+. | Measure SD reads and underruns with effects and MIDI active. Compare cards before adjusting buffering. |
 | 5 | [Long samples](../README.md#known-limits) lack adjustable loop points. | Add Loop Start and Loop End, then consider a short crossfade. Listen for clicks and check project recall. |
 

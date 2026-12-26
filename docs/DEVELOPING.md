@@ -34,6 +34,21 @@ PlayPlus_v1.3.0.ppf
 stock_firmware/PolyendPlay_v1.6.0.ppf
 ```
 
+## Play+ first hardware test
+
+Use the `jam-c23-test.1` source archive in a clean directory. Follow [Setting up](#setting-up) and supply only your own official Play+ 1.3.0 input. This path prepares a private kit without accessing any card. The site and browser patcher cannot build Jam.
+
+```sh
+. .venv/bin/activate
+export CC=clang CFW_RELEASE=1
+export PYTHONPATH="$PWD/cfw/vdev:$PWD/cfw/tests:$PWD/cfw/tools"
+python3 cfw/tools/build.py cfw/targets/playplus-1.3.0/target.json --out cfw/build/test1/playplus-1.3.0
+python3 cfw/tools/jam_kit.py cfw/build/test1/playplus-1.3.0 --version C23 --name PlayPlus-C23-Test1
+(cd cfw/build/PlayPlus-C23-Test1 && shasum -a 256 -c SHA256SUMS)
+```
+
+The kit generator requires exact reference hashes and a passing build report. It refuses to overwrite an existing folder or ZIP. A different compiler may produce different bytes. Stop if the build or verification fails. Read [the complete procedure](jam-c23-install.en.md) before preparing recovery. Keep the ZIP, reports and both images private. The earlier preview and Test 1 share the same C23 firmware. Only Play+ is in scope for the first hardware test.
+
 ## C23 source preview
 
 Use the `jam-c23-preview.1` source archive or check out that tag in a fresh directory. It includes the [C23 firmware source](https://github.com/Malakof/freeplay/tree/9556d24b3baf087e4cb81cd164a64365fdb26e5a) and the updated Fill and Jam menu tests. Follow [Setting up](#setting-up) with your own official files. Keep both inputs and outputs private. Use only the emulator. These commands start in the repository root.

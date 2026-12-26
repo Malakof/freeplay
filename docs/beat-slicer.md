@@ -1,8 +1,8 @@
-# Beat Slicer for Play+
+# Beat Slicer for Play and Play+
 
-[J19 build and results](jam-j19.en.md)
+[C23 results](jam-campagne.en.md#c23) · [Beat on Play RT and K66](jam-j35b.en.md) · [Play+ BeatRAM imports](jam-j34.en.md#two-seconds-of-stereo-on-play)
 
-**Play+ only.** Beat is included in J19. The screenshots and historical B1 checks below come from the original prototype. Build J19 from source with the official Play+ 1.3.0 file. The legacy installer only builds FreePlay 1.0.2.
+**C23.** Use a short resident mono sample on original Play in emulation. Play+ can also analyse stereo. A fresh qualifying BeatRAM import can extend its range. The screenshots and historical B1 checks below describe the original Play+ prototype.
 
 ## Try it on the virtual Play+
 

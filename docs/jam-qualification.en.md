@@ -1,5 +1,7 @@
 # J18 · Checks before hardware testing
 
+> Historical reference. See [C23 results](jam-campagne.en.md#c23), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c23-install.en.md).
+
 > These results and proposals refer to J18. See [J19 MIDI fixes, measurements and tests](jam-j19.en.md).
 
 [Guide](../README.md) · [Earlier tests](jam-tests.en.md) · [CPU](jam-performance.en.md) · [Code size](jam-size.en.md) · [Play+ recovery](jam-j18-install.en.md)
