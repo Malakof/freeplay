@@ -30,6 +30,8 @@ REFERENCES = {
             'c1e0cedfe35bfeb2bd986bb6e39d0f9a0fbe3bcf0658b68e47dd739445193582'),
     'B01': ('603202f97d022d5ac0fd643e9edd1497d9ceb742',
             'f17aca69cff0a071a02913d4d4a31a01c5267f452309dff6bd8df8b485af6f3f'),
+    'C01': ('19761b8ad2bb24c034ee9c757f09f19a6a78097b',
+            'f97c52cf47c4081877c1a0e601b8c66651666765873bf3cf8afec245b8e2a04a'),
 }
 DEFAULT = 'J19'
 
