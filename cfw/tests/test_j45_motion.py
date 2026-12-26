@@ -15,7 +15,7 @@ from unicorn.arm_const import UC_ARM_REG_SP
 from test_j23_lfo import Probe, PLUS, RT, K66, LFO, AMOUNT, SIZE
 
 TARGETS = (0, -1, 5, 6, 1, 2, 4, 3, -2, -3, 8, 9, 10, 11)
-LOCAL = 9556
+LOCAL = 9576
 MASK = 0xFFFFFFFF
 
 

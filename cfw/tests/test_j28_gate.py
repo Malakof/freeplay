@@ -29,7 +29,7 @@ def reset(root, profile):
 
     def poisoned(cpu, size, *args):
         allocated.append(size)
-        assert size == 9900
+        assert size == 9920
         e.write(p.mod, bytes([0xA5]) * size)
         return p.mod
 

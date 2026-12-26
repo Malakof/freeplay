@@ -18,7 +18,7 @@ def run(ppf, work):
     ui = v.call_fn(link_symbol(ppf, 'cfw_mod_ui'))
     saved = v.call_fn(link_symbol(ppf, 'cfw_mod_save_data'))
     s.tap(b.BTN_BOT, after_ms=220)
-    pending = saved - 4 + 9892  # cfw_mod.hand_voice, layout checked in mod.c
+    pending = saved - 4 + 9912  # cfw_mod.hand_voice, layout checked in mod.c
     assert ui and saved and not v.r32(pending)
     initial = bytes(v.mu.mem_read(saved, 2376))
     assert initial[24] == 100

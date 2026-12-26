@@ -61,8 +61,8 @@ def run(root, profile):
         for t in TRACKS:
             fixture[amount(src, t)] = 10
     assert p.load(bytes(fixture)) == fixture
-    local = p.call('cfw_jam_state') + 4116 + 8 * 2 * 4 * 4
-    assert local == p.mod + 9556 and LOCAL.size == 84
+    local = p.call('cfw_jam_state') + 4136 + 8 * 2 * 4 * 4
+    assert local == p.mod + 9576 and LOCAL.size == 84
 
     def row(src):
         return LOCAL.unpack(e.mu.mem_read(local + LOCAL.size * src, LOCAL.size))

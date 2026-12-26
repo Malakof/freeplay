@@ -86,6 +86,9 @@ struct jam {
     u16 auto_started;
     u8 auto_pos[NUM_TRACKS], auto_lengths[NUM_TRACKS];
     volatile u8 auto_warn;
+    /* Session controls only. Never copy these bytes to project settings. */
+    u32 melody_slot;
+    u32 section_slots[4];
 };
 struct jam *cfw_jam_state(void);
 
@@ -173,4 +176,5 @@ _Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
 /* The grid flag occupies the original padding before the 16-bit masks. */
 _Static_assert(__builtin_offsetof(struct jam, grid_pitch) == 1457 &&
                __builtin_offsetof(struct jam, known) == 1458, "Cycle trigger flags");
-_Static_assert(sizeof(struct jam) <= 4120, "Perform state budget");
+_Static_assert(__builtin_offsetof(struct jam, melody_slot) == 4116 &&
+               __builtin_offsetof(struct jam, section_slots) == 4120 && sizeof(struct jam) == 4136, "Perform state budget");

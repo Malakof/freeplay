@@ -229,7 +229,7 @@ def run(ppf, work):
     slot, length = allocations[0]
     addr = v.r32(slot)
     assert addr % 8 == 0 and v.r32(addr) == SLC6 and length == (912 if 'plus' in v.profile['name'] else 664)
-    assert addr + length <= saved - 4 or saved - 4 + 9900 <= addr
+    assert addr + length <= saved - 4 or saved - 4 + 9920 <= addr
     home()
     push0, msg0 = len(pushes), len(messages)
     a = picture()

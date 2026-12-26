@@ -172,8 +172,8 @@ def run(root, profile):
     # actual phase increment from the ARM binary and compare both neighbours.
     fresh_hit(b'Long run')
     # Cross-check the linked Jam pointer against the record layout in mod.c.
-    local = p.call('cfw_jam_state') + 4116 + 8 * 2 * 4 * 4
-    assert local == p.mod + 9556
+    local = p.call('cfw_jam_state') + 4136 + 8 * 2 * 4 * 4
+    assert local == p.mod + 9576
     assert e.r32(local) == 0 and e.r32(local + 32) == 1
     block()
     step = e.r32(local)
