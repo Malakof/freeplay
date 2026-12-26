@@ -13,8 +13,8 @@
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
 | Tested on all three emulated profiles | 1 | [J72 · Line](jam-j17.en.md) | Listen through all 35 attacks on hardware. |
 | Prototypes on main | 16 | LED palettes, Slice Shuffle, Fixed Sample, LFO TRG, audition, cut recovery, Beat thresholds, note releases, Jam controls, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Slicer pins](jam-j65.en.md), [Vary A/B](jam-j79.en.md) and [Stack](jam-j62.en.md) | Finish long runs, panel tests and playback checks on the combined build. |
-| Separate prototype | 1 | [J28 · Temporary MIDI gate](jam-j28.en.md) | Verify the new Perform gesture, release timing, wake from sleep and return to Vary on the combined build. |
-| Under study | 38 | J59 · Phrase presets, J60 · evolution, 10 P2, 15 P3 and 11 P4 items | Verify J59 on a board and test J60 during playback. See every remaining feature [below](#priorities-by-lot). |
+| Separate prototypes | 2 | [J28 · Temporary MIDI gate](jam-j28.en.md) and [J61 · Pulse Avoid](jam-j61.en.md) | Check gate releases, wake and return to Vary. Verify Avoid across both banks, project changes and 64-step sources on the combined build. |
+| Under study | 37 | J59 · Phrase presets, J60 · evolution, 9 P2, 15 P3 and 11 P4 items | Verify J59 on a board and test J60 during playback. See every remaining feature [below](#priorities-by-lot). |
 | Existing control to verify | 1 | J71 · regenerate one parameter | Test each supported parameter with Randomize. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
@@ -30,10 +30,10 @@
 |---|---:|---:|---:|---|
 | P0 · Reliability | 14 | 0 | 9 | 4 implemented, 1 needs board measurements |
 | P1 · Live play | 9 | 2 | 6 | 1 tested on all three emulated profiles |
-| P2 · Extensions | 12 | 10 | 2 | |
+| P2 · Extensions | 12 | 9 | 3 | |
 | P3 · Specific uses | 15 | 15 | 0 | |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **38** | **17** | **7** |
+| **Total** | **62** | **37** | **18** | **7** |
 
 **Reading progress.** Under study includes designs with decisions already made but no complete working feature yet. A prototype still needs the checks in its acceptance column, even after integration. The [62-item table](#priorities-by-lot) gives the status, dependency and acceptance test for each item. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -67,7 +67,7 @@ Work starts after J42a. Numbers track use cases and letters identify testable in
 | Measured structure | Available | Requests to resolve before development |
 |---|---|---|
 | `jam` · C02 4,116 of 4,120 | **56 reserved inside, 4 left outside** | J57 adds 40 bytes. [Track offsets](jam-campagne.en.md#j57a) rule out a shared counter. J52a reuses four Cycle slots. J72a and J59a presets target zero extra bytes. |
-| Same `jam`, other requests | **The same 56-byte reserve** | J28a uses 8 in a separate build, including gesture handling. J39 1, J41 at least 2, J66 2, J61 4, J62 zero in C03, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 may also need an 8-byte mask. Assign each field once and check structure padding after each change. |
+| Same `jam`, other requests | **The same 56-byte reserve** | J28a uses 8 in a separate build, including gesture handling. J39 1, J41 at least 2, J66 2, J61 16 in a separate build, J62 zero in C03, J29 4 before route tracking, J69 at least 5 before logs. J77 would need about 16 bytes for four settings, with no storage assigned yet. J61 includes its 8-byte mask and source tracking. Assign each field once and check structure padding after each change. |
 | `thin_state` · 2,096 inside modulation | No extra room proven | B02 r1 gives J58a exclusive use of both plans. J79a uses eight bytes for a seed and comparison state in C02. J60a estimates 4 bytes for evolution outside Jam. Prove placement and coexistence before implementation. |
 | `cfw_mod` · 9,892 including Jam and Thin | Measure per board | J55 estimates 4 bytes outside Jam. Standard menu rows also add a 96-byte object per row outside Jam. `mod_save` remains 2,376 bytes. |
 | `cfw_state` · 232 of 256 | 24 raw bytes | The K66 boot guard leaves 20 usable bytes. No allocation. Check alignment before moving anything. |
@@ -183,7 +183,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | [J58](slices/j58.en.md) | P1 | Prototype | 3 | M2 | Vary bass within its vocabulary | `rnd+thin` | — | Select one row, choose Vary at the Type stop and turn Amount. Save only the published pitches. Check Jack, Undo and Redo. | Jack, Undo, Redo. Clear on exit |
 | [J59](slices/j59.en.md) | P1 | Under study | 3 | M2 | Keep a melody for this session | `jam` | MIDI | Compare repeatable five- or seven-hit Phrase presets. All MIDI shares settings, each track keeps its own phase. | Five values over sixteen, rest and resume |
 | [J60](slices/j60.en.md) | P1 | Under study | 2 | M2 | Evolve a phrase in either bank | `rnd+thin` | J58a,J57a | Try a page-bound four-pass evolution. Freeze the last published plan. Cancel on exit, with no autonomous run. | Four passes, freeze, return, no automatic Undo |
-| [J61](slices/j61.en.md) | P2 | Under study | 2 | M2 | Make space for bass | `jam` | — | Pick the source in Jam and the target with Select. Reject self-links, stale sources and incompatible clocks. | Same with reversed order, preserve protections |
+| [J61](slices/j61.en.md) | P2 | Prototype | 2 | M2 | Make space for bass | `jam` | — | Pick the source in Jam and the target with Select. Reject self-links, stale sources and incompatible clocks. | Same with reversed order, preserve protections |
 | [J62](slices/j62.en.md) | P2 | Prototype | 2 | M2 | Build drum density gradually | `jam` | J22 | Choose Stack before play, then Shift + Track Length. Verify nested hits and protected rests in both directions. | Nested positions, rotation, protections |
 | J63 | P4 | Under study | 1 | L3 | Explore grooves by movement | `jam` | J62 | a · interpolate original weights before ranking | Corners, centre, independent densities |
 | J64 | P3 | Under study | 1 | M2 | Recall familiar transitions | `rnd` | J58a | a · observed successors in Vary selection | Maximum fidelity invents no edge |
