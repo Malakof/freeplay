@@ -65,7 +65,7 @@ def run(ppf, work):
     s.run_ms(320)
     s.tap(3, after_ms=200)
     s.knob(9, 40, after_ms=280)
-    s.knob(9, -4, after_ms=300)
+    s.knob(9, -5, after_ms=300)
     name = bytes(vp.mu.mem_read(widget[vp.profile['name']] + 0x21, 33)).split(b'\0')[0]
     check('sample Type row selects In Scale+', name == b'In Scale+', name)
     s.shot(str(work / 'in-scale-plus.png'))

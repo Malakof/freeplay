@@ -77,7 +77,7 @@ def check(root, profile, before, modes=False, old=False, seeds=16):
             cells = [first+i*b.BUF_STEP_SIZE for i in range(4)]
             current = 0
             for name, pos in zip(('Walk', 'Octave', 'Mirror', 'Degrees', 'In Scale+', 'In Scale', 'Reply'),
-                                 (1, 2, 3, 16, 17, 18, 20) if bank else (1, 2, 3, 14, 15, 16, 17)):
+                                 (1, 2, 3, 16, 17, 18, 21) if bank else (1, 2, 3, 14, 15, 16, 18)):
                 p.call('cfw_rnd_step', rnd, pos-current)
                 current = pos
                 changed = missing = calls = 0

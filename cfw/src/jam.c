@@ -264,6 +264,8 @@ static u32 gate_row(const struct jam *j)
  * Neither slot is discarded. Stock reloads the spare on the next choice.
  * The manager still has a bit set after a swap, while the previous slot
  * awaits writeback. Never touch that bit without the matching action. */
+#define VAR_SIDE_DOWN 0x8000u
+_Static_assert(BTN_VIEW < 15 && PAD_ROWS == 8 && LED_COLS - PAD_COLS == 4, "Check the variation pad mask");
 #define VAR_QUEUE 0x68   /* variation manager, one index per track */
 #define VAR_PENDING 0xa8 /* variation manager, track bits */
 #define VAR_GRID_KEYS 0x18 /* the grid shows the piano keyboard */
@@ -331,6 +333,18 @@ int cfw_gate_input(u32 kind, u32 id, u32 val)
     struct jam *j = cfw_jam_state();
     if (!j)
         return 0;
+    if (kind == IN_PAD && id < PAD_ROWS * LED_COLS && id % LED_COLS >= PAD_COLS &&
+        (val == IN_PRESS || val == IN_RELEASE)) {
+        u32 bit = 1u << (4 * (id / LED_COLS) + id % LED_COLS - PAD_COLS);
+        /* Stop can interrupt input. It must see the mask and tag together. */
+        u32 mask;
+        __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
+        u32 held = j->variation_keys & VAR_SIDE_DOWN ? j->variation_sides : 0;
+        held = val == IN_PRESS ? held | bit : held & ~bit;
+        j->variation_sides = held;
+        j->variation_keys = (u16)((j->variation_keys & ~VAR_SIDE_DOWN) | (held ? VAR_SIDE_DOWN : 0));
+        __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
+    }
     /* A tap is only eligible while no panel key is down. Keep the
      * independent key mask through transport changes. */
     if (kind == IN_KEY && id <= BTN_VIEW) {
@@ -340,7 +354,7 @@ int cfw_gate_input(u32 kind, u32 id, u32 val)
         else
             j->variation_keys |= (u16)bit;
     }
-    if (!(kind == IN_PAD && val == IN_RELEASE))
+    if (!(kind == IN_PAD && val == IN_RELEASE) && !(j->variation_keys & VAR_SIDE_DOWN))
         j->variation_tap = 0;
     if (kind == IN_KEY && id == BTN_BOT) {
         if (val != IN_PRESS) {
@@ -396,7 +410,8 @@ void cfw_jam_stop(void)
 {
     struct jam *j = cfw_jam_state();
     if (j) {
-        j->variation_tap = 0;
+        if (!(j->variation_keys & VAR_SIDE_DOWN))
+            j->variation_tap = 0;
         j->gate_epoch++;
         j->gate_hold = 0;
         j->request = 0;
@@ -511,10 +526,13 @@ void cfw_jam_audio(u32 now, u32 beat)
         auto_cancel(j);
     cfw_art_tick(j, now, beat);
     u32 req = j->request;
-    cfw_loop_tick(j, req, now, beat);
-    if (req != j->active) {
+    /* An Echo Off must precede a Loop On on the same channel and key.
+     * Loop capture and Motion restore still need the old active pad. */
+    if (req != j->active)
         for (u32 i = 0; i < JAM_VOICES; i++)
             release(j->voice + i);
+    cfw_loop_tick(j, req, now, beat);
+    if (req != j->active) {
         restore_cc(j, 0);
         j->start = j->next = now;
         j->active = req;
@@ -704,7 +722,7 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
     }
     /* Retire a lost release before the short gesture timer can wrap. */
     u32 tap = j->variation_tap;
-    if (tap && ((fw_millis - (tap >> 19)) & 8191) >= 280)
+    if (!(j->variation_keys & VAR_SIDE_DOWN) && tap && ((fw_millis - (tap >> 19)) & 8191) >= 280)
         j->variation_tap = 0;
     /* Publish the last completed selection even when no scene pad is held. */
     j->loop_priority = !j->classic && U8(ctrl + CTRL_SEL, SEL_SYNTH_BANK) &&
@@ -728,7 +746,8 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         j->drop_latch = j->cancel = j->reset_history = 1;
         cfw_zero(j->dest, sizeof j->dest);
         j->auto_len = 0;
-        j->variation_tap = 0;
+        if (!(j->variation_keys & VAR_SIDE_DOWN))
+            j->variation_tap = 0;
         j->buf = buf;
         cfw_edit_unlock();
     }

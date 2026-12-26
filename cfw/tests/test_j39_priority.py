@@ -310,8 +310,7 @@ def exercise(root, profile, before):
     print(profile, '31 protected + 32 replacements, total, masked total, longest mask',
           sum(c[0] for c in costs), sum(c[1] for c in costs), max(c[1] for c in costs))
 
-    # Capture is complete, but the per-port output cap can starve later
-    # voices on the fastest pad. Do not equate release balance with coverage.
+    # The per-port cap must still hold while all 32 voices get turns.
     for tempo in (beat, 22050):
         reset()
         for k in range(32):
@@ -336,8 +335,9 @@ def exercise(root, profile, before):
         start = len(sent)
         release(512 + 96 * 128)
         assert {n for _, k, n, _ in sent[start:] if k == 5} == sounding
-        assert attacks and len(attacks) < 32
-        print(profile, 'LIMIT Loop 1/128, samples per beat, eligible, sounded, skipped, attacks, released at exit',
+        assert len(attacks) == 32 and max(attacks.values()) - min(attacks.values()) <= 1
+        assert sum(attacks.values()) == (192 if tempo == beat else 190)
+        print(profile, 'PASS Loop 1/128, samples per beat, eligible, sounded, skipped, attacks, released at exit',
               tempo, 32, len(attacks), 32 - len(attacks), sum(attacks.values()), len(sounding))
     reset()
     e.w32(sel + b.SEL_TRACKS, 768)

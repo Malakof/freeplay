@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""J80. Exercise the existing Mirror with real controls and Jack playback.
+"""J80. Exercise Mirror or --invert with virtual panel controls and Jack playback.
 
 Use a fresh virtual boot, matching link map and a private VPLAY_DIR.
 Only the step and per-track scale fixtures use direct writes. The normal
@@ -33,12 +33,16 @@ def digest(data):
 
 
 def run(ppf, work):
+    invert = '--invert' in sys.argv
     sample = '--sample' in sys.argv
     def limits(rows):
         if not sample:
             return rows
         return tuple(tuple(119 if n == 127 else n for n in row) for row in rows)
     source, half, full = map(limits, (ORIGINAL, HALF, FULL))
+    if invert:
+        half = ((60, 59, 53, 64), *source[1:])
+        full = ((60, 59, 53, 57), *source[1:])
     d = device(ppf, work)
     s, v = d.s, d.vp
     b = boards.of(v)
@@ -55,6 +59,12 @@ def run(ppf, work):
         v.mu.mem_write(save+TSC+16+9, b'\x01')
         filt = v.r32(v.profile['app'] + (0x2e60 if PLAY else 0x4430)) + 0x1f8
         v.mu.mem_write(filt, b'\x01')
+
+    if invert:
+        major = next(i for i in range(39) if bytes(v.mu.mem_read(v.r32(NAMES+4*i), 5)).lower() == b'major')
+        for t in range(first, first+4):
+            v.mu.mem_write(save+TSC+t, bytes([major+1]))
+            v.mu.mem_write(save+TSC+16+t, b'\x01')
 
     cells = []
     for row, (cols, pitches) in enumerate(zip(COLUMNS, source)):
@@ -120,9 +130,9 @@ def run(ppf, work):
                 held.remove(key)
         assert not held
         expected = list(full)
-        expected[1] = (62, 67, 71)
+        expected[1] = (71, 67, 62) if invert else (62, 67, 71)
         # The enabled Scale Filter caps the upper MIDI endpoint on output.
-        expected[3] = (119, 12)
+        expected[3] = (12, 119) if invert else (119, 12)
         print(label, attacks, flush=True)
         for actual, pitches, cols in zip(attacks, expected, COLUMNS):
             assert actual == list(zip(pitches, [80+col for col in cols])), attacks
@@ -135,16 +145,19 @@ def run(ppf, work):
     s.run_ms(185)
     s.tap(BTN_BOT, after_ms=95)
     s.knob(9, -40, after_ms=125)
-    s.knob(9, (9 if sample else 3)+3, after_ms=185)
+    turns = (26 if sample else 22) if invert else (12 if sample else 6)
+    s.knob(9, turns, after_ms=185)
     label = {'playplus-1.3.0': 0x2001dc78, 'play-1.6.0-rt': 0x2000e49c, 'play-1.6.0-k66': 0x20001f30}
-    assert bytes(v.mu.mem_read(label[b.profile]+33, 33)).split(b'\0')[0] == b'Mirror'
+    assert bytes(v.mu.mem_read(label[b.profile]+33, 33)).split(b'\0')[0] == (b'Invert' if invert else b'Mirror')
+    if invert:
+        s.shot(str(work/'invert-type.png'))
     s.tap(0, after_ms=110)
     assert preview() == source
     for delta, expected in ((50, half), (-50, source), (100, full)):
         s.knob(9, delta, after_ms=190)
         print(delta, preview(), flush=True)
         assert preview() == expected and payload() == original and state() == settings
-    s.shot(str(work/'mirror.png'))
+    s.shot(str(work/('invert.png' if invert else 'mirror.png')))
     if not sample:
         v.hook_addr(JACK, listen)
         hle.enable_audio(v)
@@ -167,7 +180,7 @@ def run(ppf, work):
     report.update(original=source, half=half, full=full, before=digest(original),
                   once=digest(reversed_steps), twice=digest(payload()), settings=digest(state()))
     (work/'evidence.json').write_text(json.dumps(report, indent=1))
-    print('PASS Mirror, zero, half, full, double Save, Undo and Redo', report['twice'])
+    print('PASS', 'Invert' if invert else 'Mirror', 'zero, half, full, double Save, Undo and Redo', report['twice'])
     return not v.stopped
 
 

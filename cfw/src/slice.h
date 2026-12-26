@@ -26,7 +26,7 @@ struct cfw_view {
     u8 booted;    /* this boot's first main-loop pass done (hooks.c cfw_app_update) */
     volatile u8 audition; /* track bits owned by Slicer pads until stock's next note (audio interrupt) */
     volatile u8 pool_busy; /* a pool operation may dispatch input from its progress callback */
-    u8 slicer_keys; /* top, bottom, click and Back through release, even after leaving the Slicer */
+    u8 slicer_keys; /* Slicer claims 0/3/6/7 (Top/Bottom/Click/Back), stock Top/Bottom presses 1/4 */
     u8 mode;      /* the dialog card (WMODE_DIALOG): 1 = stock's question screen shows a file list (menu.c) */
     u8 wmode;     /* what the widget was created for: 0 none, WMODE_* below */
     u8 shift;     /* bit 0: Shift (button 10) held; bit 1: a FreePlay Shift combo was used in this hold (hooks.c) */

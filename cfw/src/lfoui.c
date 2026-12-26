@@ -384,7 +384,7 @@ int cfw_lfo_input(u32 kind, u32 id, u32 val)
             u->used = 0;
             u->seen = u->pend = 0;
             u->last = -1;
-        } else if (val == IN_RELEASE) {
+        } else if (val == IN_RELEASE && u->held) { /* a press from another page cannot open Matrix */
             u->held = 0;
             if (!u->used) {
                 u->view = VIEW_MATRIX;

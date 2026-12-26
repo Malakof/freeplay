@@ -163,8 +163,11 @@ void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat)
     }
     if (!loop)
         return;
+    u32 start = 0;
     for (u32 i = 0; i < JAM_HISTORY; i++) {
         struct loop_note *n = j->hist + i;
+        if (n->on == 3)
+            start = i;
         if (n->on == 1 && (!beat || (s32)(now - n->off) >= 0))
             end(n);
     }
@@ -179,8 +182,11 @@ void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat)
     /* 288 is the least common multiple of the eight lengths. */
     j->phase = (j->phase + advance) % (288 * beat);
     u32 budget[3] = {2, 2, 4};
+    /* Start the next block at the first unsent attack. A fast cut
+     * cannot keep spending every block on the same few voices. */
+    u8 deferred = 3;
     for (u32 i = 0; i < JAM_HISTORY; i++) {
-        struct loop_note *n = j->hist + i;
+        struct loop_note *n = j->hist + (start + i) % JAM_HISTORY;
         if (n->pos == 255 || n->ch >= 48)
             continue;
         if (j->mute >> n->row & 1) {
@@ -188,11 +194,12 @@ void cfw_loop_tick(struct jam *j, u32 req, u32 now, u32 beat)
             continue;
         }
         u32 pos = n->pos * beat;
-        if (n->on != 2 && (pos < from ? period - from + pos : pos - from) >= advance)
+        if (n->on < 2 && (pos < from ? period - from + pos : pos - from) >= advance)
             continue;
         end(n);
         if (!budget[n->ch >> 4]) {
-            n->on = 2; /* a dense chord spills into the next audio block */
+            n->on = deferred;
+            deferred = 2;
             continue;
         }
         u32 gate = n->gate && n->gate < j->loop_len ? n->gate : j->loop_len / 2;

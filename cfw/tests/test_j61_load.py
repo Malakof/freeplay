@@ -22,7 +22,7 @@ def probe(root, profile):
     e.mu.hook_add(UC_HOOK_CODE, lambda cpu, pc, count, _: seen.append(pc), begin=addr, end=addr)
 
     def state():
-        return e.r32(j + AVOID), e.r32(j + TOOLS), e.r8(j + PULSE), e.r32(j + 4020), e.r32(j + 4024), e.r16s(j + 4028)
+        return e.r32(j + AVOID), e.r32(j + TOOLS), e.r8(j + PULSE), e.r32(j + 4020), e.r32(j + 4024), e.r16s(j + 4028) & 65535
 
     def project(name, operation=0, folder=b'/Projects'):
         nonlocal now
@@ -35,30 +35,30 @@ def probe(root, profile):
             d.call('cfw_mod_tick', d.app)
         return bytes(e.mu.mem_read(d.save, SIZE))
 
-    def arm():
+    def arm(side=False):
         e.w32(j + AVOID, 16)
         e.w32(j + TOOLS, 5)
         e.w8(j + PULSE, 1)
         e.w32(j + 4020, 1)
         e.w32(j + 4024, 0x112)
-        e.write(j + 4028, bytes((32, 0)))
-        assert state() == (16, 5, 1, 1, 0x112, 32)
+        e.write(j + 4028, bytes((32, 128 if side else 0)))
+        assert state() == (16, 5, 1, 1, 0x112, 0x8020 if side else 32)
 
     data = default[:4] + bytes([37]) + default[5:]
     d.files['/Projects/cfwMod.With'] = data
     arm()
     assert project('With') == data
     assert state() == (0, 0, 0, 0, 0, 0) and seen == [addr]
-    arm()
+    arm(side=True)
     assert project('Carry', 1) == data
-    assert state() == (16, 5, 1, 1, 0x112, 32) and seen == [addr]
+    assert state() == (16, 5, 1, 1, 0x112, 0x8020) and seen == [addr]
     assert d.files['/Projects/cfwMod.Carry'] == data
     assert project('Absent') == default
     assert state() == (0, 0, 0, 0, 0, 0) and seen == [addr] * 2
-    arm()
+    arm(side=True)
     assert project('New', 2, b'/') == default
     assert state() == (0, 0, 0, 0, 0, 0) and seen == [addr] * 3
-    print('PASS', profile, hex(addr), 'Open present, Save As, Open absent, New. 3 resets including variation tap and held keys, 1 carry. Exact 2376-byte Save As.')
+    print('PASS', profile, hex(addr), 'Open present, Save As, Open absent, New. 3 resets including variation tap and held keys and side pads, 1 carry. Exact 2376-byte Save As.')
 
 
 if __name__ == '__main__':

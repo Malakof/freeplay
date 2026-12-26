@@ -17,7 +17,7 @@ struct jam_chord {
 struct loop_note {
     u32 at;
     union { u32 duration, off; }; /* freeze converts duration to ticks before playback */
-    u8 ch, note, vel, row, gate, age, pos, on; /* on: 0 idle, 1 playing, 2 deferred */
+    u8 ch, note, vel, row, gate, age, pos, on; /* on: 0 idle, 1 playing, 2 deferred, 3 first deferred */
 };
 struct pulses {
     volatile u8 state; /* idle, live, stored, confirm */
@@ -64,8 +64,13 @@ struct jam {
     u32 avoid_ref; /* Off, Sample 1..8, MIDI 1..8 */
     u8 avoid_mask[8], avoid_src, avoid_pattern, avoid_num, avoid_den;
     u32 vary_links; /* next Vary audition, never saved */
-    volatile u32 variation_tap;
-    u16 variation_keys;
+    /* A tap is never eligible with a side pad held. With bit 15 of
+     * variation_keys set, the same word tracks all 32 side pads. */
+    union {
+        volatile u32 variation_tap;
+        volatile u32 variation_sides;
+    };
+    volatile u16 variation_keys;
     u8 session_room[2];
     u16 loop_gap_at[8];    /* latest missing block per MIDI row */
     volatile u16 loop_cue; /* request tag and capture result for the foreground */

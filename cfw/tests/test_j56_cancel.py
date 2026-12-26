@@ -195,6 +195,81 @@ def run(root, profile):
     # the 13-bit clock can wrap. A buffer change also retires a short tap.
     del e.stubs[d.sym['cfw_jam_main'] & ~1]
     e.stub(d.sym['cfw_iso_watch'], lambda *_: 0)
+    # All four side columns on every row. The same 32-bit word holds
+    # either a candidate tap or the exact held side pads, never both.
+    def side(n, val):
+        number = (n//4)*20 + 16 + n % 4
+        assert not d.call('cfw_gate_input', b.IN_PAD, number, val)
+        d.call('cfw_variation_after', number, val)
+
+    def mask(sides, buttons=0):
+        assert e.r32(tap) == sides
+        assert (e.r16s(tap+4) & 65535) == ((0x8000 if sides else 0) | buttons)
+
+    marker = []
+    def side_writes(cpu, access, addr, size, value, unused):
+        marker.append((addr, size, cpu.reg_read(UC_ARM_REG_PRIMASK)))
+
+    hook = e.mu.hook_add(UC_HOOK_MEM_WRITE, side_writes, begin=tap, end=tap+5)
+    for position in range(32):
+        fixture()
+        event(b.IN_PAD, pad, b.IN_PRESS)
+        assert e.r32(tap)
+        marker.clear()
+        side(position, b.IN_PRESS)
+        assert marker == [(tap, 4, 1), (tap+4, 2, 1)]
+        mask(1 << position)
+        # Leave the page while the side pad is held, then return.
+        e.w32(ui+b.UI_CUR_SCREEN, 0)
+        e.w32(ctrl+b.CTRL_MODE, 0)
+        event(b.IN_PAD, pad, b.IN_RELEASE)
+        mask(1 << position)
+        e.w32(ctrl+b.CTRL_MODE, grid)
+        e.w32(ui+b.UI_CUR_SCREEN, screen)
+        d.call('cfw_jam_stop')
+        mask(1 << position)
+        event(b.IN_PAD, pad, b.IN_PRESS)
+        event(b.IN_PAD, pad, b.IN_RELEASE)
+        assert e.r32(flags) == 65535 and e.r8(action) == 3
+        # A lost release is recovered by the next complete tap on that pad.
+        side(position, b.IN_PRESS)
+        mask(1 << position)
+        marker.clear()
+        side(position, b.IN_RELEASE)
+        assert marker[:2] == [(tap, 4, 1), (tap+4, 2, 1)]
+        mask(0)
+        event(b.IN_PAD, pad, b.IN_PRESS)
+        event(b.IN_PAD, pad, b.IN_RELEASE)
+        assert e.r32(flags) == 65535 & ~bit and not e.r8(action)
+    fixture()
+    event(b.IN_PAD, pad, b.IN_PRESS)
+    intercepted = []
+    # Run the real listener branch with boot upkeep stubbed and force
+    # a release owned by a different panel. K66 has no optional block.
+    e.stub(d.sym['activity'], lambda *_: 0)
+    if 'cfw_ext_ok' in d.sym:
+        e.stub(d.sym['cfw_ext_ok'], lambda *_: 1)
+    e.stub(d.sym['cfw_jam_select'], lambda _, l, k, v, *_a: intercepted.append((k, v)) or 1)
+    d.call('cfw_in_pad', listener, pad, b.IN_RELEASE, 0)
+    assert intercepted == [(pad, b.IN_RELEASE)]
+    mask(0)
+    event(b.IN_PAD, pad, b.IN_RELEASE)
+    assert e.r32(flags) == 65535
+    for i in range(32):
+        side(i, b.IN_PRESS)
+        mask((2 << i)-1)
+    event(b.IN_KEY, b.BTN_SHIFT, b.IN_PRESS)
+    mask(0xffffffff, 1 << b.BTN_SHIFT)
+    event(b.IN_KEY, b.BTN_SHIFT, b.IN_RELEASE)
+    e.w32(b.sym('fw_millis'), 4000)
+    for other in (buf, 0, buf):
+        d.call('cfw_jam_main', jam, app, other)
+        mask(0xffffffff)
+    for i in reversed(range(32)):
+        side(i, b.IN_RELEASE)
+        mask((1 << i)-1)
+    e.mu.hook_del(hook)
+    print('PASS 32 side pads, chord, duplicate, lost and intercepted release, page exit, Stop, buffer, expiry, recovery')
     fixture()
     event(b.IN_PAD, pad, b.IN_PRESS)
     assert e.r32(tap)

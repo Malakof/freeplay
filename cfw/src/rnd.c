@@ -15,11 +15,11 @@ extern u32 fw_rnd_samples[], fw_rnd_synths[]; /* stock type records: 0x64 B, +0 
 
 #define RND_TYPE 0x0c
 enum { T_WALK, T_OCT, T_MIRROR, T_HUMAN, T_ACCENT, T_RATCHET, T_CHANCE, T_ACTION, T_THIN,
-       T_SWAP, T_SCAT, T_GATE_LOOP, T_VEL_LOOP, T_BEAT, T_LOOSE, T_DEGREES, T_SCALE_PLUS, T_SCALE, T_LENGTH, T_REPLY, T_START, T_VARY, T_N };
+       T_SWAP, T_SCAT, T_GATE_LOOP, T_VEL_LOOP, T_BEAT, T_LOOSE, T_DEGREES, T_SCALE_PLUS, T_SCALE, T_INVERT, T_LENGTH, T_REPLY, T_START, T_VARY, T_N };
 _Static_assert(T_THIN + 1 == RND_THIN && T_SWAP + 1 == RND_SWAP && T_SCAT + 1 == RND_SCAT, "step modes");
 static const char names[] = "Melodic Walk\0Octave Jump\0Mirror\0Humanize\0Accent\0Ratchet\0Chance Dice\0Action Dice\0"
                             "Thin Out\0Swap Steps\0Scatter Steps\0Loop Gate\0Loop Velocity\0Beat Accent\0Loose Timing\0Scale Walk\0"
-                            "In Scale+\0In Scale\0Note Length\0Call & Response\0Start Scatter\0Vary";
+                            "In Scale+\0In Scale\0Invert\0Note Length\0Call & Response\0Start Scatter\0Vary";
 
 static int bank(void *rnd) { return U8(PTR(rnd, RND_SEL), SEL_SYNTH_BANK) != 0; }
 static int smax(void *rnd) { return bank(rnd) ? 3 : 9; }
@@ -79,7 +79,7 @@ static const u8 ids[T_N][2] = {{SP_NOTE, SP_NOTE},     {SP_NOTE, SP_NOTE},     {
                                {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_VOLUME, SP_VOLUME},
                                {SP_VOLUME, SP_VOLUME}, {SP_MICROMOVE, SP_MICROMOVE}, {SP_NOTE, SP_NOTE},
                                {SP_NOTE, SP_NOTE}, {SP_NOTE, SP_NOTE},
-                               {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}, {255, 255}};
+                               {SP_NOTE, SP_NOTE}, {SP_NOTE_LENGTH, SP_NOTE_LENGTH}, {SP_NOTE, SP_NOTE}, {SP_START, SP_END}, {255, 255}};
 
 struct sel1 { /* a track of the selection */
     void *trk;
@@ -254,6 +254,82 @@ static void degrees(void *rnd, const struct sel1 *q, u32 a, u32 last, s32 *previ
     }
 }
 
+/* Reflect the scale degrees on either side of the first playable degree.
+ * Unchanged notes retain their places so a second Save uses the same pivot
+ * and prefix. Rerolling the seed cannot change either choice. */
+static void invert(const struct sel1 *q, u32 amount, u32 last, s32 *preview)
+{
+    if (!amount || !CFW_EXT_CHECKED)
+        return;
+    u32 sc[2], n = 0, index = 0;
+    cfw_scale_of(q->t, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    u32 root = sc[1] % 12;
+    s16 pivot = -1, lo = 0, hi = 0;
+    u8 tones[12];
+    u32 count = 0;
+    for (u32 s = 0; s < NUM_STEPS; s++) {
+        /* Once this step belongs to the prefix, later hits can only
+         * lengthen it. No eligible target before last means no edit. */
+        if (preview && s > last && (!index || n * amount > 100 * (index - 1)))
+            break;
+        void *st = trig(q, s);
+        s16 v;
+        if (!sounding(q, st, &v) || v < 0 || !(mask & (1u << ((v + 12 - root) % 12))))
+            continue;
+        if (pivot < 0) {
+            VFN(st, STEP_VT_RANGE, void, int, s16 *, s16 *)(st, SP_NOTE, &lo, &hi);
+            if (q->t >= MOD_TRACKS && lo < 12)
+                lo = 12;
+        }
+        if (v < lo || v > hi)
+            continue;
+        if (pivot < 0) {
+            pivot = v;
+            for (u32 d = 0; d < 12; d++)
+                if (mask & (1u << ((pivot + d + 12 - root) % 12)))
+                    tones[count++] = (u8)d;
+            continue;
+        }
+        n++;
+        if (preview && s == last)
+            index = n;
+    }
+    u32 take = (n * amount + 99) / 100;
+    if (!take || (preview && (!index || index > take)))
+        return;
+    int first = 1;
+    for (u32 s = preview ? last : 0; s <= last && take; s++) {
+        void *st = trig(q, s);
+        s16 v;
+        if (!sounding(q, st, &v) || v < 0 || v < lo || v > hi || !(mask & (1u << ((v + 12 - root) % 12))))
+            continue;
+        if (!preview && first) {
+            first = 0;
+            continue;
+        }
+        take--;
+        /* Each complete octave stays a complete octave. For the remainder
+         * look up the same number of degrees in the opposite direction. */
+        s32 delta = v - pivot, part = (delta % 12 + 12) % 12;
+        s32 next = pivot - delta;
+        if (part) {
+            u32 i = 1;
+            while (i < count && tones[i] != part)
+                i++;
+            if (i == count)
+                continue;
+            next += part + tones[count - i] - 12;
+        }
+        if (next >= lo && next <= hi && next != v) {
+            if (preview)
+                *preview = next;
+            else
+                VFN(st, STEP_VT_SET_PARAM, void, int, int)(st, SP_NOTE, next);
+        }
+    }
+}
+
 /* trig s's new value of parameter id (v: now) at a %: its own three draws, so the others don't move it */
 static s32 val(void *rnd, const struct sel1 *q, u32 x, u32 a, u32 s, u32 id, s32 v)
 {
@@ -389,8 +465,12 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
     if (x >= T_N || (x >= T_THIN && x <= T_SCAT) || (ids[x][0] != id && ids[x][1] != id) || !cfw_ptr_ok(pv))
         return 0;
     off = (u32)((u8 *)st - pv - BUF_STEP0), t = off / BUF_TRACK_STRIDE, off = off % BUF_TRACK_STRIDE / BUF_STEP_SIZE;
+    /* These modes use other selected notes on the same row. The range
+     * check on x above also bounds the shift for the stock type. */
+    _Static_assert(T_N <= 32, "row mode mask");
+    const u32 row_modes = (1u << T_WALK) | (1u << T_MIRROR) | (1u << T_DEGREES) | (1u << T_INVERT) | (1u << T_REPLY);
     if (t >= NUM_TRACKS || off >= NUM_STEPS ||
-        !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR || x == T_DEGREES || x == T_REPLY ? NUM_STEPS : off, &q) || trig(&q, off) != st)
+        !pick(rnd, pv, t, (row_modes & (1u << x)) ? NUM_STEPS : off, &q) || trig(&q, off) != st)
         return 0; /* (another pattern's, or not selected) */
     /* An explicit MIDI No Note is a value. */
     s16 current;
@@ -398,6 +478,8 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
         return 0;
     if (v && x == T_DEGREES)
         degrees(rnd, &q, percent(rnd), off, v);
+    else if (v && x == T_INVERT)
+        invert(&q, percent(rnd), off, v);
     else if (v && x == T_REPLY)
         respond(rnd, &q, percent(rnd), off, v);
     else if (v)
@@ -449,6 +531,10 @@ void cfw_rnd_apply(void *rnd, void *pattern)
             degrees(rnd, &q, a, NUM_STEPS - 1, 0);
             continue;
         }
+        if (x == T_INVERT) {
+            invert(&q, a, NUM_STEPS - 1, 0);
+            continue;
+        }
         if (x == T_REPLY) {
             respond(rnd, &q, a, 0, 0);
             continue;
@@ -469,7 +555,8 @@ void cfw_rnd_apply(void *rnd, void *pattern)
                 VFN(p, STEP_VT_SET_PARAM, void, int, int)(p, ids[x][i & 1], nv[i / 2][i & 1]);
             }
     }
-    cfw_edit_unlock();
+    /* Playback must never apply the preview again to already saved steps. */
     AT(rnd, RND_AMOUNT, float) = 0;
+    cfw_edit_unlock();
     fw_rnd_reroll(rnd);
 }

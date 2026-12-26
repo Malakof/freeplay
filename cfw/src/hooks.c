@@ -735,8 +735,11 @@ void cfw_in_pad(void *l, u32 a, u32 b, u32 c)
     if (activity(IN_PAD, a, b))
         return;
     int ok = cfw_ext_ok();
-    if ((ok && (cfw_jam_select(l, a, b) || cfw_jam_pad(l, a, b))) || taken(ok, IN_PAD, a, b))
+    if ((ok && (cfw_jam_select(l, a, b) || cfw_jam_pad(l, a, b))) || taken(ok, IN_PAD, a, b)) {
+        if (ok && b == IN_RELEASE)
+            cfw_variation_after(255, b); /* retire a tap even when a panel owns the release */
         return;
+    }
     void *app = (char *)l - APP_LISTENER;
     void *empty = ok && (b == IN_PRESS || b == IN_RELEASE) ? cfw_fixed_before(app, a) : 0;
     u32 serial = cfw_ram.clip_serial;
@@ -768,6 +771,15 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
     struct cfw_view *v = &cfw_ram.view;
     int consumed = activity(IN_KEY, a, b); /* checks this boot's RAM before following any page pointer */
     int ok = cfw_ext_ok();
+    /* The left keys can change pages while down. Bits 1 and 4 remember
+     * only presses actually sent to stock, independently of Slicer pins.
+     * Even a wake press supersedes a lost release. */
+    u32 left = ok && (a == BTN_TOP || a == BTN_BOT) ? 2u << a : 0;
+    u32 stock = v->slicer_keys & left;
+    if (left && b == IN_PRESS)
+        v->slicer_keys &= (u8)~(left | (left >> 1));
+    else if (left && b == IN_RELEASE)
+        v->slicer_keys &= (u8)~left;
     u8 *save = ok && (a == BTN_SAVE || (a == BTN_SHIFT && b == IN_PRESS)) ? cfw_vary_save_latch() : 0;
     if (save && a == BTN_SAVE && b == IN_PRESS)
         *save = 0; /* even a wake or modal press retires ownership after a lost release */
@@ -797,7 +809,18 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
         v->shift = b == IN_PRESS;
     if (a == BTN_SHIFT && save && *save)
         v->shift |= 2; /* a Shift tap entirely inside the refused Save must keep the selection */
-    if (taken(ok, IN_KEY, a, b))
+    int used = taken(ok, IN_KEY, a, b); /* Vary, Slicer and MAP still see holds and releases. */
+    if (left && b != IN_PRESS) {
+        /* A modal handler can take this release before the page does. */
+        if (b == IN_RELEASE)
+            v->slicer_keys &= (u8)~(left >> 1);
+        if (stock)
+            fw_in_button(l, a, b, c);
+        else if (v->shift & 1)
+            v->shift |= 2; /* a FreePlay key held across a page change is no lone Shift tap */
+        return;
+    }
+    if (used)
         return;
     if (ok && cfw_menu_input(IN_KEY, a, b)) /* Scales: ROOT / FILTER (menu.c) */
         return;
@@ -815,6 +838,8 @@ void cfw_in_button(void *l, u32 a, u32 b, u32 c)
         cfw_toast("Vary 0% - No edit");
         return;
     }
+    if (left)
+        v->slicer_keys |= (u8)left; /* before stock can dispatch nested input */
     if (ok && a == BTN_PERFORM)
         cfw_jam_button(l, a, b, c);
     else

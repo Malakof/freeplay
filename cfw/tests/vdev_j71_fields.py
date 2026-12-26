@@ -41,7 +41,7 @@ def run(ppf, work):
     assert original[1][0] is None and original[2][1] is None
     s.touch(9)
     s.run_ms(150)
-    for name, pos, key, default in [('Accent', 5, 0, 83), ('Note Length', 19, 1, 120)]:
+    for name, pos, key, default in [('Accent', 5, 0, 83), ('Note Length', 20, 1, 120)]:
         s.tap(BTN_BOT, after_ms=115)
         s.knob(9, -40, after_ms=120)
         s.knob(9, 3+pos, after_ms=180)

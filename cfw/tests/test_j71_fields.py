@@ -76,10 +76,10 @@ def check(root, profile, before, seeds):
         if bank:
             modes += [(12, 'Loop Gate', (length,)), (13, 'Loop Velocity', (vol,)),
                       (14, 'Beat Accent', (vol,)), (15, 'Loose Timing', (micro,)),
-                      (19, 'Note Length', (length,))]
+                      (20, 'Note Length', (length,))]
         else:
             modes += [(12, 'Beat Accent', (vol,)), (13, 'Loose Timing', (micro,)),
-                      (18, 'Start Scatter', (b.SP_START, b.SP_END))]
+                      (19, 'Start Scatter', (b.SP_START, b.SP_END))]
         current = 0
         for pos, name, targets in modes:
             p.call('cfw_rnd_step', rnd, pos-current)

@@ -103,7 +103,7 @@ def run(ppf, work):
     vp.call_fn(apply, rnd, pv)
     check('Apply keeps pitches and writes exactly the length preview',
           [d.param(t, c, 1) for t, c in selected] == lengths and [d.param(t, c, 6) for t, c in selected] == notes)
-    s.knob(9, -1, after_ms=320)
+    s.knob(9, -2, after_ms=320)
     title('In Scale')
     save = vp.call_fn(link_symbol(ppf, 'cfw_mod_save_data'))
     major = next(i for i in range(39) if bytes(vp.mu.mem_read(vp.r32(NAMES + 4*i), 5)).lower() == b'major')
