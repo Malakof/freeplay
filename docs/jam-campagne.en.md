@@ -60,7 +60,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J61 | P2 | Rhythmic links in Pulses | Prototype | [Design](slices/j61.en.md) · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits. |
 | J62 | P2 | Stack and Fill Stack | Prototype | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
 | J63 | P4 | XY rhythm map | Under study | [Compare the four corners and centre](jam-j63.en.md) and check the independent densities of kick, snare and hi-hat. With zero chaos, the reverse path returns to the pattern |
-| J64 | P3 | Markov · note transitions | Under study | Learn from a monophonic phrase. At maximum fidelity, follow the observed transitions. Define the end of the chain and the single-note case |
+| J64 | P3 | Markov · note transitions | Under study | [The computer experiment](jam-j64.en.md) preserves observed transitions. Compare by ear and verify the four-step case on the panel. |
 | J65 | P1 | Shuffle per slice role | Prototype | [Design](slices/j65.en.md) · [C02](jam-c02.en.md) includes [PLACE pins](jam-j65.en.md) for all occurrences of an original slice. Check pad feedback on the board. |
 | J66 | P2 | Melodic response between tracks | Under study | [J66 design note](slices/j66.en.md) · Trial postponed. Distinguish a note that is heard from an occupied position in the grid. |
 | J67 | P2 | Energy · gradual entry of tracks | Under study | [J67 design note](slices/j67.en.md) · Postponed. First use Mute and Solo to bring tracks in and take them out. |

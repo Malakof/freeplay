@@ -4,6 +4,7 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- The [Vary listening guide](docs/jam-j64.en.md) compares 1,024 draws with an experiment that preserves transitions between pitches.
 - The [Loop comparison](docs/jam-j40.en.md) reproduces a shortened repeated note after eviction. The [rhythm comparison](docs/jam-j63.en.md) checks two ways to move hits around protected steps. Both are test tools.
 - The [Play detector experiment](docs/jam-j35.en.md) compares six signals with the Play+ reference at sixteen sensitivity settings. Both Play profiles still use manual slicing.
 - The [Phrase listening test](docs/jam-j59.en.md) compares two MIDI tracks with different rhythms. It covers the existing presets and the clock limit for a future 4 × 4 sequence.
