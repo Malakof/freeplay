@@ -2,6 +2,7 @@
 """Exercise the linked streaming pump and IRQ ring handoff under fixed schedules.
 
 Run with a build root. Pass C24 and C25 roots, in order, for a comparison.
+Use --extended for the 120-block Play+ comparison with a longer runway in both directions.
 Each file occupies one contiguous extent. Memory-backed reads have zero
 latency. The reader samples 128 nominal positions per block before interpolation.
 Columns are profile, voices, note, reverse, ticks per block, missing positions,
@@ -10,20 +11,20 @@ peak read attempts per playback tick, most missing positions on one voice and fi
 This measures availability, not rendered audio, physical throughput or CPU time.
 """
 
+import argparse
 from collections import namedtuple
 from pathlib import Path
 import struct
-import sys
 from vdev_stream import ENT0, ENT
 from test_j36_stream import Probe, PLUS, RT, K66, A, RING, HEAD, BLOCK, CHUNK, step
 
-N = 20
 SECTORS = 8192  # space for 2**20 signed 16-bit stereo frames
 PERIOD = 32749
 Result = namedtuple('Result', 'lost worst reads prime')
 
 
-def run(root, profile):
+def run(root, profile, extended=False):
+    blocks = 120 if extended else 20
     p = Probe(root, profile)
     e, b = p.e, p.b
     ring_size = RING * (4 if profile == PLUS else 2)
@@ -100,7 +101,7 @@ def run(root, profile):
         channels = 2 if case == 'stereo' else 1
         e.w8(st + ENT0 + 16, channels)
         # Start stereo inside a chunk to cross the ring boundary in both directions.
-        origin = 131072 + (2047 if channels == 2 else 0)
+        origin = (524288 if extended else 131072) + (2047 if channels == 2 else 0)
         slots = [i if case == 'distinct' else i // 2 if case == 'pairs' else 0 for i in range(n)]
         starts = [origin + (4359 * i if case == 'offset' else 0) for i in range(n)]
         for note in (108, 119):
@@ -160,7 +161,7 @@ def run(root, profile):
 
                     peak = 0
                     missing = [0] * n
-                    for index in range(N):
+                    for index in range(blocks):
                         e.mu.reg_write(A.UC_ARM_REG_IPSR, 16)
                         for t in range(n):
                             pos = starts[t] + direction * int(index * BLOCK * speed)
@@ -179,7 +180,7 @@ def run(root, profile):
                         assert sum(missing) == 0 and not e.r32(st + 4)
                     key = case, n, note, reverse, per or 0.5
                     results[key] = Result(sum(missing), max(missing), calls - prime, prime)
-                    print(profile, n, note, reverse, per or 0.5, sum(missing), n * N * BLOCK,
+                    print(profile, n, note, reverse, per or 0.5, sum(missing), n * blocks * BLOCK,
                           e.r32(st + 4), calls, case, prime, peak, max(missing), p.version, flush=True)
     return results
 
@@ -203,9 +204,15 @@ def compare(before, after):
 
 
 if __name__ == '__main__':
-    if not __debug__ or len(sys.argv) not in (2, 3):
-        raise SystemExit('Supply one build root or two (C24 C25) and keep assertions enabled')
-    for board in (PLUS, RT, K66):
-        old = run(Path(sys.argv[1]), board)
-        if len(sys.argv) == 3:
-            compare(old, run(Path(sys.argv[2]), board))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('baseline', type=Path)
+    parser.add_argument('candidate', type=Path, nargs='?')
+    parser.add_argument('--extended', action='store_true', help='run 120 blocks on Play+ only')
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error('keep assertions enabled')
+    profiles = (PLUS,) if args.extended else (PLUS, RT, K66)
+    for board in profiles:
+        old = run(args.baseline, board, args.extended)
+        if args.candidate:
+            compare(old, run(args.candidate, board, args.extended))
