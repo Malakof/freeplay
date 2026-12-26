@@ -1,38 +1,258 @@
-// The stopped emulator examples are independent of the optional WebGL tour.
+// The two starting fills are captured examples. Edits stay in the browser.
 (() => {
   const phrase = document.querySelector('.phrase');
-  const buttons = [...phrase.querySelectorAll('button')];
-  function drawSteps(row, hits) {
-    row.replaceChildren();
+  const get = selector => phrase.querySelector(selector);
+  const choices = [...phrase.querySelectorAll('.choices button')];
+  const play = get('.listen'), fill = get('.fill'), tempo = get('.tempo input');
+  const base = get('.original'), variation = get('.variation');
+  const error = get('.audio-error');
+  let original, patterns, selected;
+  let context, kick, player, held;
+
+  function makePads(row) {
     for (let beat = 0; beat < 4; beat++) {
       const group = document.createElement('span');
       for (let i = 1; i <= 4; i++) {
         const step = beat * 4 + i;
-        const pad = document.createElement('i');
-        if (hits.includes(step)) {
-          pad.dataset.hit = '';
-          pad.textContent = step;
-        }
+        const pad = document.createElement('button');
+        pad.type = 'button';
+        pad.setAttribute('aria-label', (row === base ? 'Loop step ' : 'Fill step ') + step);
+        pad.dataset.step = step;
+        pad.tabIndex = step === 1 ? 0 : -1;
+        pad.addEventListener('click', () => {
+          const notes = row === base ? original : patterns.get(selected);
+          if (notes.has(step)) notes.delete(step);
+          else notes.add(step);
+          draw();
+        });
         group.append(pad);
       }
       row.append(group);
     }
+    const pads = [...row.querySelectorAll('button')];
+    row.addEventListener('focusin', e => {
+      for (const pad of pads) pad.tabIndex = pad === e.target ? 0 : -1;
+    });
+    row.addEventListener('keydown', e => {
+      const i = pads.indexOf(e.target);
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: 15 }[e.key];
+      if (!Number.isInteger(next)) return;
+      e.preventDefault();
+      pads[(next + 16) % 16].focus();
+    });
+    return pads;
   }
-  drawSteps(phrase.querySelector('.original'), [1]);
-  const variation = phrase.querySelector('.variation');
-  function showRhythm(choice) {
-    const hits = choice.dataset.hits.split(',').map(Number);
-    buttons.forEach(button => button.setAttribute('aria-pressed', button === choice));
-    const label = choice.textContent + ' · ' + choice.dataset.setting;
-    drawSteps(variation, hits);
-    variation.setAttribute('aria-label', label + ', kicks on steps ' + hits.join(', '));
-    phrase.style.setProperty('--lit', choice.dataset.color);
-    phrase.querySelector('output').value = label;
+  const loopPads = makePads(base), fillPads = makePads(variation);
+  function paint(row, pads, notes) {
+    row.previousElementSibling.querySelector('span').textContent = notes.size + (notes.size === 1 ? ' hit' : ' hits');
+    pads.forEach((pad, i) => {
+      const hit = notes.has(i + 1);
+      pad.toggleAttribute('data-hit', hit);
+      pad.setAttribute('aria-pressed', hit);
+      pad.textContent = hit ? i + 1 : '';
+    });
   }
-  buttons.forEach(button => button.addEventListener('click', () => showRhythm(button)));
-  showRhythm(buttons[0]);
-  phrase.hidden = false;
+  function draw() {
+    const notes = patterns.get(selected);
+    const edited = [...notes].sort((a, b) => a - b).join(',') !== selected.dataset.hits;
+    const label = selected.textContent + ' · ' + (edited ? 'Edited' : selected.dataset.setting);
+    if (get('output').value !== label) get('output').value = label;
+    choices.forEach(button => button.setAttribute('aria-pressed', button === selected));
+    phrase.style.setProperty('--lit', selected.dataset.color);
+    paint(base, loopPads, original);
+    paint(variation, fillPads, notes);
+  }
 
+  // A single short drum sound, generated locally once after a user gesture.
+  function makeKick(audio) {
+    const sound = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.26), audio.sampleRate);
+    const samples = sound.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / audio.sampleRate;
+      const phase = 2 * Math.PI * (54 * t + 2.4 * (1 - Math.exp(-65 * t)));
+      const envelope = Math.min(1, t * 1200, (0.26 - t) * 100) * Math.exp(-17 * t);
+      samples[i] = envelope * (0.43 * Math.sin(phase) + 0.08 * Math.sin(phase * 2));
+    }
+    return sound;
+  }
+  function stop(letRing = false) {
+    held = null;
+    fill.setAttribute('aria-pressed', false);
+    play.textContent = 'Play';
+    play.classList.remove('running');
+    if (!player) return;
+    clearTimeout(player.timeout);
+    clearInterval(player.timer);
+    player.cursor?.classList.remove('current');
+    const previous = player;
+    player = null;
+    if (!letRing) {
+      const now = context.currentTime;
+      previous.gain.gain.setTargetAtTime(0, now, 0.003);
+      for (const source of previous.sources) source.stop(now + 0.015);
+    }
+    setTimeout(() => {
+      previous.gain.disconnect();
+      if (!player && context.state === 'running') context.suspend().catch(() => {});
+    }, letRing ? 280 : 30);
+  }
+
+  function advance(p, duration) {
+    p.next += duration;
+    p.step = (p.step + 1) % 16;
+    if (p.remaining) p.remaining--;
+  }
+
+  // Schedule against the audio clock. Keep the lookahead shorter than one
+  // sixteenth, even at 180 BPM, so edits affect the next unscheduled step.
+  function tick() {
+    const p = player;
+    const now = context.currentTime;
+    if (p.pending && p.pending.at <= now) {
+      p.cursor?.classList.remove('current');
+      p.cursor = p.pending.pad;
+      p.cursor.classList.add('current');
+      p.pending = null;
+    }
+    if (p.next > now + 0.04 || p.pending) return;
+    const duration = 15 / Number(tempo.value);
+    // Keep the beat phase after a delayed main-thread callback.
+    while (p.next + duration <= now) advance(p, duration);
+    const useFill = held || p.remaining > 0;
+    if (!useFill && !p.loop) {
+      if (now >= p.next) stop(true);
+      return;
+    }
+    const at = Math.max(now, p.next);
+    const notes = useFill ? patterns.get(selected) : original;
+    if (notes.has(p.step + 1)) {
+      const source = context.createBufferSource();
+      source.buffer = kick;
+      source.connect(p.gain);
+      p.sources.add(source);
+      source.onended = () => p.sources.delete(source);
+      source.start(at);
+    }
+    fill.setAttribute('aria-pressed', Boolean(useFill));
+    p.pending = { at, pad: (useFill ? fillPads : loopPads)[p.step] };
+    advance(p, duration);
+  }
+
+  function audioFailed(p) {
+    if (player !== p) return;
+    stop();
+    error.textContent = 'Audio unavailable. Allow sound in this browser and try again.';
+  }
+  async function unlock(p) {
+    try {
+      await context.resume();
+      if (player !== p || p.timer || context.state !== 'running') return;
+      clearTimeout(p.timeout);
+      p.next = context.currentTime + 0.01;
+      tick();
+      p.timer = setInterval(tick, 16);
+    } catch {
+      audioFailed(p);
+    }
+  }
+  function start(loop) {
+    if (player) {
+      player.remaining = 16;
+      return;
+    }
+    error.textContent = '';
+    const p = { loop, step: 0, remaining: loop ? 0 : 16, sources: new Set() };
+    try {
+      if (!context) {
+        context = new AudioContext();
+        context.addEventListener('statechange', () => {
+          if (player?.timer && context.state !== 'running') stop();
+        });
+      }
+      kick ??= makeKick(context);
+      p.gain = context.createGain();
+      p.gain.connect(context.destination);
+    } catch {
+      stop();
+      error.textContent = 'This browser could not start audio. You can still edit the steps.';
+      return;
+    }
+    player = p;
+    play.textContent = 'Stop';
+    play.classList.add('running');
+    p.timeout = setTimeout(() => audioFailed(p), 3000);
+    unlock(p);
+  }
+  function beginFill(id, startTime) {
+    if (held) return;
+    held = { id, start: startTime };
+    fill.setAttribute('aria-pressed', true);
+    start(false);
+  }
+  function release(id, endTime, cancel = false) {
+    if (held?.id !== id) return;
+    const momentary = cancel || endTime - held.start >= 250;
+    held = null;
+    if (!player || !momentary) return;
+    player.remaining = 0;
+    if (!player.loop) stop();
+    else fill.setAttribute('aria-pressed', false);
+  }
+  play.addEventListener('click', () => player ? stop() : start(true));
+  fill.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    fill.setPointerCapture(e.pointerId);
+    beginFill(e.pointerId, e.timeStamp);
+  });
+  fill.addEventListener('pointerup', e => {
+    // Some mobile browsers grant audio activation only on touch release.
+    if (held?.id === e.pointerId && player && !player.timer) {
+      unlock(player);
+      if (e.timeStamp - held.start >= 250) error.textContent = 'Tap Play once to enable sound before holding Fill.';
+    }
+    release(e.pointerId, e.timeStamp);
+  });
+  fill.addEventListener('lostpointercapture', e => release(e.pointerId, e.timeStamp, true));
+  fill.addEventListener('contextmenu', e => e.preventDefault());
+  fill.addEventListener('keydown', e => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!e.repeat) beginFill(e.key, e.timeStamp);
+  });
+  fill.addEventListener('keyup', e => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    release(e.key, e.timeStamp);
+  });
+  fill.addEventListener('blur', e => { if (typeof held?.id === 'string') release(held.id, e.timeStamp, true); });
+  // Assistive technology may send a click without pointer or key events.
+  fill.addEventListener('click', e => { if (!e.detail && !held) start(false); });
+  tempo.addEventListener('input', () => get('.tempo span').textContent = tempo.value + ' BPM');
+  for (const button of choices) button.addEventListener('click', () => {
+    selected = button;
+    draw();
+  });
+  function reset() {
+    stop();
+    original = new Set([1]);
+    patterns = new Map(choices.map(button => [button, new Set(button.dataset.hits.split(',').map(Number))]));
+    selected = choices[0];
+    tempo.value = tempo.defaultValue;
+    get('.tempo span').textContent = tempo.value + ' BPM';
+    error.textContent = '';
+    draw();
+  }
+  get('.reset').addEventListener('click', reset);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  window.addEventListener('pagehide', () => stop());
+  window.addEventListener('blur', () => stop());
+  reset();
+  phrase.hidden = false;
+  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop(); }).observe(phrase);
+})();
+
+(() => {
   // All topics remain readable as ordinary sections without JavaScript.
   const controls = document.getElementById('controls');
   const links = [...controls.querySelectorAll('.selector a')];

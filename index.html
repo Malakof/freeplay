@@ -7,13 +7,13 @@
 <meta name="description" content="Explore FreePlay Jam for Polyend Play and Play+. Try a 16-step Fill, discover live variations, MIDI effects and sample tools, and prepare the first Play+ test.">
 <meta name="theme-color" content="#1d1d1c">
 <meta property="og:title" content="FreePlay Jam · C25">
-<meta property="og:description" content="Compare a kick drum pattern with two temporary fills on the same 16 steps. Explore FreePlay Jam for Polyend Play and Play+.">
+<meta property="og:description" content="Edit a 16-step kick drum loop and play two temporary fills in your browser. Explore FreePlay Jam for Polyend Play and Play+.">
 <meta property="og:image" content="https://malakof.github.io/freeplay/site/img/poster.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="site/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="site/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="site/js/main.js">
-<link rel="stylesheet" href="site/css/site.css?v=c25-fill">
+<link rel="stylesheet" href="site/css/site.css?v=c25-loop">
 </head>
 <body>
 <nav class="nav">
@@ -36,19 +36,26 @@
     <div class="copy">
       <div class="kick">FreePlay Jam · C25 · Play &amp; Play+</div>
       <h1>Turn a kick<br>into a <em>fill.</em></h1>
-      <p>Start with one kick drum hit. Try two ways to play a five-hit fill without changing your original pattern.</p>
+      <p>Press Play to hear your loop. Tap Fill for one bar or hold it down and release to return to your beat.</p>
       <div class="phrase" hidden>
-        <div class="rhythm-key">16 steps · Each lit pad is one kick</div>
+        <div class="transport">
+          <button type="button" class="listen">Play</button>
+          <button type="button" class="fill" aria-pressed="false">Fill</button>
+          <label class="tempo"><input type="range" min="60" max="180" value="120" aria-label="Tempo in beats per minute"><span>120 BPM</span></label>
+        </div>
+        <div class="rhythm-key">Tap any of the 16 steps to edit <button type="button" class="reset">Reset</button></div>
         <div class="beats" aria-hidden="true"><span>Beat 1</span><span>Beat 2</span><span>Beat 3</span><span>Beat 4</span></div>
-        <div class="rhythm-label">Original <span>1 hit</span></div>
-        <div class="pads original" role="img" aria-label="Original kick on step 1"></div>
-        <div class="rhythm-label"><output aria-live="polite"></output><span>5 hits</span></div>
-        <div class="pads variation" role="img"></div>
-        <div class="choices" role="group" aria-label="Choose a fill to compare with the original">
+        <div class="rhythm-label">Your loop <span></span></div>
+        <div class="pads original" role="group" aria-label="Edit your kick drum loop"></div>
+        <div class="rhythm-label"><output></output><span></span></div>
+        <div class="pads variation" role="group" aria-label="Edit the selected fill"></div>
+        <div class="choices" role="group" aria-label="Choose a fill">
           <button type="button" aria-pressed="true" data-color="var(--t3)" data-setting="Seed 2" data-hits="1,2,3,5,13">Fill Mutate</button>
           <button type="button" aria-pressed="false" data-color="var(--t4)" data-setting="(2, 2)" data-hits="4,6,10,12,16">Fill XY</button>
         </div>
+        <div class="audio-error" role="status"></div>
       </div>
+      <noscript><p>Enable JavaScript to play the 16-step drum loop.</p></noscript>
       <details class="gesture">
         <summary>Play this fill on Play or Play+</summary>
         <p><a href="https://github.com/Malakof/freeplay/blob/jam-c25-test.1/docs/jam-j63.en.md#try-a-temporary-fill">Prepare a Fill Mutate or Fill XY draft</a> and turn Auto Fill off. Start playback and release all pads. Hold Shift and touch Chance without turning it. Lift your finger from Chance to return to the original beat. <strong>Shift + Fill deletes steps.</strong></p>
@@ -349,7 +356,7 @@
   <p class="legal">FreePlay Jam is unofficial and isn’t affiliated with or endorsed by Polyend in any way, shape or form. Play and Play+ are trademarks of Polyend.<br>This site contains no Polyend firmware.</p>
 </footer>
 
-<script defer src="site/js/jam.js?v=c25-fill"></script>
+<script defer src="site/js/jam.js?v=c25-loop"></script>
 <script type="module" src="site/js/main.js"></script>
 </body>
 </html>
