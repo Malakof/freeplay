@@ -1,12 +1,14 @@
 # FreePlay Jam · Play and Play+
 
-[Explore the instrument](https://malakof.github.io/freeplay/) · [238 screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Roadmap](docs/jam-roadmap.en.md#beta-progress) · [Send a test report](docs/TESTING.md#send-a-test-report) · [Licences](NOTICE.md)
+[Explore the instrument](https://malakof.github.io/freeplay/) · [Jam features](https://malakof.github.io/freeplay/#controls) · [240 screenshots](docs/screenshots.md) · [Start a jam](#start-a-jam) · [Jam guides](#jam-guides) · [Roadmap](docs/jam-roadmap.en.md#beta-progress) · [Send a test report](docs/TESTING.md#send-a-test-report) · [Licences](NOTICE.md)
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes or hold MIDI echoes under your fingers. FreePlay Jam extends [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) with performance tools for the Polyend Play and Play+.
 
-**[C23 · Play+ Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1)** · [Build a private kit](docs/DEVELOPING.md#play-first-hardware-test) · [Installation and recovery](docs/jam-c23-install.en.md) · [19 new controls](docs/jam-roadmap.en.md#c23-controls) · [Test results](docs/jam-campagne.en.md#c23)
+**[C24 · Play+ Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c24-test.1)** · [Build a private kit](docs/DEVELOPING.md#play-first-hardware-test) · [Installation and recovery](docs/jam-c24-install.en.md) · [19 C23 controls](docs/jam-roadmap.en.md#c23-controls) · [Test results](docs/jam-campagne.en.md#c24)
 
-The first physical trial targets **Play+ only**. The C23 firmware matches the preview byte for byte. Installation, recovery and sound on the instrument remain unverified. Keep original Play RT and K66 builds in the emulator. The complete 1.0 beta still has [12 open studies](docs/jam-roadmap.en.md#remaining-work).
+The first physical trial targets **Play+ only**. Start from official Play+ 1.3.0. Installation, recovery and sound on the instrument remain unverified. Keep original Play RT and K66 builds in the emulator. The complete 1.0 beta still has [12 open studies](docs/jam-roadmap.en.md#remaining-work).
+
+**What changed in C24?** The display kept refreshing during slow emulator passes. Long sample paths can stream, the pack preview skips loose WAVs, and Play+ waveforms and meters include the right channel. Hold a step to change its slice. Mirror and Melodic Walk leave silent steps alone. [Compare the upstream changes and Jam behaviour](docs/jam-roadmap.en.md#upstream-changes).
 
 **Try a live Fill.** Put a kick on the first step of a 16-step track. Choose [Pulse Tools → Fill Mutate](docs/jam-j63.en.md#mutate-one-hit). Select the track, hold Shift and turn Track Length four clicks right. Turn Shift + Filter to select a seed. Leave Auto Fill off, start playback and release all pads. Hold Shift and touch Chance without turning it. Release Chance to bring the kick back. **Shift + Fill deletes steps.** The physical Fill key opens the editor. Its second press can overwrite steps.
 
@@ -18,7 +20,7 @@ Try [Auto Fill every fourth pass](docs/jam-b01.en.md), [Vary Run](docs/jam-j60.e
 
 **Slicer controls.** On Play and Play+, [shuffle slices across existing hits](docs/jam-j25.en.md), [audition slices before Play](docs/jam-j31.en.md) with a sample fully in RAM, or [undo a cut edit](docs/jam-j32.en.md). [Skip identical Beat results](docs/jam-j33.en.md) on Play+ or with a resident mono sample on Play. For a longer stereo loop on Play+, see [BeatRAM](docs/jam-j34.en.md#two-seconds-of-stereo-on-play).
 
-| Instrument | Official input | C23 output built locally | Scope |
+| Instrument | Official input | C24 output built locally | Scope |
 |---|---|---|---|
 | Play+ | 1.3.0 | `PlayPlus_FreePlay.ppf` | Experimental first hardware test |
 | Play RT or K66 | 1.6.0 | `PolyendPlay_FreePlay.ppf` | Emulation only |
@@ -29,7 +31,11 @@ The public release ships source and screenshots. Supply your own official firmwa
 
 [Live controls and eight rehearsals](docs/jam-ergonomie-live.en.md) · [All 62 roadmap items](docs/jam-roadmap.en.md#priorities-by-lot)
 
-[C23 checks and limits](docs/jam-campagne.en.md#c23)
+[C24 checks and limits](docs/jam-campagne.en.md#c24) · [All 14 Jam Randomize modes](https://malakof.github.io/freeplay/#bank-7)
+
+**Change a single hit.** Open Start / End on a Slice track and hold one step. Turn the encoder or tap a slice pad. Release the step, return Home and undo to compare. For a first test, use one held step and the encoder. See [the two selection edge cases](docs/jam-campagne.en.md#c24).
+
+<a href="screens/jam/c24-held.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@309f8cf0e95fa5f5495171e5346a3215bfad9a92/screens/jam/c24-held.png" width="50%" alt="Play+ · Slice assignment for one held step" title="The TRIG indicator marks an individual step. Moving the encoder assigns a different slice while the other hits and the cuts stay in place."></a>
 
 **Try a live transition.** Place one kick on step 1 of a 16-step track. Enable **Menu → Jam → Pulse Tools**, return to the grid and select the track with its rightmost pad. Hold **Shift** and turn **Track Length** three clicks right. You should see hits on steps 1, 5, 9 and 13. Turn **Filter** one click right to move them to 2, 6, 10 and 14. Turn **Move** left to return to the original pattern.
 
@@ -105,7 +111,7 @@ To develop the pattern, try [neighbour conditions](docs/jam-j16.en.md) or [Groov
 | CPU | [Performance and options](docs/jam-performance.en.md) |
 | Beat | [Automatic slicing on Play+](docs/beat-slicer.md) |
 | Play+ | [Remaining envyu features and their value](docs/jam-j18-envyu.en.md) |
-| Play+ | [C23 test image and recovery](docs/jam-c23-install.en.md) |
+| Play+ | [C24 test image and recovery](docs/jam-c24-install.en.md) |
 | J18 | [Live Pulses and Rotate](docs/jam-j18.en.md) |
 | J17 | [Groove and Phrase](docs/jam-j17.en.md) |
 | J16 | [Neighbour conditions and Fill](docs/jam-j16.en.md) |
@@ -259,11 +265,11 @@ FreePlay follows the same controls throughout
 
 ## How to install
 
-Read the [Play+ Test 1 procedure](docs/jam-c23-install.en.md) first. Use the [C23 source and kit instructions](docs/DEVELOPING.md#play-first-hardware-test) with your own official Play+ 1.3.0 file. Verify both SHA-256 values, back up the entire card and prepare separate test and recovery cards. Never extract the kit onto a card. A failed update can cause data loss or leave the unit unusable. The original Play is outside this hardware trial.
+Read the [Play+ Test 1 procedure](docs/jam-c24-install.en.md) first. Use the [C24 source and kit instructions](docs/DEVELOPING.md#play-first-hardware-test) with your own official Play+ 1.3.0 file. Verify both SHA-256 values, back up the entire card and prepare separate test and recovery cards. Never extract the kit onto a card. A failed update can cause data loss or leave the unit unusable. The original Play is outside this hardware trial.
 
 ## Going back to the official firmware
 
-Prepare a separate recovery card with the official file as the only image in `/Firmware`. On Play+, Reset can select a file at random. If the menus work, use **Settings → Firmware → Update Firmware** with the correct official file. Otherwise follow your model's emergency procedure. Recovery is unverified with C23 and does not undo project edits.
+Prepare a separate recovery card with the official file as the only image in `/Firmware`. On Play+, Reset can select a file at random. If the menus work, use **Settings → Firmware → Update Firmware** with the correct official file. Otherwise follow your model's emergency procedure. Recovery is unverified with C24 and does not undo project edits.
 
 ## Slicer
 
@@ -275,10 +281,12 @@ Every sample track runs one of two engines: One Shot (the stock way) or Slice. O
 
 - **SLICES** (top key): the encoder sets 2 to 64 even slices.
 - **CUT** (bottom key): the encoder moves the selected cut. It snaps to a quiet point, so there's no click. Click splits the slice in two, Shift + click removes the cut.
-- Play the track once, then tap a pad to hear and select its slice.
+- Tap a pad to select and audition a resident slice before playback.
 - Shift + encoder zooms in.
 
-Nothing touches your pattern until **PLACE** (Shift + bottom key). Turn the encoder to choose how the slices land:
+**Change one step.** On a Slice track hold a trig before opening **Start / End**. Turn the encoder to step through slices or tap a slice pad to assign it. Latched steps count too. Release the steps before splitting, merging or opening PLACE. Return Home and press **Shift + Back** to undo a step change. Inside Slicer, that shortcut restores cuts.
+
+**Place a pattern.** Press **Shift + bottom key** for **PLACE**. Turn the encoder to choose how the slices land:
 
 | | |
 |---|---|
@@ -494,7 +502,7 @@ Favourites pinned to the top, and easier digging through subfolders.
 
 In Load Files and the sample pack lists, the top key plays a file (or opens a folder), and the bottom key or Back goes up a folder. Shift + top key adds a file to the Favourites row at the top. Load Files opens where you loaded from last time.
 
-*Samples → View Sample Pool* shows every folder and sample on one screen: waveforms, lengths, which tracks use each sample and how much memory each folder takes. *Load Sample Pack* shows what a pack holds and whether it fits before you load it, and *Delete Unused Samples* asks before it deletes anything.
+*Samples → View Sample Pool* shows every folder and sample on one screen: waveforms, lengths, which tracks use each sample and how much memory each folder takes. *Load Sample Pack* counts WAV files in the pack’s subfolders and skips loose WAVs at its root, and *Delete Unused Samples* asks before it deletes anything.
 
 ## Arp and Echo
 
@@ -577,7 +585,7 @@ Pick Life, Cascade, Pipes or Off in *Settings → Screensaver*, and how long it 
 
 ## Faster screen and pads
 
-The figures below come from the upstream guide. They do not measure C23 audio headroom.
+The figures below come from the upstream guide. They do not measure C24 audio headroom.
 
 - **Screen updates take about half the work.** The official firmware sends every byte to the display through a general-purpose driver. FreePlay sends the same bytes with much less work in between, so the screen keeps up better while you turn knobs during playback, and more of the processor is left for sound. The picture is exactly the same.
 - **Knobs and pads are read more often.** Two checks the official firmware repeats thousands of times a second now skip empty data, so the device gets round to your knobs and pads about 70 % more often than the official firmware (Play+ and RT Play; partly on the K66).

@@ -1,6 +1,6 @@
 # Which envyu features would help you jam on Play and Play+?
 
-> Historical reference. See [C23 results](jam-campagne.en.md#c23), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c23-install.en.md).
+> Historical reference. See [C24 results](jam-campagne.en.md#c24), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c24-install.en.md).
 
 **[After J18 · envyu, Torso T‑1 and Elektron](jam-roadmap.en.md)**
 

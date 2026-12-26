@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**[C23 firmware source](https://github.com/Malakof/freeplay/commit/9556d24b3baf087e4cb81cd164a64365fdb26e5a) · 1.0 beta in development.** [C23 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1) prepares a [first Play+ trial](jam-c23-install.en.md). Keep Play RT and K66 in emulation. Each new control has a defined scope. Hardware and listening checks remain open.
+**[C24 firmware source](https://github.com/Malakof/freeplay/commit/ec6638ea66e66ad3c23f987d45dee8c297146828) · 1.0 beta in development.** [C24 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c24-test.1) prepares a [first Play+ trial](jam-c24-install.en.md). Keep Play RT and K66 in emulation. Each new control has a defined scope. Hardware and listening checks remain open.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [12 remaining studies](#remaining-work) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -18,7 +18,7 @@
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C23](jam-campagne.en.md#c23) adds nineteen controls. See [project recovery](jam-j44.en.md#what-happens-at-restart) before switching versions.
+**Latest change.** [C24](#upstream-changes) brings the upstream fixes into Jam. [C23](jam-campagne.en.md#c23) adds nineteen controls. See [project recovery](jam-j44.en.md#what-happens-at-restart) before switching versions.
 
 **Compatibility.** [C23](jam-campagne.en.md#c23) opened 27 factory projects on Play+ and the 18 shared projects on each original Play profile. Missing Jam settings use neutral defaults. A new Jam project may depend on features absent from the original firmware. Use copies for all tests.
 
@@ -69,10 +69,17 @@ These twelve studies are outside Test 1. The proposed order groups related featu
 
 ## Upstream changes
 
-Test 1 keeps the FreePlay 1.0.2 base. The following upstream releases are separate from the 62 Jam items. Their patch packages do not contain Jam.
+C24 integrates selected changes from [FreePlay 1.0.3](https://github.com/sloppyjoo/freeplay/commit/aea1beaa0efe11eda69a0d83bc309a321b71e411) and [1.0.4](https://github.com/sloppyjoo/freeplay/commit/1cb61739cd108d987b425dc9b41109fca6c5c9ca). These are separate from the 62 roadmap items. The system string keeps the original 1.0.2 base and ends in C24. The upstream patch packages cannot build Jam.
 
-- [FreePlay 1.0.3](https://github.com/sloppyjoo/freeplay/commit/aea1beaa0efe11eda69a0d83bc309a321b71e411) improves display refresh under load and streaming with long paths. Reproduce both cases on all three profiles and check the extra memory needed for longer paths. Check the held-step slice shortcut against Jam pins, PLACE and cut recovery.
-- [FreePlay 1.0.4](https://github.com/sloppyjoo/freeplay/commit/1cb61739cd108d987b425dc9b41109fca6c5c9ca) corrects the stereo display, MIDI Note Length readout and pack counts. Compare upstream tests for Arp, Echo and Randomize with [Jam note releases](jam-j42.en.md), lock-only steps and octave limits before changing either engine. Check build and emulator changes separately.
+| Area | C24 behaviour | Try on a copy |
+|---|---|---|
+| Display and keys | A frame waiting 50 ms keeps its place. Slow passes get extra display and scanner calls. | Turn a knob during a busy pattern, then stop. Report missed controls or audio gaps. |
+| Samples | [Longer paths](jam-j34.en.md) can stream. Load Sample Pack excludes loose WAVs at the root. | Compare the preview count to the files loaded. Check free memory. |
+| Stereo | Play+ draws both channels in waveforms and metering. | Use a short file with signal on the right only, then a streamed one. |
+| Slicer | Hold a trig on a Slice track and choose a slice with the encoder or a pad in Start / End. | Release it, return Home and undo. Check latched selection, Beat and Shuffle separately. |
+| MIDI | Jam already displayed 60 ticks per step, paired note releases and stopped repeats. The ARP drawing now reads its held count once. | [Release the last held note](jam-j42.en.md) with the ARP page open. Check two identical pitches on one channel. |
+| Randomize | [Mirror](jam-j80.en.md) and Melodic Walk skip missing notes and controller-only steps. Octave Jump keeps exact octaves. A rounded 0% leaves the preview unchanged. | Compare the preview to Save, then Undo. |
+| Tools | The linker comparison reads ELF sections. Jam already handled missing private symbols, fixed compiler slots and both watchdog maps. | See [developer checks](DEVELOPING.md#reproduce-the-c24-checks). |
 
 ## Prototype checks
 

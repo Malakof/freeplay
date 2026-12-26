@@ -1,6 +1,6 @@
 # FreePlay Jam · Play for ten minutes without reopening the settings
 
-[Roadmap](jam-roadmap.en.md) · [Integration](jam-integration.en.md) · [C23 tests](jam-campagne.en.md#c23) · [First session](TESTING.md#first-session-on-play) · [Screenshots](screenshots.md) · [Design notes for the 21 features](#tranches) · [Eight ten-minute rehearsals](#concerts)
+[Roadmap](jam-roadmap.en.md) · [Integration](jam-integration.en.md) · [C24 tests](jam-campagne.en.md#c24) · [First session](TESTING.md#first-session-on-play) · [Screenshots](screenshots.md) · [Design notes for the 21 features](#tranches) · [Eight ten-minute rehearsals](#concerts)
 
 **The decisive test is still open.** Prepare the piece, develop two tracks, return to the initial pattern and keep an idea without stopping playback. Today you can prepare a working variation and recall the starting one. Continuously keeping the cumulative result of several processes remains a separate problem.
 

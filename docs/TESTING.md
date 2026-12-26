@@ -1,6 +1,6 @@
 # Testing checklist
 
-**C23 Test 1 · Play+ only.** [Private kit and recovery](jam-c23-install.en.md) · [Emulator results](jam-campagne.en.md#c23) · [Audio CPU](jam-audio-cpu.en.md). Original Play RT and K66 remain in emulation. A passing build cannot establish physical updater, recovery or audio timing behaviour.
+**C24 Test 1 · Play+ only.** [Private kit and recovery](jam-c24-install.en.md) · [Emulator results](jam-campagne.en.md#c24) · [Audio CPU](jam-audio-cpu.en.md). Original Play RT and K66 remain in emulation. A passing build cannot establish physical updater, recovery or audio timing behaviour.
 
 ## First session on Play+
 
@@ -15,9 +15,9 @@
 
 **A short video with sound is enough to start.** Keep the screen, hands and pads in frame. Say what you expected, then show what happened. When a screen freezes, take a photo and note the last gesture. If the device stops responding, a log may never be written.
 
-<p><a href="../screens/jam/c23-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@e386e4ea0ac656b435854615f844d55b95cdabdb/screens/jam/c23-version.png" width="50%" align="top" alt="Play+ · FreePlay Jam C23" title="In Settings, open Firmware and check the second line for FreePlay Jam C23 and 1.3.0. Several versions share build 2097. Photograph both lines before reporting a test."></a><a href="../screens/jam/c01-dump.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d01c88b214c384a15ae0b00355c2f1f2396a2ceb/screens/jam/c01-dump.png" width="50%" align="top" alt="Play+ · debug message after Undo" title="The diagnostic message appeared after three seconds in this emulator test. Shift and Back had already undone the last step. Send a photo or video first to preserve the performance."></a></p>
+<p><a href="../screens/jam/c24-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@309f8cf0e95fa5f5495171e5346a3215bfad9a92/screens/jam/c24-version.png" width="50%" align="top" alt="Play+ · FreePlay Jam C24" title="In Settings, open Firmware and check the second line for FreePlay Jam C24 and 1.3.0. Several versions share build 2097. Photograph both lines before reporting a test."></a><a href="../screens/jam/c01-dump.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@d01c88b214c384a15ae0b00355c2f1f2396a2ceb/screens/jam/c01-dump.png" width="50%" align="top" alt="Play+ · debug message after Undo" title="The diagnostic message appeared after three seconds in this emulator test. Shift and Back had already undone the last step. Send a photo or video first to preserve the performance."></a></p>
 
-Read the second and third rows of **Settings → Firmware**. The first example shows a Play+ emulator running **FreePlay Jam C23  1.3.0** with **Build 2097**. The second shows a diagnostic on C01. Keep the revision label as well as the number. There is no need to open Update Firmware.
+Read the second and third rows of **Settings → Firmware**. The first example shows a Play+ emulator running **FreePlay Jam C24  1.3.0** with **Build 2097**. The second shows a diagnostic on C01. Keep the revision label as well as the number. There is no need to open Update Firmware.
 
 | What happened | What to include |
 |---|---|
@@ -31,7 +31,7 @@ Read the second and third rows of **Settings → Firmware**. The first example s
 
 Attach only the relevant reports and media. Keep firmware images, personal projects, sample packs and full card backups private. If sharing publicly, review names and anything visible in the recording first.
 
-> Play+ · FreePlay Jam C23 · factory set copy · 120 BPM
+> Play+ · FreePlay Jam C24 · factory set copy · 120 BPM
 >
 > MIDI 1 to Jack channel 1 · Vary at 100% → Back → Save
 >

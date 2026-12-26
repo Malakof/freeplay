@@ -32,7 +32,7 @@ The [direct test](../cfw/tests/test_j35_preview.py) uses a loud tail before a so
 
 ## Engineering checks
 
-Manual slicing still uses 664 bytes on the original Play and 912 on Play+. The two mono players borrow the last 256 bytes of their existing 768 KiB stream reservation. The detector preview uses 248 bytes. The last ring ends 23,352 bytes before this area in the linked test. The Slicer never allocates a fallback buffer. Without a live stream reservation the original Play keeps manual slicing and Undo. Play+ retains its inline detector storage.
+Manual slicing still uses 664 bytes on the original Play and 912 on Play+. The two mono players borrow the last 256 bytes of their existing 768 KiB stream reservation. The detector preview uses 248 bytes. The last ring ends 6,840 bytes before this area in the C24 linked test (23,352 in C23). The Slicer never allocates a fallback buffer. Without a live stream reservation the original Play keeps manual slicing and Undo. Play+ retains its inline detector storage.
 
 From the existing emulator environment run the direct check with a build containing both images and all three link maps. The fixture injects the stream reserve and PCM planes. It uses the stock ARM reader with a synthetic gain table and block allocator. Its two-bar mono test uses 32 calibration impulses, checks the last slice before and after a different active voice and compares all saved settings and the 64 steps after Undo. It compares all 31 rendered blocks from the last slice across the three profiles.
 

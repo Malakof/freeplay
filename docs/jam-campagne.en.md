@@ -1,6 +1,6 @@
 # FreePlay Jam · Tracking after J19
 
-[C23 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1) · [Play+ first test](jam-c23-install.en.md) · [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
+[C24 Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c24-test.1) · [Play+ first test](jam-c24-install.en.md) · [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
 For the current combined build, see [combined build checks](#combined-build-checks). Previous checks include [C06 Vary Run checks](jam-j60.en.md#c06-checks), [C05 Pulse Avoid checks](jam-j61.en.md#c05-measurements), [C04 MIDI gate checks](jam-j28.en.md#c04-measurements), [C03 Stack checks](jam-j62.en.md#c03-measurements), [C02 integration checks](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
 
@@ -625,7 +625,32 @@ With the modelled reservation of 104 bytes, the stack difference from the entry 
 
 ## Combined build checks
 
-C23 Test 1 uses the exact preview image for a first Play+ trial. No physical result is recorded. Keep the two original Play profiles in emulation. See the [C23 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) and its [results](#c23). The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
+[C24 Test 1](#c24) prepares the first Play+ trial. C23 Test 1 used the exact C23 preview image. No physical result is recorded. Keep the two original Play profiles in emulation. See the [C23 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c23-preview.1) and its [results](#c23). The [C22 source preview](https://github.com/Malakof/freeplay/releases/tag/jam-c22-preview.1) follows [C18](#c18). Factory runs, board measurements and listening are separate from synthetic project tests. A new project can depend on Jam features.
+
+### C24
+
+[Source](https://github.com/Malakof/freeplay/commit/ec6638ea66e66ad3c23f987d45dee8c297146828) · [Changes from upstream](jam-roadmap.en.md#upstream-changes) · [Local build](DEVELOPING.md#play-first-hardware-test) · [Play+ trial and recovery](jam-c24-install.en.md)
+
+**Build.** Play+ passed 7 embedded checks, RT passed 7 and K66 passed 9. The appended blocks have 10,352, 6,764 and 3,652 bytes free respectively. All three profiles passed the font checks and the J19 comparisons covering 1,792 LFO combinations and 1,536 USB blocks each. The 15 MIDI interrupt tests and 10 tool tests passed, including the independent linker comparison.
+
+**Screen and controls.** All 15 [busy display checks](../cfw/tests/vdev_busy.py) passed on each profile. The 4,000-instruction stress case recorded extra scanner calls on all three. With a knob turning, the longest observed gaps between frames were 207 ms on Play+, 217 ms on RT and 190 ms on K66. The 50 ms rule gives pending frames priority. It does not guarantee a refresh interval or measure physical key response.
+
+**Slicing.** [Linked checks](../cfw/tests/test_jam_slicer_held.py) passed on all three profiles, including held and latched steps, early cuts, Shift, PLACE and Undo. Two selection edge cases remain possible. Turning knob 7 without touching it first can select the last slice if the last cut falls unusually early. When holding several steps together, the fallback slice for an unsliced hit can depend on their order. Use the encoder on one held step at a time.
+
+**Panel.** Each profile passed Firmware identification, MIDI effects (37 Play+, 26 RT, 26 K66), MIDI views (17 Play+, 14 RT, 14 K66) and the [draft checks](../cfw/tests/vdev_j63_drafts.py) for Loop and momentary Fill. The Play+ version screen reads FreePlay Jam C24 1.3.0, Build 2097. A fresh Play+ build from the published firmware source matched the emulated image byte for byte.
+
+**MIDI.** All six [Jack comparisons](../cfw/tests/vdev_j80_absent.py) matched between preview and Save. Mirror and Melodic Walk preserved the silent second step in a four-step phrase on each profile. The separate linked tests covered note presence, releases, Vary reset and project recovery.
+
+**Samples.** The Play+ pack test counted and loaded six samples in two folders and ignored a loose WAV. A second pack with just a loose WAV loaded none. This used a fresh copy of the clean boot and a separate virtual card with the test files. The first J35 check expected the old preview layout. After updating the fixture for the larger streaming metadata, the same firmware passed the preview checks.
+
+**Memory and existing sets.** RAM version 30 discards earlier in-memory pointers. The settings format is unchanged. Play+ reserves another 16 KiB for longer streaming paths. The original Play profiles retain 6,840 bytes between the last streaming ring and the Beat preview area. The [pump test](../cfw/tests/test_j36_pump.py) still exposes missing positions with eight very fast voices and too few passes. Check real card throughput, timing and sound on the instrument.
+
+| Local image | SHA-256 |
+|---|---|
+| Play+ 1.3.0 | `c90422cb32653b12c98bc8f5bdd485b03e09b5836bdf45edec804a35d333f251` |
+| Play 1.6.0 RT and K66, emulation only | `14e5e0c9898472c7acad2cf57c20db7ada6bf0c62b771d7061739a2783c21311` |
+
+Installation and recovery on hardware remain unverified. Earlier endurance results below belong to C23.
 
 ### C23
 

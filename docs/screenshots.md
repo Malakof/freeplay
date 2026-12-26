@@ -1,6 +1,6 @@
 # FreePlay Jam · Screenshots
 
-[Back to the guide](../README.md) · [Explore FreePlay Jam](https://malakof.github.io/freeplay/) · [All 238 screenshots · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-c23-test.1/FreePlay-jam-c23-test.1-screenshots.zip)
+[Back to the guide](../README.md) · [Explore FreePlay Jam](https://malakof.github.io/freeplay/) · [All 240 screenshots · ZIP](https://github.com/Malakof/freeplay/releases/download/jam-c24-test.1/FreePlay-jam-c24-test.1-screenshots.zip)
 
 <p>
 <a href="../screens/home.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/home.png" width="25%" align="top" alt="Home · sliced break at 120 BPM" title="Track 1 is playing slice 5 of 8 in break120 at 120 BPM. Follow the yellow line across the waveform to see where the current hit falls."></a><a
@@ -240,7 +240,9 @@
  href="../screens/jam/j78-compare.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j78-compare.png" width="25%" align="top" alt="Play+ · Compare A-B" title="Make a Subtle, Medium or Wild draw on one synth. Stop and release any held notes before switching between patches."></a><a
  href="../screens/jam/j78-original.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j78-original.png" width="25%" align="top" alt="Play+ · A / Original" title="After a Medium draw, Compare A-B restores the starting parameters. The pair stays available until the next draw, reset or conflicting edit."></a><a
  href="../screens/jam/j78-variation.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@ed8cd47f888056e6fe98f89619960fd946cf2706/screens/jam/j78-variation.png" width="25%" align="top" alt="Play+ · B / Variation" title="Compare again to return to the variation. Each switch changes the actual patch. Save the version you want before leaving the comparison."></a><a
- href="../screens/jam/c23-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@e386e4ea0ac656b435854615f844d55b95cdabdb/screens/jam/c23-version.png" width="25%" align="top" alt="Play+ · FreePlay Jam C23" title="In Settings, open Firmware and check the second line for FreePlay Jam C23 and 1.3.0. Several versions share build 2097. Photograph both lines before reporting a test."></a>
+ href="../screens/jam/c23-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@e386e4ea0ac656b435854615f844d55b95cdabdb/screens/jam/c23-version.png" width="25%" align="top" alt="Play+ · FreePlay Jam C23" title="In Settings, open Firmware and check the second line for FreePlay Jam C23 and 1.3.0. Several versions share build 2097. Photograph both lines before reporting a test."></a><a
+ href="../screens/jam/c24-held.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@309f8cf0e95fa5f5495171e5346a3215bfad9a92/screens/jam/c24-held.png" width="25%" align="top" alt="Changing a slice on a held step" title="Hold one step in Start / End with the Slice engine selected. Turn the encoder to change only that hit. Release the step and undo from Home to compare."></a><a
+ href="../screens/jam/c24-version.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@309f8cf0e95fa5f5495171e5346a3215bfad9a92/screens/jam/c24-version.png" width="25%" align="top" alt="Play+ · FreePlay Jam C24" title="Open Settings → Firmware and read the second row without starting an update. This Play+ emulator shows C24 on 1.3.0. Build 2097 alone cannot identify the release."></a>
 </p>
 
 [Back to the guide](../README.md)

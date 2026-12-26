@@ -1,6 +1,6 @@
 # J18 · Audio workload and optimization priorities
 
-> Historical reference. See [C23 results](jam-campagne.en.md#c23), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c23-install.en.md).
+> Historical reference. See [C24 results](jam-campagne.en.md#c24), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c24-install.en.md).
 
 > **J19 · Do not rely on Audio CPU on Play+ or Play RT.** In emulation the engine counter adds block start timestamps. The header may show `CPU --` or a misleading percentage. On K66 the average hides peaks. [J19](jam-j19.en.md#cpu)
 

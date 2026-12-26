@@ -1,5 +1,12 @@
 # Changelog
 
+## [FreePlay Jam C24 · Play+ Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c24-test.1)
+
+- Port display, scanner, long path, stereo and sample pack fixes from FreePlay 1.0.3 and 1.0.4. [Upstream comparison](docs/jam-roadmap.en.md#upstream-changes).
+- Assign a slice to a held step with a pad or encoder. Keep latched selections, Beat preview and cut recovery separate.
+- Protect silent steps in Walk and Mirror, align preview with Save at zero and guard ARP drawing when the last note ends.
+- [Read the first test instructions](docs/jam-c24-install.en.md). Only Play+ running official 1.3.0 is in scope. Hardware validation is open.
+
 ## [FreePlay Jam C23 · Play+ Test 1](https://github.com/Malakof/freeplay/releases/tag/jam-c23-test.1) · 26 December 2026
 
 - Prepare a [private Play+ kit](docs/DEVELOPING.md#play-first-hardware-test) with separate official recovery, exact digests and a [first-session checklist](docs/TESTING.md#first-session-on-play). The candidate is byte-identical to C23 Preview 1. Hardware validation is open.

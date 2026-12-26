@@ -1,6 +1,6 @@
 # FreePlay Jam · Integration of lots J20 to J80
 
-> Historical reference. See [C23 results](jam-campagne.en.md#c23), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c23-install.en.md).
+> Historical reference. See [C24 results](jam-campagne.en.md#c24), the [current feature list](jam-roadmap.en.md#beta-progress) and the [Play+ test procedure](jam-c24-install.en.md).
 
 [Tracking and tests by lot](jam-campagne.en.md) · [Roadmap](jam-roadmap.en.md)
 
