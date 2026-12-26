@@ -471,11 +471,12 @@ struct thin_state {
     struct thin_plan plan[2];
 };
 struct thin_state *cfw_thin_state(void);
+int cfw_vary_live(void *rnd, void *st, s32 *value);
 u32 cfw_thin_amount(void *rnd);
 void cfw_thin_tick(struct thin_state *state, void *rnd);
 int cfw_thin_muted(void *step);
 void *cfw_step_source(void *step);
-void cfw_thin_apply(void *rnd, void *pattern);
+int cfw_thin_apply(void *rnd, void *pattern);
 int cfw_rnd_own(void *rnd);                              /* rnd.c: the live preview of FreePlay's Randomize types */
 int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v);
 int cfw_rnd_act(void *rnd, void *st);

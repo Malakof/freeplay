@@ -19,7 +19,7 @@ Le [texte initial](https://github.com/Malakof/freeplay/blob/2c7250211e65d894c650
 | Préparation Pulses | Grille, piste entière, sans pas tenu, Shift + Move à gauche. | Le motif écrit. La rotation et les protections du brouillon sont perdues. |
 | Mauvaise édition | Revenir à l’accueil, lire les libellés sous Shift. Shift + touche gauche sous l’écran pour Undo, Shift + droite pour Redo. | L’historique d’édition. Une tenue et une édition sont deux choses différentes. |
 | Mauvaise section | Variations, pad de la variation de départ pour le cycle suivant, Shift + pad pour le prochain pas. | Les réglages de session, les mutes et les autres pistes. Le rappel collectif par encodeur tenu + pad ne convient que si la colonne a été préparée sur toutes les pistes. |
-| État du motif à rappeler | Toucher Note sans tourner puis Back. Save fixe le repère avec **Session saved**. Pour le rappeler après Randomize, toucher de nouveau Note puis Back et Shift + Save. Attendre **Session recalled**. | Dans l’essai B02 p3, Back seul laisse Shift + Save affecté à Randomize. **Randomization reset** conserve les notes inscrites. Le rappel du motif ne recharge pas le projet. |
+| État du motif à rappeler | Toucher Note sans tourner puis Back. Save fixe le repère avec **Session saved**. Pour le rappeler après Randomize, toucher de nouveau Note puis Back et Shift + Save. Attendre **Session recalled**. | Dans les essais B02, Back seul laisse Shift + Save affecté à Randomize. **Randomization reset** conserve les notes inscrites. Le rappel du motif ne recharge pas le projet. |
 
 **Lecture de la façade.** HG et BG sont les touches à gauche des deux cadres de l’écran. Sous l’écran, lire le libellé de la touche gauche avant d’appuyer. Back peut fermer une page sans armer Live Rec. Vérifier le témoin REC. Au centre, Play ou Stop, et sous Shift la chaîne de motifs. À droite, Perform ou Redo. Sur la grille, les colonnes 17, 18, 19 et 20 sont Mute, Solo, Variation et Select. Shift en change la fonction. L’encodeur est la molette cliquable. Les potentiomètres tactiles gardent leur propre rôle.
 
@@ -35,13 +35,13 @@ Chaque fiche indique l’accès physique, la cible, la sortie pendant la lecture
 
 ### Randomize
 
-Sur la page à deux cadres, garder la main sur Randomize pendant l’écoute. La rangée choisie est **la source et la destination**. Comparer à 0 % avant Save. Relever les notes envoyées, pas seulement la position du potentiomètre. Dans l’essai B02, le raccourci d’origine Shift + Save relance aussi le tirage sur cette page. L’accueil seul ne signale pas le retour à la commande de motif. Dans l’essai sur les trois profils, il a fallu toucher Note sans tourner puis revenir par Back pour obtenir **Session recalled**. Voir le [test des deux retours](jam-campagne.fr.md#retour-randomize).
+Sur la page à deux cadres, garder la main sur Randomize pendant l’écoute. La rangée choisie est **la source et la destination**. Comparer à 0 % avant Save. Relever les notes envoyées, pas seulement la position du potentiomètre. Dans l’essai B02, maintenir Shift puis presser Save relance le tirage sur cette page. Dans l’autre ordre, Save a déjà agi. Faire Redo avant tout Save, même à 0 %. Sur B02, **No change** indique que les notes restent les mêmes. Une entrée peut quand même rejoindre l’historique. L’accueil seul ne signale pas le retour à la commande de motif. Dans l’essai sur les trois profils, il a fallu toucher Note sans tourner puis revenir par Back pour obtenir **Session recalled**. Voir le [test des deux retours](jam-campagne.fr.md#retour-randomize).
 
-Dans le test de tenue sur les trois profils, Shift relâché seul, ou avec une touche de cadre, pouvait retirer les 64 pas de la sélection. Aussi, aucune promesse d’A/B par Shift + HG. Il faut encore distinguer le geste entier du raccourci d’origine et traiter la libération de Shift. Evolve ne peut pas prendre le cran de relance en butée sans une nouvelle décision explicite.
+Dans le test de tenue sur les trois profils, Shift relâché seul, ou avec une touche de cadre, pouvait retirer les 64 pas de la sélection. Aussi, aucune promesse d’A/B par Shift + HG. Sur B02, intercepter HG en simulation conserve les 64 positions. Tester aussi le cas où HG arrive avant Shift. Les deux tirages peuvent donner la même image et les mêmes voyants. Une confirmation visible du choix reste nécessaire. Evolve ne peut pas prendre le cran de relance en butée sans une nouvelle décision explicite.
 
 <a id="j58"></a>
 
-- **[J58 · Vary](slices/j58.fr.md)** · P1 · Étude B02. Save reprend la carte publiée, même si la molette vient de bouger.
+- **[J58 · Vary](slices/j58.fr.md)** · P1 · Prototype B02. Save inscrit les hauteurs de la carte diffusée. À zéro, le tirage reste disponible et Redo peut disparaître.
 <a id="j79"></a>
 
 - **[J79 · Previous](slices/j79.fr.md)** · P1 · Comparaison reportée jusqu’à preuve d’un accès sans perte de sélection.
@@ -71,19 +71,19 @@ Dans le [prototype B01](https://github.com/Malakof/freeplay/pull/11), le doigt s
 
 ### Line et Cycles
 
-Préparer [Cycles](jam-j14.fr.md) et [Line](jam-j17.fr.md) dans Jam. Un tour de Cycles, un pas de Grid et une attaque de Hits sont trois événements différents. Le message de cible s’affiche brièvement au changement. Un rappel Repeat au premier pas fausse les tours dans les versions actuelles. Dans B1C p1, compter exclusivement les appels de grille supprime ce doublon, mais Live Rec peut lui-même supprimer ces appels. B1C p2 compte la visite du premier pas avant que Live Rec ne masque la frappe. Vérifier séparément la progression et le son. Une tête de lecture synchrone ne garantit donc pas deux compteurs synchrones.
+Préparer [Cycles](jam-j14.fr.md) et [Line](jam-j17.fr.md) dans Jam. Un tour de Cycles, un pas de Grid et une attaque de Hits sont trois événements différents. Le message de cible s’affiche brièvement au changement. Jusqu’à B01 inclus, un rappel Repeat au premier pas peut fausser les tours. Dans B1C p1, compter exclusivement les appels de grille supprime ce doublon, mais Live Rec peut lui-même supprimer ces appels. B1C p2, repris dans [B02](jam-b02.fr.md), compte la visite du premier pas avant que Live Rec ne masque la frappe. Vérifier séparément la progression et le son. Une tête de lecture synchrone ne garantit donc pas deux compteurs synchrones.
 
 Line propose un seul choix de Groove, de Phrase et d’avance. All MIDI donne une phase à chaque piste sans dupliquer les choix. Deux longueurs existent déjà. **Skip 5 et Arch 7** sont le premier test de phase. Le lien rythmique J61 observe les places programmées avant Chance. Le lien mélodique J66 devra prouver quelle hauteur est réellement entendue et à quel instant. Ces deux liens ne partagent pas nécessairement leur source.
 
 <a id="j52"></a>
 
-- **[J52 · Cycles par degré](slices/j52.fr.md)** · P1 · Conception simplifiée. Le comptage du premier pas reste à fiabiliser avant de décaler les hauteurs.
+- **[J52 · Cycles par degré](slices/j52.fr.md)** · P1 · Le prototype séparé [B2D](jam-campagne.fr.md#b2d) ajoute quatre styles par degré aux quatre tours existants. Un unisson peut écourter la note précédente. B2L conserve le compteur de B02 sans ces styles.
 <a id="j59"></a>
 
 - **[J59 · Déjà Vu dans Phrase](slices/j59.fr.md)** · P1 · Conception réduite à des suites reproductibles dans Line. Une configuration, des positions distinctes par piste.
 <a id="j72"></a>
 
-- **[J72 · Deux longueurs dans Line](slices/j72.fr.md)** · P1 · Validation de l’existant à mener. Arch 7 et Skip 5 donnent déjà deux périodes différentes.
+- **[J72 · Deux longueurs dans Line](slices/j72.fr.md)** · P1 · Vérifié en émulation sur B01. Arch 7 et Skip 5 se retrouvent toutes les 35 attaques. Essai sur les trois profils, écoute à faire.
 <a id="j66"></a>
 
 - **[J66 · Réponse mélodique entre pistes](slices/j66.fr.md)** · P2 · Essai reporté. Distinguer une note entendue d’une position occupée dans la grille.
@@ -104,7 +104,7 @@ Tester d’abord sur une boucle résidente. La présence d’un résultat Beat s
 - **[J34 · Beat sur boucle longue](slices/j34.fr.md)** · P2 · Extension reportée. Beat sur sample résident reste disponible sur Play+.
 <a id="j65"></a>
 
-- **[J65 · Shuffle · épingles](slices/j65.fr.md)** · P1 · Tranche proposée. Épingler une tranche d’origine dans PLACE.
+- **[J65 · Shuffle · épingles](slices/j65.fr.md)** · P1 · Prototype B1S séparé. Épingler une tranche d’origine dans PLACE protège toutes ses occurrences.
 
 <a id="modulation"></a>
 
@@ -165,7 +165,8 @@ Ne pas demander au musicien de lire en permanence une ligne de texte qui dispara
 |---|---|---|
 | Accueil, grille et Variations | 17 Mute, 18 Solo, 19 Variations, 20 Select. Shift + Chance sans tourner pour Fill. | Relâcher le geste. Retrouver la variation de départ sur chaque rangée. |
 | Menu → Jam | Encodeur pour la cible, la règle et le style. Préparer avant Play. | Back quitte le menu. Off enlève la règle. Quitter ne coupe pas Cycles ou Line. |
-| Randomize | HG pour la dose et BG pour le type. Vary en étude. | Dose nulle pour comparer, Save pour les valeurs proposées, sortie pour interrompre. Previous et Freeze restent à éprouver. |
+| Randomize | HG pour la dose et BG pour le type. [Vary sur B02](jam-b02.fr.md) et les prototypes suivants. | Dose nulle pour comparer. Save inscrit les valeurs proposées, même à l’accueil après Back. Pour quitter ce contexte, toucher Note sans tourner puis Back. Previous et Freeze restent à éprouver. |
+| Chance et P-Lock | Tenir le pas et cliquer l’encodeur. Vérifier P-Lock added. Dans Chance, BG sélectionne l’action. | Pour enlever le verrou, tenir le pas, cliquer et vérifier P-Lock off. Un appui sur le pad seul peut changer le pas. |
 | Pulses | Grille sur une piste entière. Shift et les potentiomètres de la rangée inférieure. | Shift + Move à gauche efface le brouillon. À l’arrêt seulement, variation libre, armement puis confirmation distincte. |
 | SLICES → PLACE | Shift + BG pour entrer, encodeur pour le mode, pads pour écouter, HG pour relancer Shuffle. | Back abandonne, clic inscrit le placement. Rétablir les pas depuis l’accueil. |
 | LFO → Matrix | Sélectionner la source avant de modifier un dosage. BG bref pour entrer dans la matrice. | Back libère d’abord une case tenue. Une édition de modulation peut subsister. |
@@ -196,6 +197,8 @@ Les nombres de gestes sont des hypothèses à chronométrer. Aucun poids binaire
 |---|---|---|
 | Line, Groove et Phrase | Admise en J17 | Une hauteur et un accent, une phase par piste en Hits. Mesurer aussi 7 × 5. |
 | Fill manuel et Auto Fill | Admise sur B01 | Le doigt prolonge le tour. Le relâchement ne désactive pas l’automatisme. |
+| [P-Lock et Repeat](jam-b2r.fr.md) | Admise sur B2R pour le filtre verrouillé | Après une répétition, un seul envoi de filtre sans attaque. Les notes ordinaires restent exposées sur la même piste. |
+| Rnd Cutoff et Filter CC | Sous condition | Le dosage global peut remplacer le tirage local. Revenir à 0 % pour le vérifier. Tester sur une piste isolée. |
 | Vary et Previous | Sous condition | A → B → A à dose et source inchangées. Invalider au changement de contexte. |
 | Vary et Evolve | Sous condition | Même carte, deux modes. Geler à la frontière sans produire une édition. |
 | Vary et degré Cycles | Sous condition | Écouter les deux, écrire seulement les hauteurs de Vary. |

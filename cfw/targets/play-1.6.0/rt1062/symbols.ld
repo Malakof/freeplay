@@ -201,6 +201,7 @@ fw_fill_apply          = 0x60064db1; /* stock fill generator (fill obj ctrl+0x23
 fw_fill_default        = 0x600521f5; /* (sel) -> what a new trig gets (stock Random fill: step vt+0x38) */
 fw_sel_track           = 0x600542f1; /* (selection, track, on), one track including all step pairs */
 fw_sel_footer          = 0x6004688d; /* (controller), after a selection change */
+fw_grid_visit          = 0x6006d439; /* (track, physical step index), before Live Rec suppression */
 fw_trigger_step        = 0x6006ec4d; /* (step, context, event), including empty steps */
 fw_chance              = 0x6006e8c1; /* (step, chance option, play data) -> the trig plays (FUN_6010b22c on the Play+) */
 fw_rnd_mod             = 0x6005e88d; /* the randomizer modulator vt[0]: (mod, step, idx, value, u8 passed) -> value (Rnd actions from the step's param 19; the live amount at mod + 0x30) */

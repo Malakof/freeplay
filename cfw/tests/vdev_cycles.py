@@ -76,9 +76,8 @@ def run(ppf, work):
     expected = [(56, 60), (104, 240), (104, 120), (80, 120)]
     for tick in range(65):
         for row, size in [(8, 15), (9, 16)]:
-            track = start + row * (0xba8 if PLAY else 0xbb4)
-            first = track + (0x138 if PLAY else 0x144)
-            v.call_fn(step, first + tick % size * 42, track + 0x98)
+            track = start + 0x10 + row * (0xba8 if PLAY else 0xbb4)
+            v.call_fn(step, track, tick % size)
             v.mu.mem_write(state + 71, bytes([row + 1]))
             result = (v.call_fn(param, 0, 80), v.call_fn(param, 1, 120))
             assert result == expected[(tick // size) % 4], (tick, row, result)

@@ -245,8 +245,7 @@ static void release(struct jam_voice *v)
     v->on = v->left = 0;
 }
 
-/* The first physical step starts a take. Live pads and Repeat can use the
- * very same step address. Only the stock grid call advances each row. */
+/* Auto Fill is disabled during Live Rec. Only grid attacks advance it. */
 #define AUTO_READY 255
 _Static_assert(BUF_STEP0 == 0x144 || BUF_STEP0 == 0x138, "Check the track header before step zero");
 extern char fw_app_obj[];
@@ -838,7 +837,7 @@ void cfw_jam_meter(char *pattern)
 }
 
 /* Advance on the physical first step, even a rest. Each row owns its phase. */
-void cfw_cycle_step(void *step, void *ctx)
+void cfw_cycle_step(void *track, u32 index)
 {
     struct jam *j = cfw_jam_state();
     if (!j)
@@ -848,13 +847,14 @@ void cfw_cycle_step(void *step, void *ctx)
         cfw_zero(j->turn, sizeof j->turn);
         j->last_target = (u8)target;
     }
-    if (!target || !j->buf)
+    /* A direct key or Repeat still consumes the pending reset. */
+    if (!track || index || !target || !j->buf)
         return;
-    u32 off = (u32)ctx - (u32)j->buf - BUF_CTX;
+    u32 off = (u32)track - (u32)j->buf - 0x10;
     if (off >= NUM_TRACKS * BUF_TRACK_STRIDE || off % BUF_TRACK_STRIDE)
         return;
     u32 t = off / BUF_TRACK_STRIDE;
-    if (t >= 8 && (u32)step == (u32)j->buf + BUF_STEP0 + off)
+    if (t >= 8)
         j->turn[t - 8] = (j->turn[t - 8] & 3) + 1;
 }
 

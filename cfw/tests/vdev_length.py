@@ -45,7 +45,7 @@ def run(ppf, work):
     s.run_ms(350)
     s.tap(BTN_BOT, after_ms=200)
     s.knob(9, 40, after_ms=250)
-    s.knob(9, -1, after_ms=320)
+    s.knob(9, -2, after_ms=320)
     vp.mu.mem_write(rnd + 0x30, struct.pack('<f', 1))
     for seed in range(100):
         vp.w32(rnd + 0x10, seed)

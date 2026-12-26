@@ -4,9 +4,11 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[B01 · Auto Fill](docs/jam-b01.en.md) is a separate prototype under test.** With playback stopped, choose a reference track in **Menu → Jam → Auto Fill**. On every fourth pass, swap a **No Fill** snare for a **Fill held** hit or reverse a MIDI bass contour with **Hits Mirror**. Choose **Off** to return to manual Fill.
+**[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
 
-**[FreePlay Jam A01](docs/jam-a01.en.md) in development.** Change a Cycles or Line setting in **Jam** to see the track, phase and last observed MIDI output. Live pad releases stay immediate during chord inversions. [Check your version](docs/jam-j43.en.md) · [Step ARP and Slicer](docs/jam-j42.en.md)
+To prepare a jam, choose a reference track in [Auto Fill](docs/jam-b01.en.md), try another line with [Vary](docs/jam-b02.en.md) and turn it down to 0% to compare. After **Back**, **Save** can still write Vary. [Find your starting pattern](docs/jam-b2l.en.md#find-your-starting-pattern-after-vary) explains the **Session saved** and **Session recalled** confirmations.
+
+**Earlier development builds.** On [A01](docs/jam-a01.en.md), B01 and B02, a random action on a [P-Lock](docs/jam-campagne.fr.md#verrous) can retrigger a note. B2L p3 may leave the filter at the wrong value. These builds are test references.
 
 **[Factory sets and older projects](docs/jam-j44.en.md).** Missing settings preserve the original behaviour. If **Settings unsaved** appears, stop playback and use **Save Project As** with an unused name. Keep a backup of your originals. Projects that use Jam features may require Jam.
 
@@ -31,9 +33,27 @@ Turn a single kick into a rotating rhythm, vary a bass line over four passes, or
 
 **Try a live transition.** Start with one kick on step 1. Enable **Jam → Pulse Tools**, select the track and hold **Shift**. Turn **Track Length** three clicks right, then **Filter** one click right. Turn **Move** left to return to the original pattern.
 
+<p>
+<a href="screens/jam/nei.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/nei.png" width="33%" align="top" alt="Last decision on the previous row" title="NEI lets step 1 on MIDI 2 play if the last step evaluated on MIDI 1 passed its condition. Offset the reply to hear the exchange clearly."></a><a
+ href="screens/jam/line.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/line.png" width="33%" align="top" alt="Velocity and pitch cycles" title="On MIDI 1, Push 3 varies the accents and Rise 5 shapes the pitch. With Advance set to Grid, rests count towards both cycles."></a><a
+ href="screens/jam/pulses.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/pulses.png" width="33%" align="top" alt="Four hits in preview" title="Pulses 4 previews four hits on MIDI 1, routed to Jack channel 1. Select the whole track and use Shift + Track Length to adjust the hit count."></a>
+</p>
+
 **Try a four-pass bass line.** Open **Menu → Jam**, select a MIDI row in **Cycles** and set the four passes to Base, Short, Base and Long Loud. To keep an arpeggio going while you turn knobs, enable **ARP Latch** and use the isometric keyboard. On Play+, the [patch LFO guide](docs/jam-j11.en.md) shows how to modulate a synth filter.
 
+<p>
+<a href="screens/jam/latch-menu.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/latch-menu.png" width="33%" align="top" alt="ARP Latch enabled" title="With ARP Latch on and the arpeggiator running, an isometric keyboard chord keeps playing after you lift your hands. Press View to release it."></a><a
+ href="screens/jam/cycles.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/cycles.png" width="33%" align="top" alt="Four cycles on the virtual Play+" title="All MIDI gives each track four styles. After Short Soft, Long Loud and Loud, the fourth pass returns to the base values."></a><a
+ href="screens/jam/voicing.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/voicing.png" width="33%" align="top" alt="Inv Up Strum on MIDI step 1" title="On the first step of MIDI 1, Inv Up Strum raises the lowest note by an octave, then plays the resulting chord from low to high."></a>
+</p>
+
 To try the MIDI effects, put four notes on consecutive steps and select the track with its rightmost pad. Start playback and press **Perform**. Hold a **Delay** pad for echoes, a **Reverb** pad to sweep an external synth’s CC or a **Loop** pad to repeat the last beat. Release the pad to finish.
+
+<p>
+<a href="screens/jam/scale-walk.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/scale-walk.png" width="33%" align="top" alt="Scale Walk in Randomize" title="On MIDI 1, Scale Walk starts from the first selected note. Raise Randomize to let the line move in small intervals through the track’s scale."></a><a
+ href="screens/jam/step-strum.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/step-strum.png" width="33%" align="top" alt="Strum on MIDI step 1" title="Strum staggers the chord tones on step 1 of MIDI 1. Hold that step and Shift, then turn Chord to compare articulations."></a><a
+ href="screens/jam/perform-reverse.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/perform-reverse.png" width="33%" align="top" alt="Reverse loop on MIDI track 1" title="Reverse 1/4 plays the last beat of MIDI 1 backwards. Move between the two Loop pads on the top row to compare both directions."></a>
+</p>
 
 **Try three more gestures.** For [Scale Walk](docs/jam-j5.en.md), turn **Randomize → Type** past **Scatter Steps**. For [Strum](docs/jam-j9.en.md), hold a MIDI step, press **Shift** and turn **Chord**. To [reverse the last beat](docs/jam-j10.en.md), hold the top right **Loop** pad in Perform.
 
@@ -43,6 +63,9 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 | Stage | English | Français |
 |---|---|---|
+| B2R | [Repeat and filter locks](docs/jam-b2r.en.md) | [Répétitions et filtre](docs/jam-b2r.fr.md) |
+| B2L | [P-Lock and Chance](docs/jam-b2l.en.md) | [P-Lock et Chance](docs/jam-b2l.fr.md) |
+| B02 | [Vary one track](docs/jam-b02.en.md) | [Varier une piste](docs/jam-b02.fr.md) |
 | B01 | [Auto Fill every fourth pass](docs/jam-b01.en.md) | [Une relance tous les quatre tours](docs/jam-b01.fr.md) |
 | A01 | [Jam controls, note releases and project recovery](docs/jam-a01.en.md) | [Commandes Jam, fins de notes et récupération des projets](docs/jam-a01.fr.md) |
 | J44a | [Older projects and Settings unsaved](docs/jam-j44.en.md) | [Anciens projets et message Settings unsaved](docs/jam-j44.fr.md) |
@@ -92,6 +115,12 @@ To try the MIDI effects, put four notes on consecutive steps and select the trac
 
 On a 16-step track, enter a note on every odd step. Tap the rightmost pad to reselect the track, including its rests. In **Randomize**, choose **Type** and turn past **Thin Out**. Return to the top row and raise the amount while the pattern plays.
 
+<p>
+<a href="screens/jam/swap-steps.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/swap-steps.png" width="33%" align="top" alt="Swap Steps on MIDI 1" title="Swap Steps is still at 0% on MIDI 1. Select at least two active steps and raise the amount to swap their notes and settings."></a><a
+ href="screens/jam/scatter-steps.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/scatter-steps.png" width="33%" align="top" alt="Scatter Steps on MIDI 1" title="Scatter Steps is selected on MIDI 1. Include empty steps in the selection to give the hits somewhere new to land in the pattern."></a><a
+ href="screens/jam/in-scale-plus.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/in-scale-plus.png" width="33%" align="top" alt="In Scale+ on sample track 1" title="In Scale+ is selected on the first sample track. Turn the amount past 50% to give the draw a chance of including notes outside the scale."></a>
+</p>
+
 **Swap Steps** trades notes while keeping the rhythm. At 100% in this example, **Scatter Steps** moves the notes to the eight even steps. Above 50%, **In Scale+** can take some notes outside the scale if Scale Filter is off.
 
 Turn back to **0%** to discard the preview. Press the physical **Save** key to apply it. To undo, press **Back**, then **Shift + Back**.
@@ -104,13 +133,31 @@ On a MIDI track, open **Repeat**, hold **Shift** and press the lower left screen
 
 For a sparser groove, reselect the track and choose **Thin Out** in **Randomize** on a sample or MIDI track. The pads dim as you turn the knob. Below 75%, the first step of every group of four is protected. Press **Save** to keep the result or turn the amount back to zero to restore the full phrase.
 
+<p>
+<a href="screens/jam/oct-pingpong.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/oct-pingpong.png" width="33%" align="top" alt="Four alternating octave echoes" title="With Pitch set to Oct PP, the four echoes alternate between the octave above and the original note. A 20% fade softens each repeat."></a><a
+ href="screens/jam/swell.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/swell.png" width="33%" align="top" alt="Four repeats with rising velocity" title="Swell keeps the pitch steady and increases the velocity of four echoes spaced 2/16 apart. Play the first note softly to hear the rise."></a><a
+ href="screens/jam/thin-preview.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/thin-preview.png" width="33%" align="top" alt="Thin Out preview at 50 percent" title="At 50%, Thin Out protects steps 1, 5, 9 and 13. Listen for gaps between those beats, then turn the amount back to zero to bring the hits back."></a>
+</p>
+
 ## Play and Play+ · J2 generative jam
 
 [English guide and tests](docs/jam-j2.en.md) · [Guide en français et tests](docs/jam-j2.fr.md) · [Call & Response and MIDI fixes](docs/jam-j1.en.md) · [Original feature shortlist](docs/jam-playplus.en.md)
 
 Reselect the track after entering your notes. In **Randomize**, use **In Scale** to vary the melody within each track’s scale, **Note Length** to change how long MIDI notes play, or **Call & Response** to give the phrase a new ending. Listen as you turn the knob, then press **Save** to keep the result. To undo, leave the page with **Back** and press **Shift + Back**.
 
+<p>
+<a href="screens/jam/in-scale.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/in-scale.png" width="33%" align="top" alt="In Scale on MIDI 1" title="In Scale is at 0% on MIDI 1. The amount sets the chance of replacing each note with a pitch in the scale within an octave of the original."></a><a
+ href="screens/jam/note-length.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/note-length.png" width="33%" align="top" alt="Note Length on MIDI 1" title="Note Length is selected in Randomize on MIDI 1. Raise the amount to vary note durations while keeping the pitches and grid positions intact."></a><a
+ href="screens/jam/response.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/response.png" width="33%" align="top" alt="Call and Response on MIDI 1" title="Call &amp; Response is selected at 0% on MIDI 1. Select eight notes and raise Randomize to make the second half answer the first."></a>
+</p>
+
 On a MIDI track, open **Repeat**, hold **Shift** and press the top left key. Try the three new **ARP** orders with a held chord. Choose **1/2** to play one note every two beats.
+
+<p>
+<a href="screens/jam/half-note.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/half-note.png" width="33%" align="top" alt="Play a chord from the outside in at half-note speed" title="The arpeggiator on channel 1 is running in Converge mode. At a rate of 1/2, a new note starts every two beats and Gate controls its length."></a><a
+ href="screens/jam/diverge.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/diverge.png" width="33%" align="top" alt="Work from the centre out" title="Diverge starts with the middle pair of a four-note chord and works out to the lowest and highest notes. The display shows the order at 1/16."></a><a
+ href="screens/jam/pinky.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/pinky.png" width="33%" align="top" alt="Return to the highest note on every other step" title="In Pinky mode, the arpeggiator returns to the highest note between the other chord tones. Look for the upper marks on every other step."></a>
+</p>
 
 **Converge** plays from the outside in, **Diverge** from the inside out. **Pinky** returns to the highest note every other step.
 
@@ -122,9 +169,27 @@ Save a separate project copy before switching versions. [Read the compatibility 
 
 On Play+, Beat detects up to 32 slices in a sample with less than 256 KiB of resident PCM. Play the track once before auditioning slices. Open the Slice engine and tap **SLICES** again to detect attacks. Adjust sensitivity and audition the slices on the pads. **CANCEL** discards the preview. In J19, **APPLY** replaces the cuts without Undo and opens **CUT**. **PLACE** writes the steps separately.
 
+<p>
+<a href="screens/beat/attacks.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/beat/attacks.png" alt="Beat preview on a virtual Play+ with eight detected slices" title="At sensitivity 8 of 16, Beat suggests eight slices. Check the white markers against the attacks before choosing Apply or Cancel."></a>
+</p>
+
+<p>
+<a href="screens/beat/slices.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/beat/slices.png" width="50%" align="top" alt="Tap SLICES for Beat" title="On Play+, Attacks is divided into 16 equal slices. Tap Slices again to let Beat suggest cuts at the start of each hit."></a><a
+ href="screens/beat/applied.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/beat/applied.png" width="50%" align="top" alt="CUT selected after APPLY" title="After Apply, slice 4 is selected and Cut reads 457 ms. Fine-tune that boundary before using Place to write the slices to steps."></a>
+</p>
+
+<p>
+<a href="screens/beat/low.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/beat/low.png" width="50%" align="top" alt="No hits, Cancel only" title="Beat shows No hits at the lowest sensitivity. Turn the encoder to raise the sensitivity and pick up quieter attacks in the loop."></a><a
+ href="screens/beat/stream.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/beat/stream.png" width="50%" align="top" alt="Sample too long for Beat" title="Sample too long for Beat means this sound exceeds the analysis limit. Try a shorter loop that fits entirely in sample memory."></a>
+</p>
+
 ## Upstream FreePlay guide
 
 The following control reference is adapted from [the upstream guide](https://github.com/sloppyjoo/freeplay/blob/217be18/README.md). See the [Jam guides](#jam-guides) for the public beta and features in development. [View the virtual screenshots](docs/screenshots.md).
+
+<p>
+<a href="screens/home.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/home.png" alt="Redrawn Home Screen, track 1 selected, track 1 contains a sliced drum break. sequence playing at 120 bpm" title="Track 1 is playing slice 5 of 8 in break120 at 120 BPM. Follow the yellow line across the waveform to see where the current hit falls."></a>
+</p>
 
 ## What's in it
 
@@ -187,6 +252,10 @@ Prepare a separate recovery card with the official file as the only image in `/F
 
 Every sample track runs one of two engines: One Shot (the stock way) or Slice. On the Start/End page, Shift + top key picks one (more to come). On a Slice track, that page is the Slicer.
 
+<p>
+<a href="screens/slicer_main.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/slicer_main.png" alt="The slicer" title="The Slicer divides break120 into 16 slices and shows a cut at 124 ms. Adjust Cut near an attack and read the slice numbers on the orange steps."></a>
+</p>
+
 - **SLICES** (top key): the encoder sets 2 to 64 even slices.
 - **CUT** (bottom key): the encoder moves the selected cut. It snaps to a quiet point, so there's no click. Click splits the slice in two, Shift + click removes the cut.
 - Play the track once, then tap a pad to hear and select its slice.
@@ -208,11 +277,19 @@ After that, moving a cut only changes the trigs that play its slices. Back on On
 
 A full waveform view. The encoder moves a cursor, the top key sets the start and the bottom key the end. Shift + encoder zooms in, up to 128 times.
 
+<p>
+<a href="screens/startend.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/startend.png" alt="The Start / End editor" title="The white markers span the full sample from 0 ms to 2 s. Move Start closer to the hit you want, then adjust End to isolate its tail."></a>
+</p>
+
 It shows the trigs you're holding, or else the home track. If the end is before the start, the page says REV.
 
 ## Moving playhead
 
 An amber line shows where the sample is as it plays, on the home screen, in the Start / End editor and the Slicer. The Attack / Decay page shows it on the envelope too.
+
+<p>
+<a href="screens/playhead.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/playhead.png" alt="The playhead" title="The yellow lines track playback of break120 in 1-Shot mode. Compare their positions with the attacks in the two-second sample as the pattern loops."></a>
+</p>
 
 ## LFOs and Matrix
 
@@ -221,6 +298,10 @@ Open it from Menu → LFO, or from the LFO key on the home screen.
 **Each LFO has its own amount for every parameter on every track.** So LFO 1 can sweep the filter on track 1 and move the pan on track 3 at the same time, and LFO 2 can work on the same filter if you want. If several are on the same thing, they add together.
 
 ### Setting up an LFO: Menu → LFO
+
+<p>
+<a href="screens/lfo.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/lfo.png" alt="The LFO screen" title="LFO 1 follows a sine wave at 1.60 Hz with Sync set to Free. Choose Tempo to set its period in musical divisions of the project tempo."></a>
+</p>
 
 There are four LFOs. The top key steps through them (Shift + top key goes back), each in its own colour.
 
@@ -239,9 +320,17 @@ Turn the encoder to move between the settings, click to take one, turn to change
 
 Hold MAP and touch a knob, then turn it to set the amount. Tap MAP to open the Matrix.
 
+<p>
+<a href="screens/lfo_map.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/lfo_map.png" alt="Mapping the Filter knob" title="The message confirms that LFO 1 is mapped to the filter on track 1. Hold Map and turn Filter to adjust the amount, shown here at 70."></a>
+</p>
+
 That's it. Press Play and listen. Hold Shift as well to reach the knob's second parameter, like Resonance on the Filter knob. To remove a mapping, hold Map, touch the knob and let go.
 
 ### Seeing it all: Menu → Matrix
+
+<p>
+<a href="screens/matrix.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/matrix.png" alt="The Matrix" title="Orange lines link LFO 1 to Micro (+10) and Filter (+70). Select a cell with the encoder to change its value or hold Shift and click to clear it."></a>
+</p>
 
 Open it from Menu → Matrix, or from the LFO page. It turns all the pads into a patch bay.
 
@@ -260,6 +349,10 @@ The boxes at the top right show the tracks: a lit box means this LFO is moving t
 ### Seeing the LFO work
 
 Every page shows its parameters moving in real time. Turning a knob yourself shifts the LFO’s movement with it.
+
+<p>
+<a href="screens/lfo_filter.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/lfo_filter.png" alt="The filter page following an LFO" title="During playback, the yellow LFO1 badge appears on Cutoff and the white dot sits near 1 kHz. Watch the curve move as the filter sweeps."></a>
+</p>
 
 **Good to know:**
 - LFOs work on sample tracks only for now.
@@ -323,6 +416,26 @@ Pages without a picture of their own, like Chance, Randomize, Play Mode and Repe
 
 Turn a knob while a sample plays and you hear the change right away, not just on the next trig.
 
+<p>
+<a href="screens/page_master.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/page_master.png" alt="The Master page" title="Master volume is at 0 dB and the peak reads −13 dB. Watch both channels and the Cut reading to see when the Squishy limiter kicks in."></a>
+</p>
+
+<p>
+<a href="screens/page_note.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/page_note.png" alt="The Note page" title="The orange key marks C4 in the chromatic scale. Use Micro to fine-tune the sample in cents around that note, starting from zero."></a>
+</p>
+
+<p>
+<a href="screens/page_volume.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/page_volume.png" alt="The Volume and Pan page" title="The orange bar reaches 0 dB and the pan control is centred. Move Pan towards L or R to make space for the other tracks in the mix."></a>
+</p>
+
+<p>
+<a href="screens/page_filter.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/page_filter.png" alt="The filter response curve" title="The white dot marks the filter cutoff above 10 kHz. Try switching the slope from 12 to 24 dB with Shift + Slope to roll off more of the top end."></a>
+</p>
+
+<p>
+<a href="screens/page_envelope.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/page_envelope.png" alt="The Attack / Decay envelope" title="Attack and Decay are both at zero on break120. Raise Attack gradually and listen for a softer leading edge on each hit."></a>
+</p>
+
 ## A new filter
 
 The sample filter runs on a new SVF engine: smooth sweeps, no clicks. On the Filter page, Shift + TYPE picks Low-Pass, High-Pass, Band-Pass, Bipolar (the official filter's way: one side low-pass, the other high-pass) or Off. Shift + SLOPE picks 12 or 24 dB. Each track keeps its own.
@@ -340,6 +453,10 @@ The official reverb clicked when it was fed something loud. FreePlay's doesn't.
 ## Sustain and Release
 
 On the Attack / Decay page, hold Shift and pick SUSTAIN or RELEASE with the left keys.
+
+<p>
+<a href="screens/envelope.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/envelope.png" alt="Sustain and Release" title="Sustain is off and Release is at 0% during playback. Hold Shift and pick Release with the left keys to fade out the end of the sample."></a>
+</p>
 
 - **Sustain** is the level the sound falls to after the Attack, over the time set by Decay. Off, the default, behaves exactly like the official firmware.
 - **Release** fades out the last part of the sample.
@@ -388,6 +505,10 @@ Go to *Menu → MIDI → CC Mapping*, pick a channel, and scroll to the bottom o
 - **Load Preset** lists your own presets, then 43 synths. Pick one and the channel's 8 CC numbers are filled in.
 - **Save Preset** stores the channel's numbers in one of 8 slots, which every project can use.
 
+<p>
+<a href="screens/cc_presets.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/cc_presets.png" alt="CC presets" title="Korg minilogue xd is highlighted in Load Preset. Choose the model you have connected to assign its eight controller numbers to channel 1."></a>
+</p>
+
 Korg, Novation, Arturia, Moog, Sequential, Oberheim, Roland, Behringer, Elektron, Waldorf, ASM, Modal, Dreadbox, Access, UDO and Yamaha are included. The full list, with what every slot does on each synth, is in [`cfw/presets/cc_presets.csv`](cfw/presets/cc_presets.csv).
 
 **Good to know:**
@@ -411,6 +532,10 @@ Give every track and sample folder its own colour. Hate colours? No judgement: t
 - *Settings → Track Colours*: a colour per track, live on the pads. STOCK POLYEND puts the official colours back.
 - Folder colours: in *Samples → View Sample Pool*, press COLOR. Trigs light in their sample's folder colour, in every project.
 - Pattern colours: hold a pattern pad and turn the encoder.
+
+<p>
+<a href="screens/colours.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/colours.png" alt="Choosing a folder colour" title="Spotty fog is red in the Sample Pool. Give each folder a colour so you can recognise the steps that use its samples on the pads."></a>
+</p>
 
 ## Screensavers
 

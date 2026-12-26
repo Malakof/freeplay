@@ -45,6 +45,54 @@ def run(ppf, work):
         v.call_fn(d.vfn(st, 0x10), st, 0, 80)
     gate(8, 3)
     gate(9, 4)
+    if '--phrase' in sys.argv:
+        # Keep the sample reference at 16, put MIDI 1 on a 15-step cycle.
+        # Move its Fill hit to step 13. It lands on rank 57 (zero-based)
+        # after the manual release, before the next 16-step boundary.
+        track = v.call_fn(d.vfn(buf, 0), buf, 8)
+        v.w32(track + (0xc0 if PLAY else 0xcc), 15)
+        assert v.call_fn(d.vfn(track, b.TRACK_VT_LEN), track) == 15
+        src, dst = d.step(8, 0), d.step(8, 12)
+        v.mu.mem_write(dst, bytes(v.mu.mem_read(src, b.BUF_STEP_SIZE)))
+        v.call_fn(d.vfn(src, 8), src, 0)
+        assert d.is_on(8, 12) and v.call_fn(link_symbol(ppf, 'cfw_gate_of'), dst) == 3
+        v.w32(jam + 4076, 1)
+        s.run_ms(100)
+        assert state()[1] == 255
+        held = []
+
+        def observe(cpu):
+            pkt = cpu.mu.mem_read(cpu.mu.reg_read(UC_ARM_REG_R1), 8)
+            if pkt[0] in (4, 5) and pkt[6] == 48:
+                held.append((cpu.audio_blocks, pkt[0], state()))
+
+        v.hook_addr(STOCK_HANDLER, observe)
+        hle.enable_audio(v)
+        s.tap(BTN_PLAY, hold_ms=35, after_ms=6200)
+        assert state()[1:] == bytes([16, 255, 255]), state()
+        v.inputs.button(BTN_SHIFT, 0)
+        s.run_ms(65)
+        v.inputs.touch(4, 0)
+        s.run_ms(140)
+        assert state()[0] and 'Fill held' in d.texts()
+        v.inputs.button(BTN_SHIFT, 1)
+        s.run_ms(200)
+        assert state()[0] and not held
+        v.inputs.touch(4, 1)
+        s.run_ms(160)
+        assert state() == bytes([0, 16, 255, 255]), state()
+        s.shot(str(work / 'fill-released-phrase.png'))
+        assert 'Fill released' in d.texts() and 'Fill off' not in d.texts()
+        released = v.audio_blocks
+        s.run_ms(1530)
+        assert state() == bytes([0, 16, 0, 0]), state()
+        s.tap(BTN_PLAY, hold_ms=40, after_ms=180)
+        print('manual ends at', released, 'Jack', held)
+        assert [k for _, k, _ in held] == [4, 5] and held[0][0] > released
+        assert held[0][2] == bytes([0, 16, 255, 255])
+        print('PASS 15 against 16, automatic gate survives the manual release')
+        return not v.stopped
+
     for t in range(16):
         track = v.call_fn(d.vfn(buf, 0), buf, t)
         v.w32(track + (0xc0 if PLAY else 0xcc), 1)
@@ -77,7 +125,8 @@ def run(ppf, work):
     assert state()[1] == 255 and v.r32(jam + 4076) == 1, state()
     events, samples, turns = [], [], []
     manual = set()
-    gesture = '--manual' in sys.argv
+    reverse = '--release' in sys.argv
+    gesture = reverse or '--manual' in sys.argv
     ref = d.step(0, 0)
 
     def before(cpu):
@@ -120,11 +169,25 @@ def run(ppf, work):
             s.run_ms(110)
             assert state()[0] and 'Fill held' in d.texts()
             s.shot(str(work / 'fill-held.png'))
-            v.inputs.button(BTN_SHIFT, 1)
-            s.run_ms(190)
-            assert state()[0]
+            # Release Chance inside the automatic fourth pass (375–500 ms).
+            # Exercise both contact orders. The manual message must not imply
+            # that the automatic gates on all other rows have been disabled.
+            if not reverse:
+                v.inputs.button(BTN_SHIFT, 1)
+            s.run_ms(110)
+            assert state()[0] and state()[2:] == b'\xff\xff', state()
+            first = len(d.texts())
             v.inputs.touch(4, 1)
-            s.run_ms(610)
+            s.run_ms(35)
+            assert not state()[0] and state()[2:] == b'\xff\xff', state()
+            if reverse:
+                v.inputs.button(BTN_SHIFT, 1)
+            s.run_ms(125)
+            shown = d.texts()[first:]
+            print('release messages', [t for t in shown if 'Fill' in t or 'released' in t])
+            s.shot(str(work / 'fill-released.png'))
+            assert 'Fill released' in shown and 'Fill off' not in shown
+            s.run_ms(530)
             assert not state()[0] and 0 not in manual and 7 not in manual
             assert 3 in manual and any(i < 3 for i in manual), manual
             print('PASS physical Shift + Chance over turn 4', sorted(manual))
@@ -152,6 +215,6 @@ def run(ppf, work):
 
 
 if __name__ == '__main__':
-    if not __debug__ or len(sys.argv) < 2 or sys.argv[2:] not in ([], ['--panel'], ['--manual']):
-        raise SystemExit('Run without -O: vdev_j57_fill.py IMAGE.ppf [--panel|--manual]')
+    if not __debug__ or len(sys.argv) < 2 or sys.argv[2:] not in ([], ['--panel'], ['--manual'], ['--release'], ['--phrase']):
+        raise SystemExit('Run without -O: vdev_j57_fill.py IMAGE.ppf [--panel|--manual|--release|--phrase]')
     main(run)

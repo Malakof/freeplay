@@ -2,10 +2,16 @@
 (name on the page), back again to stock; each type applied at 100 % to 8 trigs on track 0 changes what it should;
 one applied through stock's page key 4 (its undo point around ours) and undone with Shift + Back.
 usage: vdev_rnd.py image.ppf   (exit status 0 = all pass)"""
-import os, sys, struct
-TOP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # this checkout
-sys.path[:0] = [TOP + '/cfw/tests', TOP + '/cfw/vdev', TOP + '/cfw/tools']
+import os
+from pathlib import Path
+import struct
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'vdev'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ.setdefault('VPLAY_DIR', '/tmp/vplay-rnd')
+import flows
 from vdev_slice import Device
 from vdev_sliceview import BOOT_MS, WAVES, make_wavs, link_symbol
 
@@ -20,7 +26,6 @@ if not os.path.exists(snap):
     import stage
     files = {f'/Samples/{n}': open(os.path.join(wavdir, n), 'rb').read() for n in WAVES}
     stage.stage(ppf, None, snap, insns=BOOT_MS * 100_000, seconds=3600, quiet=True, sd_files=files)
-import flows
 res = []
 
 
@@ -50,7 +55,7 @@ s.knob(knob, 30, after_ms=400)
 check('Type runs past stock (stock index stays 9)', vp.r32(rnd + 0xc) == 9)
 NAME_BUF = {'playplus-1.3.0': 0x2001dc78, 'play-1.6.0-rt': 0x2000e49c, 'play-1.6.0-k66': 0x20001f30}[vp.profile['name']] + 0x21
 txt = bytes(vp.mu.mem_read(NAME_BUF, 0x21)).split(b'\0')[0].decode('latin1')  # stock's type-name buffer (fw_rnd_text literal)
-check('our last type named on the page', txt == 'Start Scatter', txt)
+check('our last type named on the page', txt == 'Vary', txt)
 s.knob(knob, -30, after_ms=400)
 check('back to stock types', vp.r32(rnd + 0xc) < 9, str(vp.r32(rnd + 0xc)))
 

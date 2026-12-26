@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""J58. Physical Save/Reset outside Vary, real refusals and a forced Save race."""
+import struct
+import sys
+import boards
+from unicorn.arm_const import UC_ARM_REG_SP
+from vdev_jam import device, link_symbol, main
+from vdev_midifx import BTN_SHIFT, BTN_BACK, BTN_BOT
+
+
+def run(ppf, work):
+    d = device(ppf, work)
+    s, v = d.s, d.vp
+    b = boards.of(v)
+    rnd = d.ctrl + 0x160
+    pairs = v.r32(d.sel + 4)
+
+    def shot(name):
+        s.shot(str(work / (name + '.png')))
+        chars = []
+        for word, in struct.iter_unpack('<I', v.eve.last_dl):
+            if word >> 24 == 0:
+                break
+            if word >> 30 == 2:
+                chars.append(chr(word & 127))
+        txt = ''.join(chars)
+        print(name, txt, 'dose', hex(v.r32(rnd+48)), 'seed', v.r32(rnd+16), flush=True)
+        return txt
+
+    def grid():
+        start = v.r32(d.sel + b.SEL_PVIEW) + b.BUF_STEP0
+        return tuple(bytes(v.mu.mem_read(start + t * b.BUF_TRACK_STRIDE, 64 * b.BUF_STEP_SIZE))
+                     for t in range(16))
+
+    def notes():
+        return tuple(d.param(0, i, 6) for i in range(4))
+
+    def preview():
+        v.w32((v.mu.reg_read(UC_ARM_REG_SP) - 0x80) & ~7, 0)
+        return tuple(v.call_fn(v.r32(v.r32(rnd)), rnd, d.step(0, i), 6, n)
+                     for i, n in enumerate(notes()))
+
+    def shift(btn):
+        v.inputs.button(BTN_SHIFT, 0)
+        s.run_ms(80)
+        s.tap(btn, hold_ms=55, after_ms=140)
+        v.inputs.button(BTN_SHIFT, 1)
+        s.run_ms(260)
+
+    def vary():
+        s.pad(0, 19, hold_ms=55, after_ms=150)
+        assert v.r32(pairs + 0x800) == 64
+        s.touch(9, after_ms=160)
+        s.tap(BTN_BOT, after_ms=110)
+        s.knob(9, 40, after_ms=235)
+        s.tap(0, after_ms=100)
+        s.knob(9, 100, after_ms=220)
+
+    # Enter the phrase using only front-panel events. Leave the pattern
+    # page before establishing the reference for the Reset control.
+    s.pad(0, 0, hold_ms=45, after_ms=140)
+    if '--one' in sys.argv:
+        before = grid()
+        vary()
+        msg = shot('one-pitch')
+        assert not v.r32(rnd + 48) and 'RANDOMIZE0%' in msg and 'Need two pitches' in msg
+        s.run_ms(1550)
+        assert 'RANDOMIZE0%' in shot('one-pitch-clear') and before == grid()
+        return not v.stopped
+    for i in range(1, 4):
+        s.knob(1, 2, after_ms=115)
+        s.pad(0, i, hold_ms=45, after_ms=125)
+    s.tap(BTN_BACK, after_ms=200)
+    ref = notes()
+    original = grid()
+    print('base pitches', ref)
+    assert len(set(ref)) >= 2
+    if '--history' in sys.argv:
+        shift(BTN_BACK)
+        undone = grid()
+        assert undone != original
+        shot('previous-edit')
+        s.pad(0, 19, hold_ms=55, after_ms=150)
+        assert v.r32(pairs + 0x800) == 64
+        s.touch(9, after_ms=160)
+        s.tap(BTN_BOT, after_ms=110)
+        s.knob(9, -60 if '--stock' in sys.argv else 60, after_ms=235)
+        s.tap(0, after_ms=130)
+        text = shot('before-zero')
+        assert 'RANDOMIZE0%' in text and ('Vary' not in text) == ('--stock' in sys.argv)
+        if '--control' not in sys.argv:
+            s.tap(4, hold_ms=45, after_ms=220)
+            shot('zero')
+        assert grid() == undone
+        s.tap(BTN_BACK, after_ms=210)
+        shift(9)
+        shot('redo-previous')
+        print('Redo restored previous edit', grid() == original, 'still undone', grid() == undone)
+        # Document the current history limitation for both Vary and stock.
+        # The control skips Save. A zero-dose Save discards the previous Redo.
+        assert grid() == (original if '--control' in sys.argv else undone)
+        return not v.stopped
+
+    if not any(flag in sys.argv for flag in ('--race', '--empty', '--zero')):
+        s.tap(4, hold_ms=45, after_ms=220)
+        assert 'Session saved' in shot('bookmark')
+        assert grid() == original
+    vary()
+    msg = shot('vary')
+    seed = v.r32(rnd + 16)
+    assert 'Vary' in msg and '100%' in msg and grid() == original
+    heard = preview()
+    assert heard != ref
+    if '--home-active' in sys.argv or '--save-first' in sys.argv:
+        calls = []
+        v.hook_addr(link_symbol(ppf, 'cfw_rnd_apply'), lambda cpu: calls.append(cpu.r32(rnd + 48)))
+        if '--home-active' in sys.argv:
+            s.tap(BTN_BACK, after_ms=210)
+            assert 'RANDOMIZE' not in shot('active-home')
+            s.tap(4, hold_ms=50, after_ms=220)
+        else:
+            v.inputs.button(4, 0)
+            s.run_ms(90)
+            print('Save before Shift', calls, notes(), heard)
+            assert calls == [0x3f800000] and notes() == heard
+            v.inputs.button(BTN_SHIFT, 0)
+            s.run_ms(75)
+            v.inputs.button(4, 1)
+            s.run_ms(90)
+            v.inputs.button(BTN_SHIFT, 1)
+            s.run_ms(210)
+        text = shot('active-written')
+        print('apply calls', calls, 'written', notes(), 'expected', heard)
+        assert calls == [0x3f800000] and 'Session saved' not in text
+        assert notes() == heard and grid() != original and not v.r32(rnd + 48)
+        if '--save-first' in sys.argv:
+            s.tap(BTN_BACK, after_ms=205)
+        shift(BTN_BACK)
+        assert grid() == original
+        shift(9)
+        assert notes() == heard
+        print('PASS active Save committed Vary once, Undo and Redo matched')
+        return not v.stopped
+    if '--home' in sys.argv or '--shift' in sys.argv:
+        calls = []
+        v.hook_addr(link_symbol(ppf, 'cfw_rnd_apply'), lambda cpu: calls.append(cpu.r32(rnd + 48)))
+        if '--home' in sys.argv:
+            s.knob(9, -100, after_ms=210)
+            s.tap(BTN_BACK, after_ms=210)
+            shot('home-before')
+            s.tap(4, hold_ms=50, after_ms=220)
+            text = shot('home-after')
+            assert 'Vary 0% - No Redo' in text and 'Session saved' not in text
+        else:
+            v.inputs.button(BTN_SHIFT, 0)
+            s.run_ms(90)
+            v.inputs.button(4, 0)
+            s.run_ms(75)
+            first, last = (BTN_SHIFT, 4) if '--reverse' in sys.argv else (4, BTN_SHIFT)
+            v.inputs.button(first, 1)
+            s.run_ms(90)
+            v.inputs.button(last, 1)
+            s.run_ms(210)
+            shot('after-both')
+            assert not calls and v.r32(rnd+16) != seed
+        print('apply calls', calls, 'selection', v.r32(pairs + 0x800))
+        assert grid() == original
+        return not v.stopped
+
+    if '--empty' in sys.argv or '--zero' in sys.argv:
+        writes = []
+        v.hook_addr(d.vfn(d.step(0, 0), 16) & ~1, lambda cpu: writes.append(True))
+        s.knob(9, -100, after_ms=165)
+        zero = '--zero' in sys.argv
+        if not zero:
+            s.knob(9, 1, after_ms=195)
+        dose = v.r32(rnd + 48)
+        print('rounded zero' if zero else 'one percent', hex(dose))
+        assert preview() == ref
+        for press in range(2):
+            s.tap(4, hold_ms=45, after_ms=200)
+            text = shot('save-neutral-' + str(press))
+            assert ('RANDOMIZE0%' if zero else 'RANDOMIZE1%') in text
+            assert ('Vary 0% - No Redo' if zero else 'Vary no edit - No Redo') in text and 'Randomization applied' not in text
+            assert not writes and grid() == original
+            assert v.r32(rnd + 48) == dose and v.r32(rnd + 16) == seed
+        s.knob(9, 100, after_ms=225)
+        assert preview() == heard
+        s.tap(4, hold_ms=45, after_ms=200)
+        assert writes and notes() == heard
+        s.tap(BTN_BACK, after_ms=210)
+        shift(BTN_BACK)
+        assert grid() == original
+        shift(9)
+        assert notes() == heard
+        print('PASS two neutral Saves, same draw at 100%, print, Undo and Redo')
+        return not v.stopped
+
+    if '--race' in sys.argv:
+        # Force a different selection *at* dispatch of the physical button,
+        # after publication. This does not claim normal knob timing can do so.
+        calls = []
+
+        def switch(cpu):
+            calls.append(cpu.r32(pairs + 0x800))
+            if len(calls) == 1:
+                cpu.w32(pairs + 0x800, 63)
+
+        v.hook_addr(link_symbol(ppf, 'cfw_rnd_apply'), switch)
+        s.tap(4, hold_ms=45, after_ms=180)
+        text = shot('refused')
+        print('injected', calls, 'grid unchanged', original == grid())
+        assert calls == [64] and grid() == original
+        assert not v.r32(rnd+48) and v.r32(rnd+16) == seed
+        assert 'Source changed' in text and 'RANDOMIZE0%' in text
+        s.tap(4, hold_ms=45, after_ms=200)
+        text = shot('second-save')
+        assert calls == [64, 63]
+        assert 'RANDOMIZE0%' in text and 'Vary 0% - No Redo' in text and 'Randomization applied' not in text
+        assert v.r32(rnd+16) == seed and not v.r32(rnd+48) and grid() == original
+        v.w32(pairs + 0x800, 64)
+        s.knob(9, 1, after_ms=200)
+        assert 'RANDOMIZE1%' in shot('one-click')
+        s.knob(9, 99, after_ms=220)
+        print('restored', heard, preview())
+        assert preview() == heard and grid() == original and v.r32(rnd+16) == seed
+        s.knob(9, -100, after_ms=165)
+        s.tap(BTN_BACK, after_ms=205)
+        # Stock records Randomize before dispatch. Count empty entries
+        # and verify that the preceding edit remains reachable.
+        for n in range(1, 5):
+            shift(BTN_BACK)
+            shot('undo-' + str(n))
+            if grid() != original:
+                break
+        print('Undo count to previous edit', n)
+        assert n == 3 and grid() != original
+        for i in range(n):
+            shift(9)
+            shot('redo-' + str(i+1))
+            assert grid() == original
+        print('PASS two refusals, previous edit and all three Redo operations')
+        return not v.stopped
+
+    s.tap(4, hold_ms=45, after_ms=230)
+    shot('printed')
+    printed = grid()
+    print('written pitches', notes())
+    assert notes() != ref and printed != original
+    s.tap(BTN_BACK, after_ms=210)
+    # Home still remembers Randomize as the last touched knob. Compare
+    # switching to Note explicitly, with and without the selected row.
+    if '--wait' in sys.argv:
+        s.run_ms(2500)
+    if '--note' in sys.argv or '--clear' in sys.argv:
+        s.touch(1, after_ms=180)
+        s.tap(BTN_BACK, after_ms=215)
+    if '--clear' in sys.argv:
+        v.inputs.button(BTN_SHIFT, 0)
+        s.run_ms(100)
+        v.inputs.button(BTN_SHIFT, 1)
+        s.run_ms(245)
+    assert grid() == printed
+    print('selection before reset', v.r32(pairs + 0x800))
+    shot('home')
+    shift(4)
+    text = shot('reset')
+    reset = grid()
+    print('after Shift + Save', notes(), 'original', reset == original, 'printed', reset == printed)
+    if '--note' in sys.argv or '--clear' in sys.argv:
+        assert 'Session recalled' in text and reset == original
+    else:
+        assert 'Randomization reset' in text and reset == printed
+    return not v.stopped
+
+
+if __name__ == '__main__':
+    main(run)

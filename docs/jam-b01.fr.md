@@ -2,7 +2,7 @@
 
 [English](jam-b01.en.md) · [Guide](../README.fr.md) · [Captures](screenshots.fr.md) · [Feuille de route](jam-roadmap.fr.md) · [Suivi](jam-campagne.fr.md#j57a)
 
-**Prototype J57a en cours d’essais** sur Play+ 1.3.0 et Play 1.6.0 (RT et K66). Vérifie la mention **FreePlay Jam B01** dans **Settings → Firmware**. Les essais sur machine et l’écoute restent à faire. La [bêta publique J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) et [A01](jam-a01.fr.md) conservent le Fill manuel.
+**Prototype J57a testé en émulation** sur Play+ 1.3.0 et Play 1.6.0 (RT et K66). Vérifie la mention **FreePlay Jam B01** dans **Settings → Firmware**. Les essais sur machine et l’écoute restent à faire. La [bêta publique J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) et [A01](jam-a01.fr.md) conservent le Fill manuel.
 
 ## Une relance tous les quatre tours
 
@@ -21,7 +21,7 @@ Sur une copie de projet, pars de pistes de 16 pas en lecture avant, à vitesse *
 
 ## Prendre la main
 
-Depuis la grille, sans tenir de pas, maintiens **Shift** puis touche **Chance** sans tourner. Tu peux relâcher Shift. Le [Fill manuel](jam-j16.fr.md) s’ajoute au calendrier automatique sans le décaler. Lâche Chance pour retirer le Fill manuel. Si le message **Fill off** apparaît au quatrième tour, le Fill automatique continue jusqu’à la fin du tour.
+Depuis la grille, sans tenir de pas, maintiens **Shift** puis touche **Chance** sans tourner. Tu peux relâcher Shift. Le [Fill manuel](jam-j16.fr.md) s’ajoute au calendrier automatique sans le décaler. Lâche Chance pour retirer le Fill manuel. Si **Fill off** apparaît en B01 au quatrième tour, le Fill automatique continue jusqu’à la fin du tour. [B02](jam-b02.fr.md) affiche **Fill released** pour signaler la fin du geste manuel.
 
 - **Fill held** laisse passer un pas pendant le Fill et **No Fill** en dehors. Les réglages de Chance s’appliquent ensuite. Sans condition ni miroir actif, le passage au quatrième tour peut rester inaudible.
 - Pour faire répondre une basse MIDI, choisis **Line → MIDI 1**, **Advance → Hits Mirror**, **Groove → Push 3** et **Phrase → Rise 5** dans **Jam**. Pendant le Fill, [Hits Mirror](jam-j21.fr.md) inverse les écarts de vélocité et de hauteur sans repartir à la première attaque.
