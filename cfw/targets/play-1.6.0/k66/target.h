@@ -41,7 +41,7 @@
 #define ST_RES_BASE 0x71f3ee60u
 /* the SRAM_L tail stock never writes: */
 #define USB_STATE 0x1fff8780u /* usbaudio.c's state (1636 B) */
-#define MFX_STATE 0x1fff8e00u /* midifx.c's state (496 B of 512; cfw_mfx_state, symbols.ld) */
+#define MFX_STATE 0x1fff8e00u /* midifx.c's state (512 B of 512; cfw_mfx_state, symbols.ld) */
 #define BOOT_BUF 0x1fff9500   /* the FreePlay animation's 2-bit picture (bootanim.c, 6.6 KB) */
 #define USBK_CFG 0x1ffffa00u   /* usbk66.c's config descriptor, built at start-up (363 B) */
 #define USBK_STATE 0x1ffffc00u /* usbk66.c's state and USB buffers (~0.8 KB), up to the end of SRAM_L */

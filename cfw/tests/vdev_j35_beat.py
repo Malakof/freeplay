@@ -6,6 +6,10 @@ No SD import is exercised. Run with the matching Play+ or universal Play PPF.
 """
 
 import hashlib
+import sys
+import hle
+from vdev_midifx import BTN_PLAY
+from trace_fill_order import hook_triggers
 import struct
 import boards
 import viewer
@@ -88,6 +92,62 @@ def run(ppf, work):
     def untouched():
         assert (row(), settings()) == before and not v.stopped and len(allocations) == 1
 
+    if '--clock' in sys.argv:
+        # Keep the real sequencer and audio ISR running while a synthetic
+        # busy flag models a reload. Pool replacement itself is exercised
+        # by test_j35_preview through the linked stock-facing wrapper.
+        grid = []
+        scans = []
+        first = d.step(0, 0)
+        def incoming(cpu, site, caller):
+            i, rem = divmod(cpu.mu.reg_read(UC_ARM_REG_R0) - first, b.BUF_STEP_SIZE)
+            if site == 'grid' and not rem and 0 <= i < 16:
+                grid.append((i, cpu.audio_blocks))
+
+        hook_triggers(v, ppf, incoming, require_split=True)
+        v.hook_addr(sym('beat_scan_tick') & ~1, lambda cpu: scans.append(cpu.audio_blocks))
+        v.audio_lost = 0  # hle creates this counter on the first missed block
+        hle.enable_audio(v)
+        audio_tick = v.periodic[-1]
+        busy = v.profile['cfw_ram'] + 46
+        s.tap(BTN_PLAY, hold_ms=35, after_ms=365)
+        assert not scans and len(grid) >= 3
+        s.tap(BTN_TOP, hold_ms=25, after_ms=45)
+        assert 0 < len(scans) < 26 and d.tiles() == ['CANCEL'], (len(scans), d.tiles())
+        at_load = len(scans)
+        assert not mem(busy, 1)[0]
+        v.mu.mem_write(busy, bytes([1]))
+        s.run_ms(215)
+        assert len(scans) == at_load
+        v.mu.mem_write(busy, bytes(1))
+        s.run_ms(150)
+        assert d.tiles() == ['SLICES', 'CUT']
+        s.tap(BTN_TOP, after_ms=950)
+        assert d.tiles() == ['APPLY', 'CANCEL']
+        assert len(scans) == at_load + 26
+        s.shot(str(work / 'beat-clock.png'))
+        s.run_ms(2350)
+        s.tap(BTN_BOT, after_ms=140)
+        s.tap(BTN_PLAY, after_ms=145)
+        print('grid', grid, 'scan calls', len(scans), 'lost blocks', v.audio_lost, flush=True)
+        assert len(grid) >= 32 and [i for i, block in grid] == [i % 16 for i in range(len(grid))]
+        periods = [b[1] - a[1] for a, b in zip(grid, grid[1:])]
+        # On the default 120 BPM project, sixteenths take 43.066 blocks.
+        # Play+ starts mid-block group. Check its first partial interval
+        # separately, before the scan begins, then require 43/44 throughout.
+        assert 40 <= periods[0] <= 44 and grid[2][1] < scans[0]
+        assert set(periods[1:]) <= {43, 44}, periods
+        assert v.audio_lost == 0
+        untouched()
+        # Positive control after playback. Make the next block due with an
+        # undelivered IRQ already pending, and require exactly one loss.
+        v.raise_irq(v.profile.get('audio_irq', 0))
+        v._audio_acc = 1.0
+        audio_tick(v)
+        assert v.audio_lost == 1
+        print('PASS one deliberately lost block detected after Stop')
+        return True
+
     s.tap(BTN_TOP, after_ms=125)
     s.tap(BTN_TOP, after_ms=90)
     assert d.tiles() == ['CANCEL']
@@ -129,4 +189,6 @@ def run(ppf, work):
 
 
 if __name__ == '__main__':
+    if not __debug__ or len(sys.argv) < 2 or sys.argv[2:] not in ([], ['--clock']):
+        raise SystemExit('Run without -O: vdev_j35_beat.py IMAGE.ppf [--clock]')
     main(run)

@@ -223,7 +223,7 @@ class MidiInterrupt(unittest.TestCase):
                 mu.reg_write(arm.UC_ARM_REG_PRIMASK, mask)
                 hook = mu.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, watch, begin=first, end=queue + 32 * 8 - 1)
                 claims = mu.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, watch,
-                                     begin=self.mx + 444, end=self.mx + 495)
+                                     begin=self.mx + 444, end=self.mx + 511)
                 try:
                     self.event(CC, 123)
                     self.assertEqual(masks, {1}, 'unprotected Stop access')

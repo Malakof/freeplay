@@ -11,8 +11,8 @@
 | Where things stand | Count | Features | What remains |
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
-| Tested on all three emulated profiles | 21 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked), [J60 · Vary Run](jam-j60.en.md#c17-panel-checks), [J27 · LFO TRG](jam-j27.en.md), [J52 · Cycles by degree](jam-j52.en.md), [J61 · Pulse Avoid](jam-j61.en.md#live-mode-changes), [J62 · Stack](jam-j62.en.md#switching-during-playback), [J58 · Vary](jam-c0r.en.md), [J79 · Vary A/B](jam-j79.en.md), [J57 · Auto Fill](jam-b01.en.md#quick-restarts) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
-| Prototypes on main | 4 | Fixed Sample, note releases, project recovery and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
+| Tested on all three emulated profiles | 23 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked), [J60 · Vary Run](jam-j60.en.md#c17-panel-checks), [J27 · LFO TRG](jam-j27.en.md), [J52 · Cycles by degree](jam-j52.en.md), [J61 · Pulse Avoid](jam-j61.en.md#live-mode-changes), [J62 · Stack](jam-j62.en.md#switching-during-playback), [J58 · Vary](jam-c0r.en.md), [J79 · Vary A/B](jam-j79.en.md), [J57 · Auto Fill](jam-b01.en.md#quick-restarts), [J35 · Beat on Play](jam-j35b.en.md#checking-a-preview-during-playback), [J42 · Note releases](jam-j42.en.md#keep-an-echo-ringing-after-stop) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
+| Prototypes on main | 2 | Fixed Sample and project recovery | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
 | Under study | 31 | 1 P1, 7 P2, 12 P3, 11 P4 | See every remaining feature [below](#priorities-by-lot). |
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
@@ -30,8 +30,6 @@ Start with the [reliability rows](#priorities-by-lot). A passing test on one par
 | Example | What passed | Why the feature stays open |
 |---|---|---|
 | [J44 · Project recall](jam-j44.en.md) | C17 read settings, used defaults when settings were missing and wrote the expected 2,376 bytes on Save As. | An older working copy can have the same project name. The reader must preserve the newer project and unknown data. |
-| [J42 · Note endings](jam-j42.en.md) | The B2R exercise released both notes at block 396. | A fifth interrupted group can displace an earlier one. Check Echo alone and Stop under load. |
-| [J35 · Beat on Play](jam-j35b.en.md) | C18 tested the threshold control with short resident mono samples on both original Play profiles. | Check different sample rates, loading during playback and clock deadlines. |
 
 ## Emulator results
 
@@ -60,6 +58,8 @@ The table names the build used for each check. A panel test uses virtual control
 | [J58 · Vary](jam-c0r.en.md) | In the [panel test](../cfw/tests/vdev_j58_return.py), two unchanged writes at 1% preserved Redo. Back returned to 0% and kept the selection. Home Save showed **Session saved**. [Both banks](../cfw/tests/test_j58_save.py) refused stale previews at the press. | A held step owns Save. An artificial change after the history entry opens can still cost Redo. Check rapid edits on a panel. |
 | [J79 · Vary A/B](jam-j79.en.md) | [Three switches during held notes](../cfw/tests/vdev_j79_held.py) kept releases paired and saved draw A. The [linked test](../cfw/tests/test_j58_save.py) rejected a changed source in both banks. | Compare the two lines by ear and check receiver behaviour on close unisons. |
 | [J57 · Auto Fill](jam-b01.en.md#quick-restarts) | The [sequencer](../cfw/tests/vdev_j57_order.py) restarted after a 1 ms stop without a foreground update, even after an accented pass. The first accent returned on turn four. Live Rec stayed manual. [All Notes Off](../cfw/tests/vdev_j57_bounds.py) alone did not start a new count. | Check external sync, timing under load and the physical hold across a loop boundary. |
+| [J35 · Beat on Play](jam-j35b.en.md#checking-a-preview-during-playback) | [Five rates and 16 sensitivity levels](../cfw/tests/test_j35_preview.py) produced matching cuts across profiles. Insert and delete invalidated a preview even when the new sample reused its name and address. The [clock test](../cfw/tests/vdev_j35_beat.py) counted no lost blocks during two bars at 120 BPM. | Measure worst case audio time during real sample loading and check the cut points by ear. |
+| [J42 · Note releases](jam-j42.en.md#keep-an-echo-ringing-after-stop) | [Echo alone and interrupted ARP](../cfw/tests/test_j42_voices.py) passed with five groups of eight notes and a full queue. A ninth extra release passed through immediately. [New notes](../cfw/tests/vdev_j42_restart.py) kept their own release velocity. | Check Jack and USB timing, receiver handling of identical pitches and K66 stack headroom during Stop. |
 
 ## Parallel work
 
@@ -79,12 +79,12 @@ The 37 items that were under study at the start of this round are grouped below.
 
 | Priority | Items | Under study | Prototypes | Other states |
 |---|---:|---:|---:|---|
-| P0 · Reliability | 14 | 0 | 3 | 4 implemented, 6 tested on all three emulated profiles, 1 needs board measurements |
+| P0 · Reliability | 14 | 0 | 2 | 4 implemented, 7 tested on all three emulated profiles, 1 needs board measurements |
 | P1 · Live play | 9 | 1 | 0 | 8 tested on all three emulated profiles |
 | P2 · Extensions | 12 | 7 | 0 | 5 tested on all three emulated profiles |
-| P3 · Specific uses | 15 | 12 | 1 | 2 tested on all three emulated profiles |
+| P3 · Specific uses | 15 | 12 | 0 | 3 tested on all three emulated profiles |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **31** | **4** | **27** |
+| **Total** | **62** | **31** | **2** | **29** |
 
 **Reading progress.** A prototype is already on `main`. Its row names the behaviour that passed and the next check or fix. An item under study may have a working part while the main use case is still missing. [Emulator results](#emulator-results) identify the exact behaviour and build tested on all three profiles. The final combined build and physical checks are separate. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -208,14 +208,14 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J32 | P0 | Tested on all three emulated profiles | 2 | S2 | Recover a lost cut | `slicer` | J24M | [Cut recovery](jam-j32.en.md) covers APPLY, a held step, retry and stale sources. Check the combined gesture on the panel. | APPLY, held step, stale fingerprint |
 | J33 | P0 | Tested on all three emulated profiles | 1 | S2 | Find the right threshold | `beat` | [Play+ and resident mono on Play](jam-j35b.en.md) | [Distinct sensitivity levels](jam-j33.en.md) on Play+ and resident mono material on Play. Check the physical knob and transients by ear. | 16→1, no PCM reread |
 | [J34](slices/j34.en.md) | P2 | Under study | 2 | L2 | Slice a whole loop | `beat` | + J33 | [Nine windowed signals](jam-j34.en.md) match in isolation. Keep resident Beat on Play+ and manual slicing on Play until streaming and late pad attacks are reliable. | 2 s stereo, same thresholds, cancel |
-| J35 | P3 | Prototype | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | [Beat on Play](jam-j35b.en.md) supports resident mono samples. Verify cuts across rates, sample loading and clock deadlines on both original Play profiles. | Same signal, same cuts as Play+ |
+| J35 | P3 | Tested on all three emulated profiles | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | [Beat on Play](jam-j35b.en.md) accepts short resident mono samples. Measure deadlines and listen for clicks on both original Play boards. | Same signal, same cuts as Play+ |
 | J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | [Controlled refill tests](jam-j36.en.md). Measure misses on real cards. | Above 105, several SD cards |
 | J37 | P3 | Under study | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | [Check the restart and end envelope](jam-j36.en.md#j37--resident-sample-boundaries) before testing fades. | Seam and recall compatible with Slice |
 | J38 | P4 | Under study | 1 | S2 | Reach more CCs | `ccpreset` | — | [Preview CC](jam-j38.en.md) shows eight controller numbers. [Changing banks](jam-j38.en.md#can-i-reach-a-second-set-of-controls) can redirect existing locks. Keep the eight slots per channel until the locks can be separated. | Switch silently, preserve locks |
 | [J39](slices/j39.en.md) | P2 | Tested on all three emulated profiles | 2 | S2 | Isolate a dense phrase | `jam_loop` | — | [Loop priority](jam-j39.en.md) under contention. Listen for shortened releases at a unison. | 32 competing attacks and selection changes |
 | J40 | P3 | Under study | 1 | L3 | Replay longer takes | `jam_loop` | J24M | [Compare 32 and 42 entries](jam-j40.en.md). Resolve early releases after eviction before increasing capacity. | Over 32 attacks, no lost releases |
 | [J41](slices/j41.en.md) | P2 | Under study | 2 | L3 | Play Echo with Loop | `jam+jam_loop` | J42b,J24M | [Echo releases its notes before Loop starts](jam-j41.en.md). Simultaneous effects remain open. | Count overload, Stop drains all |
-| J42 | P0 | Prototype | 3 | M2 | Preserve note tails | `jam_chord+midifx` | — | [J42a](jam-j42.en.md) produced both releases at block 396 in B2R. J42b still needs Echo-only collisions and Stop under saturation. A fifth interrupted group displaced the first. | Two Offs at block 396, live pad immediate |
+| J42 | P0 | Tested on all three emulated profiles | 3 | M2 | Preserve note tails | `jam_chord+midifx` | — | [Echo and ARP](jam-j42.en.md#keep-an-echo-ringing-after-stop) preserve releases after Stop. Check unisons on receivers and measure the longest Stop burst. | Two Offs at block 396, live pad immediate |
 | J43 | P0 | Tested on all three emulated profiles | 3 | M2 | See what is playing | `jam+ui` | — | [Jam controls](jam-j43.en.md) during playback with one Jack route. Check Back during a sustained note and on USB. | Back during playback, no lost release |
 | J44 | P0 | Prototype | 3 | M3 | Reopen projects safely | `mod+fixed` | — | C17 checked [project formats and rejected files](../cfw/tests/test_j44_sets.py). Distinguish an older working copy with the same name. Repeat factory and Save As checks on the final build. | Factory and old→Jam, preserve unknowns |
 | J45 | P3 | Under study | 1 | L3 | More independent motion | `mod+lfoui` | J24M,J44b\* | [448 routes on four sources](jam-j45.en.md) tested. Measure the live audio budget before adding banks. | Legacy routes, stack and CPU |

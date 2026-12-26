@@ -1,8 +1,8 @@
-# J42a · Step ARP overlap and Slicer messages
+# J42 · Note endings after Stop, Step ARP overlap and Slicer messages
 
 [Guide](../README.md) · [Roadmap to 1.0](jam-roadmap.en.md) · [Detailed results](jam-campagne.en.md#j42a)
 
-**Local candidate tested in emulation on Play+ 1.3.0 and Play 1.6.0 (RT and K66).** The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) is unchanged. No hardware tests yet.
+**Tested in emulation on Play+ 1.3.0 and Play 1.6.0 (RT and K66).** The [public J19 beta](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) is unchanged. No hardware tests yet.
 
 [![Virtual Play+ running J42a · Step ARP Up 2 Oct, Jack 1 at 120 BPM](https://cdn.jsdelivr.net/gh/Malakof/freeplay@54093e8913a332d8e71eb8d0726698e92ddb3c33/screens/jam/j42-step-arp.png)](../screens/jam/j42-step-arp.png)
 
@@ -19,7 +19,21 @@ In the [virtual test](../cfw/tests/vdev_step_octave.py), the second note 72 last
 
 **Limits.** The generated pitch must be absent from the input chord, which must contain fewer than eight notes. Each voice can defer up to three extra releases, sent with zero release velocity. This protection lets live releases and releases from another track through, even on the same channel.
 
-If your receiver cuts unisons short, shorten the first chord or use separate channels. Protection may not apply if Pulses substitutes a step or if playback and the display use different patterns. Pattern changes and overlap with Echo after Stop still need checking.
+If your receiver cuts unisons short, shorten the first chord or use separate channels. Protection may not apply if Pulses substitutes a step or if playback and the display use different patterns. The checks below cover a separate case after Stop.
+
+## Keep an echo ringing after Stop
+
+Stop a long sequencer note, then play a lower pad whose echo reaches the same pitch on the same output and channel. If the sequencer releases its old note during that echo, both releases now go out at the end of the echo. This also works with **Echo** alone. Stop drains the sounding repeats and drops pending pairs.
+
+The next grid attack on that output and channel ends this extra protection. The [restart test](../cfw/tests/vdev_j42_restart.py) checks that a new gate ending during an echo keeps its original release velocity. Until that first attack, the player can recognise a sequencer release but cannot tell whether its gate actually started before Stop.
+
+A fresh direct attack clears earlier interrupted ARP notes at that pitch. Its ordinary release stays immediate with its original velocity. A pad already held through Stop can still have an interrupted ARP note. Up to five groups of eight such notes are remembered for about eight seconds. A sixth group replaces a group with the least time left. A verified sequencer expiry can still be recognised after this eviction or timeout.
+
+The [ARM checks](../cfw/tests/test_j42_voices.py) cover all three profiles, a full Echo queue and a second Stop. Each sounding repeat or channel ARP gate can carry eight extra releases at velocity zero. Any surplus passes through immediately.
+
+**Unisons.** A held ARP input takes priority, so a late release of the same pitch can lift that key early. If two echoes share a pitch and channel, the first scheduled end carries the extra release. A receiver that cuts on any release can shorten the other echo. Use separate channels when the tails matter. Hardware timing and receiver behaviour still need checking.
+
+The [restart check](../cfw/tests/test_j42_warm.py) starts with a C18 memory header and verifies that the new firmware clears all 512 bytes of MIDI effects state. The [interrupt test](../cfw/tests/test_j42_interrupt.py) forces another channel to reuse an ARP slot while the last key is being released. It checks that the old release still reaches the driver. This is a simulated interruption.
 
 ## When the Slicer declines an edit
 

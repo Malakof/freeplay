@@ -12,7 +12,7 @@ import struct
 import sys
 from unittest.mock import patch
 
-from unicorn import UC_HOOK_CODE
+from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ
 from emu import Emu
 from test_j32_cuts import Slicer, PLUS, RT, K66
 from test_j34_beat import impulses
@@ -27,6 +27,9 @@ def check(root, profile):
         d = Slicer(root, profile)
     b, e = d.b, d.e
     ram = d.fw['cfw_ram']
+    image, = (root / (PLUS if profile == PLUS else K66)).glob('*.ppf')
+    print(profile, image.name, hashlib.sha256(image.read_bytes()).hexdigest(), flush=True)
+    e.call(d.cfw['cfw_ram_check'])
     plus = profile == PLUS
     pcm = 0x71400000 if profile == K66 else 0x81800000
     e.mu.mem_map(pcm, 0x80000)
@@ -308,7 +311,106 @@ def check(root, profile):
     else:
         assert bytes(e.mu.mem_read(end - 64, len(guard))) == guard
     print(profile, 'rate, channels, length, truncation, busy, rename, cancellation PASS', flush=True)
-    return digest
+    # No UI refresh between pool replacement and APPLY. The reader and the
+    # cancelled plan must both let go even when every metadata field matches.
+    pool = e.r32(d.project + b.PROJ_POOL)
+    e.w32(d.fw['fw_app_obj'] + 0x2544, inst)  # pool_begin uses the stock engine table
+    swaps = []
+
+    def replace(cpu, obj, slot, *_):
+        assert obj == pool and not slot and cpu.r8(ram + 46)
+        assert not activated()
+        swaps.append(slot)
+        cpu.write(pcm, bytes(FRAMES * 2))
+        return 0
+
+    e.stub(d.cfw['ext_st_delete'], replace)
+    e.w8(ram + 51, 1)
+    e.stub(d.cfw['ext_st_insert'], replace)
+    if plus:
+        e.stub(d.cfw['cfw_psw_room'], lambda *_: 0)
+    for complete, insert, key in ((False, False, b.BTN_TOP), (True, False, b.BTN_TOP),
+                                  (True, True, b.BTN_TOP), (True, True, b.BTN_PLAY),
+                                  (True, False, b.BTN_SHIFT)):
+        before = load()
+        d.tap(b.BTN_TOP)
+        tick(61 if complete else 2)
+        assert preview()
+        if complete:
+            pad(31)
+            assert activated()
+        e.w32(d.fw['fw_millis'], 33000)
+        if insert:
+            e.call(d.cfw['cfw_st_insert'], pool, 0, 0, 0, 0)
+        else:
+            e.call(d.cfw['cfw_st_delete'], pool, 0)
+        assert swaps.pop() == 0 and not e.r8(ram + 46) and not activated()
+        if key == b.BTN_TOP:
+            d.tap(key)
+        else:
+            assert not d.event(b.IN_KEY, key, b.IN_PRESS)
+            assert not d.event(b.IN_KEY, key, b.IN_RELEASE)
+        assert not preview() and d.image() == before and not d.lock_violations
+    print(profile, 'PASS same address and name, mid-scan and APPLY, active audition retired', flush=True)
+
+    # Real Slicer entry and ticks. Compare every cut, not only the final
+    # slice audio. Run the exact same mono input on all three profiles.
+    cuts = e.alloc(64)
+    results = []
+    for rate in (8000, 44100, 48000, 96000, 192000):
+        frames = 131071
+        before = load(frames, rate=rate)
+        hop = max(64, rate // 172)
+        windows = 8 if rate < 49152 else 4 if rate < 98304 else 2
+        budget = hop * windows
+        # The previous window ends in a sparse, louder peak. A dense attack
+        # late in the current window must not move back to that peak.
+        start = (frames // 2 // hop) * hop
+        pos = start + hop // 2
+        data = bytearray(frames * 2)
+        for k in range(0, start, hop):
+            struct.pack_into('<h', data, 2 * k, 29000)
+        for k in range(pos, start + hop):
+            struct.pack_into('<h', data, 2 * k, 18000 if k & 1 else -18000)
+        e.write(pcm, data)
+        d.tap(b.BTN_TOP)
+        bp = e.r32(d.slots + 12) + 104 if plus else tail
+        assert preview() and not e.r32(bp)
+        peak_reads = 0
+
+        def watch(mu, access, addr, size, value, user):
+            nonlocal reads
+            assert pcm <= addr and addr + size <= pcm + frames * 2
+            reads += size // 2
+
+        hook = e.mu.hook_add(UC_HOOK_MEM_READ, watch, begin=pcm, end=pcm + 2 * frames + 1)
+        e.mu.ctl_flush_tb()
+        try:
+            for offset in range(0, frames, budget):
+                reads = 0
+                tick()
+                assert e.r32(bp) == min(offset + budget, frames)
+                assert 0 < reads <= 4 * budget <= 4 * 2284, (rate, offset, reads)
+                peak_reads = max(peak_reads, reads)
+        finally:
+            e.mu.hook_del(hook)
+        assert e.r8(bp + 179) == 1 and d.image() == before
+        # Steady peaks establish a constant envelope from frame zero.
+        # Only the later dense attack is a new onset.
+        expected = (pos - hop // 6) * 32767 // frames
+        for level in range(1, 17):
+            e.write(cuts, bytes(64))
+            e.call(d.cfw['beat_pick'], bp, level, cuts)
+            results.append(bytes(e.mu.mem_read(cuts, 64)))
+            # 18,000 / 29,000 first clears level 4 (60%).
+            assert e.r16s(cuts) == (0 if level < 4 else 2), (rate, level, e.r16s(cuts))
+            if level >= 4:
+                assert abs(e.r16s(cuts + 2) - expected) <= 1, (rate, level, e.r16s(cuts + 2), expected)
+        print(profile, rate, 'frames/tick', budget, 'peak reads', peak_reads,
+              'cuts', struct.unpack('<32H', results[-1])[:5], flush=True)
+        d.tap(b.BTN_BOT)
+        assert not preview() and d.image() == before
+    return digest, tuple(results)
 
 
 if __name__ == '__main__':

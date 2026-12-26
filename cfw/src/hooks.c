@@ -152,6 +152,7 @@ static u8 pool_begin(void *pool, u32 slot, int insert)
 {
     u8 busy = cfw_ram.view.pool_busy;
     cfw_ram.view.pool_busy = 1;
+    cfw_ram.pool_generation++;
     if (cfw_ram.view.audition && cfw_ram.layout == CFW_RAM_LAYOUT &&
         (s32)(fw_millis - cfw_ram.alive_ms) >= 0 && pool && slot < POOL_SLOTS) {
         char *entries = PTR(pool, POOL_ENTRIES);

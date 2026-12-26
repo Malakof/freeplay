@@ -15,6 +15,14 @@ def run(ppf, work):
         raise ValueError('This test requires VPLAY_PROFILE=play-1.6.0-k66')
     scene = Scene(ppf, work)
     vp = scene.vp
+    # A millisecond boundary can land inside a stock critical section.
+    # Let the panel finish it before freezing foreground time for call_fn.
+    # Never clear PRIMASK ourselves or force the UART to drain.
+    for _ in range(10):
+        if not vp.irq_masked():
+            break
+        scene.s.run_ms(1)
+    assert not vp.irq_masked() and not scene.sent, (hex(vp.pc()), scene.sent)
     scene.capture_only = True
     vp.w32(scene.mx + 8, 1536)
     for k in range(16):
@@ -37,6 +45,7 @@ def run(ppf, work):
     packets = scene.sent.copy()
     scene.check('full accelerated run', len(packets) == 277 and scene.balanced(), len(packets))
     scene.capture_only = False
+    assert not vp.irq_masked()
     vp.service_irqs()
     tx = bytearray()
     expected = bytearray()

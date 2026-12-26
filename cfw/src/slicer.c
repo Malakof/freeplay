@@ -733,7 +733,7 @@ static struct beat_preview *active_beat(struct slicer *l)
 
 static u32 beat_identity(const struct sample *sm)
 {
-    return ui_fnv(ui_fnv(FNV_BASIS, &sm->rate, sizeof sm->rate), sm->name, POOL_ENTRY_SIZE - ENT_NAME);
+    return ui_fnv(ui_fnv(FNV_BASIS ^ cfw_ram.pool_generation, &sm->rate, sizeof sm->rate), sm->name, POOL_ENTRY_SIZE - ENT_NAME);
 }
 
 static void beat_open(struct slicer *l, const struct sample *sm, s16 sample)
@@ -930,6 +930,7 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         *word |= bit;
     }
     int place_key = kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT);
+    int slice_event = kind == IN_PAD || place_key || kind == IN_ENC || (kind == IN_KNOB && id == SE_KNOB);
     if (busy) {
 #ifdef BEAT_SLICER
         if (l)
@@ -939,8 +940,7 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
          * tail still owns the release when the pool becomes available. */
         if (l && kind == IN_KEY && id == BTN_BOT)
             l->pin_armed = 0;
-        return kind == IN_PAD || place_key || kind == IN_ENC || (kind == IN_KNOB && id == SE_KNOB) ||
-               (kind == IN_KEY && id == BTN_BACK && l && l->place);
+        return slice_event || (kind == IN_KEY && id == BTN_BACK && l && l->place);
     }
     struct cfw_pts *pt = cfw_pts();
     u16 *c = list(app, t);
@@ -958,7 +958,9 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
     int preview = BEATING(l);
     c = beat_list(l, t, c, have ? &smp : 0, sample, 0);
     if (preview && !BEATING(l)) {
-        return 1; /* stale APPLY or encoder event after the sample changed */
+        /* Drop a stale Apply or edit, but keep Play and Shift paired
+         * with stock even if the reload ended between input events. */
+        return slice_event || (kind == IN_KEY && id == BTN_BACK);
     }
     follow(l, pt, t, c);
 #endif

@@ -185,7 +185,7 @@ struct cfw_meter {
  * (hooks.c) zero the whole block before first use after any reboot, and after a CFW update that
  * changed the layout. Bump CFW_RAM_VERSION whenever fields move. Heap pointers kept here (delproj,
  * randomize undo, slice points) are only valid within one boot. */
-#define CFW_RAM_VERSION 26u
+#define CFW_RAM_VERSION 27u
 #define CFW_RAM_LAYOUT (0xCF000000u | (CFW_RAM_VERSION << 16) | (u32)sizeof(struct cfw_state))
 struct cfw_state {
     u32 layout;              /* CFW_RAM_LAYOUT once checked in this boot */
@@ -208,6 +208,7 @@ struct cfw_state {
     void *st_mute;            /* the sample reader whose block plays silent: stream.c around stock's update, hooks.c's
                                * block gain (the audio interrupt) */
     struct cfw_meter meter;
+    u32 pool_generation; /* insertion or deletion can reuse the same PCM address and name */
 };
 enum { US_THRU, US_REVERB, US_DELAY, US_OPT }; /* cfw_state.usb_set: THROUGH, the sends (0..100 %), options (bits) */
 void cfw_ram_check(void);

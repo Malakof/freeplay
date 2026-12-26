@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""J42b. Check J19's fallback behavior and release velocities on J42a.
+"""J42b. Check interrupted groups, Echo-only gate expiry and direct releases.
 
 Run with IMAGE.ppf for direct 128-frame callbacks, or IMAGE.ppf --panel
 for actual transport and isometric keyboard. Use a fresh VPLAY_DIR for each.
@@ -71,8 +71,8 @@ def panel(ppf, work):
         offs = [(b, vel) for b, who, kind, vel in trace if who == 'driver' and kind == OFF]
         if key == 0:
             attack, = ons
-            assert attack < old < attack + 21 and offs == [(old, 95), (attack + 21, 0)]
-            print('PASS Echo-only Stop passes through an early release', old, offs)
+            assert attack < old < attack + 21 and offs == [(attack + 21, 0)] * 2
+            print('PASS Echo-only Stop protects the sounding repeat', old, offs)
         elif key == 12:
             assert trace[:3] == [(old, 'input', OFF, 95), (old, 'driver', OFF, 95), (old, 'input', ON, 100)]
             lift, = [b for b, who, kind, vel in trace if (who, kind, vel) == ('input', OFF, 100)]
@@ -125,8 +125,8 @@ def direct(ppf, work):
         expect(*[(route, OFF, pitch, 0)] * (1 + count))
 
     # Four simultaneously held chords, each with two sets of four unisons.
-    # A fifth chord after Stop must evict the entire oldest group and no more.
-    groups = [JACK, ('usb', 0), ('jack', 1), ('usb', 1), ('jack', 2)]
+    # A sixth chord after Stop must evict the entire oldest group and no more.
+    groups = [JACK, ('usb', 0), ('jack', 1), ('usb', 1), ('jack', 2), ('usb', 2)]
     for routes in (groups[:4], groups[4:]):
         for route in routes:
             cfg(route, arp)

@@ -1,6 +1,6 @@
 # Beat on an original Play
 
-The emulator trial brings Beat to both original Play profiles for **resident mono samples**. Play+ retains mono and stereo support. No new setting is saved. Preview leaves the manual cut list and step positions untouched until you apply a proposal.
+Beat works with **resident mono samples** on both original Play profiles in emulation. Play+ accepts mono and stereo. Preview leaves the manual cuts and step positions untouched until you apply a proposal. No new setting is saved.
 
 <p><a href="../screens/jam/j35-slices.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a7f4ad63b4911478b454d59e1d66efbb5afe446/screens/jam/j35-slices.png" width="50%" align="top" alt="Original Play · manual Slicer" title="The selected track has a resident mono sample. From SLICES, press the upper left key to analyse the attacks. The existing cuts remain in place while you explore Beat."></a><a href="../screens/jam/j35-beat.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@3a7f4ad63b4911478b454d59e1d66efbb5afe446/screens/jam/j35-beat.png" width="50%" align="top" alt="Original Play · Beat analysis" title="The pads represent detected attacks in the calibration sample. Turn the encoder to adjust sensitivity and try the pads before applying the cuts. Cancel to leave the manual cuts alone."></a></p>
 
@@ -18,7 +18,15 @@ Beat needs at least 500 ms after entry and a nonempty result before APPLY is ava
 
 The resident payload must be smaller than 262,144 bytes. For a mono sample at 44.1 kHz that means at most 131,071 frames, just under three seconds. Two bars in 4/4 at 170 BPM fit at 44.1 kHz and exceed the limit at 48 kHz. A streamed sample with a short resident prefix is ineligible. A sample rate outside 8 to 192 kHz, a missing channel or identical stereo plane addresses also prevent preview.
 
-A changed track, pool slot, sample length, channel layout, plane address or name and rate signature cancels a preview when checked. A pool operation observed during analysis cancels it too. While the pool is changing the playhead overlay waits and the Slicer keeps an existing cut Undo and any pending pad release until you leave the page. These checks cannot identify all replacements with reused addresses and matching metadata. Cancel before replacing samples. There is no extension to long loops or background playback from storage.
+An insert or delete in the sample pool cancels a Beat preview, even if a replacement has the same name and reuses the same memory. A pad audition of the affected slot stops before the change. A late press of APPLY cannot transfer old cuts to a new sample. Play and Shift keep working. Wait for loading to finish and start Beat again.
+
+A change of track, slot, length, channels, audio address, name or rate can also cancel the preview. The check relies on the pool operations the firmware sees. Avoid replacing a sample during a preview.
+
+## Checking a preview during playback
+
+The [panel test](../cfw/tests/vdev_j35_beat.py) with `--clock` runs the sequencer at 120 BPM. It simulates a busy sample pool during analysis, checks that the scan stops, then runs a fresh preview and cancels it. All three profiles kept the step order for at least two bars. After the first partial interval, every step took 43 or 44 audio blocks. The emulator counted zero missed blocks during playback and detected one deliberately missed block after Stop.
+
+The [direct test](../cfw/tests/test_j35_preview.py) uses a loud tail before a softer attack. Beat searches inside the new window and leaves about a millisecond before the attack. The three profiles produced the same cuts for each calibration signal at 8, 44.1, 48, 96 and 192 kHz across all 16 sensitivity levels. Physical loading times and the sound at each cut remain unchecked.
 
 ## Engineering checks
 

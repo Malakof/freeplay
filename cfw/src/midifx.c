@@ -25,6 +25,7 @@
 
 #define MFX_MAGIC 0x4d465831u /* "MFX1" */
 #define SLOTS 4               /* channels arpeggiating at once */
+#define CLAIMS 5              /* interrupted chords, independent of active ARP slots */
 #define HELD 8
 #define EVENTS 32
 #define F_ARP 1u
@@ -50,8 +51,7 @@ struct arp {
     u8 note[HELD], v[HELD];
     u32 pos, phase, off_at;
 };
-/* Stock may release a sequencer gate long after Stop. Keep at most one
- * interrupted chord per arp slot, never persisted to the project. */
+/* Stock may release a sequencer gate long after Stop. */
 struct stopped_arp {
     u16 left;
     u8 ch, n, note[HELD];
@@ -67,8 +67,9 @@ struct mfx {
     struct { u32 due; u8 ch, note, vel, off; } ev[EVENTS];
     u32 (*send[3])(void *, const u32 *); /* each output's stock handler */
     u32 rnd;
-    u32 interrupted; /* one bit per occupied stopped_arp */
-    struct stopped_arp stopped[SLOTS];
+    u16 interrupted; /* one bit per occupied stopped_arp */
+    u16 stopped_on[3]; /* channels stopped since their last grid attack, per output */
+    struct stopped_arp stopped[CLAIMS];
 };
 
 /* its fixed spot's room (target.h; the Play+: the state arena): the RT's up to usbdev.c's stems, the K66's up to cfw_ram
@@ -297,13 +298,13 @@ static void step(struct mfx *x, struct arp *a)
  * only. A queued On does not qualify: the corresponding Off becomes active
  * only when that On has actually fired. Keep the queue capacity unchanged.
  * We never delay an ordinary release without this evidence from Stop. */
-enum key_action { RETRIGGER, RELEASE, ALREADY_DEFERRED };
+enum key_action { RETRIGGER, RELEASE, ALREADY_DEFERRED, EXPIRY };
 static int interrupted_key(struct mfx *x, u32 ch, u32 note, enum key_action action)
 {
     u32 mask;
     int taken = 0;
     __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
-    for (u32 i = 0; i < SLOTS; i++) {
+    for (u32 i = 0; i < CLAIMS; i++) {
         struct stopped_arp *a = &x->stopped[i];
         if (!a->n || a->ch != ch)
             continue;
@@ -317,29 +318,36 @@ static int interrupted_key(struct mfx *x, u32 ch, u32 note, enum key_action acti
                 continue;
             if (action == ALREADY_DEFERRED)
                 goto done;
-            /* Only one sounding repeat owns these releases. Choose the
-             * earliest matching end even with fragmented queue slots. */
-            u32 best = EVENTS;
-            for (u32 j = 0; j < EVENTS; j++)
-                if (x->ev[j].ch == ch + 1 && x->ev[j].note == note && !x->ev[j].off && x->ev[j].vel &&
-                    (best == EVENTS || (s32)(x->ev[j].due - x->ev[best].due) < 0))
-                    best = j;
-            if (best < EVENTS && x->ev[best].vel <= HELD) {
-                x->ev[best].vel++;
-                taken = 1;
-            } else if (best == EVENTS) {
-                /* No echo, but a different held key may be playing this
-                 * octave. Attach releases to this gate, never a future one. */
-                for (u32 j = 0; j < SLOTS; j++) {
-                    struct arp *arp = &x->a[j];
-                    if (arp->n && arp->ch == ch && arp->sound == (s16)note && arp->deferred < HELD) {
-                        arp->deferred++;
-                        taken = 1;
-                        break;
-                    }
+            goto attach;
+        }
+    }
+    /* A verified stock gate can also outlive Echo alone, an evicted
+     * claim or its timeout. The channel must still be stopped. */
+    if (action != EXPIRY)
+        goto done;
+attach:
+    {
+        /* Only one sounding repeat owns these releases. Choose the
+         * earliest matching end even with fragmented queue slots. */
+        u32 best = EVENTS;
+        for (u32 j = 0; j < EVENTS; j++)
+            if (x->ev[j].ch == ch + 1 && x->ev[j].note == note && !x->ev[j].off && x->ev[j].vel &&
+                (best == EVENTS || (s32)(x->ev[j].due - x->ev[best].due) < 0))
+                best = j;
+        if (best < EVENTS && x->ev[best].vel <= HELD) {
+            x->ev[best].vel++;
+            taken = 1;
+        } else if (best == EVENTS) {
+            /* No echo, but a different held key may be playing this
+             * octave. Attach releases to this gate, never a future one. */
+            for (u32 j = 0; j < SLOTS; j++) {
+                struct arp *arp = &x->a[j];
+                if (arp->n && arp->ch == ch && arp->sound == (s16)note && arp->deferred < HELD) {
+                    arp->deferred++;
+                    taken = 1;
+                    break;
                 }
             }
-            goto done;
         }
     }
 done:
@@ -357,6 +365,7 @@ static void all_notes_off(struct mfx *x, u32 ch)
     struct { u8 pitch, count; } notes[EVENTS + SLOTS];
     u32 count = 0, mask;
     __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
+    x->stopped_on[ch >> 4] |= 1u << (ch & 15);
     for (u32 i = 0; i < EVENTS; i++)
         if (x->ev[i].ch == ch + 1) {
             u32 off = x->ev[i].off;
@@ -373,7 +382,7 @@ static void all_notes_off(struct mfx *x, u32 ch)
             /* Arp slots are reused across outputs. Prefer free storage,
              * then evict the oldest group, never an already scheduled Off. */
             u32 slot = 0;
-            for (u32 j = 0; j < SLOTS; j++) {
+            for (u32 j = 0; j < CLAIMS; j++) {
                 if (!x->stopped[j].n) {
                     slot = j;
                     break;
@@ -436,13 +445,27 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), u32 f
         if (x->interrupted)
             interrupted_key(x, ch, note, RETRIGGER);
         struct jam *j = cfw_jam_state();
-        if (j && j->source >= 9 && j->source <= NUM_TRACKS)
+        if (j && j->source >= 9 && j->source <= NUM_TRACKS) {
+            if (j->grid_pitch)
+                x->stopped_on[p] &= ~(1u << (ch & 15));
             j->attacked = 1;
+        }
     }
     if (cfw_art_msg(ch, note, type == MSG_ON ? vel : 0, x->now))
         return 1;
     if (type == MSG_ON)
         cfw_jam_route(ch, note, c & F_ARP ? 0 : vel, x->now, x->beat);
+    if (type == MSG_ON && !(c & F_ARP)) {
+        if (!(c & F_ECHO))
+            return 0;
+        play(x, ch, note, vel, c);
+        return 1;
+    }
+    /* A last-key lift makes this slot available to the audio callback.
+     * Keep lookup and mutation together. Detach the sounding note and
+     * all its releases before exposing the empty slot. */
+    u32 mask;
+    __asm__ volatile("mrs %0, primask\n cpsid i" : "=r"(mask)::"memory");
     struct arp *a = 0, *f = 0;
     for (u32 s = 0; s < SLOTS; s++) {
         if (x->a[s].n && x->a[s].ch == ch)
@@ -457,36 +480,45 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), u32 f
             if (i != j || a->note[i] != note) /* one Off per On, including unisons */
                 a->note[j] = a->note[i], a->v[j] = a->v[i], j++;
         if (j == n) {
+            __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
             /* Remaining ticks, message[2], device, original step, scratch.
              * A standalone MIDI message ends at m[1]. */
             u32 step = (flags & MFX_EXPIRY) && m[2] == (u32)dev + (synth ? 8 : 0) ? m[3] : 0;
             int deferred = cfw_art_defer(ch, note, step);
-            if (x->interrupted && interrupted_key(x, ch, note, deferred ? ALREADY_DEFERRED : RELEASE))
+            int late = step && (x->stopped_on[p] >> (ch & 15) & 1);
+            if ((x->interrupted || late) &&
+                interrupted_key(x, ch, note, deferred ? ALREADY_DEFERRED : late ? EXPIRY : RELEASE))
                 return 1;
             return deferred;
         }
-        if (!(a->n = (u8)j))
-            stop_note(x, a);
-        return 1;
-    }
-    if (!(c & (F_ARP | F_ECHO)))
-        return 0;
-    if (!(c & F_ARP)) { /* echo only (its note off: stock's, the repeats end themselves) */
-        play(x, ch, note, vel, c);
+        a->n = (u8)j;
+        s32 sound = j ? -1 : a->sound;
+        u32 count = 1u + a->deferred;
+        if (!j) {
+            a->sound = -1;
+            a->deferred = 0;
+        }
+        __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
+        if (sound >= 0)
+            while (count--)
+                out(x, ch, (u32)sound, 0, 0);
         return 1;
     }
     if (!a) { /* a new arp: its first note on the next tick (a chord's notes all arrive in the same block) */
-        if (!(a = f))
+        if (!(a = f)) {
+            __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
             return 0; /* every slot busy: the note as it is */
+        }
         a->ch = (u8)ch, a->n = 0, a->deferred = 0, a->pos = 0, a->phase = 0, a->sound = -1;
     }
     u32 i = a->n;
-    if (i == HELD)
-        return 1;
-    while (i && a->note[i - 1] > note) /* sorted, low to high */
-        a->note[i] = a->note[i - 1], a->v[i] = a->v[i - 1], i--;
-    a->note[i] = (u8)note, a->v[i] = (u8)vel;
-    a->n++;
+    if (i < HELD) {
+        while (i && a->note[i - 1] > note) /* sorted, low to high */
+            a->note[i] = a->note[i - 1], a->v[i] = a->v[i - 1], i--;
+        a->note[i] = (u8)note, a->v[i] = (u8)vel;
+        a->n++;
+    }
+    __asm__ volatile("msr primask, %0" ::"r"(mask) : "memory");
     return 1;
 }
 
@@ -516,7 +548,7 @@ void cfw_mfx_tick(void)
     if (!(x->dev[0] || x->dev[2]))
         return;
     if (x->interrupted)
-        for (u32 i = 0; i < SLOTS; i++)
+        for (u32 i = 0; i < CLAIMS; i++)
             if (x->stopped[i].n && !--x->stopped[i].left) {
                 x->stopped[i].n = 0;
                 x->interrupted &= ~(1u << i);

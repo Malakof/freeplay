@@ -31,14 +31,14 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J32 | P0 | Undo for cuts and APPLY | Tested on all three emulated profiles | Restore the boundaries and the associated steps together |
 | J33 | P0 | Distinct Beat sensitivities | Tested on all three emulated profiles | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
 | J34 | P2 | Progressive Beat beyond 256 KiB | Under study | [Beat at 170 BPM](jam-j34.en.md) · All nine windowed signals match at 16 thresholds in isolation. Playback still needs reliable access to the whole sample. |
-| J35 | P3 | Beat on Play RT and K66 | Prototype | [Beat on Play](jam-j35b.en.md) uses resident mono samples. Verify sample loading and cuts under audio load. |
+| J35 | P3 | Beat on Play RT and K66 | Tested on all three emulated profiles | [Beat](jam-j35b.en.md#checking-a-preview-during-playback) matched the Play+ cuts at five rates. Check physical timing and audition the boundaries. |
 | J36 | P3 | Transposed streaming | Under study | Compare the missed reads above note 105 on several boards |
 | J37 | P3 | Loop Start, Loop End and fade | Under study | Click-free joins and recall of the points per project |
 | J38 | P4 | Additional CC banks | Under study | [Bank and audition tests](jam-j38.en.md#can-i-reach-a-second-set-of-controls) on the C17 emulator candidate. A slot keeps its value when the channel mapping changes. Verify the receiver before changing assignments. |
 | J39 | P2 | Selection on the Loop take | Tested on all three emulated profiles | [Select MIDI rows before capture](jam-j39.en.md). Overlapping releases and the shortest cut remain limited. |
 | J40 | P3 | Extended MIDI history | Under study | [Check 32 shared slots](jam-j40.en.md). A late release from an evicted note can shorten a newer note of the same pitch and channel. |
 | J41 | P2 | Perform combinations | Under study | [Echo hands over to Loop](jam-j41.en.md) without a late Echo release. Playing both effects together remains open. |
-| J42 | P0 | Note ends and J19 limits | Prototype | [Step ARP](#j42a) then [inversions in A01](#a01). Separate the channels if the receiver cuts identical notes. |
+| J42 | P0 | Note ends and J19 limits | Tested on all three emulated profiles | [Echo after Stop](jam-j42.en.md#keep-an-echo-ringing-after-stop), full queue, held inputs and restart passed. Check physical MIDI receivers and unisons. |
 | J43 | P0 | Menu ergonomics | Tested on all three emulated profiles | [Identification](#j43), control groups and contextual messages [A01](#a01). |
 | J44 | P0 | Compatibility then preferences | Prototype | [Old formats](#j44a), neutral defaults and [project protection](#a01). J44b waits for the first justified recall. |
 | J45 | P3 | Eight LFOs and Multi LFO | Under study | Two banks, store the source per track and check the four original LFOs |

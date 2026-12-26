@@ -159,18 +159,15 @@ def run(ppf, work):
     tick(2)
     expect((USB, OFF, 48), (OTHER, OFF, 48))
 
-    # Reuse the same ARP slot on five routes. Four interrupted groups fit.
-    # Only the oldest must fall back to immediate release.
+    # Reuse the same ARP slot on five routes. All five groups must survive.
     routes = (JACK, USB, OTHER, ('usb', 1), ('jack', 2))
     v.w32(save + 596, FX)
     for route in routes:
         interrupt(route)
-    for i, route in enumerate(routes):
+    for route in routes:
         echo(route)
         msg(route, OFF, 48)
-        if not i:
-            expect((route, OFF, 48))
-        finish(route, int(i != 0))
+        finish(route, 1)
 
     # A fresh matching input invalidates all old unisons, even with FX off.
     interrupt(JACK, 2)

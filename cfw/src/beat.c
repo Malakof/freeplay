@@ -62,9 +62,10 @@ int beat_scan_tick(struct beat_scan *s, const int16_t *left, const int16_t *righ
         s->prior = pk;
         if (energy < 80 || energy <= env + env / 3)
             continue;
-        /* Backtrack by one window for a hit spanning two windows, then leave ~1 ms of lead-in. */
-        uint32_t f = start ? start - hop : 0;
-        /* A loud tail in the preceding window should not pull the next cut backwards. */
+        /* Search only this window. A previous peak at least as loud as this
+         * attack would otherwise pull the cut back into the previous tail.
+         * Leave about 1 ms of lead-in after locating the new attack. */
+        uint32_t f = start;
         uint32_t th = previous > pk / 4 ? previous : pk / 4;
         if (th >= pk)
             th = pk - 1;
