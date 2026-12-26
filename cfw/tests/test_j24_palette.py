@@ -28,8 +28,14 @@ def read_roles(probe, palette=None):
     e.w32(j + 1476, 1)
     assert colour('line', 0, 0) is None
     e.write(j + 1492, bytes([1, 8, 5, 2, 0, 0, 0, 1]))
-    e.write(j + 1500, bytes([0, 0, 1, 1, 0]))
-    e.write(j + 1564, bytes([0, 2, 3, 0, 0]))
+    # J19 has a byte per pin. The candidate packs steps 2 and 3 into bits.
+    if palette is None:
+        e.write(j + 1500, bytes([0, 0, 1, 1, 0]))
+        mapping = 1564
+    else:
+        e.write(j + 1500, bytes([0b1100]))
+        mapping = 1508
+    e.write(j + mapping, bytes([0, 2, 3, 0, 0]))
     for i, name in enumerate(('cursor', 'hit', 'pin', 'rest', 'gap')):
         roles[name] = colour('pulse', 8, i)
     assert colour('pulse', 9, 0) is None and colour('pulse', 8, 5) is None

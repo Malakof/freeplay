@@ -965,6 +965,20 @@ void *cfw_pulse_source(void *step)
     return cfw_step_on(step) ? 0 : step;
 }
 
+/* Only the foreground updates pins. Keep the published playback map
+ * independent so the sequencer never has to unpack a bit. */
+static inline int pulse_pinned(const struct pulses *p, u32 i)
+{
+    return p->keep[i >> 3] & (1u << (i & 7));
+}
+
+static inline void pulse_pin(struct pulses *p, u32 i, int on)
+{
+    u8 *byte = &p->keep[i >> 3];
+    u32 bit = 1u << (i & 7);
+    *byte = (u8)(on ? *byte | bit : *byte & ~bit);
+}
+
 const u8 *cfw_pulse_led(u32 t, u32 s)
 {
     static const u8 cursor[] = {255,255,255}, gap[] = {0,0,0};
@@ -974,7 +988,7 @@ const u8 *cfw_pulse_led(u32 t, u32 s)
     struct pulses *p = &j->pulse;
     if (s == p->cursor)
         return cursor;
-    if (p->keep[s])
+    if (pulse_pinned(p, s))
         return jam_colour(j, p->map[s] ? PIN : REST);
     return p->map[s] ? jam_colour(j, HIT) : gap;
 }
@@ -1035,16 +1049,16 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     if (id == 12)
         p->cursor = (p->cursor + n * 64 + d) % n;
     if (id == 13)
-        p->keep[p->cursor] = d > 0;
+        pulse_pin(p, p->cursor, d > 0);
     for (u32 i = 0; i < n; i++) {
         u8 kind = pulse_kind(j, i);
         p->body[i][0] = kind;
         map[i] = kind ? i + 1 : 0;
         if (kind == 2)
-            p->keep[i] = 1;
-        else if (kind && !seed && (!follow || !p->keep[i]))
+            pulse_pin(p, i, 1);
+        else if (kind && !seed && (!follow || !pulse_pinned(p, i)))
             seed = i + 1;
-        if (!p->keep[i])
+        if (!pulse_pinned(p, i))
             free++;
         else if (map[i])
             fixed++;
@@ -1061,7 +1075,7 @@ static void distribute(struct jam *j, u32 id, s32 delta)
      * still seed the following slots, even if it will no longer sound. */
     u32 last = seed;
     for (u32 i = 0; i < n; i++) {
-        if (!p->changed || p->keep[i])
+        if (!p->changed || pulse_pinned(p, i))
             continue;
         if (follow && map[i])
             last = map[i];
@@ -1076,7 +1090,7 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     if (id == PULSE_REMAP)
         return;
     if (id == 13)
-        pulse_number(p->keep[p->cursor] ? "Pinned " : "Free ", p->cursor + 1);
+        pulse_number(pulse_pinned(p, p->cursor) ? "Pinned " : "Free ", p->cursor + 1);
     else if (id == 12)
         pulse_number("Step ", p->cursor + 1);
     else if (id == 11)

@@ -22,7 +22,7 @@ struct loop_note {
 struct pulses {
     volatile u8 state; /* idle, live, stored, confirm */
     u8 track, length, count, rotate, cursor, touched, changed;
-    u8 keep[NUM_STEPS], map[NUM_STEPS];
+    u8 keep[NUM_STEPS / 8], map[NUM_STEPS];
     u8 body[NUM_STEPS][BUF_STEP_SIZE - 4]; /* never copy a vtable */
 };
 struct jam {
@@ -59,6 +59,9 @@ struct jam {
     u32 line, advance, groove, phrase;
     u32 pulse_on;
     struct pulses pulse;
+    /* Use this space first for new session controls. Keep the Line and Fill
+     * offsets stable for the ARM probes and the enclosing modulation object. */
+    u8 session_room[56];
     u8 phase_line[8], last_line, key_line, attacked, index_line;
     u32 palette; /* LED session preference, never saved in a project */
     u32 auto_ref; /* 0 disabled, 1..16 reference row, never persisted */
@@ -113,4 +116,11 @@ _Static_assert(__builtin_offsetof(struct jam, source) == 71 && __builtin_offseto
 _Static_assert(__builtin_offsetof(struct jam, auto_len) == 1465 &&
                __builtin_offsetof(struct jam, auto_ref) == 4076 &&
                __builtin_offsetof(struct jam, auto_pos) == 4082, "Update the grid phase probe");
+_Static_assert(NUM_STEPS % 8 == 0 && sizeof(struct pulses) == 2512, "Pulse pin and body layout");
+_Static_assert(__builtin_offsetof(struct jam, pulse) == 1492 &&
+               __builtin_offsetof(struct jam, pulse.keep) == 1500 &&
+               __builtin_offsetof(struct jam, pulse.map) == 1508 &&
+               __builtin_offsetof(struct jam, pulse.body) == 1572 &&
+               __builtin_offsetof(struct jam, session_room) == 4004 &&
+               __builtin_offsetof(struct jam, phase_line) == 4060, "Update the Pulses, palette and Line probes");
 _Static_assert(sizeof(struct jam) <= 4120, "Perform state budget");
