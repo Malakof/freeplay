@@ -1,6 +1,6 @@
 # Vary at 0% and Redo
 
-**Separate C0R emulator trial.** [C05](jam-j61.en.md) can still discard Redo on Save. In the trial, a plain Save at 0% in the open Vary editor leaves your previous Redo available. This covers both the Amount and Type rows on the sample and MIDI banks.
+**C06 emulator build.** [C05](jam-j61.en.md) can still discard Redo on Save. On C06, a plain Save at 0% in the open Vary editor leaves your previous Redo available. This covers both the Amount and Type rows on the sample and MIDI banks.
 
 ## Try it on a copy
 
@@ -15,6 +15,10 @@ The percentage shown on the screen decides whether the amount is zero. A tiny re
 <p><a href="../screens/jam/j58-no-edit-amount.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@e19b931c879258143deca6ee148c3ea2f280b443/screens/jam/j58-no-edit-amount.png" width="50%" align="top" alt="Vary refuses Save at zero on the Amount row" title="The upper row gives the same No edit message. This check covers a small remainder after turning down from a full preview."></a><a href="../screens/jam/j58-redo-step.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@e19b931c879258143deca6ee148c3ea2f280b443/screens/jam/j58-redo-step.png" width="50%" align="top" alt="Redo restores the last Step On edit" title="Return home and use Shift and Perform to redo Step On. The highest pitch is F sharp 4 again. The test compares all sixteen rows with the original pattern."></a></p>
 
 ## Boundaries
+
+<p><a href="../screens/jam/c06-applied.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@858d8b6961fe00a451cb793fc3d778ba5afd2fb7/screens/jam/c06-applied.png" width="50%" align="top" alt="Track 1 · Randomization applied" title="A second Save in the open Vary editor wrote the frozen pitches to the pattern and returned the amount to 0%. Shift and Back from home undo this edit. Save Project As keeps a separate copy."></a><a href="../screens/jam/c06-turn.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@858d8b6961fe00a451cb793fc3d778ba5afd2fb7/screens/jam/c06-turn.png" width="50%" align="top" alt="Track 1 · 1% after a refused Save" title="Save was refused at 0%. The clockwise click then raised the preview to 1% while the old message was still visible. Read the amount above. Return to zero before pressing Save to preserve Redo."></a></p>
+
+The two screens show different outcomes. On the left, **Randomization applied** confirms a write from a positive amount. The amount has returned to zero. On the right, a clockwise click after a refused Save raised the preview to **1%**. The message describes the previous press and can linger briefly. Check the amount before pressing Save again. A new press at 1% can cost you Redo.
 
 - Keep the Vary editor open for this check. **Back can leave Randomize active.** Save at home can still reach Randomize and clear Redo. To change to a session command, touch Note without turning it, go Back and check the confirmation. See [Save and Reset](jam-gestures.en.md).
 - Holding an active step or latching one with Shift gives that selection priority. Fill, other Randomize types, positive amounts and a visible menu keep their usual commands. A positive amount that produces no edit can still consume history, including a refusal that says **Source changed**.

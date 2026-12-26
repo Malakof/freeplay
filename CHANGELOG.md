@@ -11,8 +11,8 @@ In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 
 - The [Play detector experiment](docs/jam-j35.en.md) compares six signals with the Play+ reference at sixteen sensitivity settings. Both Play profiles still use manual slicing.
 - The [Phrase listening test](docs/jam-j59.en.md) compares two MIDI tracks with different rhythms. It covers the existing presets and the clock limit for a future 4 × 4 sequence.
 - The [Beat guide](docs/jam-j34.en.md) lists one- and two-bar loops at 170 BPM that fit in memory. The new tests cover analysis, cancellation and Undo. The sample size limit is unchanged.
-- The [C0R trial](docs/jam-c0r.en.md) preserves Redo when you press Save in the open Vary editor at 0%. The guide covers both rows and a missed key release.
-- The separate [Vary Run prototype](docs/jam-j60.en.md) changes the preview every four loops. The guide shows how to freeze a draw and what happens when a comparison is open.
+- [C06](docs/jam-j60.en.md#c06-checks) preserves [Redo in the open Vary editor](docs/jam-c0r.en.md) at 0%. Save from home can still clear Redo.
+- [Vary Run](docs/jam-j60.en.md) changes a single track every four loops in C06. The first Save during Run freezes the preview. A second press writes it.
 - [C04](docs/jam-j28.en.md) shortens upcoming sequenced notes while you hold the lower left key on the empty Perform preset. The base note length stays editable.
 - [C05](docs/jam-j61.en.md) previews one track in the gaps of another. Pulse Avoid defaults to Off when opening a project. The guide shows two refusals that display a green tick.
 - [C03](docs/jam-j62.en.md) adds Stack and Fill Stack. Turning through Follow with every source pinned now preserves the requested density when returning to the original mode.

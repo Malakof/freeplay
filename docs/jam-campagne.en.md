@@ -2,7 +2,7 @@
 
 [Roadmap](jam-roadmap.en.md) · [J19 reference](jam-j19.en.md) · [Beta 1](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1)
 
-For the current combined build, see [C05 Pulse Avoid checks](jam-j61.en.md#c05-measurements), [C04 MIDI gate checks](jam-j28.en.md#c04-measurements), [C03 Stack checks](jam-j62.en.md#c03-measurements), [C02 integration checks](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
+For the current combined build, see [C06 Vary Run checks](jam-j60.en.md#c06-checks), [C05 Pulse Avoid checks](jam-j61.en.md#c05-measurements), [C04 MIDI gate checks](jam-j28.en.md#c04-measurements), [C03 Stack checks](jam-j62.en.md#c03-measurements), [C02 integration checks](jam-c02.en.md) and [progress towards the beta](jam-roadmap.en.md#beta-progress).
 
 The development branch starts from `ed6a426`, with the galleries corrected after the publication of `f2da5de`. The J19 beta keeps the same code as `723df04`. Each lot remains experimental until the trials on the corresponding board. The musical verdict is recorded separately.
 
@@ -54,9 +54,9 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J55 | P2 | A/B scenes | Under study | [J55 design note](slices/j55.en.md) · Study reduced to one manual Matrix source on a Sample track. |
 | J56 | P3 | Follow Actions | Under study | Weight after four passes, ignore anything empty, priority to manual changes |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Prototype | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
-| J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C05 can still lose Redo](jam-b2l.en.md). A [separate Save trial](jam-c0r.en.md) protects both rows at 0% with the editor open. Save at home remains a risk. |
+| J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C06 preserves Redo](jam-c0r.en.md) at 0% on both rows of the open Vary editor. Save at home remains a risk. |
 | J59 | P1 | Déjà Vu in Line with J72 | Under study | [Two-track test](jam-j59.en.md) · The linked functions kept separate positions over 211 and 106 attacks. Listen on hardware before choosing new presets. |
-| J60 | P1 | Step Evolve in Vary | Prototype | [Design](slices/j60.en.md) · The separate [Vary Run trial](jam-j60.en.md) changes the draw every four loops. Verify Save and exit in the combined build. |
+| J60 | P1 | Step Evolve in Vary | Prototype | [Design](slices/j60.en.md) · [Vary Run](jam-j60.en.md) changes the draw every four loops on C06. Check timing and releases on hardware. |
 | J61 | P2 | Rhythmic links in Pulses | Prototype | [Design](slices/j61.en.md) · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits. |
 | J62 | P2 | Stack and Fill Stack | Prototype | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
 | J63 | P4 | XY rhythm map | Under study | [Compare the four corners and centre](jam-j63.en.md) and check the independent densities of kick, snare and hi-hat. With zero chaos, the reverse path returns to the pattern |

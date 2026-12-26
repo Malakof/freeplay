@@ -4,9 +4,9 @@
 
 Turn a single kick into a rotating rhythm, vary a bass line over four passes, or hold MIDI echoes under your fingers. This fork of [FreePlay 1.0.2](https://github.com/sloppyjoo/freeplay/tree/217be18) adds live performance tools for Play and Play+, plus automatic Beat slicing for Play+.
 
-**[C05 · Development build](docs/jam-j61.en.md)** adds Pulse Avoid to [C04](docs/jam-j28.en.md). Try [Stack and Fill Stack](docs/jam-j62.en.md), [Cycles by degree](docs/jam-j52.en.md), [Slicer pins](docs/jam-j65.en.md) and [Vary A/B](docs/jam-j79.en.md) in the emulator. Hardware checks are pending.
+**[C06 · Development build](docs/jam-j60.en.md)** adds Vary Run and [preserves Redo at 0%](docs/jam-c0r.en.md) in the Vary editor. It includes [Pulse Avoid](docs/jam-j61.en.md) and the [MIDI gate](docs/jam-j28.en.md). Try [Stack and Fill Stack](docs/jam-j62.en.md), [Cycles by degree](docs/jam-j52.en.md), [Slicer pins](docs/jam-j65.en.md) and [Vary A/B](docs/jam-j79.en.md) in the emulator. Hardware checks are pending.
 
-[Try Vary Run in the separate J60 prototype](docs/jam-j60.en.md) or [compare the two manual gestures](docs/jam-j79.en.md) on C05.
+[Let one track change every four loops](docs/jam-j60.en.md) or [compare two draws by hand](docs/jam-j79.en.md).
 
 **[B2R · Emulator trial](docs/jam-b2r.en.md)** protects a locked filter after a repeat. An ordinary note can still inherit a filter change. Leave Repeat effects off on tracks that need precise values on every note. Do not install.
 
