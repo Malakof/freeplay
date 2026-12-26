@@ -13,6 +13,7 @@
 usage: vdev_tap.py <patched.ppf>   (exit status 0 = all pass)
 """
 import argparse
+import hashlib
 import os
 import struct
 import sys
@@ -31,7 +32,9 @@ def main():
     a = ap.parse_args()
     work = os.environ.setdefault('VPLAY_DIR', os.path.join('/tmp', 'vplay-' + str(os.getuid())))
     os.makedirs(work, exist_ok=True)
-    snap = os.path.join(work, os.path.basename(a.ppf) + '.boot.snap')
+    with open(a.ppf, 'rb') as image:
+        tag = hashlib.sha256(image.read()).hexdigest()[:10]
+    snap = os.path.join(work, f'{os.path.basename(a.ppf)}.{tag}.boot.snap')
     if not os.path.exists(snap):
         boot_snapshot(a.ppf, snap)
     results = []

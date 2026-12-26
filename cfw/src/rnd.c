@@ -369,6 +369,13 @@ u32 cfw_thin_amount(void *rnd)
            (x <= RND_SCAT ? ours(rnd) : kind(rnd) == T_VARY) ? percent(rnd) : 0;
 }
 
+/* Keep preview and Save in agreement on sparse steps. Only the two
+ * MIDI length types target slot 1. Sample Pan is not a target here. */
+static int needs_value(u32 id)
+{
+    return id == SP_NOTE || id == SP_VOLUME || id == SP_NOTE_LENGTH;
+}
+
 /* the live preview (the audio interrupt, hooks.c): one of our types with its amount up */
 int cfw_rnd_own(void *rnd) { return U32(rnd, RND_AMOUNT) && ours(rnd); }
 /* ... it sets parameter id of this playing step: 1, *v the new value (v 0: only asked) */
@@ -385,10 +392,9 @@ int cfw_rnd_live(void *rnd, void *st, u32 id, s32 *v)
     if (t >= NUM_TRACKS || off >= NUM_STEPS ||
         !pick(rnd, pv, t, x == T_WALK || x == T_MIRROR || x == T_DEGREES || x == T_REPLY ? NUM_STEPS : off, &q) || trig(&q, off) != st)
         return 0; /* (another pattern's, or not selected) */
-    /* The Note transforms skip absent pitches on Save. Reject them in
-     * both preview callbacks too. An explicit MIDI No Note is a value. */
-    s16 note;
-    if (id == SP_NOTE && !cfw_param(st, id, &note))
+    /* An explicit MIDI No Note is a value. */
+    s16 current;
+    if (needs_value(id) && !cfw_param(st, id, &current))
         return 0;
     if (v && x == T_DEGREES)
         degrees(rnd, &q, percent(rnd), off, v);
@@ -451,7 +457,7 @@ void cfw_rnd_apply(void *rnd, void *pattern)
             u32 s = i / 2, id = ids[x][i & 1];
             void *p = trig(&q, s);
             v = 0;
-            if (!p || (!cfw_param(p, id, &v) && (id == SP_NOTE || id == SP_VOLUME || x == T_LENGTH || x == T_GATE_LOOP)))
+            if (!p || (!cfw_param(p, id, &v) && needs_value(id)))
                 continue;
             nv[s][i & 1] = (s16)val(rnd, &q, x, a, s, id, v);
             if (nv[s][i & 1] != v)
