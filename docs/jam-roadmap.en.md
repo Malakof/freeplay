@@ -32,7 +32,7 @@ The 37 items that were under study at the start of this round are grouped below.
 |---|---:|---|
 | Generation and performance | 12 | [J60](jam-j60.en.md), [J59](jam-j59.en.md), [J64](jam-j64.en.md), J80, [J74](jam-j59.en.md), [J75](jam-j63.en.md), [J63](jam-j63.en.md), J56, J70, [J67](jam-j67.en.md), J66, J77 |
 | MIDI and routing | 12 | J39, [J40](jam-j40.en.md), [J41](jam-j41.en.md), J29, [J51](jam-j51.en.md), J69, J76, J38, J49, J53, J73, J48 |
-| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), J36, J37, J55, J68, J45, J47, J54, J30, J46, J50, J78 |
+| Audio and modulation | 13 | [J34](jam-j34.en.md), [J35](jam-j35.en.md), [J36](jam-j36.en.md), [J37](jam-j36.en.md#j37--resident-sample-boundaries), J55, J68, J45, J47, J54, J30, [J46](jam-j36.en.md#j46--one-resident-grain), J50, J78 |
 
 **In testing.** J39 gives selected rows priority when the Loop history fills. At 120 BPM, a dense [1/128 Loop](jam-j40.en.md#why-this-remains-a-study) still played only 12 of 32 distinct notes. J80 tests a fix for Mirror changing notes on empty steps. Pitch inversion remains under study.
 
@@ -172,8 +172,8 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J33 | P0 | Prototype | 1 | S2 | Find the right threshold | `beat` | + | Beat · distinct levels for J34 | 16→1, no PCM reread |
 | [J34](slices/j34.en.md) | P2 | Under study | 2 | L2 | Slice a whole loop | `beat` | + J33 | [Nine windowed signals](jam-j34.en.md) match in isolation. Keep resident Beat on Play+ and manual slicing on Play until streaming and late pad attacks are reliable. | 2 s stereo, same thresholds, cancel |
 | J35 | P3 | Under study | 2 | L3 | Beat on original Play | `beat` | RT,K J34 | [Detector comparison](jam-j35.en.md) passed for six signals. Isolate the analysis memory and verify pad audition before adding a control. | Same signal, same cuts as Play+ |
-| J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | a · count misses before adding buffers | Above 105, several SD cards |
-| J37 | P3 | Under study | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | a · resident boundaries, then fade | Seam and recall compatible with Slice |
+| J36 | P3 | Under study | 1 | L3 | Continuous high pitches | `stream+streamk` | J24M | [Controlled refill tests](jam-j36.en.md). Measure misses on real cards. | Above 105, several SD cards |
+| J37 | P3 | Under study | 1 | L3 | Sustain a sound without clicks | `mod+stream` | J44b\* | [Check the restart and end envelope](jam-j36.en.md#j37--resident-sample-boundaries) before testing fades. | Seam and recall compatible with Slice |
 | J38 | P4 | Under study | 1 | S2 | Reach more CCs | `ccpreset` | — | a · shortcut bank, keep actual number | Switch silently, preserve locks |
 | [J39](slices/j39.en.md) | P2 | Under study | 2 | S2 | Isolate a dense phrase | `jam_loop` | — | Select before holding Loop 15 or 16. Test priority for selected attacks less than one beat old against 32 competing notes. | 32 competing attacks and selection changes |
 | J40 | P3 | Under study | 1 | L3 | Replay longer takes | `jam_loop` | J24M | [Compare 32 and 42 entries](jam-j40.en.md). Resolve early releases after eviction before increasing capacity. | Over 32 attacks, no lost releases |
@@ -182,7 +182,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J43 | P0 | Prototype | 3 | M2 | See what is playing | `jam+ui` | — | a · group descriptors and show target | Back during playback, no lost release |
 | J44 | P0 | Prototype | 3 | M3 | Reopen projects safely | `mod+fixed` | — | a · neutral defaults and protection, b · first required recall | Factory and old→Jam, preserve unknowns |
 | J45 | P3 | Under study | 1 | L3 | More independent motion | `mod+lfoui` | J24M,J44b\* | a · measure four saturated sources before banks | Legacy routes, stack and CPU |
-| J46 | P4 | Under study | 1 | L3 | Granular textures | `stream` | J24M | a · one resident track, grain limit | Bounded peaks, no audio SD access |
+| J46 | P4 | Under study | 1 | L3 | Granular textures | `stream` | J24M | [One tapered grain](jam-j36.en.md#j46--one-resident-grain) in a host test. Check a single resident voice on the instrument. | Bounded peaks, no audio SD access |
 | J47 | P3 | Under study | 1 | M3 | Carve out frequencies | `svf` | J24M | a · SVF notch, other filters P4 | Resonance and level on eight tracks |
 | J48 | P4 | Under study | 1 | L3 | Separate USB mix channels | `usbaudio` | J24M | a · one route before multiple devices | Returns, startup, Windows transfers |
 | J49 | P4 | Under study | 1 | L3 | Control another instrument | `hooks+jam` | Norns | a · explicit panel ownership, common exit | Restore pads and notes after disconnect |

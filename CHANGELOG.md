@@ -4,6 +4,8 @@
 
 In development for Play+ 1.3.0 and Play 1.6.0 (RT and K66). See the [roadmap to 1.0](docs/jam-roadmap.en.md) and [progress log](docs/jam-campagne.en.md). For the published beta, build the [`jam-j19-beta.1` tag](https://github.com/Malakof/freeplay/blob/jam-j19-beta.1/docs/DEVELOPING.md#building).
 
+- [High notes and sample boundaries](docs/jam-j36.en.md) documents missed frames under controlled refill schedules, envelope restarts and a single grain simulated on a computer.
+- [Mute and Solo](docs/jam-j67.en.md) covers changing banks while MIDI notes play. CC74 can still reach a muted track. The [Echo interval comparison](docs/jam-j51.en.md) measures six repeats. [Echo and Loop](docs/jam-j41.en.md) can cut a note short when they share its channel and pitch.
 - The [Vary listening guide](docs/jam-j64.en.md) compares 1,024 draws with an experiment that preserves transitions between pitches.
 - The [Loop comparison](docs/jam-j40.en.md) reproduces a shortened repeated note after eviction. The [rhythm comparison](docs/jam-j63.en.md) checks two ways to move hits around protected steps. Both are test tools.
 - The [Play detector experiment](docs/jam-j35.en.md) compares six signals with the Play+ reference at sixteen sensitivity settings. Both Play profiles still use manual slicing.
