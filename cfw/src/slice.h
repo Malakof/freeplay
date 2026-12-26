@@ -93,6 +93,10 @@ void cfw_patch_screen_update(void *scr); /* sliceview.c */
 void cfw_patch_screen_hide(void *scr);
 void cfw_rand_do(void *ctx); /* synthrand.c, for Edit patch */
 #define ST_MIN (256u * 1024)  /* 16-bit data bytes from which a sample streams (Tracker CE's threshold) */
+#if defined(BEAT_SLICER) && ST_MAXCH == 1
+#define ST_BEAT_BYTES 256u
+void *cfw_st_beat(void); /* optional tail of an already live mono stream reserve */
+#endif
 void cfw_st_tick(void); /* stream.c: main loop */
 #define RES_MAGIC 0x53524553u /* streaming's reservation at the pool's top: its header word (streamk.c) */
 int cfw_st_minmax(const s16 *x, u32 a, u32 b, s8 *o); /* stream.c: waveform column of a streamed sample, 0 = pool */

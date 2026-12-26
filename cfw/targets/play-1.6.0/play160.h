@@ -10,6 +10,7 @@
 #define UI_CUR_SCREEN 0x2fc /* UI manager: currently shown screen (Play+: 0x300) */
 #define UIM_CHROME_SHIFT 4  /* UI manager: chrome slot fields 4 bytes lower than on the Play+ (chrome.c) */
 #define EXPORT_STEMS 10     /* File > Export stems: TRACK1..8, DELAY, REVERB */
+#define BEAT_SLICER         /* analyse resident mono samples, using spare stream memory */
 #define ST_MAXCH 1          /* channels a pool sample keeps: the Play loads every sample mono (its loader clamps them to 1) */
 
 /* the playing buffer and the sample reader (mod.c): track t's step k at BUF_STEP0 + t x BUF_TRACK_STRIDE + k x

@@ -139,7 +139,10 @@ def check(root):
 
 def manual(root, profile):
     d = Slicer(root, profile)
-    assert 'beat_list' not in d.cfw and 'beat_scan_tick' not in d.cfw
+    if 'cfw_st_beat' in d.cfw:
+        assert 'beat_scan_tick' in d.cfw and not d.e.call(d.cfw['cfw_st_beat'])
+    else:
+        assert 'beat_list' not in d.cfw and 'beat_scan_tick' not in d.cfw
     before = d.image()
     d.tap(d.b.BTN_TOP)
     assert d.image() == before

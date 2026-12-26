@@ -136,6 +136,23 @@ static struct st *live(void) /* the state when it is set up, else 0 (the readers
     return s && s->magic == ST_MAGIC ? s : 0;
 }
 
+#ifdef ST_BEAT_BYTES
+/* Only the two mono Plays have room. Never initialise streaming, allocate
+ * a heap object or shrink the pool in response to a Slicer gesture. */
+_Static_assert(sizeof(struct st) + 32 + ST_BIG + ST_BEAT_BYTES <= CFW_STREAM_RESERVE,
+               "mono Beat overlaps the last stream ring");
+static void *beat_space(struct st *s)
+{
+    return (char *)s + (cfw_opaque(CFW_STREAM_RESERVE >> 10) << 10) - ST_BEAT_BYTES;
+}
+
+void *cfw_st_beat(void)
+{
+    struct st *s = live();
+    return s ? beat_space(s) : 0;
+}
+#endif
+
 static struct st *st(void) /* the state, made the first time (0: streaming off, or no room) */
 {
     struct st *s = live();
@@ -163,6 +180,9 @@ static struct st *st(void) /* the state, made the first time (0: streaming off, 
         s->v[i].slot = 0xffffffffu; /* (none until the interrupt sees its sample) */
         s->v[i].d = ring + i * ST_MAXCH;
     }
+#ifdef ST_BEAT_BYTES
+    cfw_zero(beat_space(s), ST_BEAT_BYTES);
+#endif
     s->magic = ST_MAGIC;
     cfw_ram.stream = s;
     return s;

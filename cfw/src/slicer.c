@@ -18,7 +18,7 @@
  *   trigs held        (held before the page came up) the encoder gives them the next / previous slice
  * Cut edits: the trigs playing an edited slice (Start / End = its old edges) follow, one undo step per gesture; a new
  * count is a new plan (the trigs stay). Back to One Shot: every trig plays the whole sample again; the cut list stays.
- * Play+ Beat: press the active SLICES key to preview attacks. APPLY keeps only the cuts. */
+ * Beat: press the active SLICES key to preview attacks. APPLY keeps only the cuts. */
 #include "slice.h"
 #ifdef BEAT_SLICER
 #include "beat.h"
@@ -41,7 +41,7 @@ static const char *const way_name[PLACES] = {"On my trigs", "Like the sample", "
 struct beat_preview {
     struct beat_scan scan;
     const s16 *left, *right; /* identity only: read from a freshly checked pool entry each tick */
-    u32 frames, rate, opened;
+    u32 frames, identity, opened;
     s16 sample;
     u8 level, done, channels, old_sel;
     u16 cuts[BEAT_SLICES];
@@ -75,7 +75,7 @@ struct slicer {
     u32 down[4];             /* main pads pressed here (their release is ours too) */
     u8 lv[NUM_STEPS];        /* each pad: 0 dark, 1 dim, 2 the track's colour, 3 white */
     u8 rgb[3], editing;          /* the colour cfw_slicer_rgb hands the LED hook */
-#ifdef BEAT_SLICER
+#if defined(BEAT_SLICER) && ST_MAXCH > 1
     struct beat_preview beat;
 #endif
     struct cut_undo undo;
@@ -86,7 +86,7 @@ struct slicer {
     u8 pin_count, blocked;
     u32 pins[2]; /* zero-based original slice identities, never mixed into one-based step assignments */
 };
-#ifdef BEAT_SLICER
+#if defined(BEAT_SLICER) && ST_MAXCH > 1
 _Static_assert(sizeof(struct slicer) == 912, "Update the Play+ PLACE allocation probe");
 #else
 _Static_assert(sizeof(struct slicer) == 664, "Update the Play PLACE allocation probe");
@@ -647,7 +647,12 @@ extern void fw_pitch_apply(void *pitch);
 #define PITCH_READER 12
 #define PITCH_RATE 16
 
-static int valid_rate(const struct sample *sm) { return sm->rate >= 8000 && sm->rate <= 192000; }
+static int audible(const struct sample *sm)
+{
+    return sm->channels && sm->channels <= ST_MAXCH && sm->ch[0] &&
+           (sm->channels == 1 || (sm->ch[1] && sm->ch[1] != sm->ch[0])) &&
+           sm->rate >= 8000 && sm->rate <= 192000;
+}
 
 /* A cold voice starts at the sample's native pitch (C4). Keep the last note and level on a warm voice.
  * An active voice playing a different sample is left alone. All checks on the live reader share the edit lock
@@ -657,8 +662,7 @@ static void audition(u32 t, const u16 *c, u32 k, const struct sample *sm)
     char *rd = cfw_mod_reader(t);
     /* The pool can advertise a whole file when only its prefix is resident. A missing stream entry
      * is not proof of residency, including on a previously bound voice. */
-    if (!rd || !sm->channels || sm->channels > ST_MAXCH || !sm->ch[0] ||
-        (sm->channels == 2 && (!sm->ch[1] || sm->ch[1] == sm->ch[0])) || !valid_rate(sm))
+    if (!rd || !audible(sm))
         return;
     if (sm->frames >= ST_MIN / (2 * sm->channels) || ST_IN_RAM(sm->ch[0], sm->frames) != sm->frames) {
         cfw_toast("Short samples only");
@@ -708,17 +712,39 @@ done:
 }
 
 #ifdef BEAT_SLICER
-#define BEATING(l) ((l)->beat.level != 0)
+static struct beat_preview *beat_space(struct slicer *l)
+{
+#ifdef ST_BEAT_BYTES
+    _Static_assert(sizeof(struct beat_preview) <= ST_BEAT_BYTES, "mono Beat storage");
+    (void)l;
+    return cfw_st_beat();
+#else
+    return &l->beat;
+#endif
+}
+
+static struct beat_preview *active_beat(struct slicer *l)
+{
+    struct beat_preview *b = beat_space(l);
+    return b && b->level ? b : 0;
+}
+#define BEATING(l) (active_beat(l) != 0)
 #define EMPTY_PREVIEW(n) ((n) == 0) /* saved lists always have at least one slice */
 
-static u32 beat_rate(const struct sample *sm)
+static u32 beat_identity(const struct sample *sm)
 {
-    return valid_rate(sm) ? (u32)sm->rate : 44100;
+    return ui_fnv(ui_fnv(FNV_BASIS, &sm->rate, sizeof sm->rate), sm->name, POOL_ENTRY_SIZE - ENT_NAME);
 }
 
 static void beat_open(struct slicer *l, const struct sample *sm, s16 sample)
 {
-    struct beat_preview *b = &l->beat;
+    struct beat_preview *b = beat_space(l);
+    if (!b)
+        return;
+    if (!audible(sm)) {
+        cfw_toast("Check sample rate or channels");
+        return;
+    }
     cfw_zero(b, sizeof *b);
     b->opened = fw_millis;
     b->level = 8;
@@ -726,7 +752,7 @@ static void beat_open(struct slicer *l, const struct sample *sm, s16 sample)
     b->left = sm->ch[0];
     b->right = sm->ch[1];
     b->frames = sm->frames;
-    b->rate = beat_rate(sm);
+    b->identity = beat_identity(sm);
     b->channels = (u8)sm->channels;
     b->old_sel = l->sel;
     l->sel = l->play = 0;
@@ -737,9 +763,10 @@ static int beat_ready(const struct beat_preview *b) { return b->cuts[0] && (u32)
 
 static void beat_cancel(struct slicer *l)
 {
-    if (BEATING(l)) {
-        l->sel = l->beat.old_sel;
-        l->beat.level = l->play = 0;
+    struct beat_preview *b = active_beat(l);
+    if (b) {
+        l->sel = b->old_sel;
+        b->level = l->play = 0;
     }
 }
 
@@ -747,21 +774,21 @@ static void beat_cancel(struct slicer *l)
  * A streamed entry advertises its full file length even when only the prefix is resident. */
 static u16 *beat_list(struct slicer *l, u32 t, u16 *saved_cuts, const struct sample *sm, s16 sample, int tick)
 {
-    struct beat_preview *b = &l->beat;
-    if (b->level) {
-        if (!sm || l->track != t || sample != b->sample || sm->frames != b->frames ||
-            sm->channels != b->channels || beat_rate(sm) != b->rate ||
+    struct beat_preview *b = active_beat(l);
+    if (b) {
+        if (!sm || cfw_ram.view.pool_busy || !audible(sm) || l->track != t || sample != b->sample || sm->frames != b->frames ||
+            sm->channels != b->channels || beat_identity(sm) != b->identity ||
             sm->ch[0] != b->left || sm->ch[1] != b->right) {
             beat_cancel(l);
         } else if (!cfw_beat_resident(sm)) {
             b->done = 2;
             b->cuts[0] = 0;
-        } else if (tick && !b->done && beat_scan_tick(&b->scan, sm->ch[0], sm->ch[1], b->frames, b->rate)) {
+        } else if (tick && !b->done && beat_scan_tick(&b->scan, sm->ch[0], sm->ch[1], b->frames, (u32)sm->rate)) {
             b->done = 1;
             beat_pick(&b->scan, b->level, b->cuts);
         }
     }
-    return b->level ? b->cuts : saved_cuts;
+    return b && b->level ? b->cuts : saved_cuts;
 }
 #else
 #define BEATING(l) 0
@@ -904,6 +931,10 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
     }
     int place_key = kind == IN_KEY && (id == BTN_CLICK || id == BTN_TOP || id == BTN_BOT);
     if (busy) {
+#ifdef BEAT_SLICER
+        if (l)
+            beat_cancel(l);
+#endif
         /* No audition or apply through a moving sample entry. The key
          * tail still owns the release when the pool becomes available. */
         if (l && kind == IN_KEY && id == BTN_BOT)
@@ -926,7 +957,7 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
     u16 *saved_cuts = c;
     int preview = BEATING(l);
     c = beat_list(l, t, c, have ? &smp : 0, sample, 0);
-    if (preview && !BEATING(l) && kind != IN_PAD) {
+    if (preview && !BEATING(l)) {
         return 1; /* stale APPLY or encoder event after the sample changed */
     }
     follow(l, pt, t, c);
@@ -982,8 +1013,8 @@ static int handle_input(void *app, u32 t, u32 kind, u32 id, u32 val)
         return 1;
     }
 #ifdef BEAT_SLICER
-    if (BEATING(l)) {
-        struct beat_preview *b = &l->beat;
+    struct beat_preview *b = active_beat(l);
+    if (b) {
         if (knob) {
             if (b->done == 1)
                 b->level = (u8)beat_distinct(&b->scan, b->level, step, b->cuts);
@@ -1194,6 +1225,16 @@ u32 cfw_slicer_key(void *app, u32 t)
     u8 at[NUM_STEPS];
     if (!l || !pt || !c)
         return 0;
+#ifdef BEAT_SLICER
+    if (cfw_ram.view.pool_busy) {
+        /* The page is still visible. Keep its input releases and cut
+         * undo alive until the real page-exit tick, even on a long load. */
+        if (l->up)
+            l->up = 2;
+        beat_cancel(l);
+        return 0;
+    }
+#endif
 #ifndef BEAT_SLICER
     follow(l, pt, t, c);
 #endif
@@ -1215,9 +1256,10 @@ u32 cfw_slicer_key(void *app, u32 t)
         cfw_refresh_pads(ctrl_of(app));
     }
 #ifdef BEAT_SLICER
-    if (BEATING(l))
-        k ^= 0x80000000u | (u32)l->beat.level << 12 | (u32)l->beat.done << 20 |
-             (u32)beat_ready(&l->beat) << 24 | l->beat.cuts[0];
+    struct beat_preview *bp = active_beat(l);
+    if (bp)
+        k ^= 0x80000000u | (u32)bp->level << 12 | (u32)bp->done << 20 |
+             (u32)beat_ready(bp) << 24 | bp->cuts[0];
 #endif
     if (l->place == PL_SHUFFLE + 1)
         k ^= (u32)originals(l) << 28;
@@ -1331,6 +1373,12 @@ void cfw_slicer_draw(void *app, u32 t)
     ui_rect(UI_PAGE, 0, UI_TOP_H, 320, UI_KEYS_Y, 0);
     if (!l || !pt || !c)
         return;
+#ifdef BEAT_SLICER
+    if (cfw_ram.view.pool_busy) {
+        beat_cancel(l);
+        return;
+    }
+#endif
 #ifndef BEAT_SLICER
     follow(l, pt, t, c);
 #endif
@@ -1340,8 +1388,9 @@ void cfw_slicer_draw(void *app, u32 t)
 #ifdef BEAT_SLICER
     c = beat_list(l, t, c, have ? &smp : 0, sample, 0);
     follow(l, pt, t, c);
-    if (BEATING(l)) {
-        int ready = beat_ready(&l->beat);
+    struct beat_preview *bp = active_beat(l);
+    if (bp) {
+        int ready = beat_ready(bp);
         ui_leftkeys(ready ? "APPLY" : 0, "CANCEL", ready ? 0u : 1u, acc);
     } else
 #endif
@@ -1377,7 +1426,7 @@ void cfw_slicer_draw(void *app, u32 t)
     ui_fit(b[0], sizeof b[0], smp.name, UI_S, 150);
     ui_text(IX0 + 6, IY0 + 1, UI_S, UI_TEXT, 0, b[0]);
 #ifdef BEAT_SLICER
-    if (!pt->zoom && !l->eng && !l->place && !l->cut && !shift)
+    if (!pt->zoom && !l->eng && !l->place && !l->cut && !shift && beat_space(l))
         ui_text(IX1 - 6, IY0 + 1, UI_S, acc, OPT_RIGHTX, BEATING(l) ? "BEAT PREVIEW" : "Tap SLICES for Beat");
 #endif
     if (pt->zoom) { /* where the view is: a thin bar top right */
@@ -1393,8 +1442,7 @@ void cfw_slicer_draw(void *app, u32 t)
     u32 m = view(l, app, t, c, at);
     cfw_se_steps(at, track_len(app, t), acc, 1);
 #ifdef BEAT_SLICER
-    if (BEATING(l)) {
-        struct beat_preview *bp = &l->beat;
+    if (bp) {
         if (bp->done == 2) {
             const char *labels[] = {"SAMPLE TOO LONG FOR BEAT"}, *values[] = {"Use a shorter sample"};
             cfw_v3_boxes(labels, values, 0, -1, acc, 1);
@@ -1441,6 +1489,13 @@ void cfw_slicer_draw(void *app, u32 t)
 u32 cfw_slicer_heads(void *app, u32 t, int draw)
 {
     struct slicer *l = state(0);
+    if (cfw_ram.view.pool_busy) {
+#ifdef BEAT_SLICER
+        if (l)
+            beat_cancel(l);
+#endif
+        return 0; /* the channel vector may already be moving */
+    }
     struct cfw_pts *pt = cfw_pts();
     u16 *c = list(app, t);
     struct sample smp;

@@ -29,7 +29,9 @@ def link(out):
     if target.exists():
         raise SystemExit('Choose a fresh output directory')
     for profile in cfg['images']:
-        profile['fonts']['sources'].append('../../src/beat.c')
+        sources = profile['fonts']['sources']
+        if '../../src/beat.c' not in sources:
+            sources.append('../../src/beat.c')
         profile['entry_points'].extend(('beat_scan_tick', 'beat_pick'))
     # Relative paths in the target resolve from its own directory.
     with tempfile.NamedTemporaryFile('w', dir=source.parent, suffix='.json') as f:
@@ -46,7 +48,10 @@ def world(root, profile):
 
 
 def manual(d, profile):
-    assert 'beat_list' not in d.cfw
+    if 'cfw_st_beat' in d.cfw:
+        assert not d.e.call(d.cfw['cfw_st_beat'])
+    else:
+        assert 'beat_list' not in d.cfw
     before = d.image()
     d.tap(d.b.BTN_TOP)
     assert d.image() == before
@@ -96,7 +101,8 @@ def check(base, experiment):
     devices = [world(base, PLUS)]
     for profile in (RT, K66):
         original, probe = world(base, profile), world(experiment, profile)
-        assert 'beat_scan_tick' not in original.cfw and 'beat_scan_tick' in probe.cfw
+        assert 'beat_scan_tick' in probe.cfw
+        assert 'beat_scan_tick' not in original.cfw or 'cfw_st_beat' in original.cfw
         assert manual(original, profile) == manual(probe, profile)
         devices.append(probe)
     for rate in (44100, 48000):

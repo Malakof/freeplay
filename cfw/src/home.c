@@ -82,7 +82,7 @@ void *cfw_pad_step(void *app, u32 pad)
 }
 
 /* one waveform column: the lowest and highest sample of frames [a, b) (at most ~48 read), in 8 bits */
-#ifdef BEAT_SLICER
+#if defined(BEAT_SLICER) && ST_MAXCH > 1
 __attribute__((noinline))
 #else
 __attribute__((always_inline))
@@ -547,7 +547,7 @@ void cfw_home_wave_cols(const struct sample *sm, u32 v0, u32 sp, int x0, int y0,
     if (x1 <= x0 || !sp)
         return;
     w = w > SW_MAX ? SW_MAX : w;
-#ifdef BEAT_SLICER
+#if defined(BEAT_SLICER) && ST_MAXCH > 1
     /* Right-only hits must be visible at their cuts. Streamed peaks are keyed by channel 0. */
     int stereo = sm->channels == 2 && sm->ch[1] != sm->ch[0] && cfw_beat_resident(sm);
 #endif
@@ -555,7 +555,7 @@ void cfw_home_wave_cols(const struct sample *sm, u32 v0, u32 sp, int x0, int y0,
     for (u32 c = 0; c < w; c++) {
         u32 g = g0 + c, fa = (u32)(((u64)(g * sp * 16u / w) * n) >> 19), fb = (u32)(((u64)((g + 1) * sp * 16u / w) * n) >> 19);
         mm_col(sm->ch[0], n, fa, fb > fa ? fb : fa + 1, mm + 2 * c);
-#ifdef BEAT_SLICER
+#if defined(BEAT_SLICER) && ST_MAXCH > 1
         if (stereo) {
             s8 right[2], *col = mm + 2 * c;
             pcm_col(sm->ch[1], n, fa, fb > fa ? fb : fa + 1, right);
