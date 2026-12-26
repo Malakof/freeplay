@@ -26,7 +26,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J26 | P0 | [Fixed Sample](jam-j26.en.md) | Prototype | Existing and future steps, exceptions, preview, Undo and recall |
 | J27 | P0 | [LFO TRG](jam-j27.en.md) | Prototype | Two tracks, one source, only one phase restarted |
 | J28 | P1 | Temporary MIDI gate | Prototype | [Design](slices/j28.en.md) · [C04](jam-j28.en.md) shortens upcoming sequenced notes while the lower left key is held on the empty Perform preset. Check release timing on hardware. |
-| J29 | P2 | LFO to CC | Under study | [J29 design note](slices/j29.en.md) · Extension postponed. Motion stays momentary, on known controllers and destinations. |
+| J29 | P2 | LFO to CC | Under study | [Motion](jam-j29.en.md) stays silent after a refusal, even if a route becomes available. Check continuous control on both ports. |
 | J30 | P3 | LFO to internal Play+ macros | Under study | One destination, then other engines. Test locks, patch, internal modulation and manual return |
 | J32 | P0 | Undo for cuts and APPLY | Prototype | Restore the boundaries and the associated steps together |
 | J33 | P0 | Distinct Beat sensitivities | Prototype | Travel in both directions without rereading the PCM, keep the 16 levels and the 500 ms guard |
@@ -737,3 +737,14 @@ The three builds matched the 7,800 reference outputs per profile with the additi
 
 - Play+ SHA-256 `d33ec5b43230c988a952dd2bcfc0e17ab88a22a6e92676e5e06ceb573266653c`
 - Universal Play SHA-256 `1d551287af0f6f58e8555859a52b2e8184db8f1a208d464a8b3f2d090de6cfa9`
+
+### C17
+
+[Source](https://github.com/Malakof/freeplay/commit/21d84f0cb6fa119074f5b88424579df33a4277f7) · [Guide](jam-j29.en.md) · [Private Play+ kit](jam-c17-install.en.md)
+
+The linked listener checks cover both port orders on all three profiles, a held live note, a newly discovered route and a change of row. The [Map checks](../cfw/tests/test_j35_keys.py) compare the full project settings for touches before and after the first tick. The combined test uses a mock display and 24 audio blocks. The virtual panels cover Motion, Shift across pages and selecting a Sample track for HAND. The separate [transport test](jam-j29-stop.en.md) played two tracks to the Jack and USB drivers. Both outputs restored the last CC74 value once on the block after Stop. A route can still survive muting. Check real note endings, host queues and reconnects separately.
+
+The three builds matched the 7,800 reference outputs per profile with the additional controls off. Free bytes in the appended region, in Play+, Play RT and K66 order, were 1,448 / 10,204 / 4,964.
+
+- Play+ SHA-256 `13531f88142ba8531ba232a2ec07bad697b7e9f4083293c79fcfc65bf9d24777`
+- Universal Play SHA-256 `24f1b5d4dc4df37f0fc95faadf660cb146699e82b9714e9e5ed28bb49f0ac19a`

@@ -4,7 +4,7 @@
 
 ## Beta progress
 
-**26 December 2026 · [C16 on main](https://github.com/Malakof/freeplay/commit/dfe8d77a171910f80d7890fb44da307767947599) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
+**26 December 2026 · [C17 on main](https://github.com/Malakof/freeplay/commit/21d84f0cb6fa119074f5b88424579df33a4277f7) · 1.0 beta in development.** [J19](https://github.com/Malakof/freeplay/releases/tag/jam-j19-beta.1) remains the public test release. No board has passed the 1.0 hardware and listening checks.
 
 [All 62 items and acceptance tests](#priorities-by-lot) · [Next ten slices](#next-ten-slices) · [Hardware checks](#before-installing-or-expanding) · [Send a test report](TESTING.md#send-a-test-report) · [Screenshots](screenshots.md)
 
@@ -17,9 +17,9 @@
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
 
-**Latest change.** [C16](jam-j80.en.md#invert-intervals) adds Invert to Randomize. Loop rotates waiting notes and releases Echo notes first. Holding a side pad now protects pending variations.
+**Latest change.** [C17](jam-j29.en.md) keeps a refused Motion pad silent until the next press. [Map and Matrix](jam-j55.en.md#opening-map-or-matrix-with-a-track-selected) use the selected Sample tracks immediately.
 
-**Compatibility.** C16 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C09](jam-campagne.en.md#c09) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
+**Compatibility.** C17 passed Open with and without Jam settings, New and an exact 2,376-byte Save As check on all three profiles. C02 through [C09](jam-campagne.en.md#c09) each passed [63 factory project openings](jam-c02.en.md#factory-sets-and-panel-checks) in emulation, with 27 on Play+, 18 on Play RT and 18 on Play K66. See the [combined build checks](jam-campagne.en.md#combined-build-checks) for later runs.
 
 **Known risks.** [A quick second press on Length can reset notes](jam-gestures.en.md). Back can leave Vary active and [Save from home can still discard Redo](jam-c0r.en.md#boundaries). An ordinary note can inherit a filter ramp after [Repeat](jam-b2r.en.md). Work on copies only.
 
@@ -164,7 +164,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J26 | P0 | Prototype | 2 | M2 | Change a kit and keep exceptions | `fixed` | J24M | Fixed · tag shared with J27 | Old projects, Undo, reopen |
 | J27 | P0 | Prototype | 2 | M3 | Local filter retrigger | `mod+lfoui` | J24M | TRG · local phase for J54 | Long Drift, 32 pairs, adjacent track |
 | [J28](slices/j28.en.md) | P1 | Prototype | 3 | M2 | Build tension by touch | `jam+hooks` | MIDI,J43a | Hold the lower left key on the empty Perform preset with one MIDI row selected. Check changes of page and pattern. | Release, Stop, page, Save excludes offset |
-| [J29](slices/j29.en.md) | P2 | Under study | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | Keep [Motion on Perform 13–14](jam-j29.en.md) momentary. Defer continuous CC74 until routing, release priority and base restoration are measured. | Jack and USB, duplicates, Off first |
+| [J29](slices/j29.en.md) | P2 | Under study | 2 | M3 | Animate an external synth | `jam+midifx` | J24M | [Motion](jam-j29.en.md) waits for a new press after a refusal. Verify receiver queues and note endings before continuous CC74. | Jack and USB, duplicates, Off first |
 | J30 | P3 | Under study | 2 | L3 | Modulate one internal macro | `mod+synthed` | + | [Cutoff under modulation](jam-j78.en.md#j30--a-single-destination) can enter Undo. Test patch locks before enabling a Matrix target. | Switch patches with no residual value |
 | J31 | P0 | Prototype | 3 | M3 | Audition before placement | `slicer` | J24M | Pads · resident reader for J25 and J65 | Before Play, reload, DMA |
 | J32 | P0 | Prototype | 2 | S2 | Recover a lost cut | `slicer` | J24M | Local Undo · edges and locks together | APPLY, held step, stale fingerprint |

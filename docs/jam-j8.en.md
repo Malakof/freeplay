@@ -2,7 +2,7 @@
 
 [envyu · fx.c](https://github.com/envyuu/play-envyu/blob/f82b95f/fw/fx.c)
 
-On an external MIDI track that has played a note in this pattern, open **Perform** and hold a **Reverb** pad. Use columns 13 and 14. Check your synth’s CC assignments first. Watch the volume when using Tremolo.
+After a sequencer step on your external MIDI track plays a note in this pattern, open **Perform** and hold a **Reverb** pad. Use columns 13 and 14. Check your synth’s CC assignments first. Watch the volume when using Tremolo.
 
 | Row | Left, CC74 | Right |
 |---|---|---|
@@ -15,9 +15,11 @@ On an external MIDI track that has played a note in this pattern, open **Perform
 | 7 | Sample and hold 1/16 | Tremolo CC7 |
 | 8 | Sample and hold 1/8 | Stepped resonance CC71 |
 
-Release, selection or playback buffer changes and Stop restore the last outgoing value for each destination. FreePlay cannot read the external synth’s settings. When no prior value is known, the fallbacks are 127 for CC74, 0 for CC1, 64 for CC10, 0 for CC71 and 100 for CC7. Send an initial value from the Play before the gesture to guarantee the desired return.
+Release the pad, change the selected rows, load a different pattern or [press Play to stop](jam-j29-stop.en.md) to restore the last outgoing value for each destination. FreePlay cannot read the external synth’s settings. When no prior value is known, the fallbacks are 127 for CC74, 0 for CC1, 64 for CC10, 0 for CC71 and 100 for CC7. Send an initial value from the Play before the gesture to guarantee the desired return.
 
 Motion targets up to four channels per Jack or USB port. If two tracks have played on the same port and channel, select both. This gesture excludes internal synths. The latest scene pad takes over.
+
+**No MIDI route** ends the previous effect. Release the pad, let a sequencer step on that row play through the intended output, then press again. Live keyboard notes and delayed repeats cannot establish a route. A sweep that has already started can follow a new destination on the same selected row. See [changing tracks during a sweep](jam-j29.en.md#changing-tracks-during-a-sweep).
 
 | Cutoff 1/16 |
 |---|

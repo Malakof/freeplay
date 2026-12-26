@@ -38,3 +38,9 @@ The prototype uses two alignment bytes in the panel and adds eight bytes at the 
 The ARM test covered 202 positions per profile and changed a voice twice while the page was open. The original pitch returned from +477 to −123 even when a modulation block ran between the return of that voice and the foreground update. A separate edit of +245 remained at +245. These values come from a simulated Note target. The panel test covers control order, withdrawal, changing a route and unchanged project settings during the sweep.
 
 HAND adds no saved settings. The amount is temporary. The source depth and routes you set up are ordinary settings. Check the effect of those edits on other tracks before saving a project.
+
+## Opening Map or Matrix with a track selected
+
+Select the Sample track you intend to change before opening the LFO page. The panel uses that selection from the first touch. An immediate press of Map used to get lost or change a previous track. With two Sample tracks selected a turn affects both. With no Sample track selected, check the active track before editing, as the page can retain the previous focus.
+
+Release Map before leaving the page. A late release after reopening does not open Matrix. [Control checks](../cfw/tests/test_j35_keys.py) compare the entire saved settings area before and after the edit.
