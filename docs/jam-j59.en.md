@@ -1,24 +1,41 @@
-# J59 and J74 · Compare the existing Phrase shapes
+# J59 and J74 · Play five notes across a 16-step loop
 
 [Line controls](jam-j17.en.md) · [J59 design notes](slices/j59.en.md)
 
-Use **Arch 7**, **Rise 5** and **Skip 5** for this listening test. The proposed Déjà Vu presets and two-axis sequence are still under study.
+Use **Rise 5** to play a five-hit shape over a longer loop. **Hits** counts attacks separately on each MIDI track. A rest leaves that track at the same position. Both tracks share the shape.
 
-## Try two independent parts
+## Hear the two tracks drift apart
 
-1. Set the project to Chromatic. Give MIDI 1 and MIDI 2 separate outputs. On both rows use MIDI note 60, velocity 80, short gates, no Repeat and no Chance skips. Leave Cycles, Pulse Tools, ARP and MIDI effects off.
-2. Fill all 16 steps of MIDI 1. On MIDI 2 use steps 1, 3, 5, 7, 9, 11, 13 and 15. Start with both outputs audible.
-3. In **Menu → Jam**, set **Line → All MIDI**, **Advance → Hits**, **Groove → Skip 5**, **Phrase → Arch 7**. Start playback. On MIDI 1 the first seven pitches are 60, 61, 62, 63, 62, 61 and 59. The first five velocities are 102, 80, 64, 94 and 72. Both return to the start on attack 36. MIDI 2 needs twice as many steps for each cycle.
-4. Keep playing. Click **Phrase**, turn two detents towards **Rise 5**, then click again. Later return to **Arch 7** with two detents in the other direction. Listen for a clean change without restarting either accent pattern. Note whether the change takes effect at the turn or at the click. Turning one detent at a time can pass through **Fall 3**.
-5. Set **Phrase → Off** to keep just the accents. Set **Line → Off** to hear the written notes and velocities. Stop, restore the settings and restart to compare the opening. The Line settings last for the session.
+1. Set the project to **Chromatic**. Use two 16-step MIDI tracks on separate Jack channels. Enter note 60 at velocity 80 with short gates. Leave Repeat, Chance skips, Cycles, Pulse Tools, ARP and MIDI effects off.
+2. Fill MIDI 1. On MIDI 2 use steps **1, 3, 5, 7, 9, 11, 13 and 15**. Make its notes twice as long as those on MIDI 1 while keeping the rests audible.
+3. In **Menu → Jam**, set **Line → All MIDI**, **Advance → Hits**, **Groove → Skip 5** and **Phrase → Rise 5**. Press Play.
 
-For a hardware check, record the board, firmware, tempo and output routing. Mark any missed turn, stuck note or unexpected restart. Try each part alone, then together. Can you recognise attack 36 and find the starting idea again after changing Phrase? Record that answer before choosing any new five- or seven-hit preset.
+Listen for pitches **60, 61, 62, 59, 60** with velocities **102, 80, 64, 94, 72**. The fifth note and the next first note have the same pitch. Listen for the stronger attack. On MIDI 2 the five pitches fall on steps 1, 3, 5, 7 and 9.
 
-## What was measured
+| First step | MIDI 1 pitch / velocity | MIDI 2 pitch / velocity |
+| --- | --- | --- |
+| First pass | 60 / 102 | 60 / 102 |
+| Second pass | 61 / 80 | 59 / 94 |
+| Sixth pass | 60 / 102 | 60 / 102 |
 
-The [C05 ARM test](../cfw/tests/test_j59_phrase.py) runs on the Play+, Play RT and Play K66 images. Its fixture changes Phrase before grid visits 44 and 88. It marks one attack for each occupied step and checks 211 attacks on MIDI 1 and 106 on MIDI 2. At visits 209, 210 and 211, MIDI 1 returns pitches 61, 59 and 60, with velocities 94, 72 and 102. Both rows keep their own positions. All 16 combinations of existing Phrase and Groove settings pass at all 210 positions. The step and project setting bytes in the fixture remain intact.
+Both tracks return to their starting positions after five passes, or 80 and 40 attacks. For comparison, stop and set **Advance → Grid**. An empty step still takes a position in the shape. Both rows start over at column 1 on every pass. Moving between Grid and Hits resets the position on the next attack.
 
-The test supplies the attack decisions and reads the linked pitch and velocity functions. This fixture does not run the C05 transport. The [earlier emulated B01 transport test](../cfw/tests/vdev_line_periods.py) covers Jack events and note endings for a fixed Arch 7 and Skip 5 combination. The live encoder change, listening test and physical note endings still need checking on an instrument.
+## Change and return
+
+<p><a href="../screens/jam/j59-rise.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6c288104a8ad7cea3cbdc87a0a328e0581684645/screens/jam/j59-rise.png" width="50%" align="top" alt="Rise 5 on two MIDI tracks" title="Before playback, Line targets All MIDI. Each track counts its own attacks. Rise 5 and Skip 5 return together every five attacks, even when the tracks have different rests."></a><a href="../screens/jam/j59-arch.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@6c288104a8ad7cea3cbdc87a0a328e0581684645/screens/jam/j59-arch.png" width="50%" align="top" alt="Switch to Arch 7 while playing" title="Phrase now uses seven pitches over the same five accents. The highlighted Stop button shows that the transport is running. The two patterns realign after 35 attacks on each track."></a></p>
+
+- With **Hits** active, click **Phrase**, turn two detents towards **Arch 7** and click again. Turn two detents back to **Rise 5** to recover the first shape. Playback continues at each track's current position. A slower turn can pass through **Fall 3**. The emulator sends both detents together.
+- Stop away from the beginning of a shape and restart. Try both settings. **Arch 7** starts with pitches 60, 61, 62, 63, 62, 61 and 59. With **Skip 5**, pitch and velocity both return to the start on attack 36 of each track.
+- Set **Phrase → Off** to keep just the accents. Set **Line → Off** to hear the written pitches and velocities. Opening a project turns Line off. The shape names can still be visible. Save As keeps the live session. Back up older projects before opening them. The reader can rewrite an older FreePlay settings file in the current 2,376-byte format.
+
+On an instrument, record the board, firmware, tempo and routing. Listen to the tracks separately, then together. Check the physical note endings, the two attacks at pitch 60 and how the encoder feels during playback. Can you hear attack 36 and find the starting idea again after changing Phrase? These listening checks are still needed before choosing new Déjà Vu presets.
+
+## What the tests check
+
+- The [C13 transport test](../cfw/tests/vdev_j59_cycle.py) uses the Jam menu and the virtual Jack MIDI driver. The test prepares the steps directly in memory. The two gate lengths are 24 and 48 ticks, with 240 ticks per quarter note. It checks Rise 5 → Arch 7 → Rise 5, the MIDI 1 counter wrap at attack 211, silent steps, note endings, both restarts and the Grid comparison. A two-detent encoder event changes the setting before the closing click. The test compares all 1,024 step records and 2,376 bytes of project settings after each run.
+- In the 213-step live passage at 400 BPM, Play+, Play RT and Play K66 each produced 320 matched pairs of Jack events. MIDI 1 played 213 attacks. The new shape was active on attacks 85 and 202. The first different pitches came one attack later, at 86 and 203. MIDI 2 played 107 attacks and rested on 106 steps. Its pitches changed immediately on attacks 43 and 102. The gates lasted 5 audio blocks on channel 1 and 10 or 11 on channel 2. These are measurements from the virtual driver. The last note had time to finish before each Stop. The test does not cover tied notes, irregular rests or cutting a held note short.
+- The [ARM table test](../cfw/tests/test_j59_phrase.py) supplies the attack decisions. It checks all 16 combinations of Phrase and Groove at all 210 positions. On C13, the 211-visit comparison switches before visits 44 and 88. MIDI 1 plays 211 attacks and MIDI 2 plays 106.
+- The [project test](../cfw/tests/test_j59_load.py) arms Line before each Open while stopped. It varies Sustain to confirm that the file was read. It checks 11 settings formats and an absent settings file with the linked reader and synthetic files in memory. It also checks the exact Save As bytes. This covers FreePlay settings. Opening full sets on a physical card remains a separate check.
 
 ## Why the two-axis idea needs a separate clock check
 

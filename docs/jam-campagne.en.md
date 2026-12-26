@@ -55,7 +55,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J56 | P3 | Follow Actions | Under study | [Cancel a queued variation](jam-j56-cancel.en.md) before the track wraps. Automatic section changes remain open. |
 | J57 | P1 | [Periodic Fill](jam-b01.en.md) | Prototype | [J57 design note](slices/j57.en.md) · [Processing order and limits](#j57a). Manual Fill remains available on the fourth pass. |
 | J58 | P1 | Vary in Randomize | Prototype | [Design](slices/j58.en.md) · [C06 preserves Redo](jam-c0r.en.md) at 0% on both rows of the open Vary editor. Save at home remains a risk. |
-| J59 | P1 | Déjà Vu in Line with J72 | Under study | [Two-track test](jam-j59.en.md) · The linked functions kept separate positions over 211 and 106 attacks. Listen on hardware before choosing new presets. |
+| J59 | P1 | Déjà Vu in Line with J72 | Under study | [Two tracks in Hits and Grid](jam-j59.en.md#what-the-tests-check). C13 paired 424 Jack notes per profile across the live change, restarts and Grid. Listen on hardware. |
 | J60 | P1 | Step Evolve in Vary | Prototype | [Design](slices/j60.en.md) · [Vary Run](jam-j60.en.md) changes the draw every four loops on C06. Check timing and releases on hardware. |
 | J61 | P2 | Rhythmic links in Pulses | Prototype | [Design](slices/j61.en.md) · [C05](jam-j61.en.md) previews one track in the gaps of another. Recheck the preview after indirect edits. |
 | J62 | P2 | Stack and Fill Stack | Prototype | [Design](slices/j62.en.md) · [C03](jam-j62.en.md) preserves existing hits when adding others. Test dense patterns and pinned sources on the panel. |
