@@ -18,6 +18,12 @@ Pour préparer un morceau, choisis une piste de référence dans [Auto Fill](doc
 
 Une seule frappe de grosse caisse suffit pour essayer **Pulses**. Sur une piste de 16 pas, saisis la frappe au premier pas. Active **Menu → Jam → Pulse Tools**, reviens à la grille et sélectionne la piste avec le pad tout à droite. Maintiens **Shift** et tourne **Track Length** de trois crans à droite. Les frappes tombent sur 1, 5, 9 et 13. Un cran de **Filter** à droite les déplace sur 2, 6, 10 et 14. Tourne **Move** à gauche pour annuler.
 
+<p>
+<a href="screens/jam/nei.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/nei.png" width="33%" align="top" alt="Décision sur la piste précédente" title="Sur le pas 1 de MIDI 2, NEI attend que la dernière décision de jeu sur MIDI 1 soit positive. Décale la réponse pour entendre le dialogue entre les pistes."></a><a
+ href="screens/jam/line.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/line.png" width="33%" align="top" alt="Velocity and pitch cycles" title="Sur MIDI 1, Push 3 fait varier les accents et Rise 5 la hauteur. Avec Advance sur Grid, les silences comptent aussi dans ces deux cycles."></a><a
+ href="screens/jam/pulses.png"><img src="https://cdn.jsdelivr.net/gh/Malakof/freeplay@f2da5dee9b941d3d8d77d4bb54c6a20348b211a2/screens/jam/pulses.png" width="33%" align="top" alt="Four hits in preview" title="Pulses 4 annonce quatre frappes sur MIDI 1, routée vers le canal 1 du Jack. Sur la piste entière, règle leur nombre avec Shift + Track Length."></a>
+</p>
+
 ## Avant un essai
 
 Sur Play+ et RT, [Audio CPU](docs/jam-j19.fr.md#cpu) peut afficher une valeur erronée dans J19. Sur K66, la moyenne peut masquer les pics. Un [nouveau compteur](docs/jam-audio-cpu.fr.md) est en développement.
