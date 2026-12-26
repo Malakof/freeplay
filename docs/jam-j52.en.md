@@ -4,7 +4,7 @@
 
 *These screenshots show the isolated emulator trial. [C02](jam-c02.en.md) combines all three prototypes.*
 
-**Emulator prototype for Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Give a MIDI track a different pitch on each of four passes. The steps stay intact. These options require a build with J52a. The original B2R trial and J19 beta lack them.
+**Tested in emulation on Play+ 1.3.0 and Play 1.6.0 (RT and K66).** Give a MIDI track a different pitch on each of four passes. The steps stay intact. These options require a build with J52a. The original B2R trial and J19 beta lack them.
 
 ## Try a two-step loop
 
@@ -33,5 +33,9 @@ Repeat and direct key presses leave the count alone. Each repeat reads the curre
 ## Check sustained notes and chords
 
 At a unison, a new attack can cut short a held note on the same MIDI channel. Try a shorter gate or a separate channel for the keyboard. For a chord, Cycles moves the root and preserves the intervals. A C major chord shifted up one degree becomes D major, including F sharp even with the C major filter on. Use single notes to keep every pitch in the scale.
+
+On each C18 profile, the [Jack test](../cfw/tests/vdev_j52_passes.py) tracked 70 step visits on each of eight MIDI tracks. The 15- and 16-step loops matched the same notes written explicitly with Cycles off. Mashup and Repeater changed pass on each visit to step 1. In this example Repeater started on step 5 and played the unmodified pitch four times before the first change. All 186 attacks had matching releases, including 94 notes shortened by same-key retriggers.
+
+The test drove audio callbacks directly at a simulated 400 BPM. On K66 the test also ran the foreground loop for 5 ms every 100 callbacks. A run without that service stopped making progress. The test does not measure real-time performance.
 
 Step ARP can send overlapping attacks and additional releases. Check this combination with your receiver before relying on it. The virtual tests observe the Jack driver. Physical MIDI timing, audio headroom and listening checks remain open.

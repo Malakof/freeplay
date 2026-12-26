@@ -11,8 +11,8 @@
 | Where things stand | Count | Features | What remains |
 |---|---:|---|---|
 | Implemented on main | 4 | [On Fill](jam-j20.en.md), [Hits Mirror](jam-j21.en.md), [Follow and Repeat](jam-j22.en.md), [unipolar LFO](jam-j23.en.md) | Verify together on each board. |
-| Tested on all three emulated profiles | 15 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked), [J60 · Vary Run](jam-j60.en.md#c17-panel-checks), [J27 · LFO TRG](jam-j27.en.md) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
-| Prototypes on main | 10 | Fixed Sample, note releases, project recovery, Auto Fill, Vary, [Cycles by degree](jam-j52.en.md), [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [Pulse Avoid](jam-j61.en.md) and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
+| Tested on all three emulated profiles | 16 | [J72 · Line](jam-j17.en.md), [J28 · Gate](jam-j28.en.md), [J64 · Vary Links](jam-j64-links.en.md), [J80 · Invert](jam-j80.en.md#invert-intervals), [J25 · Slice Shuffle](jam-j25.en.md), [J31 · Pad audition](jam-j31.en.md), [J32 · Cut recovery](jam-j32.en.md), [J39 · Loop priority](jam-j39.en.md), [J43 · Jam controls](jam-j43.en.md), [J55 · HAND](jam-j55.en.md), [J65 · Slicer pins](jam-j65.en.md), [J33 · Beat thresholds](jam-j33.en.md), [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked), [J60 · Vary Run](jam-j60.en.md#c17-panel-checks), [J27 · LFO TRG](jam-j27.en.md), [J52 · Cycles by degree](jam-j52.en.md) | [Scope and remaining checks](#emulator-results) for each feature. Hardware checks are open. |
+| Prototypes on main | 9 | Fixed Sample, note releases, project recovery, Auto Fill, Vary, [Vary A/B](jam-j79.en.md), [Stack](jam-j62.en.md), [Pulse Avoid](jam-j61.en.md) and [Beat on the original Play](jam-j35b.en.md) | [What is still open](#prototype-checks) and [the next check for each item](#priorities-by-lot). |
 | Under study | 31 | 1 P1, 7 P2, 12 P3, 11 P4 | See every remaining feature [below](#priorities-by-lot). |
 | Existing controls | 1 | [J71 · regenerate one parameter](jam-j71.en.md) | Check the field changes on a physical panel. |
 | Hardware required | 1 | J24M · performance and reliability | Measure stack, audio peaks and MIDI traffic on Play+, Play RT and Play K66. |
@@ -54,6 +54,7 @@ The table names the build used for each check. A panel test uses virtual control
 | [J24 · LED palettes](jam-j24.en.md#what-the-emulator-checked) | The C02 panel cycled through the three palettes during Pulses. C18 [restored Default](../cfw/tests/test_j24_restart.py) at the display boot hook with either alternate palette in memory. LED commands distinguished locks, selection and mute. Separate C18 boot snapshots showed Default. | Run a full restart after making a selection. Compare adjacent rows and locks in daylight and stage light on each physical panel. |
 | [J60 · Vary Run](jam-j60.en.md#c17-panel-checks) | The [C17 panel](../cfw/tests/vdev_j60a_wait.py) changed draws at visits 17 and 33. Leaving for Filter or CC stopped automatic changes through visit 52. Neither change applied a draw or added an Undo entry. Separate runs covered [freeze, Save and return to 0%](../cfw/tests/vdev_j60a_run.py) in both banks on every profile. | Check timing under load and listen on the device. Back and Save from Home are separate Vary issues. |
 | [J27 · LFO TRG](jam-j27.en.md) | The [C18 matrix](../cfw/tests/test_j27_matrix.py) checked all 32 contributions to eight filters and neighbouring phases. With a single hit, [continuous Drift](../cfw/tests/test_j27_steady.py) crossed the former 16-bit boundary without intervention. Phase, cycle, output and filter matched on all 480,910 blocks per profile. | The long test used one LFO and one track. Measure full audio load, response and stack on each board and listen for discontinuities. |
+| [J52 · Cycles by degree](jam-j52.en.md) | On C18, [the Jack check](../cfw/tests/vdev_j52_passes.py) paired every attack with a release across 70 visits per track, including early releases on same-channel unisons. The 15- and 16-step loops matched explicit pitches with Cycles disabled. Mashup and Repeater counted visits to step 1. | The K66 harness needed periodic foreground processing. Test physical timing, USB and the receiving device. A unison can still shorten a held note. |
 
 ## Parallel work
 
@@ -74,11 +75,11 @@ The 37 items that were under study at the start of this round are grouped below.
 | Priority | Items | Under study | Prototypes | Other states |
 |---|---:|---:|---:|---|
 | P0 · Reliability | 14 | 0 | 3 | 4 implemented, 6 tested on all three emulated profiles, 1 needs board measurements |
-| P1 · Live play | 9 | 1 | 4 | 4 tested on all three emulated profiles |
+| P1 · Live play | 9 | 1 | 3 | 5 tested on all three emulated profiles |
 | P2 · Extensions | 12 | 7 | 2 | 3 tested on all three emulated profiles |
 | P3 · Specific uses | 15 | 12 | 1 | 2 tested on all three emulated profiles |
 | P4 · Research and reuse | 12 | 11 | 0 | 1 covered by existing controls |
-| **Total** | **62** | **31** | **10** | **21** |
+| **Total** | **62** | **31** | **9** | **22** |
 
 **Reading progress.** A prototype is already on `main`. Its row names the behaviour that passed and the next check or fix. An item under study may have a working part while the main use case is still missing. [Emulator results](#emulator-results) identify the exact behaviour and build tested on all three profiles. The final combined build and physical checks are separate. [B2R measurements](jam-campagne.en.md#b2r) apply only to that build.
 
@@ -219,7 +220,7 @@ Owners are modules under [cfw/src](../cfw/src), without extensions. **Needs** li
 | J49 | P4 | Under study | 1 | L3 | Control another instrument | `hooks+jam` | Norns | [Tested 48 local scenes](jam-j49.en.md). Verify panel ownership with a real device. | Restore pads and notes after disconnect |
 | J50 | P4 | Under study | 1 | L3 | Expand percussion | `synthed` | + J24M | [Two PERC voices](jam-j78.en.md#j50--existing-percussion-voices) keep their individual settings. Check the mix. | Listening, peaks, Undo and recall |
 | J51 | P3 | Under study | 1 | M2 | Accelerating echoes | `jam` | J42b,J24M | [Fixed Echo vs six shorter intervals](jam-j51.en.md). Check a single voice with a reserved release. | Six taps, reserved release, tail cut |
-| [J52](slices/j52.en.md) | P1 | Prototype | 2 | S2 | Shift bass pitch on one pass | `jam+jam_chord` | MIDI | [Cycles](jam-j52.en.md) covered keyboard, Live Rec and Vary on C02. Check unison releases and non-linear play modes on the combined build. | 15 against 16, release the right pitch |
+| [J52](slices/j52.en.md) | P1 | Tested on all three emulated profiles | 2 | S2 | Shift bass pitch on one pass | `jam+jam_chord` | MIDI | [Cycles](jam-j52.en.md) covered 15 and 16 steps, Mashup, Repeater and unison releases at the Jack driver. Check the receiver and physical timing. | 15 against 16, release the right pitch |
 | J53 | P4 | Under study | 1 | L3 | Transform incoming playing | `hooks+midifx` | J42b,J24M | [115 pitch pairs in a model](jam-j53.en.md). Verify real input and release ownership. | Clock loss, disconnect without feedback |
 | J54 | P3 | Under study | 1 | M3 | Emphasise one attack | `mod+jam` | J27 | [Temporary depth on a local retrigger](jam-j45.en.md#j54-and-j68--one-attack-and-return-to-base). Distinguish a played hit from a read. | Other steps and phases unchanged |
 | [J55](slices/j55.en.md) | P2 | Tested on all three emulated profiles | 3 | M3 | Move between two textures | `mod+jam` | J28a | [HAND](jam-j55.en.md) on one Sample track. Check feel and audio deadlines. Continuous MIDI control still depends on J29. | Endpoints and return, CC only after J29 |

@@ -48,7 +48,7 @@ Possible states — Absorbed · Under study · Design validated · Prototype · 
 | J49 | P4 | Norns Mode | Under study | play-norns compatibility and restoring the pads and notes on exit |
 | J50 | P4 | On-board DS | Under study | Compare Kick and Snare with PERC before Kick 2, Snare 2, Hat, Clap, Cowbell and Tom. Mutation, Undo, saving and library |
 | J51 | P3 | Time, Pace, Repeats, Ramp | Under study | Six bounces that speed up or slow down independently of velocity. Cut the tail at the next step or on Stop |
-| J52 | P1 | Cycles per scale degree | Prototype | [Design](slices/j52.en.md) · [C02](jam-c02.en.md) includes [four styles by degree](jam-j52.en.md). Check sustained unisons and scale transitions. |
+| J52 | P1 | Cycles per scale degree | Tested on all three emulated profiles | [Design](slices/j52.en.md) · [C02](jam-c02.en.md) includes [four styles by degree](jam-j52.en.md). Check sustained unisons and scale transitions. |
 | J53 | P4 | Incoming MIDI transformation | Under study | Pulses without a feedback loop, stop on clock loss |
 | J54 | P3 | Per-step LFO | Under study | Temporary triggering and depth without moving the other phases |
 | J55 | P2 | A/B scenes | Tested on all three emulated profiles | [HAND](jam-j55.en.md) uses a zero-depth Matrix source on one Sample track. Verify physical control feel, pitch and envelope response. |
