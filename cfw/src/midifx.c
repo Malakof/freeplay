@@ -29,6 +29,7 @@
 #define HELD 8
 #define EVENTS 32
 #define F_ARP 1u
+_Static_assert(F_ARP == 1, "Update the Phrase channel check in jam.c");
 #define F_ECHO 2u
 #define ACC 0x9dc0ff /* MIDI FX's colour */
 #define RX0 (UI_LKEY_W + 6)
@@ -448,7 +449,8 @@ int cfw_mfx_msg(void *dev, const u32 *m, u32 (*send)(void *, const u32 *), u32 f
         if (j && j->source >= 9 && j->source <= NUM_TRACKS) {
             if (j->grid_pitch)
                 x->stopped_on[p] &= ~(1u << (ch & 15));
-            j->attacked = 1;
+            /* Hits advances once. A second voice disqualifies a Phrase leader. */
+            j->attacked = j->attacked ? 2 : 1;
         }
     }
     if (cfw_art_msg(ch, note, type == MSG_ON ? vel : 0, x->now))

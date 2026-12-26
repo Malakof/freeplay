@@ -1,4 +1,21 @@
-# Changing variations by hand
+# Chain two variations
+
+**Menu → Jam → Chain** starts at **Off**. It affects one open variation row. Choose **V1 V2** for one pass per variation, **V1 V2 x4** for four passes per variation, or [a weighted sequence](jam-j70.en.md).
+
+1. With playback stopped, prepare a forward track with a note in each of variations 1 and 2. Use normal speed and at least four steps per variation.
+2. Keep Auto Fill and Live Rec off. Choose Chain, return to the ordinary step grid and open just that track’s variations with its third side pad.
+3. Tap V1 and V2 in turn, ending on the one you want to hear first. Wait for **Chain ready V1 V2**. An empty slot cannot arm the pair.
+4. Start playback. Leave the variation row open. Chain asks for a switch near the beginning of the last pass. The original variation manager applies it at the track boundary.
+
+Before or during playback, a manual pad press takes priority. A knob touch, encoder turn or key other than Play also disarms Chain. Tap and release the playing slot alone to [withdraw an outstanding switch](jam-j56-cancel.en.md). Closing the view stops new requests. A pending switch still belongs to the original sequencer and can take effect at Stop. If you interrupt the chain, stop and visit the two slots again. Turn Chain off to return to ordinary variation control. Opening a project clears Chain.
+
+### Limits
+
+The clock counts visits to step one. Other play directions and speeds can change that meaning. Chain skips the change if the input is busy for the entire first step. At high tempos, a long press on Play can delay the first change. Release Play promptly. Chain never writes a note or copies a variation. The project still records ordinary changes to the active slot.
+
+[Panel test](../cfw/tests/vdev_j56_chain.py) · [Linked guards](../cfw/tests/test_j56_chain.py)
+
+## Changing variations by hand
 
 Use column 19 to show a track's variations. Choose a variation on that
 row. While stopped, the grid changes at once. During playback, allow
@@ -35,12 +52,7 @@ tracks while playing. It counted 31 paired notes in the first pass
 and no new attacks in the short window before Stop. Both rows showed
 an empty Variation 3. That probe is outside the two tests below.
 
-## Before automating a change
-
-Follow Actions is a proposal. A controller needs a way to see queued
-changes and let a manual choice take priority. It must identify empty
-slots before selecting them. Check Auto Fill, a full project round
-trip and the receiving instrument separately.
+## Baseline checks
 
 Run both checks for the C05 P2 baseline. The panel test
 `cfw/tests/vdev_j56_manual.py` records the changes and uses

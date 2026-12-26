@@ -939,6 +939,8 @@ static void settings_set(struct cfw_mod *m, const struct mod_save *src)
     cfw_links_reset(&m->thin);
     j->request = j->line = j->cycle_track = j->latch = j->pulse_on = j->avoid_ref = j->vary_links = j->variation_tap = 0;
     j->variation_keys = 0;
+    j->chain = j->energy = j->chain_row = 0;
+    j->chain_seen = j->chain_count = j->chain_due = j->chain_seed = 0;
     j->gate_hold = j->loop_rows = j->fill = j->pulse.state = j->last_line = j->last_target = 0;
     j->drop_latch = j->cancel = j->reset_history = 1;
     j->auto_ref = j->auto_len = j->auto_warn = 0;

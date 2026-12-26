@@ -74,7 +74,8 @@ class Fixture:
         e.stub(b.sym('fw_menu_option_init'), option)
         d.call('cfw_jam_menu', 0, e.alloc(8))
         actual, self.field, closure = items['Pulse Tools']
-        assert actual == OLD and self.field == j+TOOLS and e.r32(self.field) == 0
+        self.modes = actual
+        assert actual[:len(OLD)] == OLD and self.field == j+TOOLS and e.r32(self.field) == 0
         self.context = e.alloc(len(closure))
         e.write(self.context, closure)
         self.callback = e.r32(self.context+12)
@@ -92,7 +93,7 @@ class Fixture:
         return tuple(self.read(self.step(t, 0), 64*self.b.BUF_STEP_SIZE) for t in (0, 1))
 
     def select(self, value):
-        assert 0 <= value < len(OLD)
+        assert 0 <= value < len(self.modes)
         self.e.w32(self.field, value)
         self.e.call(self.callback, self.context)
 
@@ -126,8 +127,15 @@ class Fixture:
 
 
 def legacy(before, after):
-    assert len(before.items) == 21 and before.items == after.items
-    assert after.allocations == before.allocations
+    assert len(before.items) == 21
+    for i, (key, values, field) in enumerate(before.items):
+        name, labels, offset = after.items[i]
+        assert (key, field) == (name, offset)
+        assert values == (labels[:len(values)] if key in ('Phrase', 'Pulse Tools') else labels)
+    assert [(k, off) for k, _, off in after.items[21:23]] == [('Chain', 4120), ('Energy', 4132)]
+    assert all(labels[0] == 'Off' and not after.e.r32(after.j + off)
+               for _, labels, off in after.items[21:])
+    assert after.allocations == before.allocations + [96] * (len(after.items) - 21)
     for n in (15, 16):
         for protected in (False, True):
             for mode in range(1, 7):
@@ -203,11 +211,11 @@ def publication(f, control):
     broken, checked = set(), 0
     try:
         for protected in (False, True):
-            for src in range(1, 7):
+            for src in range(1, len(f.modes)):
                 f.select(src)
                 f.prepare(16, protected, 5, 1)
                 start = snapshot()
-                for dst in range(1, 7):
+                for dst in range(1, len(f.modes)):
                     e.write(f.field, start)
                     for target in (dst, src):
                         initial = snapshot()
@@ -218,7 +226,7 @@ def publication(f, control):
                         end = snapshot()
                         assert not locked and end[4] == 1
                         if not control:
-                            assert bool(end[11] & 2) == (target in (2, 4, 6))
+                            assert bool(end[11] & 2) == (target in (2, 4, 6, 8, 10))
                         old, new = observe(initial), observe(end)
                         for data in snapshots:
                             for i, seen in enumerate(observe(data)):
@@ -334,7 +342,7 @@ def test(root, trial, profile):
     baseline = Fixture(root, profile)
     candidate = Fixture(trial, profile)
     legacy(baseline, candidate)
-    print('PASS 21 original menu rows in order and 24 previews, unchanged allocations')
+    print('PASS 21 original menu rows in order and 24 previews, one allocation per row')
     publication(Fixture(root, profile), True)
     publication(Fixture(trial, profile), False)
     old, new = costs(baseline), costs(candidate)

@@ -1,4 +1,16 @@
-# Changing sections with Mute and Solo
+# Energy across both banks
+
+**Menu → Jam → Energy** opens the same number of rows from the top of each bank. Start at **Row 1**, then move to **Rows 1-3**. The first three Sample rows and the first three MIDI rows can now start new sequencer notes. **All rows** and **Off** leave every row available. Your manual Mute and Solo choices still apply.
+
+Test a build-up with a kick on Sample 1, bass on MIDI 2 and a melody on MIDI 3. Mute MIDI 2 by hand and raise Energy from Row 1 to All rows. The melody should enter while the bass stays muted. Unmute the bass to bring it back. Set Energy before arming [Chain](jam-j56.en.md). Returning to the menu disarms Chain. The default on project load is Off.
+
+Energy gates new sequencer attacks and repeats. It leaves keys played by hand, Loop playback, existing echoes and note endings alone. It does not silence external automation. A blocked attack counts as a miss for a neighbour. Set Energy to Off before comparing individual mutes. The setting is temporary and changes neither a step nor the project format.
+
+[Attack gate test](../cfw/tests/test_j67_energy.py) · [Menu and driver test](../cfw/tests/vdev_j67_energy.py)
+
+The linked test covers the attack gate and project reset. The virtual panel test checks a manual mute and MIDI output. Check Solo, repeats and sustained sounds on the instrument.
+
+## Changing sections with Mute and Solo
 
 Tap column 17 to mute a track. Tap column 18 to solo it. Hold Shift and
 press Audio/MIDI to change banks. Each bank keeps its own mutes.
@@ -13,7 +25,7 @@ there are no new notes from those tracks. MIDI controls can keep moving.
 In particular, an external filter mapped to CC74 may still change while
 the notes are muted. Check the receiving device before relying on silence.
 
-## What the test covers
+### What the test covers
 
 `cfw/tests/vdev_j67_mutes.py` drives the grid during playback. It checks
 the bank, Mute and Solo masks, unchanged selection, variation controls,

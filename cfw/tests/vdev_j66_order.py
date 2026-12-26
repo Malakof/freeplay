@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """J66. Compare actual physical-step calls and emulated Jack order.
 
-Use a separate fresh boot per profile. No melodic link is installed.
-Only the offline examples compute a hypothetical response in C major.
+Use a separate fresh boot per profile. Default is unmodified playback.
+--same and --contra select the corresponding Phrase options on MIDI 2.
 """
 
 from collections import defaultdict
 from hashlib import sha256
 import json
+import sys
+
+import flows
+from vdev_options import open_jam, set_row
 from pathlib import Path
 
 import boards
@@ -65,6 +69,21 @@ def run(ppf, work):
             for key, value in [(9, route), (10, 0), (6, pitch), (0, 70+i), (1, 8)]:
                 v.call_fn(d.vfn(st, b.STEP_VT_SET_PARAM), st, key, value)
 
+    mode = 13 if '--contra' in sys.argv else 12 if '--same' in sys.argv else 0
+    if mode:
+        project = v.r32(v.profile['app'] + b.APP_PATMGR + b.PM_PROJECT)
+        masks = bytes(v.mu.mem_read(b.sym('fw_scale_masks'), 39 * 2))
+        major = next(i for i in range(39) if int.from_bytes(masks[i*2:i*2+2], 'little') == 0xab5)
+        v.w32(project + b.PROJ_SCALE, major)
+        v.w32(project + b.PROJ_ROOT, 0)
+        open_jam(d)
+        set_row(d, 'Line', 2)
+        set_row(d, 'Phrase', mode)
+        assert v.r32(jam + LINE) == 2 and v.r32(jam + LINE + 12) == mode
+        print('Phrase', mode, d.texts()[-24:])
+        s.shot(str(work / ('contra.png' if mode == 13 else 'same.png')))
+        flows.close_menu(s)
+
     def body():
         data = b''.join(v.mu.mem_read(d.step(t, 0), b.BUF_STEP_SIZE*64) for t in range(16))
         return sha256(data+bytes(v.mu.mem_read(save, SAVE_SIZE))).hexdigest()
@@ -94,8 +113,10 @@ def run(ppf, work):
     midi = [(block, note) for block, attacks in groups.items() for note in attacks]
     visits = [(c['block'], note) for c in calls for note in c['notes']]
     assert midi == visits
+    expected = model([notes[i % 15] for i in range(len(rows))])[mode - 12] if mode else [48]*len(rows)
+    print('first 16', rows[:16])
     for i, attacks in enumerate(rows):
-        want = [(1, 48, 70+i % 16)]
+        want = [(1, expected[i], 70+i % 16)]
         if notes[i % 15] is not None:
             want.append((0, notes[i % 15], 70+i % 15))
         assert sorted(attacks) == sorted(want), (i, attacks, want)
@@ -103,7 +124,7 @@ def run(ppf, work):
     same, contra = model([next((p for ch, p, _ in row if ch == 0), None) for row in rows[:240]])
     assert same[:4] == [48, 50, 52, 53] and contra[:4] == [48, 47, 45, 43]
     assert same[14] == same[13] and contra[14] == contra[13]
-    result = dict(profile=b.profile, image=sha256(Path(ppf).read_bytes()).hexdigest(),
+    result = dict(profile=b.profile, phrase=mode, image=sha256(Path(ppf).read_bytes()).hexdigest(),
                   suite=sha256(Path(__file__).read_bytes()).hexdigest(), steps=len(rows),
                   notes=len(events)//2, first240=len(pairs), leader_first=first(pairs),
                   reversed_first=reversed_order, boundary=[rows[i] for i in (0, 240)],

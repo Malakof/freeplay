@@ -284,6 +284,118 @@ _Static_assert(BTN_VIEW < 15 && PAD_ROWS == 8 && LED_COLS - PAD_COLS == 4, "Chec
 #define VAR_PENDING 0xa8 /* variation manager, track bits */
 #define VAR_GRID_KEYS 0x18 /* the grid shows the piano keyboard */
 
+/* One pair, one visible row, no synthetic edits. Learn the two slots from
+ * stock's playing buffer while stopped. Never guess occupancy from LEDs. */
+extern void fw_in_pad(void *listener, u32 pad, u32 action, u32 value);
+
+static void chain_clear(struct jam *j)
+{
+    j->chain_row = 0;
+    j->chain_due = j->chain_count = j->chain_seen = 0;
+}
+
+static int chain_idle(void *grid)
+{
+    for (u32 k = 0; k < 4; k++)
+        if (U32(grid, MODE_PRESSED + 4 * k))
+            return 0;
+    return 1;
+}
+
+static void chain_learn(struct jam *j, u32 t, u32 pattern, u32 slot, u8 *steps)
+{
+    if (j->chain_track != t || j->chain_pattern != pattern) {
+        chain_clear(j);
+        j->chain_track = (u8)t;
+        j->chain_pattern = (u8)pattern;
+    }
+    u32 bit = 1u << slot;
+    if (j->chain_seen & (bit | bit << 2)) {
+        if (j->chain_seen == 3 && !j->chain_row && cfw_toast("Chain ready V1 V2"))
+            j->chain_row = (u8)(t + 1);
+        return;
+    }
+    /* The other slot must also have been visited in this view. Only
+     * learn normal-rate rows with at least four steps. */
+    u8 *len = steps - 0x68;
+    u32 n = U32(len, 0);
+    const u8 *track = steps - BUF_STEP0 + 0x10;
+    const void *mode = PTR(len, -12);
+    if (n < 4 || n > NUM_STEPS || U32(len, 16) != 1 || U32(len, 20) != 1 || U8(len, 28) ||
+        U32(track, 0x5c) != 0x3f800000 || U8(track, 0x60) || !cfw_ptr_ok(mode) || U8(mode, 0x164)) {
+        j->chain_seen |= (u8)(bit << 2);
+        return;
+    }
+    for (u32 k = 0; k < n; k++) {
+        if (cfw_step_on(steps + k * BUF_STEP_SIZE)) {
+            j->chain_seen |= (u8)bit;
+            if (j->chain_seen == 3 && cfw_toast("Chain ready V1 V2"))
+                j->chain_row = (u8)(t + 1);
+            return;
+        }
+    }
+    j->chain_seen |= (u8)(bit << 2);
+}
+
+static __attribute__((noinline)) void chain_main(struct jam *j, u8 *app, void *grid)
+{
+    u8 *ctrl = app + APP_CTRL, *l = app + APP_LISTENER;
+    void *ui = PTR(l, LISTENER_UI);
+    u8 *pm = app + APP_PATMGR, *vm = pm + PM_VARIATIONS;
+    u32 pattern = U32(pm, PM_PLAYING);
+    if (j->chain > 4 || j->auto_ref || !cfw_is_step_grid(grid) || grid != PTR(ctrl, CTRL_MODE) ||
+        U8(grid, VAR_GRID_KEYS) || U8(grid, MODE_LIVE_REC) || !cfw_ptr_ok(ui) ||
+        !cfw_param_screen(ui) || cfw_fill_screen(ui) || pattern >= 128 ||
+        U32(pm, PM_QUEUED) != ~0u || !j->buf || PTR(ctrl + CTRL_SEL, SEL_PVIEW) != j->buf ||
+        PTR(vm, 4) != pm || PTR(vm, 12) != PTR(app, APP_SEQ_PTR))
+        return chain_clear(j);
+    u32 rows = U32(grid, MODE_VARIATION_ROWS);
+    if (!rows || rows > 0x8000 || (rows & (rows - 1)))
+        return chain_clear(j);
+    u32 t = __builtin_ctz(rows);
+    if ((t >> 3) != !!U8(grid, MODE_BANK))
+        return chain_clear(j);
+    u8 *steps = (u8 *)j->buf + BUF_STEP0 + t * BUF_TRACK_STRIDE;
+    u32 slot = U32(steps, -4);
+    if (slot > 1)
+        return chain_clear(j);
+    if (j->variation_keys || cfw_ram.view.shift || U8(l, LISTENER_SHIFT) || !chain_idle(grid))
+        return;
+    if (!cfw_seq_playing(app)) {
+        if (!U8(steps, -16) && !(U32(vm, VAR_PENDING) & rows))
+            chain_learn(j, t, pattern, slot, steps);
+        return;
+    }
+    if (j->chain_row != t + 1 || j->chain_pattern != pattern)
+        return chain_clear(j);
+    if (!j->chain_due)
+        return;
+    if (U8(steps, -16) || (U32(vm, VAR_PENDING) & rows))
+        return; /* Stock may still be writing back our previous switch. */
+    /* Call the original listener directly, bypassing our physical input
+     * hooks. The IRQ reports a lost window by clearing due at step two.
+     * Always pair a press, even if a transport interrupt lands inside it. */
+    u32 epoch = j->gate_epoch;
+    u32 pad = (t & 7) * LED_COLS + (1 - slot);
+    if (!cfw_seq_playing(app) || !j->chain_due)
+        return;
+    j->chain_due = 0;
+    if (j->chain >= 3) {
+        /* One draw per admitted four-turn decision. The high two bits
+         * give one ticket each. No press is needed if the winner stays. */
+        u16 seed = (u16)(25173u * j->chain_seed + 13849u);
+        j->chain_seed = seed;
+        if ((u32)((seed >> 14) >= (j->chain == 3 ? 3 : 1)) == slot)
+            return;
+    }
+    fw_in_pad(l, pad, IN_PRESS, 0);
+    fw_in_pad(l, pad, IN_RELEASE, 0);
+    if (epoch != j->gate_epoch || !cfw_seq_playing(app) || !chain_idle(grid) ||
+        U8(steps, -16) != 3 || !(U32(vm, VAR_PENDING) & rows) ||
+        U32(steps, -8) != 1 - slot || U32(vm, VAR_QUEUE + 4 * t) != 1 - slot)
+        chain_clear(j);
+}
+
 static void variation_tap(struct jam *j, u32 pad, u32 action)
 {
     u8 *ctrl = (u8 *)fw_app_obj + APP_CTRL, *grid = PTR(ctrl, CTRL_MODE);
@@ -347,6 +459,12 @@ int cfw_gate_input(u32 kind, u32 id, u32 val)
     struct jam *j = cfw_jam_state();
     if (!j)
         return 0;
+    /* Manual choices always win. While stopped, allow just the two
+     * learning taps. Any other input invalidates our occupancy proof. */
+    if (j->chain_seen && !(kind == IN_KEY && id == BTN_PLAY) &&
+        !(kind == IN_PAD && id / LED_COLS == (j->chain_track & 7) &&
+          id % LED_COLS <= 1 && val != IN_HOLD && !j->variation_keys && !cfw_seq_playing(fw_app_obj)))
+        chain_clear(j);
     if (kind == IN_PAD && id < PAD_ROWS * LED_COLS && id % LED_COLS >= PAD_COLS &&
         (val == IN_PRESS || val == IN_RELEASE)) {
         u32 bit = 1u << (4 * (id / LED_COLS) + id % LED_COLS - PAD_COLS);
@@ -427,6 +545,7 @@ void cfw_jam_stop(void)
         if (!(j->variation_keys & VAR_SIDE_DOWN))
             j->variation_tap = 0;
         j->gate_epoch++;
+        j->chain_count = j->chain_due = 0;
         j->gate_hold = 0;
         j->request = 0;
         j->drop_latch = j->cancel = j->reset_history = 1;
@@ -584,6 +703,69 @@ void cfw_jam_audio(u32 now, u32 beat)
     }
 }
 
+enum { SAME_ABOVE = 12, CONTRA_ABOVE, XY_PATH };
+
+/* A single lookup. Across a row the line moves horizontally, then starts
+ * again on the next row. Both axes change on a row boundary. */
+static s32 clock_pitch(u32 phrase, u32 pos)
+{
+    static const s8 xy[4][4] = {
+        {0, 1, -1, 2}, {1, 2, 0, 3}, {-1, 0, -2, 1}, {-2, -1, -3, 0}
+    };
+    return phrase == XY_PATH ? xy[(pos >> 2) & 3][pos & 3] : 0;
+}
+
+static int above(const struct jam *j)
+{
+    return j->phrase - SAME_ABOVE <= 1 && j->line - 2u < 7;
+}
+
+/* Mode and target changes invalidate any reference, even on a silent row.
+ * Keep the original Grid/Hits counter independent of the pitch source. */
+static u32 melody_mode(const struct jam *j)
+{
+    return j->phrase == XY_PATH ? 128u : above(j) ? 32u << (j->phrase - SAME_ABOVE) : 0;
+}
+
+/* Require explicit monophonic external steps. Restrict the first version to
+ * distinct channel numbers, even between Jack and USB. Neither slot number
+ * in the driver is itself evidence of a particular physical connector. */
+static int mono_device(const struct jam *j)
+{
+    s16 device, chord;
+    void *step = (void *)j->line_step;
+    const struct mod_save *s = cfw_mod_save_data();
+    if (!j->grid_pitch || j->art || j->loop_rows || !s || !step ||
+        !(U8(step, STEP_MASK) & (1u << SP_NOTE)) ||
+        !cfw_param(step, SP_CHORD, &chord) || chord ||
+        !cfw_param(step, SP_DEVICE, &device) || (u32)device >= 32 ||
+        (s->mfx[device & 15] & 0x80000001u) == 0x80000001u)
+        return -1;
+    return device;
+}
+
+static u32 melody_pattern(void)
+{
+    return U32(fw_app_obj + APP_PATMGR, PM_PLAYING) & 255;
+}
+
+/* Seven bits each for pitch and pivot, five each for the observed source
+ * and written destination, then the current pattern number. Zero = wait.
+ * Commit only a resolved attack. No inference from a grid position. */
+static void remember_leader(struct jam *j, u32 ch, u32 note, u32 vel)
+{
+    int dev = mono_device(j);
+    if (!vel || note < 12 || note > 127 || dev < 0 || ch >= 32 ||
+        (ch & 15) != ((u32)dev & 15) || j->attacked != 1 || j->cancel) {
+        j->melody = 0;
+        return;
+    }
+    u32 old = j->melody, pattern = melody_pattern();
+    if (!old || old >> 24 != pattern || ((old >> 14) & 31) != (u32)dev)
+        old = (pattern << 24) | ((u32)dev << 14) | (note << 7) | (u32)dev << 19;
+    j->melody = (old & ~127u) | note;
+}
+
 /* No channel inference. Only a synchronous note from the sequencer can
  * establish a route. Live keyboard notes and delayed sends have no source. */
 void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
@@ -593,6 +775,8 @@ void cfw_jam_route(u32 ch, u32 note, u32 vel, u32 now, u32 beat)
         j->dest[j->source - 9] = (u8)(ch + 1);
     else
         return;
+    if (above(j) && j->source == j->line + 7)
+        remember_leader(j, ch, note, vel);
     if (vel)
         cfw_loop_record(j, ch, note, vel, now, beat);
     u32 req = j->active;
@@ -628,7 +812,7 @@ void cfw_jam_decision(void *step, u32 pass)
 static u8 pulse_flags(const struct jam *j)
 {
     u32 mode = j->pulse_on;
-    return (j->pulse.flags & PULSE_EDITED) | (mode - 2u <= 4 && !(mode & 1) ? PULSE_MANUAL : 0);
+    return (j->pulse.flags & PULSE_EDITED) | (mode - 2u <= 8 && !(mode & 1) ? PULSE_MANUAL : 0);
 }
 
 static int on_fill(const struct jam *j)
@@ -645,6 +829,8 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int se
         return;
     }
     u32 t = off / BUF_TRACK_STRIDE;
+    if (j->loop_rows && above(j))
+        j->melody = 0;
     if (t >= 8 && (j->loop_rows >> (t - 8) & 1))
         return; /* only replace rows that have notes in this exact cut */
     u32 gate = cfw_gate_of(step), fill = j->fill;
@@ -658,14 +844,31 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int se
                           : !!fill == (gate == 3);
     j->known |= bit;
     j->passed &= ~bit;
+    /* Energy is a sequencer attack gate, independent of both mute masks.
+     * A skipped attack is known and silent for the next neighbour. Keep
+     * live keys, Loop, delayed sends and all existing releases untouched. */
+    u32 energy = j->energy;
+    if (sequenced && energy && (t & 7) >= energy)
+        return;
     if (!allow)
         return;
     j->decision = !(U8(step, STEP_MASK + 3) & (MASK_CXTL >> 24)) &&
                   !(cfw_ram.rnd_x == RND_THIN && cfw_thin_muted(step));
+    /* Sample rows participate in neighbour conditions, never in the
+     * MIDI melody, chord or held-gate paths. Avoid their per-hit cost. */
+    if (t < 8) {
+        j->source = (u8)(t + 1);
+        fw_trigger_step(step, ctx, event);
+        j->source = 0;
+        goto result;
+    }
     u32 advance = j->advance;
     u32 key = j->line + 16 * !!advance;
-    if (j->last_line != key) {
+    if ((j->last_line & 31) != key)
         cfw_zero(j->phase_line, sizeof j->phase_line);
+    key |= melody_mode(j);
+    if (j->last_line != key) {
+        j->melody = 0;
         j->last_line = (u8)key;
     }
     j->line_step = step;
@@ -678,7 +881,16 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int se
     if (j->key_line)
         j->index_line = advance ? j->phase_line[t - 8] :
             (u8)(((u32)grid_step - (u32)j->buf - BUF_STEP0 - off) / BUF_STEP_SIZE);
+    /* Latch one scale offset per attack in the high six bits. A rest
+     * consumes no Hits position. Groove keeps its own 210-count phase. */
+    u32 shift = (t & 7) * 4;
+    if (j->key_line && (key & 128)) {
+        u32 pos = advance ? (j->melody >> shift) & 15 : j->index_line;
+        j->key_line |= (u8)((clock_pitch(j->phrase, pos) + 8) << 2);
+    }
     j->art = t >= 8 ? (u8)cfw_art_of(step) : 0;
+    if (j->art && above(j) && t + 1 == j->line + 7)
+        j->melody = 0;
     j->first = 1;
     j->source = (u8)(t + 1);
     /* One snapshot per attack. No changes to running notes, the stored
@@ -691,8 +903,15 @@ void cfw_jam_trigger(void *step, void *ctx, void *event, void *grid_step, int se
     j->gate_attack = 0;
     j->line_step = 0;
     j->source = j->art = 0;
-    if (j->key_line && j->attacked && advance && t >= 8)
+    if (j->key_line && j->attacked && advance && t >= 8) {
         j->phase_line[t - 8] = (j->phase_line[t - 8] + 1) % 210;
+        if (key & 128) {
+            u32 mask = 15u << shift;
+            u32 next = (j->melody + (1u << shift)) & mask;
+            j->melody = (j->melody & ~mask) | next;
+        }
+    }
+result:
     if (j->decision) {
         j->passed |= bit;
         j->hit[t] = fw_millis | 1u;
@@ -771,9 +990,12 @@ void cfw_jam_main(struct jam *j, void *app, void *buf)
         j->auto_len = 0;
         if (!(j->variation_keys & VAR_SIDE_DOWN))
             j->variation_tap = 0;
+        chain_clear(j);
         j->buf = buf;
         cfw_edit_unlock();
     }
+    if (j->chain)
+        chain_main(j, app, grid);
     auto_arm(j, app, grid);
     if (j->auto_ref && j->auto_warn && cfw_toast("Manual Fill only"))
         j->auto_warn = 0;
@@ -885,12 +1107,14 @@ static void meter_mode(struct jam *j)
 #define PULSE_CONFIRMED 0x20u
 #define PULSE_FOLLOW 0x40u
 #define PULSE_STACK 0x80u
+#define PULSE_DRAW (PULSE_FOLLOW | PULSE_STACK)
 #define PULSE_REMAP 15u
 
 /* Independent of manual Fill. The same source and order survive toggling Fill. */
 static u32 pulse_style(const struct jam *j)
 {
-    return j->pulse_on >= 5 ? PULSE_STACK : j->pulse_on >= 3 ? PULSE_FOLLOW : 0;
+    return j->pulse_on >= 7 ? PULSE_DRAW : j->pulse_on >= 5 ? PULSE_STACK :
+           j->pulse_on >= 3 ? PULSE_FOLLOW : 0;
 }
 
 static void distribute(struct jam *j, u32 id, s32 delta);
@@ -908,6 +1132,16 @@ static void option_context(struct jam *j, u32 offset)
         cfw_toast(!j->avoid_ref ? "Avoid Off" : !j->pulse_on ? "Enable Pulse Tools" : "Avoid preview only");
         return;
     }
+    if (offset == MEMBER(energy)) {
+        cfw_toast(j->energy ? "Both banks, mutes kept" : "Energy Off");
+        return;
+    }
+    if (offset == MEMBER(chain)) {
+        chain_clear(j);
+        j->chain_seed = 0;
+        cfw_toast(!j->chain ? "Chain Off" : j->auto_ref ? "Disable Auto Fill" : "Stop, visit V1 V2");
+        return;
+    }
     if (offset == MEMBER(auto_ref)) {
         j->auto_len = j->auto_warn = 0;
         cfw_toast(!j->auto_ref ? "Auto Fill Off" : cfw_seq_playing(fw_app_obj) ? "Stop to arm" : "Fill on turn 4");
@@ -923,6 +1157,24 @@ static void option_context(struct jam *j, u32 offset)
         return;
     }
     char msg[28], *p = msg;
+    if (!cycles && j->phrase - SAME_ABOVE <= 1) {
+        if (!above(j)) {
+            cfw_toast("Choose MIDI 2-8");
+            return;
+        }
+        u32 lead = j->dest[track - 2], dest = j->dest[track - 1];
+        *p++ = 'M';
+        *p++ = '0' + track;
+        p = cfw_put_str(p, " from M");
+        *p++ = '0' + track - 1;
+        if (lead && dest && ((lead - 1) & 15) == ((dest - 1) & 15))
+            p = cfw_put_str(p, " Share ch");
+        else if (!j->melody || (j->last_line & ~31u) != melody_mode(j) || (j->last_line & 15) != track)
+            p = cfw_put_str(p, " Wait");
+        *p = 0;
+        cfw_toast(msg);
+        return;
+    }
     if (track == 9) {
         u32 rows = U32(fw_app_obj + APP_CTRL + CTRL_SEL, SEL_TRACKS) >> 8 & 255;
         if (!rows || (rows & (rows - 1))) {
@@ -939,7 +1191,7 @@ static void option_context(struct jam *j, u32 offset)
                           : !(j->groove | j->phrase);
     if (inactive)
         p = cfw_put_str(p, " No effect");
-    else if (j->cancel || (cycles ? j->last_target != j->cycle_track : j->last_line != j->line + 16 * !!j->advance))
+    else if (j->cancel || (cycles ? j->last_target != j->cycle_track : (j->last_line & 31) != j->line + 16 * !!j->advance))
         p = cfw_put_str(p, " Restart");
     else if (cycles) {
         u32 turn = j->turn[r];
@@ -965,7 +1217,10 @@ static void option_changed(void *const *f)
     else if (j && j->pulse.state == 1) {
         cfw_pulse_validate(j);
         if (j->pulse.state == 1) {
-            if ((j->pulse.touched & (PULSE_FOLLOW | PULSE_STACK)) != pulse_style(j))
+            /* The last style tag covers both Mutate and Groove XY. Always
+             * remap between their modes before publishing the Fill policy. */
+            if ((j->pulse.touched & PULSE_DRAW) != pulse_style(j) ||
+                ((u32)*f == __builtin_offsetof(struct jam, pulse_on) && pulse_style(j) == PULSE_DRAW))
                 distribute(j, PULSE_REMAP, 0);
             else if ((u32)*f == __builtin_offsetof(struct jam, pulse_on))
                 j->pulse.flags = pulse_flags(j); /* same map, one byte */
@@ -978,11 +1233,15 @@ static void option_changed(void *const *f)
 
 void cfw_jam_menu(void *ctx, void *menu)
 {
+    static const char *const energy[] = {
+        "Off", "Row 1", "Rows 1-2", "Rows 1-3", "Rows 1-4", "Rows 1-5", "Rows 1-6", "Rows 1-7", "All rows"};
+    static const char *const chains[] = {"Off", "V1 V2", "V1 V2 x4", "V1:V2 3:1", "V1:V2 1:3"};
     static const char *const fx[] = {"Creative", "Classic"};
     static const char *const keep[] = {"On", "Off"};
     static const char *const toggle[] = {"Off", "On"};
     static const char *const palettes[] = {"Default", "Red-Green", "Blue-Yellow"};
-    static const char *const pulse_modes[] = {"Off", "On", "On Fill", "Follow", "Fill Follow", "Stack", "Fill Stack"};
+    static const char *const pulse_modes[] = {"Off", "On", "On Fill", "Follow", "Fill Follow", "Stack", "Fill Stack",
+                                               "Mutate", "Fill Mutate", "Groove XY", "Fill XY"};
     static const char *const meters[] = {"Off", "Average", "Peak", "Overruns", "Echo Loss"};
     static const char *const lengths[] = {"16","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"};
     static const char *const seeds[] = {"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"};
@@ -997,7 +1256,8 @@ void cfw_jam_menu(void *ctx, void *menu)
     static const char *const phrases[] = {
         "Off","Rise 5","Fall 3","Arch 7",
         "Deja 5 A","Deja 5 B","Deja 5 C","Deja 5 D",
-        "Deja 7 A","Deja 7 B","Deja 7 C","Deja 7 D"
+        "Deja 7 A","Deja 7 B","Deja 7 C","Deja 7 D",
+        "Same Above","Contra Above","XY 4x4"
     };
     struct jam *j = cfw_jam_state();
     if (!j)
@@ -1031,6 +1291,8 @@ void cfw_jam_menu(void *ctx, void *menu)
         ROW("Auto Fill", auto_ref, references),
         ROW("Pulse Avoid", avoid_ref, references),
         ROW("Vary Links", vary_links, toggle),
+        ROW("Chain", chain, chains),
+        ROW("Energy", energy, energy),
 #undef ROW
     };
     (void)ctx;
@@ -1109,6 +1371,16 @@ void cfw_cycle_step(void *track, u32 index)
     struct jam *j = cfw_jam_state();
     if (!j)
         return;
+    /* Never call the listener in the sequencer. Offer the first-step
+     * window to the foreground once, independently of Cycles or Auto Fill. */
+    u32 row = j->chain_row;
+    if (row && track && track == (u8 *)j->buf + 0x10 + (row - 1) * BUF_TRACK_STRIDE) {
+        j->chain_due = 0;
+        if (!index && ++j->chain_count >= (j->chain == 1 ? 1 : 4)) {
+            j->chain_count = 0;
+            j->chain_due = 1;
+        }
+    }
     u32 target = j->cycle_track;
     if (j->last_target != target) {
         cfw_zero(j->turn, sizeof j->turn);
@@ -1185,7 +1457,9 @@ const u8 *cfw_line_led(u32 row, u32 pos)
     s32 g = line_value(accents, j->groove, pos);
     if (g)
         return jam_colour(j, g > 0 ? ACCENT_UP : ACCENT_DOWN);
-    return line_value(contours, j->phrase, pos) ? jam_colour(j, PITCH) : 0;
+    if (j->phrase >= XY_PATH)
+        return clock_pitch(j->phrase, pos) ? jam_colour(j, PITCH) : 0;
+    return j->phrase < SAME_ABOVE && line_value(contours, j->phrase, pos) ? jam_colour(j, PITCH) : 0;
 }
 
 extern const u16 fw_scale_masks[];
@@ -1210,12 +1484,50 @@ static s32 walk_degrees(const struct jam *j, s32 value, s32 delta)
     return value;
 }
 
+/* Follow the last sounding pitch class at the nearest octave, or invert
+ * its movement from the first note in the target scale. Limit contrary
+ * motion to one octave. Off-scale pivots and notes keep the written pitch. */
+static s32 answer(struct jam *j, s32 value)
+{
+    u32 ref = j->melody;
+    if (!ref)
+        return value;
+    int dev = mono_device(j);
+    u32 leader = (ref >> 14) & 31, target = (ref >> 19) & 31;
+    if (j->cancel || dev < 0 || ref >> 24 != melody_pattern() ||
+        ((u32)dev & 15) == (leader & 15) || (target != leader && target != (u32)dev)) {
+        j->melody = 0;
+        return value;
+    }
+    j->melody = (ref & ~(31u << 19)) | (u32)dev << 19;
+    s32 pitch = ref & 127, first = (ref >> 7) & 127;
+    if (j->phrase == SAME_ABOVE) {
+        s32 near = value + (pitch + 132 - value + 5) % 12 - 5;
+        return near < 12 ? near + 12 : near > 127 ? near - 12 : near;
+    }
+    u32 sc[2];
+    cfw_scale_of(j->source - 1, sc);
+    u32 mask = sc[0] < SCALES ? fw_scale_masks[sc[0]] : 0xfff;
+    s32 root = sc[1] % 12, dir = pitch < first ? -1 : 1, delta = 0;
+    if (pitch - first > 12 || first - pitch > 12 ||
+        !((mask >> ((pitch + 12 - root) % 12)) & 1))
+        return value;
+    for (s32 n = first; n != pitch; n += dir) {
+        int in_scale = (mask >> ((n + 12 - root) % 12)) & 1;
+        if (!in_scale && n == first)
+            return value;
+        if (in_scale)
+            delta -= dir;
+    }
+    return delta ? walk_degrees(j, value, delta) : value;
+}
+
 s32 cfw_line_param(void *step, u32 id, s32 value)
 {
     struct jam *j = cfw_jam_state();
     if (!j || step != j->line_step || j->source < 9 || j->source > 16)
         return value;
-    s32 direction = j->key_line == 2 ? -1 : 1;
+    s32 direction = (j->key_line & 2) ? -1 : 1;
     if (id == SP_VOLUME && j->key_line && value > 0 && value <= 127) {
         value += direction * line_value(accents, j->groove, j->index_line);
         return value > 127 ? 127 : value < 1 ? 1 : value;
@@ -1233,7 +1545,14 @@ s32 cfw_line_param(void *step, u32 id, s32 value)
             value = walk_degrees(j, value, style & 1 ? n : -n);
         }
     }
-    s32 delta = j->key_line ? direction * line_value(contours, j->phrase, j->index_line) : 0;
+    if (j->key_line >> 2) {
+        s32 delta = direction * ((j->key_line >> 2) - 8);
+        return delta ? walk_degrees(j, value, delta) : value;
+    }
+    if (j->key_line && above(j))
+        return answer(j, value);
+    s32 delta = j->key_line && j->phrase < SAME_ABOVE ?
+                direction * line_value(contours, j->phrase, j->index_line) : 0;
     return delta ? walk_degrees(j, value, delta) : value;
 }
 
@@ -1421,6 +1740,87 @@ static __attribute__((noinline)) void pulse_copy(volatile u8 *dst, const u8 *src
     } while (--n);
 }
 
+/* The draft uses body[][0] for source validation. The other bytes are
+ * available until Store replaces the draft with the step payloads. */
+#define MUTATION(p) ((p)->body[0][1])
+#define GROOVE(p) ((p)->body[0][2])
+
+/* Walk a 3x3 pad in a continuous snake using a single knob. Start at its
+ * centre. The coordinates select strengths, never samples or MIDI pitches. */
+static const char *const xy_labels[] = {
+    "XY 0 0", "XY 1 0", "XY 2 0", "XY 2 1", "XY 1 1", "XY 0 1", "XY 0 2", "XY 1 2", "XY 2 2"
+};
+
+static void groove_order(const struct jam *j, u32 *order, u32 hits)
+{
+    static const u8 corner[4][16] = {
+        {96,12,35,18,83,24,29,5,92,14,53,9,80,31,45,28},
+        {18,37,91,13,36,15,88,39,27,38,84,34,11,12,95,14},
+        {88,27,15,71,19,34,82,16,43,61,35,29,78,20,33,74},
+        {44,71,8,79,10,85,15,47,42,75,35,87,11,64,21,95}
+    };
+    const struct pulses *p = &j->pulse;
+    u32 index = GROOVE(p), x = index % 3, y = index / 3;
+    if (y == 1)
+        x = 2 - x;
+    u16 weights[16];
+    for (u32 i = 0; i < 16; i++)
+        weights[i] = (2-y) * ((2-x)*corner[0][i] + x*corner[1][i]) +
+                     y * ((2-x)*corner[2][i] + x*corner[3][i]);
+    /* Repeat the 16 strengths on longer rows. Scan equal scores in actual
+     * step order, skip protected slots, then rotate in free space like Stack.
+     * At most 16 distinct scores. This work runs before the audio lock. */
+    order[0] = order[1] = 0;
+    while (hits) {
+        u32 best = 0;
+        for (u32 i = 0; i < 16; i++)
+            if (weights[i] > best)
+                best = weights[i];
+        if (!best)
+            break;
+        u32 rank = 0;
+        for (u32 i = 0; i < p->length && hits; i++) {
+            if (pulse_pinned(p, i) || avoid_slot(j, i))
+                continue;
+            if (weights[i & 15] == best) {
+                order[rank >> 5] |= 1u << (rank & 31);
+                hits--;
+            }
+            rank++;
+        }
+        for (u32 i = 0; i < 16; i++)
+            if (weights[i] == best)
+                weights[i] = 0;
+    }
+}
+
+/* Enumerate the free hit/rest pairs in a permuted order. The prime stride
+ * exceeds every possible count on 64 steps. Each new draw starts from
+ * Stack again and carries the chosen hit's original source with it. */
+static void mutate(struct jam *j, u8 *map, u32 hits, u32 free)
+{
+    struct pulses *p = &j->pulse;
+    u32 draw = MUTATION(p);
+    if (!draw || !hits || hits >= free)
+        return;
+    u32 pick = (draw - 1) * 1031u + 17u;
+    u32 on = pick % hits, off = (pick / hits) % (free - hits);
+    u32 src = p->length, dst = p->length;
+    for (u32 i = 0; i < p->length; i++) {
+        if (pulse_pinned(p, i) || avoid_slot(j, i))
+            continue;
+        if (map[i]) {
+            if (!on--)
+                src = i;
+        } else if (!off--)
+            dst = i;
+    }
+    if (src < p->length && dst < p->length) {
+        map[dst] = map[src];
+        map[src] = 0;
+    }
+}
+
 static void distribute(struct jam *j, u32 id, s32 delta)
 {
     struct pulses *p = &j->pulse;
@@ -1475,11 +1875,23 @@ static void distribute(struct jam *j, u32 id, s32 delta)
      * requested density. With no seed, free positions still map to zero. */
     s32 count = seed || id == PULSE_REMAP ? p->count + (id == 10 ? d : 0) : (s32)fixed;
     p->count = count < (s32)fixed ? fixed : count > (s32)(fixed + free) ? fixed + free : (u32)count;
-    p->rotate = free ? (p->rotate + free * 64 + (id == 11 ? d : 0)) % free : 0;
+    int draw = style == PULSE_DRAW;
+    int xy = j->pulse_on >= 9;
+    if (xy && id == 11) {
+        s32 next = (p->flags & PULSE_EDITED) ? GROOVE(p) + d : 4;
+        GROOVE(p) = next < 0 ? 0 : next > 8 ? 8 : next;
+    } else if (draw && id == 11) {
+        /* From an untouched row, let the first turn establish Stack. */
+        s32 next = (p->flags & PULSE_EDITED) ? MUTATION(p) + d : 0;
+        MUTATION(p) = next < 0 ? 0 : next > 128 ? 128 : next;
+    }
+    p->rotate = free ? (p->rotate + free * 64 + (id == 11 && !draw ? d : 0)) % free : 0;
     u32 hits = p->count - fixed;
     u32 order[2];
-    int stack = style == PULSE_STACK;
-    if (stack) {
+    int stack = style == PULSE_STACK || draw;
+    if (xy)
+        groove_order(j, order, hits);
+    else if (stack) {
         /* Split the space between hits before filling shorter gaps. Rank
          * only free slots. Repeated positions for uneven lengths count once.
          * Every density is a prefix of the same order, independent of history. */
@@ -1508,7 +1920,9 @@ static void distribute(struct jam *j, u32 id, s32 delta)
         int hit = stack ? (order[at >> 5] >> (at & 31)) & 1 : (at * hits) % free < hits;
         map[i] = hit ? (map[i] ? map[i] : last) : 0;
     }
-    p->touched = (p->touched & ~(PULSE_FOLLOW | PULSE_STACK)) | style;
+    if (draw && !xy && (flags & PULSE_EDITED))
+        mutate(j, map, hits, free);
+    p->touched = (p->touched & ~PULSE_DRAW) | style;
     cfw_edit_lock();
     pulse_copy(p->map, map, n);
     p->flags = flags;
@@ -1520,6 +1934,10 @@ static void distribute(struct jam *j, u32 id, s32 delta)
         pulse_number(pulse_pinned(p, p->cursor) ? "Pinned " : "Free ", p->cursor + 1);
     else if (id == 12)
         pulse_number("Step ", p->cursor + 1);
+    else if (id == 11 && xy)
+        cfw_toast(xy_labels[GROOVE(p)]);
+    else if (id == 11 && draw)
+        pulse_number(!hits || hits == free ? "No swap / seed " : "Mutate seed ", MUTATION(p));
     else if (id == 11)
         pulse_number("Rotate ", p->rotate);
     else if (seed && on_fill(j) && cfw_gate_of(pulse_step(j, seed - 1)) == 4)
@@ -1527,7 +1945,7 @@ static void distribute(struct jam *j, u32 id, s32 delta)
     else if (j->avoid_src)
         avoid_message(j, 0);
     else
-        pulse_number(stack ? "Stack " : "Pulses ", p->count);
+        pulse_number(xy ? "XY hits " : draw ? "Mutate hits " : stack ? "Stack " : "Pulses ", p->count);
 }
 
 static void pulse_store(struct jam *j, u8 *ctrl, u32 id, s32 delta)
@@ -1674,6 +2092,8 @@ int cfw_pulse_input(u32 slot, u32 id, u32 val)
                 }
             }
             p->count = p->cursor = p->rotate = p->flags = 0;
+            MUTATION(p) = 0;
+            GROOVE(p) = 4;
             cfw_zero(p->keep, sizeof p->keep);
             for (u32 i = 0; i < n; i++)
                 p->count += !!cfw_step_on(pulse_step(j, i));

@@ -47,4 +47,15 @@ These are fixed session shapes. They leave the steps untouched and create no Und
 
 ## Why the two-axis idea needs a separate clock check
 
-J74 would use two positions to pick **one pitch** from a 4 × 4 sequence. Today's 35-hit combination changes pitch and velocity independently. A 16-position pattern indexed directly by the current Hits counter would lose its place when the counter wraps after attack 210. From position 2 it would go back to 1 instead of moving on to 3. Check phase continuity and a single pitch lookup before considering that design.
+Select **Menu → Jam → Phrase → XY 4x4** with **Line → All MIDI** and **Advance → Hits**. Try sixteen identical notes and listen to one row of this table per four attacks. The numbers are scale degrees from each written note.
+
+| Y / X | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|
+| 1 | 0 | +1 | −1 | +2 |
+| 2 | +1 | +2 | 0 | +3 |
+| 3 | −1 | 0 | −2 | +1 |
+| 4 | −2 | −1 | −3 | 0 |
+
+The fixed path reads left to right, then moves down one row. Both coordinates change together on a row boundary and select one offset. MIDI tracks have independent positions. Rests wait in Hits. Grid follows columns. Hits Mirror reverses the pitch movement during Fill. Off leaves other Line settings available. The path never writes the steps.
+
+The independent counter lets Groove keep its place when the 16-note contour repeats. The XY path uses two positions to pick **one pitch** from a 4 × 4 sequence. The 35-hit Arch 7 and Skip 5 combination changes pitch and velocity independently. A 16-position pattern indexed directly by the current Hits counter would lose its place when the counter wraps after attack 210. From position 2 it would go back to 1 instead of moving on to 3. Check phase continuity and a single pitch lookup before considering that design.

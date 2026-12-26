@@ -2,7 +2,37 @@
 
 [Stack and Fill Stack](jam-j62.en.md) · [Avoid](jam-j61.en.md)
 
-Use **Stack** and temporary pins to move one hit and put it back. These five J75 examples use the existing controls. The seeded generator and the J63 blend remain computer experiments.
+## Mutate one hit
+
+1. On a spare Sample track, put a short sound on step 1 and set the length to 16. Choose **Menu → Jam → Pulse Tools → Mutate**. Return to the grid, select the whole track and release the pads.
+2. Hold **Shift** and turn **Track Length** four clicks right. You now have five Stack hits. With **Shift** held, turn **Filter** one click right for **Mutate seed 1**. One hit moves to an empty position and takes its source with it. Turn again to hear another placement. The draws start from the same Stack rhythm each time.
+3. Return **Filter** to seed **0** for the Stack rhythm. If Filter is your first turn on an untouched draft, that first turn sets up seed 0. Use **Shift + Move** left to discard the whole draft and hear the written row again.
+
+Seed values run from 1 to 128. Placements repeat when there are fewer possible moves. **No swap** means there is no movable hit or no free rest. Keep the same length, density, rotation, pins, Avoid and source to reproduce a draw. Changing a pin or the density recalculates the placement. To rotate the base, switch to **Stack** and turn **Shift + Filter** there. Switching back to Mutate recalls the seed in this draft.
+
+Use **Fill Mutate** to hear the result only while Fill is active. The cursor, pins, [Avoid](jam-j61.en.md) and [copy to an empty variation](jam-j22.en.md#keep-a-copy) work as in Stack. Avoid remains preview only. A copy stores the resulting steps. The seed belongs to this preview and is discarded with it.
+
+The [linked test](../cfw/tests/test_j75_mutate.py) exercises the ARM knob handler and playback lookup with synthetic rows, including 15 and 16 steps, pins, Avoid and Fill. Check physical timing and sound separately.
+
+## Blend four grooves
+
+Select **Menu → Jam → Pulse Tools → Groove XY**. On a fresh 16-step draft with one written kick, use **Shift + Track Length** to set five hits. The centre (**XY 1 1**) gives hits on **1, 7, 9, 11 and 16** without rotation, pins or Avoid.
+
+Hold **Shift** and turn **Filter** to walk this path in either direction. On an untouched row the first turn sets up the centre. From the centre, one click right shows **XY 0 1**. One click left from the centre shows **XY 2 1**. The numbers below show the turn order. Only the coordinates appear on screen.
+
+| Y | X = 0 | X = 1 | X = 2 |
+|---|---|---|---|
+| 0 | 1 | 2 | 3 |
+| 1 | 6 | 5 · centre | 4 |
+| 2 | 7 | 8 | 9 |
+
+The four corners favour different steps. Midpoints combine two corners and the centre combines all four. Increasing density adds steps in strength order. Ties favour earlier steps. Beyond step 16 the weights repeat, with a single hit count for the whole row. On 64 steps at the centre, 20 hits repeat the five-hit pattern in each group of 16. Each draft affects one row. To keep several rows, copy each separately.
+
+The pins and Avoid positions stay fixed. Rotation inherited from Stack applies after ranking the available steps. Filter changes coordinates here. Switch to Stack to change rotation. **Fill XY** limits playback to Fill. Changing between Mutate and Groove XY keeps each setting while the draft is live. Use **Shift + Move** left to start over. The [linked test](../cfw/tests/test_j63_xy.py) compares the nine settings against the original weights and checks Fill during mode changes.
+
+## Manual alternatives
+
+The following examples use the original controls and illustrate one-hit moves without a seed.
 
 ## Move the hit on step 10 to step 11
 
@@ -60,6 +90,6 @@ The [mask test](../cfw/tests/test_j63_j75_masks.py) checks C05 on emulated Play+
 
 The comparison keeps the source and protections fixed. Changing pins, moving a hit by hand or using Follow gives other possibilities. No musical preference follows from the number of patterns.
 
-## Before adding a control
+## Listening checks
 
-Compare the examples by ear. Try moving a different hit or changing the starting row. Check the effect of changes to the source, pattern, rotation and pins while a draft is open. Reset must restore the exact starting pattern. These trials do not cover simultaneous changes with Vary Run, live source invalidation, hardware controls, memory requirements or real-time processing.
+Compare the examples by ear. Try moving a different hit or changing the starting row. Check the effect of changes to the source, pattern, rotation and pins while a draft is open. Reset must restore the exact starting pattern. Check simultaneous changes with Vary Run, live source edits, hardware controls and audio load separately.

@@ -1,4 +1,12 @@
-# Weighting a variation change
+# Weighted variation changes
+
+**Menu → Jam → Chain** offers **V1:V2 3:1** and **V1:V2 1:3** alongside ordinary alternation. Prepare both slots and arm the [same two-variation pair](jam-j56.en.md). Each draw gives the favoured variation three chances in four. If the current slot wins, it keeps playing. The clock uses four visits to step one between decisions. A manual choice interrupts the chain.
+
+The generator starts again when you change the setting. The choices are deterministic, with no promise of an exact ratio in any given performance. A pair with an empty slot cannot arm. An ineligible window makes no draw. No sequence or setting is written by the generator.
+
+The [linked test](../cfw/tests/test_j56_chain.py) compares both directions over 64 four-turn decisions each. The model below explores a wider design space.
+
+## Earlier offline experiment
 
 This is an offline experiment. It adds no settings to a project and
 sends no pad events to the player. The [manual variation test](jam-j56.en.md)
@@ -15,7 +23,7 @@ draw and restarts the four-pass count. This rule assumes that the
 pending selection can be replaced. The panel test shows why this
 requires further work.
 
-## Reproduce the comparison
+### Reproduce the comparison
 
 Run `python3 cfw/tests/test_j70_weights.py`. The test enumerates
 1,536 combinations of three occupancy flags, three weights from 0 to 3
